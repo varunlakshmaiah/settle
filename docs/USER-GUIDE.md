@@ -1,6 +1,6 @@
 # OneOS: user guide
 
-How to use OneOS as it is built today (prototype 1, all milestones M0 to M5).
+How to use OneOS as it is built today (prototype 1, milestones M0 to M5, plus what was added on the night of 11 November 2026).
 
 This guide describes what the app does. Most of it has been tested on an emulator with made-up data, and not yet checked by hand on a real phone. Where a phone's own apps are involved (clock, camera, gallery, calendar, dialer), what you see depends on the phone.
 
@@ -58,10 +58,11 @@ OneOS picks one thing to show, in this order:
 
 1. The newest missed call nobody has returned.
 2. The newest unread text nobody has answered.
-3. The next calendar event, if it starts within two hours.
-4. The next alarm, if it rings within twelve hours.
+3. A low battery: 15 per cent or less, and not charging.
+4. The next calendar event, if it starts within two hours.
+5. The next alarm, if it rings within twelve hours.
 
-A person waiting on you is labelled "Waiting for you". An event or alarm is labelled "Coming up".
+A person waiting on you is labelled "Waiting for you". An event or alarm is labelled "Coming up". A low battery is labelled "Worth knowing".
 
 Each item has two controls:
 
@@ -71,6 +72,7 @@ Each item has two controls:
 | Unread text | Reply to Priya | Opens that person in People |
 | Calendar event | Open event | Opens it in your calendar app |
 | Alarm | Open the alarm list | Opens your clock app's alarms |
+| Low battery | Open battery settings | Opens Android's battery page |
 
 **"Not this"** hides the item and shows the next one. It does not answer anything: the item stays in Waiting, and comes back to the card if OneOS restarts.
 
@@ -85,6 +87,7 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
 - **Back** returns to the resting screen. On the resting screen it does nothing.
 - **Home** returns to the resting screen from anywhere.
 - **Coming back from another app always lands on the resting screen**, not where you left.
+- **A short tick in the hand** marks the moment a swipe carries on, if your phone has touch feedback switched on.
 
 Inside a scrolling list, a swipe scrolls the list. To leave the screen by swiping, start the swipe when the list is already at its end: the top of the list in Type, the bottom in Waiting.
 
@@ -96,12 +99,15 @@ Swipe up. The keyboard opens and the cursor is ready.
 
 ### Finding an app
 
-- With nothing typed, every app is listed from A to Z with its real icon.
+- With nothing typed, every app is listed from A to Z with its real icon. Once you have opened a few apps from Type, up to four you open most are shown first under "Often opened".
+- **Type learns.** When several apps match equally well, the one you open most often comes first. Typing `c` soon puts your usual `c` app on top. Only a count per app is kept, on the phone.
 - Start typing and the list narrows at once. The best match is shown large at the top, labelled "Enter opens".
 - Press Enter to open the top result, or tap any result.
 - Part of a name works ("calc" finds Calculator), and so does a later word ("maps" finds Google Maps).
 - From four letters on, a typing slip still finds the app ("clac", "cmaera").
 - The cross on the right clears what you typed.
+- **Hold an app** to see "App info" and "Uninstall". Both open Android's own screens, and nothing is removed until you confirm there.
+- With a hardware keyboard attached, typing a letter on the resting screen opens Type with it.
 
 ### Finding a person
 
@@ -122,6 +128,12 @@ Type a command in full. It appears at the top as a row that says exactly what it
 | `call priya` | Call Priya Sharma, with the number | Places the call |
 | `text priya` | Text Priya Sharma | Opens the conversation; it sends nothing |
 | `settings` | OneOS settings | Opens OneOS settings |
+| `12*7` | 12*7 = 84 | Copies the answer |
+| `wifi` | Open Wi-Fi settings | Opens that page of Android's settings |
+| `search train times` | Search the web for "train times" | Hands the words to your browser |
+| `map city market` | Show "city market" on the map | Hands the place to your maps app |
+| `youtube 20` | Open YouTube for 20 min | Opens the app and starts a 20 minute timer |
+| `call 98765 43210` | Call 9876543210 | Places the call |
 
 Details:
 
@@ -131,6 +143,10 @@ Details:
 - **Timers and alarms** are set in your phone's clock app, which rings them. OneOS tries to set them without opening the clock app and shows a short confirmation. Some clock apps open anyway, with the values filled in.
 - **`call`** shows up to three matching contacts, each as its own row with the number it will call. If OneOS may not make calls yet, the row opens the person in People.
 - **`today`** asks for the calendar the first time, with an "Allow calendar" button. All-day events come first.
+- **Sums** understand `+`, `-`, `*`, `/`, `^`, brackets and `%` (`240*15%` is 36). A number on its own is not a sum.
+- **Settings words:** `wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`.
+- **`search` and `map`** pass what you typed to another app, which does the looking up. OneOS itself still cannot use the internet.
+- **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; OneOS does not close the app. The row is offered only when what you typed is not itself an app's name.
 
 ### The links at the top
 
@@ -156,7 +172,7 @@ Tap a favourite, a recent row or a search result to open that person.
 
 ### A person
 
-- **Their name**, with the number OneOS will use under it. That is the number you last called or texted them on.
+- **Their name**, with the number OneOS will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
 - **Call Priya** places the call. Android's own call screen takes over.
 - **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
 - **The timeline** shows texts and calls with this person in one list, newest at the bottom. Calls appear as small centred lines. New texts appear as they arrive.
@@ -169,6 +185,8 @@ Back returns to the list.
 ### The dial pad
 
 Tap the digits. "Delete" removes the last one. Hold 0 for the plus sign that starts an international number. The call button shows the number it will call.
+
+Once three digits are in, up to three contacts whose number contains them are listed above. Tap one to open that person.
 
 ## 7. Waiting: notifications
 
@@ -197,10 +215,21 @@ Someone counts as waiting when all of these are true:
 Below the people are your current notifications, grouped under each app's name.
 
 - **Tap** one to open it in its app.
+- **Copy a code.** When a notification holds a one-time code, a "Copy 482913" button is under it.
+- **Reply without opening the app.** When the app accepts typed replies, as most chat apps do, "Reply to Priya" is under the notification. It opens a field and "Send to Priya". The reply goes through the app itself, exactly as it would from Android's notification shade.
 - **Swipe it sideways** to dismiss it. It is dismissed in Android too. A notification an app marks as ongoing cannot be swiped.
 - **Clear all**, at the top right, dismisses everything that can be dismissed, and everyone waiting.
 
 Swiping a person away removes them from Waiting and from the resting card. Their messages and calls are untouched in your phone's own apps.
+
+### Held notifications
+
+Off unless you turn it on in settings. When on, notifications that are not from people and not urgent are put away as they arrive and delivered together: on the hour, or at 9, 12, 3, 6 and 9.
+
+- Calls, messages, conversations, alarms, reminders, navigation, music and anything in progress always come through at once.
+- Waiting lists what is being held, under "Held until ...". Tap one to open it early.
+- A held notification may still make a brief sound as it arrives. It sounds again when delivered.
+- There is no way to deliver the held ones early, other than turning holding off for what comes next.
 
 ### What is playing
 
@@ -265,6 +294,10 @@ Choose a tone to stay on it, or "Follow the time of day" to go back.
 
 "Show the hint" or "Hide the hint" on the resting screen.
 
+### Hold notifications
+
+"Deliver as they arrive", "Hold, and deliver on the hour", or "Hold, and deliver at 9, 12, 3, 6 and 9". See Waiting above for what is held and what never is. Needs notification access.
+
 ### Favourite people
 
 Explains how favourites are chosen and opens your contacts app, where you star them.
@@ -287,7 +320,7 @@ Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to 
 | Make phone calls | Placing a call | The first tap on a Call button |
 | Send SMS | Sending a text | The first tap on a Send button |
 | Read the calendar | `today`, and the next event on the resting card | Typing `today`, "Allow calendar" |
-| Notification access | The notification list in Waiting | Waiting, in Android's settings |
+| Notification access | The notification list in Waiting, replies, held notifications | Waiting, in Android's settings |
 
 Setting alarms and timers needs no question from you; Android grants it at install.
 
@@ -299,11 +332,13 @@ If you refuse one twice, Android stops showing its dialog. The "Allow" button th
 
 - **Nothing leaves the phone.** OneOS cannot use the internet at all.
 - **Your contacts, messages, call history and notifications are read from Android when a screen needs them and held in memory.** They are not copied, logged or backed up.
-- **OneOS stores three small things on the phone:**
-  - your settings (theme, tone, hint)
+- **OneOS stores four small things on the phone:**
+  - your settings (theme, tone, hint, holding)
+  - how many times you have opened each app from Type, so the usual one comes first
   - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting
   - a count and a time of recent crashes
-- **A call or a text only ever goes out from your tap** on a button that names the action and the person.
+- **A call, a text or a reply only ever goes out from your tap** on a button that names the action and the person.
+- **`search` and `map` hand your words to your browser or maps app.** That app may send them over the internet. OneOS does not.
 
 ## 12. Leaving OneOS, and when something goes wrong
 
@@ -335,4 +370,6 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 - **Two numbers that differ only in country code** are treated as one person.
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
 - **Typing with a hardware keyboard on the resting screen** can press the first hint label with the space bar. The on-screen keyboard only appears in Type.
-- **Not built:** voice, an AI assistant, chat-app replies, held notifications, typing a theme's name to switch, brightness control.
+- **Chat messages can be answered from Waiting but do not appear in People.** People shows SMS and calls only.
+- **A timed session does not close the app** when the timer rings.
+- **Not built:** voice, an AI assistant, typing a theme's name to switch, brightness control.

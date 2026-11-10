@@ -233,6 +233,23 @@ OneOS/
       service/          notification listener
 ```
 
+## Added on the night of 2026-11-11
+
+Built unattended at the owner's request, on an emulator only. Requirement IDs are in `REQUIREMENTS.md` v0.6.
+
+- **Type learns (T-9).** `UsageStore` keeps a count per app key in SharedPreferences. `Usage.afterOpening` halves every count once one passes 100, so old habits fade. `Search.rank` takes an optional weight that breaks ties between equally good matches; an empty query stays alphabetical. `Usage.often` picks up to four apps for the "Often opened" rows.
+- **More commands (T-11 to T-14).** `CommandParser` gained sums (`Calculator`, a small recursive-descent parser over `BigDecimal`), settings words (`SettingsPage`), `search`, `map`, and `<app> <minutes>` sessions. Web search and maps are intents through `SystemApps`; the launcher still declares no internet permission. A session row is offered only when the whole line matches no app.
+- **App actions (T-10).** A hold on an app row shows "App info" (`LauncherApps.startAppDetailsActivity`, which works for work-profile apps) and "Uninstall" (`ACTION_DELETE`, which needs the install-time permission `REQUEST_DELETE_PACKAGES`).
+- **Keyboard from rest (T-15).** `GestureHost` previews key events on rest and sends a typed letter or digit to Type. Without this, the first key press went to whichever button held focus.
+- **Codes (W-8).** `Codes.find` looks for four to eight digits in a text that also uses a word such as "code" or "OTP", skipping amounts of money. `NotificationRepository` attaches the result to each `Note`. The copy is marked sensitive for the clipboard.
+- **Replies (W-9).** `NotificationRepository.reply` fills the notification's own `RemoteInput` action and sends its pending intent. `Note.canReply` says whether one exists. The screen sends only from the tap on "Send to ...".
+- **Held notifications (W-10).** `Holding.shouldHold` is the rule and `Holding.nextDelivery` the schedule, both pure. `OneNotificationListener` snoozes a held notification until the next delivery time; Android itself re-posts it. Nothing is held in the first two minutes after a delivery time, which is how re-posted notifications get through without any stored list. The hold mode reaches the listener through a static set from `OneOsApplication`, because Android can start the listener with no screen open.
+- **`ReplyBox`** in `ui/Controls.kt` is a reply field with its Send button that scrolls itself above the keyboard. Waiting uses it for people and for notifications.
+- **People (P-13, P-14).** `People.withNumberContaining` feeds the dial pad's suggestions. The person screen keeps a picked number in saved UI state.
+- **Rest (R-6).** `SystemApps.lowBattery` reads Android's standing battery report. `RestCardRanker` places a low battery after people and before the next event.
+- **Clock.** `currentMinute` also listens for the time, date and zone change broadcasts.
+- **Haptics (G-7).** A tick through Compose's haptic feedback when the destination changes away from rest.
+
 ## Crash recovery
 
 How N-6 and safety rule 5 are met:
