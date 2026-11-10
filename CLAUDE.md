@@ -14,7 +14,7 @@ Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no w
 
 ## Current state
 
-M0 is built: a Compose skeleton in `android/` that registers as a launcher, shows the clock and date, and has the escape route (L-5). It has passed `docs/M0-checklist.md` on an emulator only. M0 is not done until that checklist passes on a real phone. Do not start M1 before then.
+M0 is built: a Compose skeleton in `android/` that registers as a launcher, shows the clock and date, and has the escape route (L-5). M0 is done: it passed `docs/M0-checklist.md` on a real phone (test phone, Android 16). Next is M1.
 
 Before building, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it.
 

@@ -4,18 +4,25 @@ Done when: a Compose app builds, installs, registers as a launcher and shows the
 
 Run on a real phone. Record the phone model, Android version and date for each run.
 
-| # | Check | Requirement | Emulator (API 37, 2026-11-11) | Real phone |
+Runs so far:
+
+- Emulator: Medium Phone, API 37, 2026-11-11.
+- Real phone: test phone, Android 16 (API 36), gesture navigation, 2026-11-11. Driven over adb (taps and key events), not by hand.
+
+| # | Check | Requirement | Emulator | Real phone |
 |---|---|---|---|---|
 | 1 | `./gradlew assembleDebug` succeeds | | Pass | |
-| 2 | `./gradlew installDebug` installs the app | | Pass | Not run |
-| 3 | OneOS is listed under Settings > Apps > Default apps > Home app and can be chosen | L-1 | Pass | Not run |
-| 4 | With OneOS as the home app, pressing Home from another app shows the clock and date | L-3, R-1 | Pass | Not run |
-| 5 | The clock changes when the minute changes, and is correct after the screen has been off for a while | R-1 | Minute change only | Not run |
-| 6 | Back on the resting screen does nothing | L-4 | Pass | Not run |
-| 7 | "Home app settings" opens Android's home-app chooser, and the stock launcher can be chosen again | L-5 | Pass | Not run |
-| 8 | "System settings" opens Android's settings | L-5 | Not run | Not run |
-| 9 | No app icons, badges or counts on the screen | R-5 | Pass | Not run |
+| 2 | `./gradlew installDebug` installs the app | | Pass | Pass |
+| 3 | OneOS is listed under Settings > Apps > Default apps > Home app and can be chosen | L-1 | Pass | Pass |
+| 4 | With OneOS as the home app, pressing Home from another app shows the clock and date | L-3, R-1 | Pass | Pass |
+| 5 | The clock changes when the minute changes, and is correct after the screen has been off for a while | R-1 | Minute change only | Pass (screen off for 100 seconds) |
+| 6 | Back on the resting screen does nothing | L-4 | Pass | Pass |
+| 7 | "Home app settings" opens Android's home-app chooser, and the stock launcher can be chosen again | L-5 | Pass | Pass |
+| 8 | "System settings" opens Android's settings | L-5 | Not run | Pass (see note) |
+| 9 | No app icons, badges or counts on the screen | R-5 | Pass | Pass |
 | 10 | The app has no internet permission (command below) | Safety rule 1 | Pass | |
+
+Note on check 8: if the Settings app is already open on some page, Android brings that page forward instead of the top of Settings. That is Android's behaviour for this intent and is acceptable for an escape route.
 
 Check 10, after building:
 
