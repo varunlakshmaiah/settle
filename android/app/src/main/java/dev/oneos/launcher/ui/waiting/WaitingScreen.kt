@@ -1,6 +1,18 @@
 package dev.oneos.launcher.ui.waiting
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
+import android.text.format.DateFormat
+import android.widget.Toast
+import dev.oneos.launcher.domain.Holding
+import dev.oneos.launcher.service.OneNotificationListener
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.Date
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +49,7 @@ import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.Recent
-import dev.oneos.launcher.ui.Field
+import dev.oneos.launcher.ui.ReplyBox
 import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
@@ -57,6 +69,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val groups by viewModel.groups.collectAsStateWithLifecycle()
     val media by viewModel.media.collectAsStateWithLifecycle()
     val torchOn by viewModel.torchOn.collectAsStateWithLifecycle()
+    val held by viewModel.held.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -134,16 +148,33 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     )
                 }
                 items(notes, key = { it.key }) { note ->
+                    val onReply: (String) -> Boolean = { text ->
+                        viewModel.reply(note, text).also { sent ->
+                            if (!sent) Toast.makeText(context, R.string.reply_failed, Toast.LENGTH_LONG).show()
+                        }
+                    }
                     if (note.clearable) {
                         SwipeToDismiss(stringResource(R.string.waiting_dismiss), onDismiss = { viewModel.dismiss(note) }) {
-                            NoteRow(note) { viewModel.open(note) }
+                            NoteRow(note, onReply) { viewModel.open(note) }
                         }
                     } else {
-                        NoteRow(note) { viewModel.open(note) }
+                        NoteRow(note, onReply) { viewModel.open(note) }
                     }
                 }
             }
-            if (access && people.isEmpty() && groups.isEmpty() && media == null) item(key = "empty") {
+            // W-10: what is being held, kept apart and quiet. It can be opened early, not delivered early.
+            if (held.isNotEmpty()) {
+                item(key = "held") {
+                    Text(
+                        stringResource(R.string.waiting_held_until, heldUntil(context)),
+                        Modifier.padding(top = 24.dp, bottom = 6.dp),
+                        style = theme.type.label,
+                        color = theme.colors.muted,
+                    )
+                }
+                items(held, key = { "held:" + it.key }) { note -> NoteRow(note, onReply = null, quiet = true) { viewModel.open(note) } }
+            }
+            if (access && people.isEmpty() && groups.isEmpty() && media == null && held.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
             }
         }
@@ -192,29 +223,30 @@ private fun PersonWaiting(
             ) { onCall(last.call.number) }
             is Event.Text -> {
                 var reply by rememberSaveable(last.sms.time) { mutableStateOf("") }
-                Field(
+                // Rule 2: the text is sent only from the tap on Send, a control that names the send.
+                ReplyBox(
                     reply,
                     onValueChange = { reply = it },
                     hint = stringResource(R.string.text_person, name),
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    singleLine = false,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                )
-                // Rule 2: the text is sent only from this tap, on a control that names the send.
-                PrimaryButton(
-                    stringResource(R.string.send_to_person, name),
-                    Modifier.align(Alignment.End).padding(vertical = 8.dp),
-                    enabled = reply.isNotBlank(),
+                    send = stringResource(R.string.send_to_person, name),
+                    modifier = Modifier.padding(top = 12.dp),
                 ) { if (onSend(last.sms.address, reply.trim())) reply = "" }
             }
         }
     }
 }
 
+/**
+ * One notification. A tap opens it in its app. Where its text holds a one-time code there is a
+ * button to copy it (W-8), and where its app takes typed replies there is a way to answer here (W-9).
+ * [quiet] draws a held notification, which has neither.
+ */
 @Composable
-private fun NoteRow(note: Note, onClick: () -> Unit) {
+private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, quiet: Boolean = false, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
+    var replying by rememberSaveable(note.key) { mutableStateOf(false) }
+    var reply by rememberSaveable(note.key) { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().background(theme.colors.ground)) {
         Rule()
         Row(
@@ -223,12 +255,55 @@ private fun NoteRow(note: Note, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (note.title.isNotEmpty()) Text(note.title, maxLines = 1)
+                if (note.title.isNotEmpty()) Text(note.title, color = if (quiet) theme.colors.muted else theme.colors.ink, maxLines = 1)
                 if (note.text.isNotEmpty()) {
                     Text(note.text, style = theme.type.label, color = theme.colors.muted, maxLines = 2)
                 }
             }
-            Text(timeLabel(context, note.time), style = theme.type.label, color = theme.colors.muted)
+            Text(if (quiet) note.app else timeLabel(context, note.time), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
         }
+        if (quiet) return@Column
+        val canReply = onReply != null && note.canReply && note.title.isNotEmpty()
+        if (note.code != null || (canReply && !replying)) {
+            Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                note.code?.let { code ->
+                    QuietButton(stringResource(R.string.copy_code, code)) { copyCode(context, code) }
+                }
+                if (canReply && !replying) {
+                    QuietButton(stringResource(R.string.reply_to, note.title)) { replying = true }
+                }
+            }
+        }
+        if (canReply && replying) {
+            // Rule 2: the reply goes only from the tap on Send, a control that names the send and who it is to.
+            ReplyBox(
+                reply,
+                onValueChange = { reply = it },
+                hint = stringResource(R.string.reply_to, note.title),
+                send = stringResource(R.string.send_to_person, note.title),
+            ) {
+                if (onReply?.invoke(reply.trim()) == true) {
+                    reply = ""
+                    replying = false
+                }
+            }
+        }
+    }
+}
+
+/** The next time held notifications are let through, as the phone writes times. */
+private fun heldUntil(context: Context): String {
+    val next = Holding.nextDelivery(OneNotificationListener.holdMode, LocalDateTime.now())
+    return DateFormat.getTimeFormat(context).format(Date.from(next.atZone(ZoneId.systemDefault()).toInstant()))
+}
+
+/** Copies a one-time code, marked as sensitive so Android does not show it in its clipboard preview. */
+private fun copyCode(context: Context, code: String) {
+    val clip = ClipData.newPlainText(context.getString(R.string.code_clip_label), code)
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+    // Android 13 and later confirm a copy themselves. Older versions need telling.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.code_copied, Toast.LENGTH_SHORT).show()
     }
 }

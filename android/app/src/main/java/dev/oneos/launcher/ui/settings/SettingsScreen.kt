@@ -30,6 +30,7 @@ import dev.oneos.launcher.data.Settings
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.data.ThemeName
 import dev.oneos.launcher.data.ToneLock
+import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.people.BackRow
@@ -93,6 +94,19 @@ fun SettingsScreen(
                 }
             }
 
+            // W-10: off unless asked for.
+            item { Section(R.string.settings_hold) }
+            items(HoldMode.entries) { mode ->
+                Choice(stringResource(holdLabel(mode)), chosen = settings.hold == mode) { onChange(settings.copy(hold = mode)) }
+            }
+            item {
+                Text(
+                    stringResource(if (notificationAccess) R.string.settings_hold_how else R.string.settings_hold_needs_access),
+                    Modifier.padding(top = 10.dp),
+                    color = theme.colors.muted,
+                )
+            }
+
             item { Section(R.string.settings_favourites) }
             item {
                 Explained(R.string.settings_favourites_how) {
@@ -140,6 +154,12 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Blocks -> R.string.theme_blocks
     ThemeName.Ticket -> R.string.theme_ticket
     ThemeName.Plain -> R.string.theme_plain
+}
+
+private fun holdLabel(mode: HoldMode): Int = when (mode) {
+    HoldMode.Off -> R.string.hold_off
+    HoldMode.Hourly -> R.string.hold_hourly
+    HoldMode.ThreeHourly -> R.string.hold_three_hourly
 }
 
 private fun toneLabel(lock: ToneLock): Int = when (lock) {

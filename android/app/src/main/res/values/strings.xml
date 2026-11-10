@@ -184,4 +184,18 @@
     <string name="no_maps_app">No maps app was found on this phone.</string>
     <string name="do_open_for">Open %1$s for %2$d min</string>
     <string name="starts_a_timer">Starts a timer in the clock app</string>
+
+    <string name="copy_code">Copy %1$s</string>
+    <string name="code_clip_label">One-time code</string>
+    <string name="code_copied">Code copied.</string>
+    <string name="reply_to">Reply to %1$s</string>
+    <string name="reply_failed">That reply was not sent. Tap the notification and reply in its app.</string>
+    <string name="waiting_held_until">Held until %1$s</string>
+
+    <string name="settings_hold">Hold notifications</string>
+    <string name="hold_off">Deliver as they arrive</string>
+    <string name="hold_hourly">Hold, and deliver on the hour</string>
+    <string name="hold_three_hourly">Hold, and deliver at 9, 12, 3, 6 and 9</string>
+    <string name="settings_hold_how">Calls, messages, alarms, reminders and anything in progress always come through at once. Everything else waits for the next delivery time. A held notification may still make a brief sound as it arrives. Waiting lists what is being held.</string>
+    <string name="settings_hold_needs_access">Holding needs notification access. Allow it under Permissions below.</string>
 </resources>

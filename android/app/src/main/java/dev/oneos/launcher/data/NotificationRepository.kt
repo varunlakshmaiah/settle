@@ -3,13 +3,18 @@ package dev.oneos.launcher.data
 import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
+import android.service.notification.StatusBarNotification
+import dev.oneos.launcher.domain.Codes
 import android.provider.Settings
 import android.provider.Telephony
 import dev.oneos.launcher.service.OneNotificationListener
@@ -34,6 +39,10 @@ data class Note(
     val kind: NoteKind,
     /** For a media notification: whether something is playing now. */
     val playing: Boolean = false,
+    /** A one-time code found in the text, offered as "Copy 482913" (W-8). */
+    val code: String? = null,
+    /** True when the app that posted it accepts a typed reply through the notification (W-9). */
+    val canReply: Boolean = false,
 )
 
 interface NotificationRepository {
@@ -51,6 +60,15 @@ interface NotificationRepository {
     /** Dismisses every notification that can be dismissed (W-4). */
     fun dismissAll()
 
+    /** Notifications being held until the next delivery time (W-10), newest first. */
+    val held: Flow<List<Note>>
+
+    /**
+     * W-9: sends [text] through the notification's own reply action, exactly as replying from
+     * Android's shade would. Only ever called from a tap on a control that names the send (rule 2).
+     */
+    fun reply(key: String, text: String): Boolean
+
     /** W-5: play, pause or skip, sent to the app that posted the media notification. */
     fun media(key: String, command: MediaCommand)
 }
@@ -63,11 +81,15 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
         ComponentName(context, OneNotificationListener::class.java).flattenToString() in listeners.split(':')
     }.distinctUntilChanged()
 
-    override val notes = OneNotificationListener.active.map { active ->
+    override val notes = OneNotificationListener.active.map { active -> active.values.toNotes() }
+        .flowOn(Dispatchers.Default)
+
+    override val held = OneNotificationListener.held.map { it.toNotes() }.flowOn(Dispatchers.Default)
+
+    private fun Collection<StatusBarNotification>.toNotes(): List<Note> {
         val smsApp = Telephony.Sms.getDefaultSmsPackage(context)
-        active.values
-            // A group's summary repeats what its children already say.
-            .filter { it.packageName != context.packageName && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        // A group's summary repeats what its children already say.
+        return filter { it.packageName != context.packageName && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
             .mapNotNull { sbn ->
                 val extras = sbn.notification.extras
                 val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -81,6 +103,8 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
                     time = sbn.postTime,
                     clearable = sbn.isClearable,
                     playing = controller(sbn.notification)?.playbackState?.state == PlaybackState.STATE_PLAYING,
+                    code = Codes.find("$title. $text"),
+                    canReply = replyAction(sbn.notification) != null,
                     kind = when {
                         mediaSession(sbn.notification) != null -> NoteKind.Media
                         sbn.notification.category == Notification.CATEGORY_MISSED_CALL -> NoteKind.MissedCall
@@ -90,10 +114,31 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
                 )
             }
             .sortedByDescending { it.time }
-    }.flowOn(Dispatchers.Default)
+    }
+
+    override fun reply(key: String, text: String): Boolean {
+        val notification = OneNotificationListener.active.value[key]?.notification ?: return false
+        val action = replyAction(notification) ?: return false
+        val inputs = action.remoteInputs
+        val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }
+        val fill = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        RemoteInput.addResultsToIntent(inputs, fill, results)
+        return try {
+            action.actionIntent.send(context, 0, fill)
+            true
+        } catch (e: PendingIntent.CanceledException) {
+            false
+        }
+    }
+
+    // The action an app marks for typed replies. Apps that take replies this way include most chat apps.
+    private fun replyAction(notification: Notification): Notification.Action? =
+        notification.actions?.firstOrNull { action -> action.remoteInputs?.any { it.allowFreeFormInput } == true }
 
     override fun open(key: String) {
-        val notification = OneNotificationListener.active.value[key]?.notification ?: return
+        // A held notification can be opened too, without waiting for its delivery time.
+        val notification = (OneNotificationListener.active.value[key]
+            ?: OneNotificationListener.held.value.firstOrNull { it.key == key })?.notification ?: return
         val intent = notification.contentIntent ?: return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

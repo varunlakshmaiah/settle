@@ -161,8 +161,18 @@ The launcher does not request the camera permission and contains no camera code.
 | W-5 | Media playback shows play, pause and skip controls. | P1 |
 | W-6 | Quick controls at the top: torch, and volume. | P1 |
 | W-7 | Brightness control. | P2 |
+| W-8 | A notification whose text holds a one-time code gets a "Copy 482913" button. The code is found on the phone by pattern and copied only on that tap, marked as sensitive. | P1 |
+| W-9 | A notification from an app that accepts typed replies (most chat apps) gets "Reply to <name>". That opens a field and "Send to <name>", which sends through the app's own reply action, exactly as replying from Android's notification shade does. Nothing is sent without the tap on Send. | P1 |
+| W-10 | Held notifications, off by default. When on, a notification that is not from a person and not urgent is held and delivered with the others at the next delivery time: on the hour, or at 9, 12, 3, 6 and 9. Calls, messages, conversations, alarms, reminders, navigation, media and anything in progress are never held. Waiting lists what is being held, and a held notification can be opened early. | P1 |
 
-Notifications still arrive and sound as Android normally delivers them. Holding them back in batches is in section 10.
+Unless holding is turned on (W-10), notifications arrive and sound as Android normally delivers them.
+
+Known limits of W-9 and W-10, accepted:
+
+- A reply goes through whatever the app put on its notification. If the app withdraws it, the reply fails and the screen says so.
+- Android tells the launcher about a notification only after posting it, so a held notification may make a brief sound before it is put away. It sounds again when delivered.
+- A held notification cannot be delivered early, only opened early. Android offers no way to release one.
+- There is no list of chosen people or apps that are let through. The rule is by kind of notification only.
 
 ### 5.8 Clock
 
@@ -262,7 +272,7 @@ Defaults are in place so work is not blocked. Change them here when decided.
 | 4 | What press-and-hold does until voice exists | Nothing |
 | 5 | Default theme | Serif |
 | 6 | Should the gesture hint fade after the first week? | Stays until turned off |
-| 7 | Is People useful enough with SMS and calls only, or do chat-app replies need to move up from "Later"? | Decide after a week of daily use following M3. |
+| 7 | Is People useful enough with SMS and calls only, or do chat-app replies need to move up from "Later"? | Moved up in part on 2026-11-11: chat messages can be answered from Waiting (W-9). They still do not appear in People. |
 | 8 | In the Serif theme, should favourite faces be sized by how often you contact each person? | Yes. Positions stay fixed; only sizes change, and no more than once a week. |
 | 9 | When does each Serif tone apply? | Dawn 05:00 to 08:00, day 08:00 to 17:00, dusk 17:00 to 20:00, night otherwise. Fixed hours, not sunrise, so no location is needed. |
 
@@ -275,8 +285,8 @@ Not part of prototype 1. Listed so the design leaves room for them.
 - **Voice:** press and hold to speak a request.
 - **AI router:** requests in plain language, routed to a tool by a model, with a "Needs your OK" step for anything that sends or changes data.
 - **MCP gateway:** cloud services reached through MCP servers, with results drawn as panels.
-- **Chat apps:** replies from notifications, and fuller integration where a service offers an official API.
-- **Held notifications:** delivering non-urgent notifications in batches, with chosen people allowed through.
-- **Timed sessions:** opening an immersive app for a chosen length of time.
+- **Chat apps:** fuller integration where a service offers an official API. Replies from notifications are now W-9.
+- **Held notifications, further:** choosing people and apps that are always let through. The basic holding is now W-10.
+- **Timed sessions, further:** closing or blocking the app when the time is up. Opening an app with a timer is now T-14.
 - **Device owner mode:** real app blocking and single-app pinning on a dedicated phone.
 - **Other devices:** a Mac shell and a minimal Linux image. A shared web UI layer would be reconsidered then.

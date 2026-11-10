@@ -30,6 +30,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
+import dev.oneos.launcher.domain.HoldMode
+import dev.oneos.launcher.service.OneNotificationListener
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Holds the one instance of each repository. */
@@ -54,6 +57,8 @@ class OneOsApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashGuard.install(this)
+        // The listener can be started by Android with no screen open, so it is told here, not from a screen.
+        background.launch { settings.settings.collect { OneNotificationListener.holdMode = it?.hold ?: HoldMode.Off } }
     }
 
     /** People still waiting on an answer, for the resting card and for Waiting. */

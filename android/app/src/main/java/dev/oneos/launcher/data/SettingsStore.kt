@@ -1,6 +1,7 @@
 package dev.oneos.launcher.data
 
 import android.content.Context
+import dev.oneos.launcher.domain.HoldMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,8 @@ data class Settings(
     val theme: ThemeName = ThemeName.Serif,
     val toneLock: ToneLock = ToneLock.FollowTime,
     val gestureHint: Boolean = true,
+    /** W-10. Off unless the user turns it on. */
+    val hold: HoldMode = HoldMode.Off,
 )
 
 interface SettingsStore {
@@ -39,6 +42,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 theme = named(preferences.getString("theme", null), defaults.theme),
                 toneLock = named(preferences.getString("tone", null), defaults.toneLock),
                 gestureHint = preferences.getBoolean("hint", defaults.gestureHint),
+                hold = named(preferences.getString("hold", null), defaults.hold),
             )
         }
     }
@@ -49,6 +53,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("theme", settings.theme.name)
             .putString("tone", settings.toneLock.name)
             .putBoolean("hint", settings.gestureHint)
+            .putString("hold", settings.hold.name)
             .apply()
     }
 

@@ -52,6 +52,13 @@ class WaitingViewModel(
             .groupBy { it.app }.toList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** W-10: what is being held until the next delivery time, grouped by app like the rest. */
+    val held: StateFlow<List<Note>> =
+        notifications.held.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** W-9. False when the app has withdrawn the reply action, so the screen can say so. */
+    fun reply(note: Note, text: String): Boolean = notifications.reply(note.key, text)
+
     fun open(note: Note) = notifications.open(note.key)
 
     fun dismiss(note: Note) = notifications.dismiss(note.key)

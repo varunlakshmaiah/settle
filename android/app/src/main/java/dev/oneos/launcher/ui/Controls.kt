@@ -29,7 +29,16 @@ import dev.oneos.launcher.ui.theme.ContainerStyle
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -220,6 +229,38 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = theme.type.button, maxLines = 1)
+    }
+}
+
+/**
+ * A reply field with its Send button, for use inside a scrolling list. When the field takes focus
+ * and the keyboard comes up, the list scrolls so the field and the button are both in view.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ReplyBox(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    send: String,
+    modifier: Modifier = Modifier,
+    onSend: () -> Unit,
+) {
+    val intoView = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    Column(modifier.fillMaxWidth().bringIntoViewRequester(intoView)) {
+        Field(
+            value,
+            onValueChange,
+            hint,
+            Modifier.fillMaxWidth().onFocusEvent { focus ->
+                // After the keyboard has had time to take its space.
+                if (focus.isFocused) scope.launch { delay(350); intoView.bringIntoView() }
+            },
+            singleLine = false,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        )
+        PrimaryButton(send, Modifier.align(Alignment.End).padding(vertical = 8.dp), enabled = value.isNotBlank(), onClick = onSend)
     }
 }
 
