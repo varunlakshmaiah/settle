@@ -25,6 +25,7 @@ Every milestone of prototype 1 is now built. M2 to M5 have been tested on an emu
 
 | File | What it covers |
 |---|---|
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Every feature and how to use it |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | What to build, priorities, safety rules, milestones, open decisions, what comes later |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, navigation, phone and SMS approach, permissions |
 | [docs/DESIGN.md](docs/DESIGN.md) | The five themes: colours, type, shape, layouts, and which mockups belong to each |

@@ -1,0 +1,334 @@
+# OneOS: user guide
+
+How to use OneOS as it is built today (prototype 1, all milestones M0 to M5).
+
+This guide describes what the app does. Most of it has been tested on an emulator with made-up data, and not yet checked by hand on a real phone. Where a phone's own apps are involved (clock, camera, gallery, calendar, dialer), what you see depends on the phone.
+
+## Contents
+
+1. [The idea](#1-the-idea)
+2. [Getting started](#2-getting-started)
+3. [The resting screen](#3-the-resting-screen)
+4. [Moving around](#4-moving-around)
+5. [Type: search and commands](#5-type-search-and-commands)
+6. [People: calls, texts and contacts](#6-people-calls-texts-and-contacts)
+7. [Waiting: notifications](#7-waiting-notifications)
+8. [Camera](#8-camera)
+9. [Settings and themes](#9-settings-and-themes)
+10. [Permissions](#10-permissions)
+11. [Privacy](#11-privacy)
+12. [Leaving OneOS, and when something goes wrong](#12-leaving-oneos-and-when-something-goes-wrong)
+13. [Known limits](#13-known-limits)
+
+## 1. The idea
+
+OneOS replaces your phone's home screen. The home screen shows a clock and at most one thing that needs you. Everything else is one swipe away:
+
+| Swipe | Opens | What it is for |
+|---|---|---|
+| Up | Type | Finding apps and people, and typed commands |
+| Right | People | Calls, texts and contacts, together per person |
+| Down | Waiting | Missed calls, unread texts and notifications |
+| Left | Camera | Your phone's own camera app |
+
+There is no grid of app icons, no badges and no counts.
+
+Your phone's own Phone, Messages, Camera and Clock apps stay installed and keep working. OneOS sits in front of them.
+
+## 2. Getting started
+
+1. Install the app and open it. Android asks whether OneOS should be your home app. Choose OneOS.
+2. Press Home. You are on the resting screen.
+3. Swipe right to People. Three lines explain what OneOS needs to read, each with its own "Allow" button. Tap the ones you want.
+4. Swipe down to Waiting and follow the two steps there to give notification access.
+
+Nothing asks for a permission until you tap an "Allow" button. Every screen still works, with less on it, if you refuse.
+
+## 3. The resting screen
+
+The resting screen shows:
+
+- **The date and the clock.**
+- **At most one item**, if something needs you.
+- **The gesture hint**, a small reminder of the four directions.
+
+### The one item
+
+OneOS picks one thing to show, in this order:
+
+1. The newest missed call nobody has returned.
+2. The newest unread text nobody has answered.
+3. The next calendar event, if it starts within two hours.
+4. The next alarm, if it rings within twelve hours.
+
+A person waiting on you is labelled "Waiting for you". An event or alarm is labelled "Coming up".
+
+Each item has two controls:
+
+| Item | Main button | What it does |
+|---|---|---|
+| Missed call | Call Priya | Places the call |
+| Unread text | Reply to Priya | Opens that person in People |
+| Calendar event | Open event | Opens it in your calendar app |
+| Alarm | Open the alarm list | Opens your clock app's alarms |
+
+**"Not this"** hides the item and shows the next one. It does not answer anything: the item stays in Waiting, and comes back to the card if OneOS restarts.
+
+### The gesture hint
+
+Each label in the hint is also a button. Tapping "Type" does the same as swiping up. You can hide the hint in settings; the swipes keep working.
+
+## 4. Moving around
+
+- **Swipe** from anywhere on the resting screen. The screen follows your finger. Let go after a quick flick, or after dragging about a third of the way, and it carries on. Let go sooner and it returns.
+- **Swipe back** the way you came to return to the resting screen.
+- **Back** returns to the resting screen. On the resting screen it does nothing.
+- **Home** returns to the resting screen from anywhere.
+- **Coming back from another app always lands on the resting screen**, not where you left.
+
+Inside a scrolling list, a swipe scrolls the list. To leave the screen by swiping, start the swipe when the list is already at its end: the top of the list in Type, the bottom in Waiting.
+
+Press and hold does nothing. It is reserved for voice, which is not part of this prototype.
+
+## 5. Type: search and commands
+
+Swipe up. The keyboard opens and the cursor is ready.
+
+### Finding an app
+
+- With nothing typed, every app is listed from A to Z with its real icon.
+- Start typing and the list narrows at once. The best match is shown large at the top, labelled "Enter opens".
+- Press Enter to open the top result, or tap any result.
+- Part of a name works ("calc" finds Calculator), and so does a later word ("maps" finds Google Maps).
+- From four letters on, a typing slip still finds the app ("clac", "cmaera").
+- The cross on the right clears what you typed.
+
+### Finding a person
+
+Once you have allowed contacts in People, typing a name shows matching contacts above the apps. Choosing one opens that person in People.
+
+### Commands
+
+Type a command in full. It appears at the top as a row that says exactly what it will do, labelled "Enter does this". Nothing happens until you press Enter or tap the row.
+
+| Type | The row says | What happens when you choose it |
+|---|---|---|
+| `timer 10` | Start a timer for 10 min | Starts a 10 minute timer in your clock app |
+| `alarm 6:30` | Set an alarm for 06:30 | Sets the alarm in your clock app |
+| `alarms` | Open the alarm list | Opens your clock app's alarms |
+| `today` | Today's events | Lists today's calendar events; tap one to open it |
+| `photos` | Open photos | Opens your gallery |
+| `torch` | Turn the torch on, or off | Switches the torch |
+| `call priya` | Call Priya Sharma, with the number | Places the call |
+| `text priya` | Text Priya Sharma | Opens the conversation; it sends nothing |
+| `settings` | OneOS settings | Opens OneOS settings |
+
+Details:
+
+- **A command must be complete.** `torch` is the command; `tor` is an ordinary search.
+- **`timer`** takes minutes, from 1 to 1440.
+- **`alarm`** accepts `6:30`, `6.30`, `630`, `7`, and `am` or `pm` (`alarm 6:30pm`). Without `am` or `pm` the time is read as 24-hour, so `alarm 6:30` is in the morning.
+- **Timers and alarms** are set in your phone's clock app, which rings them. OneOS tries to set them without opening the clock app and shows a short confirmation. Some clock apps open anyway, with the values filled in.
+- **`call`** shows up to three matching contacts, each as its own row with the number it will call. If OneOS may not make calls yet, the row opens the person in People.
+- **`today`** asks for the calendar the first time, with an "Allow calendar" button. All-day events come first.
+
+### The links at the top
+
+Three small links are always at the top of Type:
+
+- **OneOS settings**
+- **Home app settings**: Android's page for choosing your home app.
+- **System settings**: Android's settings.
+
+## 6. People: calls, texts and contacts
+
+Swipe right.
+
+### The list
+
+- **Favourites**: up to six people at the top. They are the contacts you have starred, then the people you call and text most. To change them, star or unstar a contact in your contacts app.
+- **A mark on a favourite** means they have a missed call or an unread text you have not answered. Opening them clears it.
+- **Recent**: the latest call or text with each person, newest first. A missed call is marked. A number that is not a contact shows as the number.
+- **Search contacts**, at the bottom, finds any contact by part of their name.
+- **Dial pad**, beside it, is for numbers that are not contacts.
+
+Tap a favourite, a recent row or a search result to open that person.
+
+### A person
+
+- **Their name**, with the number OneOS will use under it. That is the number you last called or texted them on.
+- **Call Priya** places the call. Android's own call screen takes over.
+- **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
+- **The timeline** shows texts and calls with this person in one list, newest at the bottom. Calls appear as small centred lines. New texts appear as they arrive.
+- **The reply field** and **Send to Priya** send a text. If it could not be sent, the message shows "Not sent", or a line above the field says so.
+
+The first time you tap a Call or Send button, OneOS shows why it needs the permission, with an "Allow" button. After you allow it, tap Call or Send again. A call or text never goes out by itself.
+
+Back returns to the list.
+
+### The dial pad
+
+Tap the digits. "Delete" removes the last one. Hold 0 for the plus sign that starts an international number. The call button shows the number it will call.
+
+## 7. Waiting: notifications
+
+Swipe down.
+
+### People first
+
+Anyone waiting on an answer is at the top:
+
+- **A missed call** has a "Call Priya" button.
+- **An unread text** shows the message, with a reply field and "Send to Priya" right there.
+
+Tap the person's name to open them in People.
+
+Someone counts as waiting when all of these are true:
+
+- The latest call or text with them is a missed call or an unread text.
+- You have not read it in your phone's own Phone or Messages app.
+- You have not called or texted them since.
+- You have not opened them in People or swiped them away here.
+- It is less than a week old.
+- The sender is a phone number. Banks, shops and short codes are not treated as people.
+
+### Other notifications
+
+Below the people are your current notifications, grouped under each app's name.
+
+- **Tap** one to open it in its app.
+- **Swipe it sideways** to dismiss it. It is dismissed in Android too. A notification an app marks as ongoing cannot be swiped.
+- **Clear all**, at the top right, dismisses everything that can be dismissed, and everyone waiting.
+
+Swiping a person away removes them from Waiting and from the resting card. Their messages and calls are untouched in your phone's own apps.
+
+### What is playing
+
+While music or a podcast is playing, Waiting shows what it is, with **Previous**, **Pause** or **Play**, and **Next**.
+
+### Quick controls
+
+At the bottom:
+
+- **Turn the torch on** (or off).
+- **Volume** opens Android's volume panel.
+
+### Notification access
+
+Android gives notification access from its own settings, not from a dialog. Waiting has a button for each step:
+
+1. **Open notification access** and switch OneOS on.
+2. If Android says the setting is restricted, tap **Open OneOS app info**, open the menu at the top right, and choose "Allow restricted settings". Then do step 1 again.
+
+Step 2 is only needed when OneOS was installed from a downloaded file. People waiting are shown even without notification access, because they come from your call history and messages.
+
+## 8. Camera
+
+Swipe left. A camera symbol slides in, and your phone's own camera app opens as the swipe completes. Back or Home returns to the resting screen.
+
+OneOS has no camera of its own and does not ask for the camera permission. If the phone has no camera app, a short message says so.
+
+## 9. Settings and themes
+
+Type `settings`, or tap "OneOS settings" at the top of Type. Back or Home closes it.
+
+### Theme
+
+Five themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
+
+| Theme | Look |
+|---|---|
+| Serif | Large serif type on a flat tone that follows the time of day. The default. |
+| Classic | Near-black with bordered cards and a lime accent |
+| Mono | Pure black, monospace type, square corners |
+| Ink | Off-white and solid black, heavy type, no colour |
+| Blocks | Deep navy with large rounded slabs of bright colour |
+
+### Serif tone
+
+Shown only while Serif is chosen. Serif normally changes through the day:
+
+| Tone | Hours |
+|---|---|
+| Dawn | 05:00 to 08:00 |
+| Day | 08:00 to 17:00 |
+| Dusk | 17:00 to 20:00 |
+| Night | The rest |
+
+Choose a tone to stay on it, or "Follow the time of day" to go back.
+
+### Gesture hint
+
+"Show the hint" or "Hide the hint" on the resting screen.
+
+### Favourite people
+
+Explains how favourites are chosen and opens your contacts app, where you star them.
+
+### Home app
+
+"Home app settings" and "System settings", the same links as at the top of Type.
+
+### Permissions
+
+Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to be asked for it. Tap one that is allowed to open OneOS's page in Android's settings, where you can take it away.
+
+## 10. Permissions
+
+| Permission | Used for | Asked for |
+|---|---|---|
+| Read contacts | Names in People, favourites, finding people in Type | People, "Allow contacts" |
+| Read call history | Recent calls, missed calls | People, "Allow call history" |
+| Read SMS | Conversations, unread texts | People, "Allow reading SMS" |
+| Make phone calls | Placing a call | The first tap on a Call button |
+| Send SMS | Sending a text | The first tap on a Send button |
+| Read the calendar | `today`, and the next event on the resting card | Typing `today`, "Allow calendar" |
+| Notification access | The notification list in Waiting | Waiting, in Android's settings |
+
+Setting alarms and timers needs no question from you; Android grants it at install.
+
+OneOS has no internet permission, no camera permission, no microphone permission and no storage permission.
+
+If you refuse one twice, Android stops showing its dialog. The "Allow" button then opens OneOS's page in Android's settings, where you can still allow it.
+
+## 11. Privacy
+
+- **Nothing leaves the phone.** OneOS cannot use the internet at all.
+- **Your contacts, messages, call history and notifications are read from Android when a screen needs them and held in memory.** They are not copied, logged or backed up.
+- **OneOS stores three small things on the phone:**
+  - your settings (theme, tone, hint)
+  - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting
+  - a count and a time of recent crashes
+- **A call or a text only ever goes out from your tap** on a button that names the action and the person.
+
+## 12. Leaving OneOS, and when something goes wrong
+
+### Switching back to another launcher
+
+Any of these opens Android's home-app page, where you choose another one:
+
+- "Home app settings" at the top of Type.
+- "Home app settings" in OneOS settings.
+- Android's own Settings, under default apps.
+
+### If OneOS crashes
+
+- After one crash, Android starts it again and you are on the resting screen.
+- If it crashes twice in a row, Android may take the home role away and ask you to choose a home app. Your other launcher is offered there.
+- If you open OneOS again within a minute of two crashes, it shows a plain screen with three buttons: "Try OneOS again", "Home app settings" and "System settings".
+
+### If a screen says something is missing
+
+Each screen explains what it needs and offers a button. People, Waiting and `today` all work partly, or show only the explanation, until you allow what they ask for.
+
+## 13. Known limits
+
+- **Only SMS is shown.** RCS chats and picture messages kept by your messaging app do not appear in People.
+- **OneOS cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in OneOS.
+- **A contact with several numbers:** the person screen uses the number last used with them. The `call` command uses the contact's first number. You cannot yet choose.
+- **Dual SIM:** calls and texts use the phone's default SIM.
+- **Favourites cannot be picked inside OneOS.** Star contacts in your contacts app.
+- **Two numbers that differ only in country code** are treated as one person.
+- **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
+- **Typing with a hardware keyboard on the resting screen** can press the first hint label with the space bar. The on-screen keyboard only appears in Type.
+- **Not built:** voice, an AI assistant, chat-app replies, held notifications, typing a theme's name to switch, brightness control.

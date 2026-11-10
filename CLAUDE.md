@@ -10,6 +10,7 @@ Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no w
 
 - `REQUIREMENTS.md` is the source of truth for what to build, in what order (section 8), and the safety rules (section 6).
 - `docs/ARCHITECTURE.md` describes the modules, navigation, and how phone and SMS work without the default-app roles.
+- `docs/USER-GUIDE.md` describes every feature as built, for the person using the phone. A change in behaviour updates it in the same commit.
 - `docs/DESIGN.md` specifies the five themes (colours, type, shape, variants) and which mockup files belong to each. `design/reference/` holds the exact mockup markup.
 
 ## Current state
