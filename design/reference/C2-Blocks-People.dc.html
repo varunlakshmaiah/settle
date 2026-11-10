@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blocks people</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+input::placeholder{color:#B4B9D6}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #12162B; color: #FFFFFF; font-family: 'Bricolage Grotesque', system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; padding: 60px 16px 20px">
+<div style="padding: 0 12px 8px; display: flex; align-items: baseline; justify-content: space-between">
+<h1 style="margin: 0; font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -1.5px">People</h1>
+<span style="font-size: 14px; color: #B4B9D6">Hold to call</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button style="height: 148px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: #FFD23F; border: 0; border-radius: 36px; color: #1F1700; font-family: inherit; text-align: left">
+<span style="align-self: flex-start; height: 28px; padding: 0 12px; border-radius: 14px; background: #1F1700; color: #FFD23F; display: flex; align-items: center; font-size: 13px; font-weight: 600">New text</span>
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">Priya</span>
+</button>
+<button style="height: 148px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: #FF7A66; border: 0; border-radius: 36px; color: #2B0A05; font-family: inherit; text-align: left">
+<span style="align-self: flex-start; height: 28px; padding: 0 12px; border-radius: 14px; background: #2B0A05; color: #FFD9D2; display: flex; align-items: center; font-size: 13px; font-weight: 600">Missed call</span>
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">Arjun</span>
+</button>
+<button style="height: 148px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: #86E3B5; border: 0; border-radius: 36px; color: #06281A; font-family: inherit; text-align: left">
+<span style="font-size: 14px; font-weight: 600">Text, Monday</span>
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">Meera</span>
+</button>
+<button style="height: 148px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: #B9A7FF; border: 0; border-radius: 36px; color: #1A1040; font-family: inherit; text-align: left">
+<span style="font-size: 14px; font-weight: 600">Call, Sunday</span>
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">Dev</span>
+</button>
+<button style="height: 148px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: #1E2445; border: 0; border-radius: 36px; color: #FFFFFF; font-family: inherit; text-align: left">
+<span style="font-size: 14px; color: #B4B9D6">Call, Saturday</span>
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">Sam</span>
+</button>
+<button style="height: 148px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: #1E2445; border: 0; border-radius: 36px; color: #FFFFFF; font-family: inherit; text-align: left">
+<span style="font-size: 14px; color: #B4B9D6">Text, 2 Nov</span>
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">Nila</span>
+</button>
+</div>
+<div style="flex: 1"></div>
+<div style="display: flex; gap: 12px">
+<label style="flex: 1; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 24px; border-radius: 30px; background: #1E2445; color: #B4B9D6">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Find someone</span>
+<input type="text" placeholder="Find anyone" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #FFFFFF; font-family: inherit; font-size: 17px">
+</label>
+<button aria-label="Dial pad" style="width: 60px; height: 60px; flex: none; display: flex; align-items: center; justify-content: center; background: #FFD23F; border: 0; border-radius: 50%; color: #1F1700">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="1.8"></circle><circle cx="12" cy="6" r="1.8"></circle><circle cx="18" cy="6" r="1.8"></circle><circle cx="6" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18" cy="12" r="1.8"></circle><circle cx="6" cy="18" r="1.8"></circle><circle cx="12" cy="18" r="1.8"></circle><circle cx="18" cy="18" r="1.8"></circle></svg>
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

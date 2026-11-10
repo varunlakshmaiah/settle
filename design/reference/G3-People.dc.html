@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>People</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#ECEDEE}a:hover{color:#FFFFFF}
+input::placeholder{color:#8B9098}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #0E0F11; color: #ECEDEE; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px; padding: 48px 24px 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">People</h1>
+<div style="font-size: 14px; color: #A1A6AD">Tap to message. Hold to call.</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px">
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: #ECEDEE; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 50%; background: #17191C; border: 2px solid {{accent}}; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 500">P</span>
+Priya
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: #ECEDEE; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 50%; background: #17191C; border: 1px solid #2A2E33; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 500">A</span>
+Arjun
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: #ECEDEE; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 50%; background: #17191C; border: 1px solid #2A2E33; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 500">M</span>
+Meera
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: #ECEDEE; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 50%; background: #17191C; border: 1px solid #2A2E33; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 500">D</span>
+Dev
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: #ECEDEE; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 50%; background: #17191C; border: 1px solid #2A2E33; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 500">S</span>
+Sam
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: #ECEDEE; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 50%; background: #17191C; border: 1px solid #2A2E33; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 500">N</span>
+Nila
+</button>
+</div>
+<section style="background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<div style="font-size: 17px; font-weight: 500">Priya</div>
+<div style="font-size: 13px; color: #A1A6AD">One thread, all apps</div>
+</div>
+<div style="align-self: flex-start; max-width: 260px; background: #0E0F11; border: 1px solid #2A2E33; border-radius: 12px; padding: 10px 14px; font-size: 15px; line-height: 1.4">Are we still on for Friday?</div>
+<div style="font-size: 12px; color: #A1A6AD">09:58 · via chat app</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Yes, 9 works</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Can we move it?</button>
+</div>
+</section>
+<div style="flex: 1"></div>
+<form style="display: flex; align-items: center; gap: 8px; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 6px 6px 6px 16px">
+<label for="g3-find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Find someone</label>
+<input id="g3-find" type="text" placeholder="Find anyone else" style="flex: 1; min-width: 0; height: 48px; background: transparent; border: 0; outline: none; color: #ECEDEE; font-family: inherit; font-size: 17px">
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B8F25A","options":["#B8F25A","#7CC4FF","#FFB454"]},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#B8F25A' };
+}
+}
+</script>
+</body>
+</html>

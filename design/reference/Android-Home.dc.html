@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Android launcher home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#ECEDEE}a:hover{color:#FFFFFF}
+input::placeholder{color:#8B9098}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #0E0F11; color: #ECEDEE; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px; padding: 56px 20px 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 76px; line-height: 1; font-weight: 500; letter-spacing: -2px">10:24</div>
+<div style="font-size: 16px; color: #A1A6AD">Tuesday, 10 November</div>
+</div>
+<section style="background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; margin-top: 16px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: {{accent}}">Next up · 13:30</div>
+<div style="font-size: 17px; font-weight: 500">Send the revised script</div>
+<div style="font-size: 13px; color: #A1A6AD">From Tasks</div>
+</div>
+<button aria-label="Mark as done" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #2A2E33; border-radius: 50%; color: #ECEDEE">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</button>
+</section>
+<section style="background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 16px">
+<div aria-hidden="true" style="width: 48px; height: 48px; flex: none; border-radius: 10px; background: #2A2E33; display: flex; align-items: center; justify-content: center; color: #A1A6AD">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #A1A6AD">Widget from Music</div>
+<div style="font-size: 16px; font-weight: 500">[TRACK TITLE]</div>
+</div>
+<button aria-label="Play or pause" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: 0; border-radius: 50%; color: #0E0F11">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+</button>
+</section>
+<div style="flex: 1"></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Call Priya</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Set a 10 minute timer</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">What's on today</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<button style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: #A1A6AD; font-family: inherit; font-size: 12px">
+<span aria-hidden="true" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; color: #ECEDEE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg></span>
+Phone
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: #A1A6AD; font-family: inherit; font-size: 12px">
+<span aria-hidden="true" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; color: #ECEDEE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg></span>
+Messages
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: #A1A6AD; font-family: inherit; font-size: 12px">
+<span aria-hidden="true" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; color: #ECEDEE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span>
+Camera
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: #A1A6AD; font-family: inherit; font-size: 12px">
+<span aria-hidden="true" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; color: #ECEDEE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c3 3.5 3 14.5 0 18"></path><path d="M12 3c-3 3.5-3 14.5 0 18"></path></svg></span>
+Browser
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: transparent; border: 0; color: #A1A6AD; font-family: inherit; font-size: 12px">
+<span aria-hidden="true" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; color: #ECEDEE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span>
+All apps
+</button>
+</div>
+<form style="display: flex; align-items: center; gap: 8px; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 6px 6px 6px 16px">
+<label for="a-home-intent" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Your request</label>
+<input id="a-home-intent" type="text" placeholder="Ask, or search apps" style="flex: 1; min-width: 0; height: 48px; background: transparent; border: 0; outline: none; color: #ECEDEE; font-family: inherit; font-size: 17px">
+<button type="button" aria-label="Speak your request" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: 0; border-radius: 12px; color: #0E0F11">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
+</button>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B8F25A","options":["#B8F25A","#7CC4FF","#FFB454"]},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#B8F25A' };
+}
+}
+</script>
+</body>
+</html>

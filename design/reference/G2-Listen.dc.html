@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listening state</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#ECEDEE}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #0E0F11; color: #ECEDEE; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 48px 24px 48px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #A1A6AD">10:24</div>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px">
+<div style="font-size: 13px; color: {{accent}}">Listening</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.15; font-weight: 500">Set a timer for ten minutes</div>
+<div role="img" aria-label="Sound level" style="display: flex; align-items: center; gap: 6px; height: 72px">
+<span style="width: 6px; height: 18px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 40px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 64px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 30px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 52px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 72px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 44px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 22px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 36px; border-radius: 3px; background: {{accent}}"></span>
+<span style="width: 6px; height: 14px; border-radius: 3px; background: {{accent}}"></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 16px 20px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ECEDEE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path><path d="M9 2h6"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 13px; color: #A1A6AD">Will do</div>
+<div style="font-size: 17px; font-weight: 500">Start a 10 minute timer</div>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; color: #A1A6AD; text-align: center">
+<div style="color: #ECEDEE; font-size: 16px">Release to run</div>
+<div>Slide away to cancel</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B8F25A","options":["#B8F25A","#7CC4FF","#FFB454"]},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#B8F25A' };
+}
+}
+</script>
+</body>
+</html>

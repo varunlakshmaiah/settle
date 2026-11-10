@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blocks rest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #12162B; color: #FFFFFF; font-family: 'Bricolage Grotesque', system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; padding: 44px 16px 20px">
+<section style="flex: 1; background: #1E2445; border-radius: 40px; padding: 32px 28px; display: flex; flex-direction: column; justify-content: flex-end">
+<div style="font-size: 17px; color: #B4B9D6">Tuesday 10 November</div>
+<div style="font-size: 116px; line-height: 0.95; font-weight: 700; letter-spacing: -4px">18:42</div>
+</section>
+<section style="background: #FFD23F; color: #1F1700; border-radius: 40px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 600">Waiting for you</div>
+<div style="font-size: 32px; line-height: 1.08; font-weight: 700; letter-spacing: -0.5px">Priya wants to know about Friday</div>
+<div style="font-size: 17px; line-height: 1.4">"Are we still on?"</div>
+<div style="display: flex; align-items: center; gap: 6px; margin-top: 8px">
+<button style="height: 52px; padding: 0 28px; background: #1F1700; border: 0; border-radius: 26px; color: #FFD23F; font-family: inherit; font-size: 16px; font-weight: 600">Reply</button>
+<button style="height: 52px; padding: 0 18px; background: transparent; border: 0; color: #1F1700; font-family: inherit; font-size: 16px; font-weight: 600">Not this</button>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="height: 88px; border-radius: 30px; background: #FF7A66; color: #2B0A05; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Camera</div>
+<div style="height: 88px; border-radius: 30px; background: #B9A7FF; color: #1A1040; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>Type</div>
+<div style="height: 88px; border-radius: 30px; background: #86E3B5; color: #06281A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>Waiting</div>
+<div style="height: 88px; border-radius: 30px; background: #1E2445; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>People</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

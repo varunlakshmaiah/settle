@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mono people</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;400;500&display=swap">
+<style>
+body{margin:0}
+a{color:#F2F2F2}a:hover{color:#FFFFFF}
+input::placeholder{color:#9A9A9A}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #000000; color: #F2F2F2; font-family: 'JetBrains Mono', monospace; display: flex; flex-direction: column; padding: 64px 28px 32px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h1 style="margin: 0; font-size: 44px; line-height: 1; font-weight: 200; letter-spacing: -1px">People</h1>
+<span style="font-size: 13px; color: #9A9A9A">06</span>
+</div>
+<div style="margin-top: 10px; font-size: 12px; color: #9A9A9A">Tap opens. Hold calls.</div>
+<div style="margin-top: 28px; display: flex; flex-direction: column; border-top: 1px solid #2B2B2B">
+<button style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; text-align: left">
+<span style="font-size: 12px; color: #9A9A9A">01</span>
+<span style="flex: 1; font-size: 24px">Priya</span>
+<span style="font-size: 12px; color: #FF5A36">Text 09:58</span>
+<span aria-hidden="true" style="width: 8px; height: 8px; background: #FF5A36"></span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; text-align: left">
+<span style="font-size: 12px; color: #9A9A9A">02</span>
+<span style="flex: 1; font-size: 24px">Arjun</span>
+<span style="font-size: 12px; color: #FF5A36">Missed 09:41</span>
+<span aria-hidden="true" style="width: 8px; height: 8px; background: #FF5A36"></span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; text-align: left">
+<span style="font-size: 12px; color: #9A9A9A">03</span>
+<span style="flex: 1; font-size: 24px">Meera</span>
+<span style="font-size: 12px; color: #9A9A9A">Text Mon</span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; text-align: left">
+<span style="font-size: 12px; color: #9A9A9A">04</span>
+<span style="flex: 1; font-size: 24px">Dev</span>
+<span style="font-size: 12px; color: #9A9A9A">Call Sun</span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; text-align: left">
+<span style="font-size: 12px; color: #9A9A9A">05</span>
+<span style="flex: 1; font-size: 24px">Sam</span>
+<span style="font-size: 12px; color: #9A9A9A">Call Sat</span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; text-align: left">
+<span style="font-size: 12px; color: #9A9A9A">06</span>
+<span style="flex: 1; font-size: 24px">Nila</span>
+<span style="font-size: 12px; color: #9A9A9A">Text 2 Nov</span>
+</button>
+</div>
+<div style="flex: 1"></div>
+<div style="display: flex; border: 1px solid #2B2B2B">
+<label style="flex: 1; display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 16px; color: #9A9A9A; font-size: 15px">
+<span aria-hidden="true">&gt;</span>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Find someone</span>
+<input type="text" placeholder="find anyone" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #F2F2F2; font-family: inherit; font-size: 15px">
+</label>
+<button aria-label="Dial pad" style="width: 54px; height: 54px; flex: none; background: transparent; border: 0; border-left: 1px solid #2B2B2B; color: #F2F2F2; font-family: inherit; font-size: 18px">#</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

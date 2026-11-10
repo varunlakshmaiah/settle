@@ -1,0 +1,68 @@
+# OneOS
+
+A calm Android launcher. The home screen shows a clock and one card. Four swipes lead to the core phone functions. Three are built into the launcher: type (search and commands), people (calls, SMS, contacts) and waiting (notifications). The fourth opens the phone's own camera app. Alarms and timers are set in the phone's own clock app through typed commands.
+
+Do not build a camera or an alarm scheduler into the launcher. Those are deliberate hand-offs (see `REQUIREMENTS.md` section 2).
+
+Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no web layer and no network access. Those are listed under "Later" in the requirements and must not be built yet.
+
+## Read first
+
+- `REQUIREMENTS.md` is the source of truth for what to build, in what order (section 8), and the safety rules (section 6).
+- `docs/ARCHITECTURE.md` describes the modules, navigation, and how phone and SMS work without the default-app roles.
+- `docs/DESIGN.md` specifies the five themes (colours, type, shape, variants) and which mockup files belong to each. `design/reference/` holds the exact mockup markup.
+
+## Current state
+
+Nothing is built yet. The repository contains documents and design references only, and is not yet a git repository. Start at milestone M0.
+
+Before M0, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it. Then run `git init` and make the first commit.
+
+## How to work here
+
+- Work one milestone at a time. Do not start the next until the current one runs on a real phone and its "done when" line is met.
+- Reference requirement IDs (for example `P-4`, `W-2`) in commit messages and when reporting progress.
+- If a requirement is unclear or turns out to be wrong, say so and propose a change to `REQUIREMENTS.md`. Do not silently build something different.
+- Keep the documents current. A change that alters behaviour or structure updates the relevant document in the same commit.
+- Android APIs change between versions. Check current documentation for launcher registration, package visibility, SMS, notification access, exact alarms and full-screen intents before relying on what `docs/ARCHITECTURE.md` says.
+- Open decisions are in `REQUIREMENTS.md` section 9 with defaults. Use the default and move on, unless the choice is costly to reverse.
+- Calls, SMS and the hand-offs to the camera and clock apps must be tested on a real phone. Say clearly when something has only been tried on an emulator.
+
+## Layout
+
+```
+android/   Gradle project (Kotlin, Compose). Does not exist yet; create it in M0.
+docs/      Architecture, design, per-milestone test checklists
+design/    Mockup reference markup
+```
+
+## Commands
+
+To be filled in during M0, once the build exists. Expected shape:
+
+```
+cd android && ./gradlew assembleDebug      # build
+cd android && ./gradlew installDebug       # install on the connected phone
+cd android && ./gradlew test               # unit tests
+```
+
+## Rules that must not be broken
+
+1. The manifest never declares the internet permission. No dependency that needs network access at run time.
+2. A call is placed or an SMS sent only from an explicit tap on a control labelled with the action and the person. Never from a gesture alone, never automatically, never in a test against a real number without being asked.
+3. Contacts, messages, call history and notification contents are never logged, never written to disk by the app, and never included in crash output.
+4. Each permission is requested only when its screen is first used. Every screen must still render, with an explanation, when its permission is refused.
+5. The escape route to Android's home-app settings (`L-5`) must work in every build.
+6. Nothing from "Later" (section 10) is built without the requirements being updated first.
+
+## Conventions
+
+- One activity. Compose for all UI. State in ViewModels, exposed as flows.
+- `SystemApps` is the only code that launches another app to do a job.
+- Repositories are the only code that touches Android data APIs. They sit behind interfaces so screens can be tested with fakes.
+- `CommandParser`, `RestCardRanker` and `Search` are pure Kotlin with unit tests.
+- Coroutines for async work. No blocking calls on the main thread.
+- The launcher has five themes (`docs/DESIGN.md`). All appearance comes from `OneTheme`. No literal colours, fonts or corner radii in screen code.
+- Build the theme system in M1 with the Serif theme only. Do not add the other four themes before M5, but never write a screen in a way that assumes Serif.
+- A theme may change how something looks, never what a screen contains or what a gesture does.
+- User-facing text is plain, in sentence case, and names the real thing being acted on.

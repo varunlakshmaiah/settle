@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>People</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: {{ground}}; color: {{ink}}; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-direction: column; padding: 64px 28px 28px">
+<h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 60px; line-height: 1; font-weight: 400">People</h1>
+<div style="margin-top: 8px; font-size: 14px; color: {{muted}}">Tap to open. Hold to call.</div>
+<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: flex-end; gap: 18px">
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: {{ink}}; font-family: inherit; font-size: 15px">
+<span style="position: relative; width: 128px; height: 128px; border-radius: 50%; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 56px">P<span aria-hidden="true" style="position: absolute; top: 10px; right: 10px; width: 14px; height: 14px; border-radius: 50%; background: {{accent}}; border: 3px solid {{ground}}"></span></span>
+Priya
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: {{ink}}; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 96px; height: 96px; border-radius: 50%; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 42px">A</span>
+Arjun
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: {{ink}}; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 76px; height: 76px; border-radius: 50%; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 34px">M</span>
+Meera
+</button>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 18px; padding-left: 20px">
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: {{ink}}; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 80px; height: 80px; border-radius: 50%; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 36px">D</span>
+Dev
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: {{ink}}; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 104px; height: 104px; border-radius: 50%; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 46px">S</span>
+Sam
+</button>
+<button style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: transparent; border: 0; color: {{ink}}; font-family: inherit; font-size: 15px">
+<span aria-hidden="true" style="width: 72px; height: 72px; border-radius: 50%; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 32px">N</span>
+Nila
+</button>
+</div>
+</div>
+<div style="margin-top: 28px; font-size: 13px; color: {{muted}}">Recent</div>
+<div style="display: flex; flex-direction: column; margin-top: 6px">
+<button style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0; background: transparent; border: 0; border-top: 1px solid {{line}}; color: {{ink}}; font-family: inherit; text-align: left">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px">Arjun</span><span style="font-size: 14px; color: {{accent}}">Missed call</span></span>
+<span style="font-size: 13px; color: {{muted}}">09:41</span>
+</button>
+<button style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0; background: transparent; border: 0; border-top: 1px solid {{line}}; color: {{ink}}; font-family: inherit; text-align: left">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px">Meera</span><span style="font-size: 14px; color: {{muted}}">You: See you at nine</span></span>
+<span style="font-size: 13px; color: {{muted}}">Mon</span>
+</button>
+</div>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 10px">
+<label style="flex: 1; display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 20px; border-radius: 27px; background: {{soft}}; color: {{muted}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Find someone</span>
+<input type="text" placeholder="Find anyone" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: {{ink}}; font-family: inherit; font-size: 16px">
+</label>
+<button aria-label="Dial pad" style="width: 54px; height: 54px; flex: none; display: flex; align-items: center; justify-content: center; background: {{soft}}; border: 0; border-radius: 50%; color: {{ink}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="1.6"></circle><circle cx="12" cy="6" r="1.6"></circle><circle cx="18" cy="6" r="1.6"></circle><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle><circle cx="6" cy="18" r="1.6"></circle><circle cx="12" cy="18" r="1.6"></circle><circle cx="18" cy="18" r="1.6"></circle></svg>
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone":{"editor":"enum","options":["dawn","day","dusk","night"],"default":"dusk"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+const T = {
+night: { ground: '#0F1113', ink: '#F1EEE8', muted: '#A09D96', soft: '#1B1E21', line: '#2A2D31', accent: '#E8C27A', onAccent: '#1A1408' },
+dusk: { ground: '#261F33', ink: '#F5EEF4', muted: '#B9ADC4', soft: '#332A43', line: '#43395A', accent: '#F4A77F', onAccent: '#2A150B' },
+day: { ground: '#EEF1EC', ink: '#17201B', muted: '#586159', soft: '#E1E6DE', line: '#CCD3C9', accent: '#1F6B4A', onAccent: '#FFFFFF' },
+dawn: { ground: '#E6ECF2', ink: '#16202B', muted: '#536276', soft: '#D8E0E9', line: '#C3CDD9', accent: '#B5440F', onAccent: '#FFFFFF' }
+};
+return T[this.props.tone] || T.dusk;
+}
+}
+</script>
+</body>
+</html>

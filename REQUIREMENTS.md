@@ -1,0 +1,267 @@
+# OneOS: Requirements
+
+| | |
+|---|---|
+| Status | Draft v0.4 (core scope, system-app hand-offs, five themes) |
+| Date | 2026-11-10 |
+| Stage | Prototype 1: Android launcher, core phone functions only |
+| Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
+
+**What changed from v0.1:** the AI router, voice, the MCP gateway and the web-view UI are moved to "Later" (section 10). Prototype 1 is a native launcher that reaches the functions every phone has out of the box through a small set of gestures.
+
+**What changed from v0.2:** the launcher builds People, Waiting and Type itself. The camera and the clock are handed to the phone's own apps, because a built-in camera would take worse photos and a built-in alarm that fails once is too costly. See section 2.
+
+**What changed from v0.3:** the launcher ships five selectable themes (section 5.11). The theme system is built in M1 with the default theme, and the other four are added in M5.
+
+## 1. Vision
+
+OneOS is a calmer way to use a phone. The home screen shows almost nothing. Everything a phone does by default (calls, texts, contacts, camera, clock, calendar, notifications, opening apps) is reachable in one or two steps through a fixed set of gestures, without hunting through apps.
+
+The long-term direction is one interface for any device, with requests understood by an AI router and tools connected through MCP. That is not part of this prototype.
+
+## 2. Scope of prototype 1
+
+**In scope:** a native Android launcher with a resting screen and four gestures.
+
+| Function | Approach |
+|---|---|
+| Calls, SMS, contacts (People) | Built into the launcher. This is the part no other launcher has. |
+| Notifications (Waiting) | Built into the launcher. |
+| App and contact search, typed commands (Type) | Built into the launcher. |
+| Camera | One swipe opens the phone's own camera app. |
+| Alarms and timers | Typed commands set them in the phone's own clock app. |
+| Calendar | Read-only: the next event on the resting card and a `today` list. |
+
+The stock Phone, Messages, Camera and Clock apps stay installed and keep working. The launcher never takes the default phone or SMS role, so nothing is lost if the launcher misbehaves.
+
+**Out of scope for now:** see section 10. In short: no AI, no voice, no network features, no chat-app integration, no notification batching, no app time limits.
+
+## 3. Principles
+
+1. **Few steps.** Every core function is reachable from the resting screen in at most two actions.
+2. **Calm by default.** No icon grid, no badges, no unread counts on the resting screen, no feeds.
+3. **One place for people.** Calls, texts and notifications are handled inside the launcher. Where the phone's own app does a job better (camera, alarms), the launcher gets you there in one step instead of rebuilding it.
+4. **Nothing happens by accident.** A call is placed or a message sent only from an explicit tap on a clearly labelled control.
+5. **Private.** Everything stays on the phone. The app has no internet permission.
+6. **Always escapable.** The user can get to Android's settings and switch launchers at any time.
+
+## 4. Platform
+
+- Android phone, portrait. Minimum Android 9 (API 28). Target the current stable SDK at build time.
+- Native Kotlin with Jetpack Compose. One Gradle project, no web layer.
+- Sideloaded personal build. Not intended for the Play Store.
+- Design reference frame: 412 x 915.
+
+## 5. Functional requirements
+
+Priority: **P0** = the prototype is not usable without it, **P1** = should be in the prototype, **P2** = after the prototype works.
+
+### 5.1 Launcher shell
+
+| ID | Requirement | Priority |
+|---|---|---|
+| L-1 | The app registers as a home screen and can be set as the default launcher. | P0 |
+| L-2 | On first run it offers to become the default launcher, using the system dialog. | P0 |
+| L-3 | Pressing Home from anywhere returns to the resting screen. | P0 |
+| L-4 | Back from a gesture destination returns to the resting screen. On the resting screen it does nothing. | P0 |
+| L-5 | A visible way to open Android's home-app settings and system settings exists in every build. | P0 |
+| L-6 | Each permission is requested only when the first screen that needs it opens, with a one-line reason. If refused, the screen says what is missing and offers to ask again. | P0 |
+
+### 5.2 Resting screen
+
+| ID | Requirement | Priority |
+|---|---|---|
+| R-1 | Shows a large clock and the date. | P0 |
+| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, next calendar event within two hours, next alarm. | P1 |
+| R-3 | The card has one primary action (Call back, Reply, Open) and a "Not this" control that shows the next candidate. | P1 |
+| R-4 | Shows a small gesture hint naming the four directions, in the form the active theme defines. It can be turned off in settings. | P0 |
+| R-5 | Shows no app icons, badges or counts. | P0 |
+
+### 5.3 Gestures
+
+All start on the resting screen, away from the screen edges that Android reserves.
+
+| ID | Gesture | Opens | Priority |
+|---|---|---|---|
+| G-1 | Swipe up | Type (5.4) | P0 |
+| G-2 | Swipe right | People (5.5) | P0 |
+| G-3 | Swipe left | The phone's camera app (5.6) | P0 |
+| G-4 | Swipe down | Waiting (5.7) | P0 |
+| G-5 | The reverse swipe, Back or Home returns to rest from any destination. | | P0 |
+| G-6 | Transitions follow the finger and complete in about 200 ms. They respect the system "remove animations" setting. | | P1 |
+
+Press and hold is reserved for voice (section 10) and does nothing in this prototype.
+
+### 5.4 Type
+
+| ID | Requirement | Priority |
+|---|---|---|
+| T-1 | Opens with the keyboard up and the input focused. | P0 |
+| T-2 | Typing shows results above the input: commands first, then contacts, then apps. | P0 |
+| T-3 | App and contact matching is local, instant, and tolerant of typos and partial names. | P0 |
+| T-4 | Every installed, launchable app is listed with its real icon and name, and the list stays current. | P0 |
+| T-5 | Enter runs the top result. Tapping any result runs it. | P0 |
+| T-6 | With an empty input, shows all apps in alphabetical order. | P0 |
+| T-7 | Typed commands, matched by local patterns: `timer 10`, `alarm 6:30`, `call <name>`, `text <name>`, `torch`. A command shows as a result row saying exactly what it will do, and runs only when chosen. | P1 |
+| T-8 | Selecting a contact opens that person in People. | P0 |
+
+### 5.5 People (phone, SMS, contacts)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| P-1 | Shows up to six favourite people, laid out as the active theme defines (faces, a list, or tiles). Default set: starred contacts, then most contacted. | P0 |
+| P-2 | Tap a face to open that person: their SMS thread and recent calls together, newest last. | P0 |
+| P-3 | Hold a face, or tap Call on a person, to place a call. Android's own in-call screen handles the call. | P0 |
+| P-4 | Shows the SMS conversation with a person, sent and received, from the phone's message store. | P0 |
+| P-5 | Sends an SMS from the reply field. Long messages are split correctly. Delivery failure is shown. | P0 |
+| P-6 | New incoming SMS appear in an open thread without refreshing. | P1 |
+| P-7 | "Recents" lists recent calls and conversations across everyone, newest first. | P0 |
+| P-8 | A dial pad for calling a number that is not a contact. | P0 |
+| P-9 | A search field finds any contact. | P0 |
+| P-10 | Shows contact photos when they exist, initials otherwise. | P1 |
+| P-11 | On dual-SIM phones, calls and texts use the system default SIM. Choosing a SIM per person. | P2 |
+| P-12 | Adding and editing contacts opens the system contacts editor. | P1 |
+
+Known limits, accepted for the prototype:
+
+- Only SMS is shown. RCS chats and multimedia messages kept by the phone's messaging app do not appear.
+- The launcher is not the default SMS or phone app, so it cannot delete messages or mark them read for other apps. It tracks "seen" itself.
+
+### 5.6 Capture (camera)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| C-1 | Swipe left opens the phone's default camera app, ready to take a photo. | P0 |
+| C-2 | Back or Home from the camera returns to the resting screen. | P0 |
+| C-3 | If no camera app can be found, the swipe shows a one-line message instead of doing nothing. | P0 |
+| C-4 | Typing `photos` opens the phone's gallery app. | P1 |
+
+The launcher does not request the camera permission and contains no camera code.
+
+### 5.7 Waiting (notifications)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| W-1 | Lists current notifications from all apps, using notification access. | P0 |
+| W-2 | People come first: missed calls with Call back, unread SMS with an inline reply field. | P0 |
+| W-3 | Other notifications are grouped by app. Tapping one opens it in its app. | P0 |
+| W-4 | A notification can be dismissed by swiping it. "Clear all" dismisses everything that can be dismissed. | P0 |
+| W-5 | Media playback shows play, pause and skip controls. | P1 |
+| W-6 | Quick controls at the top: torch, and volume. | P1 |
+| W-7 | Brightness control. | P2 |
+
+Notifications still arrive and sound as Android normally delivers them. Holding them back in batches is in section 10.
+
+### 5.8 Clock
+
+| ID | Requirement | Priority |
+|---|---|---|
+| K-1 | `timer 10` starts a 10 minute timer in the phone's clock app without opening it, and confirms with a short message. | P1 |
+| K-2 | `alarm 6:30` sets an alarm in the phone's clock app without opening it, and confirms with a short message. | P1 |
+| K-3 | Typing `alarms` opens the clock app's alarm list. | P1 |
+| K-4 | The next alarm time, as reported by Android, is a candidate for the resting card. | P1 |
+| K-5 | If the clock app does not support silent setting, the command opens it with the values filled in. | P1 |
+
+Ringing, snoozing and stopping are handled by the clock app. Its running timers and alarms appear in Waiting as ordinary notifications. The launcher schedules nothing itself.
+
+### 5.9 Calendar
+
+| ID | Requirement | Priority |
+|---|---|---|
+| D-1 | Reads events from the phone's calendars and feeds the next one to the resting card. | P1 |
+| D-2 | Typing `today` shows today's events. Tapping an event opens it in the calendar app. | P1 |
+
+### 5.10 Settings
+
+One screen, reached by typing `settings` or from the escape route in L-5: theme, favourite people, gesture hint on or off, default-launcher shortcut, and a list of permissions with their state.
+
+### 5.11 Themes
+
+Five themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
+
+| Theme | Look |
+|---|---|
+| Serif (default) | Large serif type on a flat tone that follows the time of day: dawn, day, dusk, night |
+| Classic | Near-black with bordered cards and a lime accent |
+| Mono | Pure black, monospace type, square corners, one signal colour |
+| Ink | Off-white and solid black, heavy type, thick rules, no colour |
+| Blocks | Deep navy with large rounded slabs in four bright colours |
+
+| ID | Requirement | Priority |
+|---|---|---|
+| TH-1 | The theme is chosen in settings from a list showing a small preview of each. The change applies at once, with no restart, and is remembered. | P1 |
+| TH-2 | A theme supplies colours, type, shape, and a variant for three components: the resting layout, the favourites layout in People, and the gesture hint. Every other screen is drawn from the theme's colours, type and shape alone. | P0 |
+| TH-3 | No screen contains a colour, font or corner radius that does not come from the active theme. | P0 |
+| TH-4 | The Serif theme changes tone with the time of day. Settings can lock it to one tone. | P1 |
+| TH-5 | Every theme meets the contrast and touch-target rules in N-5, in every tone. | P0 |
+| TH-6 | All fonts are bundled in the app. Check each font's licence allows bundling before adding it. | P0 |
+| TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |
+
+Not themeable: gesture directions, what each screen contains, and the safety rules.
+
+## 6. Safety and privacy rules
+
+These are requirements, not guidelines.
+
+1. **No network.** The app does not declare the internet permission. Fonts and all assets are bundled.
+2. **Explicit actions only.** A call is placed or an SMS sent only from a tap on a control labelled with the action and the person. Typed commands show what they will do and run only when chosen.
+3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up.
+4. **Least permission.** A permission is requested only when its screen is first used. Every screen degrades to a clear explanation without its permission.
+5. **Escape route.** L-5 works in every build, including when a screen crashes.
+
+## 7. Non-functional requirements
+
+| ID | Requirement |
+|---|---|
+| N-1 | The resting screen is usable within 300 ms of pressing Home when the process is alive, and within 1 s from cold start. |
+| N-2 | Search results update within 50 ms of a keystroke. |
+| N-3 | The camera app is launched the moment the left swipe completes, with no intermediate screen. |
+| N-4 | Idle battery use is indistinguishable from a stock launcher. |
+| N-5 | Touch targets are at least 48 dp. Text contrast is at least 4.5:1. Works with TalkBack and with the system font size raised. Every gesture has a non-gesture equivalent for accessibility. |
+| N-6 | A crash in any screen returns to a working resting screen. The phone is never left without a usable home screen. |
+
+## 8. Milestones
+
+Each milestone ends with a build installed on a real phone.
+
+| | Milestone | Done when |
+|---|---|---|
+| M0 | Skeleton | A Compose app builds, installs, registers as a launcher and shows the clock. The escape route works. |
+| M1 | Rest and Type | The theme system with the Serif theme only (TH-2, TH-3). Resting screen with gesture hint, the four gestures (left opens the camera app, the others lead to placeholder screens), full app search and launch (5.1, R-1, R-4, R-5, 5.3, T-1 to T-6, C-1 to C-3). Usable as a daily launcher from here on. |
+| M2 | People | Favourites, person view, call log, placing calls, dial pad, reading and sending SMS, contact search (P-1 to P-9, T-8). |
+| M3 | Waiting | Notification list, missed calls and unread SMS first, dismiss, clear all (W-1 to W-4). Resting card for missed call and unread SMS (R-2, R-3). |
+| M4 | Commands, clock, calendar | Typed commands, timers and alarms set in the clock app, calendar and next alarm on the card, `today` (T-7, 5.8, 5.9, C-4). |
+| M5 | Themes and polish | Settings screen with the theme picker, the other four themes, Serif time-of-day tones (5.11). Remaining P1 items, performance targets, accessibility pass in every theme, crash recovery. |
+
+From M1, use the build as the daily launcher so problems surface early. Keep the stock launcher installed as the way back.
+
+## 9. Open decisions
+
+Defaults are in place so work is not blocked. Change them here when decided.
+
+| # | Question | Default for now |
+|---|---|---|
+| 1 | App package name | `dev.oneos.launcher` |
+| 2 | How favourites are chosen | Starred contacts, topped up with most contacted, editable in settings |
+| 3 | Should the launcher become the default SMS app later, to show multimedia messages and manage read state? | No. Revisit after M2 on a real phone. |
+| 4 | What press-and-hold does until voice exists | Nothing |
+| 5 | Default theme | Serif |
+| 6 | Should the gesture hint fade after the first week? | Stays until turned off |
+| 7 | Is People useful enough with SMS and calls only, or do chat-app replies need to move up from "Later"? | Decide after a week of daily use following M3. |
+| 8 | In the Serif theme, should favourite faces be sized by how often you contact each person? | Yes. Positions stay fixed; only sizes change, and no more than once a week. |
+| 9 | When does each Serif tone apply? | Dawn 05:00 to 08:00, day 08:00 to 17:00, dusk 17:00 to 20:00, night otherwise. Fixed hours, not sunrise, so no location is needed. |
+
+## 10. Later
+
+Not part of prototype 1. Listed so the design leaves room for them.
+
+- **Built-in camera:** only if the stock camera hand-off proves too slow or awkward. A built-in camera loses the manufacturer's image processing.
+- **Built-in alarms and timers:** only if silent setting through the clock app proves unreliable on the target phone.
+- **Voice:** press and hold to speak a request.
+- **AI router:** requests in plain language, routed to a tool by a model, with a "Needs your OK" step for anything that sends or changes data.
+- **MCP gateway:** cloud services reached through MCP servers, with results drawn as panels.
+- **Chat apps:** replies from notifications, and fuller integration where a service offers an official API.
+- **Held notifications:** delivering non-urgent notifications in batches, with chosen people allowed through.
+- **Timed sessions:** opening an immersive app for a chosen length of time.
+- **Device owner mode:** real app blocking and single-app pinning on a dedicated phone.
+- **Other devices:** a Mac shell and a minimal Linux image. A shared web UI layer would be reconsidered then.

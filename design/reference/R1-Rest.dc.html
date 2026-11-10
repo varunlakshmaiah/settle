@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: {{ground}}; color: {{ink}}; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-direction: column; padding: 76px 32px 36px">
+<div style="font-size: 15px; color: {{muted}}">Tuesday 10 November</div>
+<div style="margin-top: 8px; font-family: 'Instrument Serif', serif; font-size: 188px; line-height: 0.84; letter-spacing: -5px">18<br>42</div>
+<div style="margin-top: 64px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{accent}}">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: {{accent}}"></span>
+Waiting for you
+</div>
+<p style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1.14">Priya asked if you're still on for <em>Friday.</em></p>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 4px">
+<button style="height: 48px; padding: 0 26px; background: {{accent}}; border: 0; border-radius: 24px; color: {{onAccent}}; font-family: inherit; font-size: 15px; font-weight: 600">Reply</button>
+<button style="height: 48px; padding: 0 18px; background: transparent; border: 0; color: {{muted}}; font-family: inherit; font-size: 15px">Not this</button>
+</div>
+</div>
+<div style="flex: 1"></div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: {{muted}}">
+<span style="display: flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Camera</span>
+<span style="display: flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>Type</span>
+<span style="display: flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>Waiting</span>
+<span style="display: flex; align-items: center; gap: 4px">People<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone":{"editor":"enum","options":["dawn","day","dusk","night"],"default":"dusk"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+const T = {
+night: { ground: '#0F1113', ink: '#F1EEE8', muted: '#A09D96', soft: '#1B1E21', line: '#2A2D31', accent: '#E8C27A', onAccent: '#1A1408' },
+dusk: { ground: '#261F33', ink: '#F5EEF4', muted: '#B9ADC4', soft: '#332A43', line: '#43395A', accent: '#F4A77F', onAccent: '#2A150B' },
+day: { ground: '#EEF1EC', ink: '#17201B', muted: '#586159', soft: '#E1E6DE', line: '#CCD3C9', accent: '#1F6B4A', onAccent: '#FFFFFF' },
+dawn: { ground: '#E6ECF2', ink: '#16202B', muted: '#536276', soft: '#D8E0E9', line: '#C3CDD9', accent: '#B5440F', onAccent: '#FFFFFF' }
+};
+return T[this.props.tone] || T.dusk;
+}
+}
+</script>
+</body>
+</html>

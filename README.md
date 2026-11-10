@@ -1,0 +1,42 @@
+# OneOS
+
+A calm Android launcher. The home screen shows a clock and one card. Four swipes reach everything a phone does by default:
+
+| Swipe | Opens |
+|---|---|
+| Up | Type: search apps and contacts, run commands like `timer 10` |
+| Right | People: calls, SMS and contacts, together per person |
+| Left | The phone's own camera app |
+| Down | Waiting: missed calls, unread texts, notifications |
+
+People, Waiting and Type are built into the launcher. The camera and the clock stay with the phone's own apps.
+
+Five themes to choose from: Serif (the default, which shifts tone with the time of day), Classic, Mono, Ink and Blocks.
+
+No AI, no accounts, no internet permission. Everything stays on the phone.
+
+## Status
+
+Planning complete, nothing built yet. Next step is milestone M0 (project skeleton).
+
+## Documents
+
+| File | What it covers |
+|---|---|
+| [REQUIREMENTS.md](REQUIREMENTS.md) | What to build, priorities, safety rules, milestones, open decisions, what comes later |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, navigation, phone and SMS approach, permissions |
+| [docs/DESIGN.md](docs/DESIGN.md) | The five themes: colours, type, shape, layouts, and which mockups belong to each |
+| [design/reference/](design/reference/) | Source markup of the UI mockups |
+| [CLAUDE.md](CLAUDE.md) | Working instructions for Claude Code |
+
+## Getting started with Claude Code
+
+Open a terminal in this folder and start Claude Code. A good first prompt:
+
+> Read REQUIREMENTS.md and docs/ARCHITECTURE.md, check that this machine has what M0 needs, then build milestone M0.
+
+## What you need on this machine
+
+- Android Studio or the Android command-line tools, with an SDK installed
+- A JDK supported by the current Android Gradle plugin
+- An Android phone with USB debugging on. Calls and SMS need a real phone, not an emulator.

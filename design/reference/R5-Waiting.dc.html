@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Waiting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: {{ground}}; color: {{ink}}; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-direction: column; padding: 64px 28px 28px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 60px; line-height: 1; font-weight: 400">Waiting</h1>
+<button style="height: 44px; padding: 0 4px; background: transparent; border: 0; color: {{muted}}; font-family: inherit; font-size: 15px">Clear all</button>
+</div>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<div style="font-family: 'Instrument Serif', serif; font-size: 30px; line-height: 1.1">Priya</div>
+<div style="font-size: 13px; color: {{muted}}">09:58</div>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">Are we still on for Friday? I can bring the lights if you need them.</p>
+<form style="display: flex; align-items: center; gap: 8px; height: 52px; margin-top: 4px; padding: 0 5px 0 20px; border-radius: 26px; background: {{soft}}">
+<label for="r5-reply" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Reply to Priya</label>
+<input id="r5-reply" type="text" placeholder="Reply" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: {{ink}}; font-family: inherit; font-size: 16px">
+<button type="button" aria-label="Send" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: 0; border-radius: 50%; color: {{onAccent}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M6 11l6-6 6 6"></path></svg>
+</button>
+</form>
+</div>
+<div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid {{line}}; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'Instrument Serif', serif; font-size: 30px; line-height: 1.1">Arjun</div>
+<div style="font-size: 14px; color: {{accent}}">Missed call · 09:41</div>
+</div>
+<button style="height: 48px; padding: 0 22px; background: transparent; border: 1px solid {{line}}; border-radius: 24px; color: {{ink}}; font-family: inherit; font-size: 15px; font-weight: 500">Call back</button>
+</div>
+<div style="margin-top: 30px; font-size: 13px; color: {{muted}}">Everything else</div>
+<div style="display: flex; flex-direction: column; margin-top: 6px">
+<button style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0; background: transparent; border: 0; border-top: 1px solid {{line}}; color: {{ink}}; font-family: inherit; text-align: left">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-size: 15px; color: {{muted}}">C</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px">Clock</span><span style="font-size: 14px; color: {{muted}}">Timer, 6 minutes left</span></span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0; background: transparent; border: 0; border-top: 1px solid {{line}}; color: {{ink}}; font-family: inherit; text-align: left">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-size: 15px; color: {{muted}}">M</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px">Mail</span><span style="font-size: 14px; color: {{muted}}">3 new messages</span></span>
+</button>
+<button style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0; background: transparent; border: 0; border-top: 1px solid {{line}}; color: {{ink}}; font-family: inherit; text-align: left">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: {{soft}}; display: flex; align-items: center; justify-content: center; font-size: 15px; color: {{muted}}">N</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px">News</span><span style="font-size: 14px; color: {{muted}}">9 stories</span></span>
+</button>
+</div>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<button aria-label="Torch" style="width: 54px; height: 54px; flex: none; display: flex; align-items: center; justify-content: center; background: {{soft}}; border: 0; border-radius: 50%; color: {{ink}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v3l-2 3v11h-4V9L8 6z"></path><path d="M12 12v2"></path></svg>
+</button>
+<label style="flex: 1; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 20px; border-radius: 27px; background: {{soft}}; color: {{muted}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Volume</span>
+<input type="range" min="0" max="100" value="60" style="flex: 1; min-width: 0; accent-color: {{accent}}">
+</label>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone":{"editor":"enum","options":["dawn","day","dusk","night"],"default":"dusk"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+const T = {
+night: { ground: '#0F1113', ink: '#F1EEE8', muted: '#A09D96', soft: '#1B1E21', line: '#2A2D31', accent: '#E8C27A', onAccent: '#1A1408' },
+dusk: { ground: '#261F33', ink: '#F5EEF4', muted: '#B9ADC4', soft: '#332A43', line: '#43395A', accent: '#F4A77F', onAccent: '#2A150B' },
+day: { ground: '#EEF1EC', ink: '#17201B', muted: '#586159', soft: '#E1E6DE', line: '#CCD3C9', accent: '#1F6B4A', onAccent: '#FFFFFF' },
+dawn: { ground: '#E6ECF2', ink: '#16202B', muted: '#536276', soft: '#D8E0E9', line: '#C3CDD9', accent: '#B5440F', onAccent: '#FFFFFF' }
+};
+return T[this.props.tone] || T.dusk;
+}
+}
+</script>
+</body>
+</html>

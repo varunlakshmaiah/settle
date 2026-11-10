@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One screen workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#ECEDEE}a:hover{color:#FFFFFF}
+input::placeholder,textarea::placeholder{color:#8B9098}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0E0F11; color: #ECEDEE; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 32px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">
+<span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: {{accent}}"></span>
+One
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 13px; color: #A1A6AD; border: 1px solid #2A2E33; border-radius: 999px; padding: 6px 12px">{{ openLabel }}</span>
+<span style="font-size: 13px; color: #A1A6AD; border: 1px solid #2A2E33; border-radius: 999px; padding: 6px 12px">Sample data</span>
+<sc-if value="{{ hasOpen }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ clearAll }}" style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 12px; color: #ECEDEE; font-family: inherit; font-size: 14px">Clear screen</button>
+</sc-if>
+</div>
+</header>
+<main style="width: 100%; max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 24px">
+<div style="width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 32px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1; font-weight: 600">What do you need?</h1>
+<p style="margin: 0; font-size: 17px; color: #A1A6AD">Everything opens here, on this screen. Nothing sends you anywhere else.</p>
+</div>
+</sc-if>
+<form onSubmit="{{ submit }}" style="display: flex; align-items: center; gap: 8px; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 8px 8px 8px 20px">
+<label for="intent" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Your request</label>
+<input id="intent" type="text" autocomplete="off" value="{{ query }}" onChange="{{ onType }}" placeholder="Type what you want to do" style="flex: 1; min-width: 0; height: 48px; background: transparent; border: 0; outline: none; color: #ECEDEE; font-family: inherit; font-size: 18px">
+<button type="submit" aria-label="Run request" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: 0; border-radius: 12px; color: #0E0F11">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+</button>
+</form>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ chips }}" as="chip" hint-placeholder-count="4">
+<button onClick="{{ chip.pick }}" style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">{{ chip.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ isUnknown }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 16px 20px">
+<p style="margin: 0; font-size: 15px; color: #A1A6AD">I'm not sure what you meant by "{{ last }}". Nothing was done. Try rewording it.</p>
+<button onClick="{{ dismissUnknown }}" style="height: 44px; padding: 0 16px; flex: none; background: transparent; border: 1px solid #2A2E33; border-radius: 12px; color: #ECEDEE; font-family: inherit; font-size: 14px">OK</button>
+</div>
+</sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
+<sc-if value="{{ showToday }}" hint-placeholder-val="{{ false }}">
+<section style="order: {{ todayOrder }}; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Today</h2>
+<div style="font-size: 13px; color: #A1A6AD">From Calendar and Tasks</div>
+</div>
+<button onClick="{{ closeToday }}" aria-label="Close Today" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 12px; color: #A1A6AD">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+</button>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="3">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid #2A2E33; cursor: pointer">
+<input type="checkbox" checked="{{ it.done }}" onChange="{{ it.toggle }}" style="width: 18px; height: 18px; flex: none; accent-color: {{accent}}">
+<span style="width: 48px; flex: none; font-size: 14px; color: #A1A6AD; font-variant-numeric: tabular-nums">{{ it.time }}</span>
+<span style="{{ it.textStyle }}">{{ it.label }}</span>
+</label>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ showMessage }}" hint-placeholder-val="{{ false }}">
+<section style="order: {{ messageOrder }}; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Message to Priya</h2>
+<div style="font-size: 13px; color: #A1A6AD">Sends through Mail</div>
+</div>
+<button onClick="{{ closeMessage }}" aria-label="Close message" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 12px; color: #A1A6AD">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+</button>
+</div>
+<sc-if value="{{ msgEditing }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; color: {{accent}}">Needs your OK</div>
+<label for="msg-body" style="font-size: 14px; color: #A1A6AD">Subject: Friday's shoot</label>
+<textarea id="msg-body" rows="5" value="{{ body }}" onChange="{{ onBody }}" style="box-sizing: border-box; width: 100%; resize: vertical; background: #0E0F11; border: 1px solid #2A2E33; border-radius: 12px; padding: 14px 16px; color: #ECEDEE; font-family: inherit; font-size: 16px; line-height: 1.5"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button onClick="{{ send }}" style="height: 44px; padding: 0 24px; background: {{accent}}; border: 0; border-radius: 12px; color: #0E0F11; font-family: inherit; font-size: 15px; font-weight: 600">Send</button>
+<span style="font-size: 13px; color: #A1A6AD">Nothing is sent until you confirm.</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ msgSent }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: {{accent}}; color: #0E0F11">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<div style="font-size: 16px; font-weight: 500">Sent</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A1A6AD; white-space: pre-line">{{ body }}</p>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ undo }}" style="height: 44px; padding: 0 20px; background: transparent; border: 1px solid #2A2E33; border-radius: 12px; color: #ECEDEE; font-family: inherit; font-size: 15px; font-weight: 500">Undo</button>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+<sc-if value="{{ showFile }}" hint-placeholder-val="{{ false }}">
+<section style="order: {{ fileOrder }}; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Invoice, March.pdf</h2>
+<div style="font-size: 13px; color: #A1A6AD">From Files · 1 match</div>
+</div>
+<button onClick="{{ closeFile }}" aria-label="Close invoice" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 12px; color: #A1A6AD">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+</button>
+</div>
+<div style="background: #F4F4F1; color: #17191C; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Invoice</div>
+<div style="font-size: 13px; color: #4A4F57">March</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<div style="color: #4A4F57">Billed to</div>
+<div>[CLIENT NAME]</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #C9CBC6; border-bottom: 1px solid #C9CBC6; font-size: 14px">
+<div>[SERVICE DESCRIPTION]</div>
+<div>[AMOUNT]</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600">
+<div>Total</div>
+<div>[TOTAL]</div>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ showNotes }}" hint-placeholder-val="{{ false }}">
+<section style="order: {{ notesOrder }}; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Notes</h2>
+<div style="font-size: 13px; color: #A1A6AD">Saved as you type</div>
+</div>
+<button onClick="{{ closeNotes }}" aria-label="Close notes" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 12px; color: #A1A6AD">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+</button>
+</div>
+<label for="notes-body" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Notes</label>
+<textarea id="notes-body" rows="7" value="{{ notes }}" onChange="{{ onNotes }}" placeholder="Write here" style="box-sizing: border-box; width: 100%; resize: vertical; background: #0E0F11; border: 1px solid #2A2E33; border-radius: 12px; padding: 14px 16px; color: #ECEDEE; font-family: inherit; font-size: 16px; line-height: 1.5"></textarea>
+</section>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B8F25A","options":["#B8F25A","#7CC4FF","#FFB454"]},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = {
+open: [], query: '', last: '', unknown: false, sent: false,
+done: {},
+body: "Hi Priya, are we still on for Friday at 9? I'll bring the second camera. Thanks.",
+notes: ''
+};
+}
+route(text) {
+const t = text.toLowerCase();
+if (/^note|remember|jot/.test(t)) return 'notes';
+if (/(draft|email|message|write|send|tell)/.test(t)) return 'message';
+if (/(find|invoice|search|where|file|open)/.test(t)) return 'file';
+if (/(today|schedule|agenda|what.s on|tasks)/.test(t)) return 'today';
+return null;
+}
+run(text) {
+const q = (text || '').trim();
+if (!q) return;
+const id = this.route(q);
+if (!id) { this.setState({ unknown: true, last: q, query: '' }); return; }
+const next = { open: [id].concat(this.state.open.filter((p) => p !== id)), query: '', last: q, unknown: false };
+if (id === 'notes') {
+let line = q.replace(/^(note( that)?|remember( that)?|jot( down)?)[:,]?\s*/i, '');
+if (line) {
+line = line.charAt(0).toUpperCase() + line.slice(1);
+next.notes = this.state.notes ? this.state.notes + '\n' + line : line;
+}
+}
+this.setState(next);
+}
+close(id) {
+this.setState({ open: this.state.open.filter((p) => p !== id) });
+}
+renderVals() {
+const s = this.state;
+const labels = ["What's on today", 'Draft a message to Priya about Friday', 'Find the March invoice', 'Note that the lens needs cleaning'];
+const rows = [
+{ id: 'a', time: '10:00', label: 'Team call' },
+{ id: 'b', time: '13:30', label: 'Send the revised script' },
+{ id: 'c', time: '17:00', label: 'Pick up the parcel' }
+];
+const order = (id) => s.open.indexOf(id);
+const n = s.open.length;
+return {
+accent: this.props.accent ?? '#B8F25A',
+query: s.query,
+last: s.last,
+isEmpty: n === 0,
+hasOpen: n > 0,
+openLabel: n === 0 ? 'Nothing open' : n + ' open',
+isUnknown: s.unknown,
+showToday: order('today') >= 0, todayOrder: order('today'),
+showMessage: order('message') >= 0, messageOrder: order('message'),
+showFile: order('file') >= 0, fileOrder: order('file'),
+showNotes: order('notes') >= 0, notesOrder: order('notes'),
+msgEditing: !s.sent,
+msgSent: s.sent,
+body: s.body,
+notes: s.notes,
+chips: labels.map((label) => ({ label: label, pick: () => this.run(label) })),
+items: rows.map((r) => ({
+time: r.time,
+label: r.label,
+done: !!s.done[r.id],
+textStyle: s.done[r.id] ? 'flex: 1; font-size: 16px; color: #8B9098; text-decoration: line-through' : 'flex: 1; font-size: 16px',
+toggle: () => this.setState({ done: Object.assign({}, s.done, { [r.id]: !s.done[r.id] }) })
+})),
+onType: (e) => this.setState({ query: e.target.value }),
+onBody: (e) => this.setState({ body: e.target.value }),
+onNotes: (e) => this.setState({ notes: e.target.value }),
+submit: (e) => { e.preventDefault(); this.run(this.state.query); },
+dismissUnknown: () => this.setState({ unknown: false }),
+clearAll: () => this.setState({ open: [], unknown: false }),
+closeToday: () => this.close('today'),
+closeMessage: () => this.close('message'),
+closeFile: () => this.close('file'),
+closeNotes: () => this.close('notes'),
+send: () => this.setState({ sent: true }),
+undo: () => this.setState({ sent: false })
+};
+}
+}
+</script>
+</body>
+</html>

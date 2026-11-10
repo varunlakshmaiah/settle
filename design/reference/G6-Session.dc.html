@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timed session</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#ECEDEE}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #0E0F11; color: #ECEDEE; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; padding: 44px 12px 12px">
+<div style="display: flex; align-items: center; gap: 12px; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; padding: 8px 8px 8px 16px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 14px"><span style="font-weight: 600">Video</span> <span style="color: #A1A6AD">· 14 of 20 minutes left</span></div>
+<div role="img" aria-label="6 of 20 minutes used" style="height: 4px; border-radius: 2px; background: #2A2E33; display: flex">
+<span style="width: 30%; border-radius: 2px; background: {{accent}}"></span>
+</div>
+</div>
+<button style="height: 44px; padding: 0 16px; flex: none; background: transparent; border: 1px solid #2A2E33; border-radius: 12px; color: #ECEDEE; font-family: inherit; font-size: 14px">End now</button>
+</div>
+<div style="flex: 1; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 24px">
+<div style="font-size: 16px">The app, full screen</div>
+<div style="font-size: 14px; color: #A1A6AD; line-height: 1.5">Opened because you asked for it by name,<br>for a length you chose.</div>
+</div>
+<div style="text-align: center; font-size: 13px; color: #A1A6AD; padding: 4px 0">At zero, the phone returns to the resting screen.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B8F25A","options":["#B8F25A","#7CC4FF","#FFB454"]},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#B8F25A' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Person</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: {{ground}}; color: {{ink}}; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 24px 24px">
+<div style="display: flex; align-items: center; gap: 8px">
+<button aria-label="Back to people" style="width: 44px; height: 44px; flex: none; margin-left: -12px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: {{muted}}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 46px; line-height: 1; font-weight: 400">Priya</h1>
+<div style="font-size: 14px; color: {{muted}}; margin-top: 4px">Mobile</div>
+</div>
+<button aria-label="Call Priya" style="width: 58px; height: 58px; flex: none; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: 0; border-radius: 50%; color: {{onAccent}}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg>
+</button>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 24px 0 20px">
+<div style="align-self: center; font-size: 13px; color: {{muted}}">Yesterday</div>
+<div style="align-self: flex-end; max-width: 270px; background: {{accent}}; color: {{onAccent}}; border-radius: 22px 22px 6px 22px; padding: 12px 16px; font-size: 16px; line-height: 1.4">Sending the shot list tonight.</div>
+<div style="align-self: center; display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{muted}}; padding: 8px 0">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg>
+Call, 4 minutes · 18:10
+</div>
+<div style="align-self: center; font-size: 13px; color: {{muted}}; padding-top: 8px">Today</div>
+<div style="align-self: flex-start; max-width: 270px; background: {{soft}}; border-radius: 22px 22px 22px 6px; padding: 12px 16px; font-size: 16px; line-height: 1.4">Are we still on for Friday?</div>
+<div style="align-self: flex-start; max-width: 270px; background: {{soft}}; border-radius: 6px 22px 22px 22px; padding: 12px 16px; font-size: 16px; line-height: 1.4">I can bring the lights if you need them.</div>
+<div style="align-self: flex-start; font-size: 12px; color: {{muted}}; padding-left: 6px">09:58</div>
+</div>
+<form style="display: flex; align-items: center; gap: 8px; height: 58px; padding: 0 7px 0 22px; border-radius: 29px; background: {{soft}}">
+<label for="r4-reply" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Text Priya</label>
+<input id="r4-reply" type="text" placeholder="Text Priya" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: {{ink}}; font-family: inherit; font-size: 16px">
+<button type="button" aria-label="Send" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: 0; border-radius: 50%; color: {{onAccent}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M6 11l6-6 6 6"></path></svg>
+</button>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone":{"editor":"enum","options":["dawn","day","dusk","night"],"default":"dusk"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+const T = {
+night: { ground: '#0F1113', ink: '#F1EEE8', muted: '#A09D96', soft: '#1B1E21', line: '#2A2D31', accent: '#E8C27A', onAccent: '#1A1408' },
+dusk: { ground: '#261F33', ink: '#F5EEF4', muted: '#B9ADC4', soft: '#332A43', line: '#43395A', accent: '#F4A77F', onAccent: '#2A150B' },
+day: { ground: '#EEF1EC', ink: '#17201B', muted: '#586159', soft: '#E1E6DE', line: '#CCD3C9', accent: '#1F6B4A', onAccent: '#FFFFFF' },
+dawn: { ground: '#E6ECF2', ink: '#16202B', muted: '#536276', soft: '#D8E0E9', line: '#C3CDD9', accent: '#B5440F', onAccent: '#FFFFFF' }
+};
+return T[this.props.tone] || T.dusk;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#ECEDEE}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; background: #0E0F11; color: #ECEDEE; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 20px; padding: 48px 16px 32px">
+<div style="flex: 1; background: #17191C; border: 1px solid #2A2E33; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #A1A6AD">Camera preview</div>
+<div style="display: flex; justify-content: center; gap: 8px">
+<button style="height: 44px; padding: 0 16px; background: {{accent}}; border: 0; border-radius: 22px; color: #0E0F11; font-family: inherit; font-size: 14px; font-weight: 600">Photo</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Video</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Scan</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Note</button>
+<button style="height: 44px; padding: 0 16px; background: transparent; border: 1px solid #2A2E33; border-radius: 22px; color: #ECEDEE; font-family: inherit; font-size: 14px">Voice</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center">
+<button aria-label="Open last capture" style="width: 56px; height: 56px; background: #17191C; border: 1px solid #2A2E33; border-radius: 12px"></button>
+<button aria-label="Take photo" style="width: 84px; height: 84px; background: transparent; border: 3px solid #ECEDEE; border-radius: 50%; padding: 6px; display: flex">
+<span aria-hidden="true" style="flex: 1; border-radius: 50%; background: #ECEDEE"></span>
+</button>
+<button aria-label="Switch camera" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #17191C; border: 1px solid #2A2E33; border-radius: 50%; color: #ECEDEE">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"></path><path d="M4 20v-5h5"></path></svg>
+</button>
+</div>
+<div style="text-align: center; font-size: 13px; color: #A1A6AD">Ready the moment you swipe. Swipe back to return.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B8F25A","options":["#B8F25A","#7CC4FF","#FFB454"]},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#B8F25A' };
+}
+}
+</script>
+</body>
+</html>
