@@ -28,6 +28,23 @@ The design document asks for Mono, Ink and Blocks to be reviewed on a real phone
 | 13 | With the hint hidden, TalkBack still offers "Open Type", "Open People", "Open Waiting" and "Open the camera" as actions on the resting screen | N-5 | Not run | By hand |
 | 14 | Settings lists each permission as "Allowed" or "Not allowed". Tapping one that is not allowed asks for it | 5.10, L-6 | List seen, all allowed | By hand |
 
+## Daylight themes (added after M5)
+
+Ticket and Plain were added on 2026-11-11 for bright daylight (TH-8). Seen on the emulator only, indoors on a monitor. The whole point of these two is sunlight, which only the phone can show.
+
+| # | Check | Requirement | Emulator | Real phone |
+|---|---|---|---|---|
+| D1 | Ticket: a navy tab with the day and date, the clock in purple in a ruled box, the item as a coupon with a red stamp, four stubs along the bottom | TH-2 | Pass | By hand |
+| D2 | Ticket: tapping "Not this" slides the coupon away and the next one appears. With "Remove animations" on, it changes at once | G-6 | Not seen (a still capture cannot show it) | By hand |
+| D3 | Ticket: People shows favourites as stubs, with "Missed call" or "New text" and a red square on anyone waiting | P-1, TH-2 | Pass | By hand |
+| D4 | Plain: date, a bold clock, the item with a blue button, the plain hint line. It looks like the phone's own screens | TH-2 | Pass | By hand |
+| D5 | Plain: People shows favourites as round faces four to a row | P-1, TH-2 | Pass | By hand |
+| D6 | Both: People, a thread, Type, Waiting and settings are readable and nothing is cut off | TH-2, TH-5 | Pass (settings not looked at) | By hand |
+| D7 | Both: with the system font size raised, the resting screen still fits | N-5 | Pass at 1.3 | By hand |
+| D8 | Both: outdoors in direct sun, the clock and the one item can be read at arm's length in a second or two. Compare with Serif at the same moment | TH-8 | Cannot be tested | By hand |
+| D9 | Both: on a mount while riding or driving, the same | TH-8 | Cannot be tested | By hand |
+| D10 | Both: indoors at night, note whether the white ground is too bright to live with | TH-8 | Cannot be tested | By hand |
+
 ## Remaining P1 items
 
 | # | Check | Requirement | Emulator | Real phone |

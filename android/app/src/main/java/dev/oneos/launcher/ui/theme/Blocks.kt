@@ -37,7 +37,7 @@ val blocks = OneTheme(
         slabs = listOf(Coral, Lilac, Mint, Sun),
     ),
     type = OneType(
-        clock = text(FontWeight.W700, 116, 0.95f).copy(letterSpacing = (-4).sp),
+        clock = text(FontWeight.W700, 116, 0.95f).copy(letterSpacing = (-0.034).em),
         title = text(FontWeight.W700, 52, 1f),
         name = text(FontWeight.W700, 40, 1.05f),
         headline = text(FontWeight.W700, 32, 1.08f),

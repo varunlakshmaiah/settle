@@ -54,6 +54,7 @@ import dev.oneos.launcher.ui.rememberPermission
 import java.util.Date
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.Rule
+import dev.oneos.launcher.ui.theme.ContainerStyle
 import dev.oneos.launcher.ui.theme.Emphasis
 import dev.oneos.launcher.ui.themedSurface
 import androidx.compose.foundation.horizontalScroll
@@ -273,7 +274,7 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () 
             Text(
                 stringResource(if (result is TypeResult.Run) R.string.type_enter_runs else R.string.type_enter_opens),
                 style = theme.type.label,
-                color = if (fill != null) quiet else theme.colors.accent,
+                color = if (fill != null) quiet else theme.colors.caption,
             )
             Text(result.title(), style = theme.type.name, color = text, maxLines = 2)
             result.detail()?.let { Text(it, style = theme.type.label, color = quiet) }
@@ -306,7 +307,9 @@ private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int) {
     val icon by produceState(initialValue = null as androidx.compose.ui.graphics.ImageBitmap?, app) {
         value = viewModel.icon(app)
     }
-    Box(Modifier.size(sizeDp.dp).themedSurface(theme.shape.iconTile)) {
+    // In the outlined themes the icon sits inside the frame, so a round icon is not cut by it.
+    val inset = if (theme.shape.containerStyle == ContainerStyle.Bordered) 5.dp else 0.dp
+    Box(Modifier.size(sizeDp.dp).themedSurface(theme.shape.iconTile).padding(inset)) {
         icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) }
     }
 }
@@ -321,6 +324,6 @@ private fun EscapeLink(label: String, onClick: () -> Unit) {
             .heightIn(min = 48.dp)
             .wrapContentHeight(),
         style = theme.type.label,
-        color = theme.colors.muted,
+        color = theme.colors.action,
     )
 }

@@ -234,7 +234,7 @@ Type `settings`, or tap "OneOS settings" at the top of Type. Back or Home closes
 
 ### Theme
 
-Five themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
+Seven themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
 
 | Theme | Look |
 |---|---|
@@ -243,6 +243,10 @@ Five themes. Tapping one changes the whole launcher at once and it stays chosen.
 | Mono | Pure black, monospace type, square corners |
 | Ink | Off-white and solid black, heavy type, no colour |
 | Blocks | Deep navy with large rounded slabs of bright colour |
+| Ticket | For bright daylight. White with navy type and rules, like a ticket coupon. Whoever is waiting is stamped in red. |
+| Plain | For bright daylight. Black on white in the phone's own typeface, like the rest of Android. |
+
+Ticket and Plain are the two to pick outdoors. Both use a white ground and larger text than the others.
 
 ### Serif tone
 

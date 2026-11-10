@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,11 +40,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
@@ -85,12 +91,14 @@ fun AttentionMark(modifier: Modifier = Modifier) {
 fun TextAction(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = OneTheme.current.colors.muted,
+    color: Color = OneTheme.current.colors.action,
+    // Zero where the action lines up with text above it at a screen's edge.
+    sidePadding: Dp = 18.dp,
     onClick: () -> Unit,
 ) {
     val theme = OneTheme.current
     Box(
-        modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 18.dp),
+        modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = sidePadding),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = theme.type.button, color = color, maxLines = 1)
@@ -128,6 +136,35 @@ fun SwipeToDismiss(label: String, onDismiss: () -> Unit, content: @Composable ()
     }
 }
 
+/** A perforation: a dashed line in the theme's rule colour and thickness, down or across whatever it is given. */
+@Composable
+fun Perforation(modifier: Modifier = Modifier, vertical: Boolean = true) {
+    val theme = OneTheme.current
+    Canvas(if (vertical) modifier.width(theme.shape.rule) else modifier.height(theme.shape.rule)) {
+        val end = if (vertical) Offset(size.width / 2, size.height) else Offset(size.width, size.height / 2)
+        val start = if (vertical) Offset(size.width / 2, 0f) else Offset(0f, size.height / 2)
+        drawLine(
+            theme.colors.line, start, end,
+            strokeWidth = theme.shape.rule.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())),
+        )
+    }
+}
+
+/** A state stamped on at a slight tilt: an outlined label, in the attention colour when someone is waiting. */
+@Composable
+fun Stamp(text: String, waiting: Boolean, modifier: Modifier = Modifier) {
+    val theme = OneTheme.current
+    val color = if (waiting) theme.colors.attention else theme.colors.muted
+    Text(
+        text,
+        modifier.rotate(-5f).border(2.dp, color).padding(horizontal = 9.dp, vertical = 3.dp),
+        style = theme.type.button,
+        color = color,
+        maxLines = 1,
+    )
+}
+
 /** A section divider in the theme's rule thickness. */
 @Composable
 fun Rule(modifier: Modifier = Modifier) {
@@ -150,7 +187,12 @@ fun PrimaryButton(
     val label = if (onAccent) theme.colors.accent else theme.colors.onAccent
     Box(
         modifier
-            .then(if (enabled) Modifier.clip(theme.shape.control).background(fill) else Modifier.themedSurface(theme.shape.control))
+            // A disabled button is faded as well as unfilled. In the outlined themes it would
+            // otherwise look like a working secondary button.
+            .then(
+                if (enabled) Modifier.clip(theme.shape.control).background(fill)
+                else Modifier.alpha(0.5f).themedSurface(theme.shape.control),
+            )
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = 22.dp),

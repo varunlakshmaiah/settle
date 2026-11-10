@@ -38,9 +38,20 @@ data class OneColors(
     val accent: Color,
     val onAccent: Color,
     val attention: Color,
+    /** Plain text actions such as "Not this" and the links at the top of Type. Muted unless a theme marks them with colour. */
+    val action: Color = muted,
+    /** Numerals that are filled in, which is the clock. The same as `ink` unless a theme prints its figures in another ink. */
+    val figure: Color = ink,
     /** Flat fills with their own text colour, for themes built from blocks of colour. Empty in the others. */
     val slabs: List<Slab> = emptyList(),
-)
+) {
+    /**
+     * A small caption that is not itself an action, such as "Enter opens". It takes the accent,
+     * except in a theme that already spends the accent on text actions, where it stays muted so
+     * colour keeps meaning "tap here".
+     */
+    val caption: Color get() = if (action == accent) muted else accent
+}
 
 @Immutable
 data class Slab(val fill: Color, val text: Color)
@@ -89,9 +100,9 @@ data class OneVariants(
     val gestureHint: GestureHint,
 )
 
-enum class RestLayout { Stacked, CentredCard, Panel, Page, Slabs }
-enum class FavouritesLayout { StaggeredFaces, FaceGrid, NumberedList, Tiles, SlabTiles }
-enum class GestureHint { Line, Compass, Grid, RuledLine, Tiles }
+enum class RestLayout { Stacked, CentredCard, Panel, Page, Slabs, Coupon, Plain }
+enum class FavouritesLayout { StaggeredFaces, FaceGrid, NumberedList, Tiles, SlabTiles, Stubs, Avatars }
+enum class GestureHint { Line, Compass, Grid, RuledLine, Tiles, Stubs }
 
 val LocalOneTheme = staticCompositionLocalOf<OneTheme> { error("No OneTheme provided") }
 
@@ -110,4 +121,6 @@ fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime): OneTheme 
     ThemeName.Mono -> mono
     ThemeName.Ink -> ink
     ThemeName.Blocks -> blocks
+    ThemeName.Ticket -> ticket
+    ThemeName.Plain -> plain
 }

@@ -92,6 +92,7 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     TextAction(
         stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact),
         Modifier.align(Alignment.Start),
+        sidePadding = 0.dp,
     ) { if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number) }
 
     // Newest at the bottom, and the list opens there.

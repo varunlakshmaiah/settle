@@ -9,8 +9,10 @@ import dev.oneos.launcher.ui.theme.blocks
 import dev.oneos.launcher.ui.theme.classic
 import dev.oneos.launcher.ui.theme.ink
 import dev.oneos.launcher.ui.theme.mono
+import dev.oneos.launcher.ui.theme.plain
 import dev.oneos.launcher.ui.theme.serif
 import dev.oneos.launcher.ui.theme.themeFor
+import dev.oneos.launcher.ui.theme.ticket
 import java.time.LocalDateTime
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -20,7 +22,7 @@ import org.junit.Test
 class ThemeTest {
 
     private val themes = SerifTone.entries.associate { "Serif ${it.name}" to serif(it) } +
-        mapOf("Classic" to classic, "Mono" to mono, "Ink" to ink, "Blocks" to blocks)
+        mapOf("Classic" to classic, "Mono" to mono, "Ink" to ink, "Blocks" to blocks, "Ticket" to ticket, "Plain" to plain)
 
     private fun contrast(a: Color, b: Color): Float {
         val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()
@@ -39,6 +41,8 @@ class ThemeTest {
                 "onAccent on accent" to contrast(c.onAccent, c.accent),
                 // Accent is also used for small labels straight on the ground.
                 "accent on ground" to contrast(c.accent, c.ground),
+                "attention on ground" to contrast(c.attention, c.ground),
+                "figure on ground" to contrast(c.figure, c.ground),
             ).filter { it.second < 4.5f }.map { "$name: ${it.first} is ${it.second}" } +
                 c.slabs.filter { contrast(it.text, it.fill) < 4.5f }.map { "$name: a slab's text on its fill" }
         }
@@ -64,7 +68,7 @@ class ThemeTest {
     /** TH-3: no screen contains a colour, font, text size or corner radius of its own. */
     @Test fun screensTakeAllAppearanceFromTheTheme() {
         val literal = Regex(
-            """\bColor\(|\bColor\.(?!Transparent|Unspecified)|FontFamily|Font\(|fontSize|\.sp\b|RoundedCornerShape|CircleShape""",
+            """\bColor\(|\bColor\.(?!Transparent|Unspecified)|FontFamily|Font\(|\bfontSize\s*=|\.sp\b|RoundedCornerShape|CircleShape""",
         )
         val ui = File("src/main/java/dev/oneos/launcher/ui")
         assertTrue("Run from the app module: ${ui.absolutePath} not found", ui.isDirectory)

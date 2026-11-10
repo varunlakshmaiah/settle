@@ -34,7 +34,7 @@ val classic = OneTheme(
     type = OneType(
         clock = TextStyle(
             fontFamily = SpaceGrotesk, fontWeight = FontWeight.W500, fontSize = 96.sp, lineHeight = 1.em,
-            letterSpacing = (-3).sp,
+            letterSpacing = (-0.031).em,
         ),
         title = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.W600, fontSize = 32.sp, lineHeight = 1.1.em),
         name = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.W500, fontSize = 28.sp, lineHeight = 1.15.em),

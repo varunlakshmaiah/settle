@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.4 (core scope, system-app hand-offs, five themes) |
+| Status | Draft v0.5 (core scope, system-app hand-offs, seven themes) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
@@ -12,6 +12,8 @@
 **What changed from v0.2:** the launcher builds People, Waiting and Type itself. The camera and the clock are handed to the phone's own apps, because a built-in camera would take worse photos and a built-in alarm that fails once is too costly. See section 2.
 
 **What changed from v0.3:** the launcher ships five selectable themes (section 5.11). The theme system is built in M1 with the default theme, and the other four are added in M5.
+
+**What changed from v0.4:** two themes for bright daylight, Ticket and Plain, join the original five (section 5.11). L-5 and P-3 were also tightened during the build.
 
 ## 1. Vision
 
@@ -177,7 +179,7 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 ### 5.11 Themes
 
-Five themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
+Seven themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
 
 | Theme | Look |
 |---|---|
@@ -186,6 +188,8 @@ Five themes, each a complete look. Gestures, screens, wording and behaviour are 
 | Mono | Pure black, monospace type, square corners, one signal colour |
 | Ink | Off-white and solid black, heavy type, thick rules, no colour |
 | Blocks | Deep navy with large rounded slabs in four bright colours |
+| Ticket | For bright daylight. White coupon stock, navy type and rules, the clock in carbon purple, the one item as a stamped coupon |
+| Plain | For bright daylight. Black on white in the phone's own typeface with one blue, to match stock Android |
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -195,6 +199,7 @@ Five themes, each a complete look. Gestures, screens, wording and behaviour are 
 | TH-4 | The Serif theme changes tone with the time of day. Settings can lock it to one tone. | P1 |
 | TH-5 | Every theme meets the contrast and touch-target rules in N-5, in every tone. | P0 |
 | TH-6 | All fonts are bundled in the app. Check each font's licence allows bundling before adding it. | P0 |
+| TH-8 | At least one theme stays readable in direct sunlight at arm's length: a light ground, text contrast well above the minimum, and body text larger than the dark themes use. Ticket and Plain are built for this. | P1 |
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.

@@ -1,6 +1,16 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +25,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -24,6 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
 import dev.oneos.launcher.ui.AttentionMark
+import dev.oneos.launcher.ui.Perforation
+import dev.oneos.launcher.ui.Stamp
 import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
@@ -55,10 +71,26 @@ private fun RestFrame(
     )
 }
 
-/** The clock on one line. TalkBack reads it as a time. */
+/**
+ * The clock on one line. It shrinks to fit the width it is given, so a wide time, a narrow phone
+ * or a raised system font size never cuts a digit off. TalkBack reads it as a time.
+ */
 @Composable
-private fun ClockLine(clock: ClockText, modifier: Modifier = Modifier, color: Color = OneTheme.current.colors.ink) {
-    Text(clock.time, modifier.semantics { contentDescription = clock.time }, style = OneTheme.current.type.clock, color = color, maxLines = 1)
+private fun ClockLine(
+    clock: ClockText,
+    modifier: Modifier = Modifier,
+    align: TextAlign = TextAlign.Start,
+    lines: Int = 1,
+) {
+    val theme = OneTheme.current
+    BasicText(
+        if (lines == 1) clock.time else "${clock.hours}\n${clock.minutes}",
+        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = clock.time },
+        style = theme.type.clock.copy(color = theme.colors.figure, textAlign = align),
+        maxLines = lines,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = theme.type.headline.fontSize, maxFontSize = theme.type.clock.fontSize),
+    )
 }
 
 /**
@@ -70,6 +102,7 @@ private fun CardBody(card: CardText, singleSentence: Boolean = false, onAccent: 
     val theme = OneTheme.current
     val text = if (onAccent) theme.colors.onAccent else theme.colors.ink
     val quiet = if (onAccent) theme.colors.onAccent else theme.colors.muted
+    val notThis = if (onAccent) theme.colors.onAccent else theme.colors.action
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // Only a person waiting on an answer gets the attention mark. An event or alarm is just next.
@@ -87,7 +120,7 @@ private fun CardBody(card: CardText, singleSentence: Boolean = false, onAccent: 
             if (theme.shape.containerStyle == ContainerStyle.Bordered && !onAccent) {
                 QuietButton(stringResource(R.string.rest_not_this), onClick = card.onNotThis)
             } else {
-                TextAction(stringResource(R.string.rest_not_this), color = quiet, onClick = card.onNotThis)
+                TextAction(stringResource(R.string.rest_not_this), color = notThis, onClick = card.onNotThis)
             }
         }
     }
@@ -99,11 +132,7 @@ internal fun StackedRest(clock: ClockText, card: CardText?, hint: @Composable ()
     val theme = OneTheme.current
     RestFrame(horizontal = 32, top = 36) {
         Text(clock.date, color = theme.colors.muted)
-        Text(
-            "${clock.hours}\n${clock.minutes}",
-            Modifier.padding(top = 8.dp).clearAndSetSemantics { contentDescription = clock.time },
-            style = theme.type.clock,
-        )
+        ClockLine(clock, Modifier.padding(top = 8.dp), lines = 2)
         Box(Modifier.weight(1f).padding(top = 40.dp)) { card?.let { CardBody(it, singleSentence = true) } }
         hint()
     }
@@ -115,7 +144,7 @@ internal fun CentredCardRest(clock: ClockText, card: CardText?, hint: @Composabl
     val theme = OneTheme.current
     RestFrame(horizontal = 24, top = 56, bottom = 16) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            ClockLine(clock)
+            ClockLine(clock, align = TextAlign.Center)
             Text(clock.date, Modifier.padding(top = 6.dp), color = theme.colors.muted)
         }
         Box(Modifier.weight(1f).padding(top = 56.dp)) {
@@ -170,7 +199,7 @@ internal fun PanelRest(clock: ClockText, card: CardText?, hint: @Composable () -
                     // Two full-width buttons side by side.
                     Row(Modifier.fillMaxWidth()) {
                         PrimaryButton(card.primary, Modifier.weight(1f), onClick = card.onPrimary)
-                        TextAction(stringResource(R.string.rest_not_this), Modifier.weight(1f), theme.colors.ink, card.onNotThis)
+                        TextAction(stringResource(R.string.rest_not_this), Modifier.weight(1f), theme.colors.ink, onClick = card.onNotThis)
                     }
                 }
             }
@@ -220,6 +249,78 @@ internal fun SlabsRest(clock: ClockText, card: CardText?, hint: @Composable () -
             }
         }
         Spacer(Modifier.height(12.dp))
+        hint()
+    }
+}
+
+/**
+ * Ticket: a tab head with the day and date, the clock in a ruled box, then the one item as a
+ * coupon with a perforated edge and its state stamped on. "Not this" tears the coupon away.
+ */
+@Composable
+internal fun CouponRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
+    val theme = OneTheme.current
+    RestFrame(horizontal = 22, top = 20, bottom = 16) {
+        Row(
+            Modifier.fillMaxWidth().background(theme.colors.ink).padding(horizontal = 14.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(clock.now.format(DateTimeFormatter.ofPattern("EEEE")), style = theme.type.button, color = theme.colors.ground)
+            Text(clock.now.format(DateTimeFormatter.ofPattern("d MMMM")), style = theme.type.button, color = theme.colors.ground)
+        }
+        // The struck face sits high in its line, so the box is padded at the top only.
+        Box(Modifier.fillMaxWidth().border(theme.shape.rule, theme.colors.line).padding(start = 14.dp, top = 16.dp, end = 14.dp)) {
+            ClockLine(clock)
+        }
+        Box(Modifier.weight(1f).padding(top = 28.dp)) { card?.let { Coupon(it) } }
+        hint()
+    }
+}
+
+/**
+ * The stub and its perforation stay put. What is torn off is the part to the right of the dashes:
+ * on "Not this" it slides away from the stub and the next one settles in. This is the one authored
+ * motion in the theme, and it ends at once when the system has animations removed.
+ */
+@Composable
+private fun Coupon(card: CardText) {
+    val theme = OneTheme.current
+    val tearOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).border(theme.shape.rule, theme.colors.line)) {
+        Spacer(Modifier.width(14.dp))
+        Perforation(Modifier.fillMaxHeight())
+        AnimatedContent(
+            targetState = card,
+            modifier = Modifier.weight(1f).clipToBounds(),
+            contentKey = { it.sentence },
+            transitionSpec = {
+                fadeIn(tween(180, delayMillis = 160, easing = tearOut)) togetherWith
+                    (slideOutHorizontally(tween(260, easing = tearOut)) { it } + fadeOut(tween(260, easing = tearOut)))
+            },
+            label = "coupon",
+        ) { shown ->
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // The stamp says in words what the red means, so the state is never colour alone.
+                Stamp(shown.label, shown.waiting, Modifier.align(Alignment.End))
+                Text(shown.headline, style = theme.type.headline, maxLines = 3)
+                shown.quote?.let { Text(it, color = theme.colors.muted, maxLines = 2) }
+                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton(shown.primary, onClick = shown.onPrimary)
+                    QuietButton(stringResource(R.string.rest_not_this), onClick = shown.onNotThis)
+                }
+            }
+        }
+    }
+}
+
+/** Plain: the date, the clock on one line, the item, and the hint. Nothing else. */
+@Composable
+internal fun PlainRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
+    val theme = OneTheme.current
+    RestFrame(horizontal = 24, top = 40) {
+        Text(clock.date, color = theme.colors.muted)
+        ClockLine(clock, Modifier.padding(top = 6.dp))
+        Box(Modifier.weight(1f).padding(top = 44.dp)) { card?.let { CardBody(it) } }
         hint()
     }
 }

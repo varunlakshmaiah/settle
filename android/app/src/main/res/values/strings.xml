@@ -124,6 +124,8 @@
     <string name="theme_mono">Mono</string>
     <string name="theme_ink">Ink</string>
     <string name="theme_blocks">Blocks</string>
+    <string name="theme_ticket">Ticket</string>
+    <string name="theme_plain">Plain</string>
     <string name="settings_tone">Serif tone</string>
     <string name="tone_follow">Follow the time of day</string>
     <string name="tone_dawn">Dawn</string>

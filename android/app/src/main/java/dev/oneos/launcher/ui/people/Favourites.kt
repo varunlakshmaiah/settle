@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import dev.oneos.launcher.R
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.AttentionMark
+import dev.oneos.launcher.ui.Perforation
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.theme.AttentionStyle
 import dev.oneos.launcher.ui.theme.FavouritesLayout
@@ -139,6 +142,40 @@ internal fun Favourites(
                     color = text,
                     maxLines = 2,
                 )
+            }
+        }
+
+        // Two columns of ticket stubs: a perforation, the name, and in words what is waiting.
+        FavouritesLayout.Stubs -> TileGrid(people, modifier) { _, person, tile ->
+            val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
+            Row(
+                tile.height(IntrinsicSize.Min).heightIn(min = 76.dp).border(theme.shape.rule, theme.colors.line)
+                    .clickable(role = Role.Button) { onOpen(person) },
+            ) {
+                Spacer(Modifier.width(10.dp))
+                Perforation(Modifier.fillMaxHeight())
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                ) {
+                    Text(person.name, style = theme.type.item, maxLines = 1)
+                    if (what != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AttentionMark(Modifier.size(8.dp))
+                            Text(what, style = theme.type.label, color = theme.colors.attention)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Round faces four to a row, as a phone's own share sheet shows people.
+        FavouritesLayout.Avatars -> Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            people.chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    row.forEach { person -> Face(person, 68.dp, waiting[person], photo) { onOpen(person) } }
+                    repeat(4 - row.size) { Spacer(Modifier.width(68.dp)) }
+                }
             }
         }
 

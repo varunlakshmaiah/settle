@@ -63,7 +63,7 @@ fun serif(tone: SerifTone) = OneTheme(
     colors = colors(tone),
     type = OneType(
         clock = TextStyle(
-            fontFamily = InstrumentSerif, fontSize = 188.sp, lineHeight = 0.84.em, letterSpacing = (-5).sp,
+            fontFamily = InstrumentSerif, fontSize = 188.sp, lineHeight = 0.84.em, letterSpacing = (-0.027).em,
         ),
         title = TextStyle(fontFamily = InstrumentSerif, fontSize = 60.sp, lineHeight = 1.05.em),
         name = TextStyle(fontFamily = InstrumentSerif, fontSize = 46.sp, lineHeight = 1.05.em),

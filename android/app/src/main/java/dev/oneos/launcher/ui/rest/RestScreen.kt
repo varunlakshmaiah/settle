@@ -127,6 +127,8 @@ fun RestScreen(
             RestLayout.Panel -> PanelRest(clock, cardText, hint)
             RestLayout.Page -> PageRest(clock, cardText, hint)
             RestLayout.Slabs -> SlabsRest(clock, cardText, hint)
+            RestLayout.Coupon -> CouponRest(clock, cardText, hint)
+            RestLayout.Plain -> PlainRest(clock, cardText, hint)
         }
     }
 }

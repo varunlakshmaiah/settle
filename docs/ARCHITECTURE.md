@@ -103,13 +103,16 @@ As built in M1:
 
 As built in M5:
 
-- All five themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt` and `Blocks.kt`, each building one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
+- Seven themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt`, `Blocks.kt`, and the two daylight themes `Ticket.kt` and `Plain.kt`, each building one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
 - `OneTheme` gained a `name`, an optional slab palette on the colours (Blocks only), a `face` shape, and `emphasis` (large type, inverted, or accent fill), which decides how the top result in Type stands out.
-- Each variant enum now has five entries. The composables are `ui/rest/RestLayouts.kt`, `ui/rest/GestureHints.kt` and `ui/people/Favourites.kt`. The words of the resting card are worked out once (`CardText` in `RestScreen.kt`) and every layout arranges the same words.
+- Each variant enum has an entry per layout. Ticket has its own resting layout (`Coupon`), favourites (`Stubs`) and hint (`Stubs`). Plain has its own resting layout and favourites (`Avatars`) and shares the plain hint line with Serif. The composables are `ui/rest/RestLayouts.kt`, `ui/rest/GestureHints.kt` and `ui/people/Favourites.kt`. The words of the resting card are worked out once (`CardText` in `RestScreen.kt`) and every layout arranges the same words.
 - `Modifier.themedSurface(shape)` in `ui/Controls.kt` is the fill behind every control and container. It adds an outline in the themes whose containers are bordered (Classic, Mono, Ink). In Mono and Ink the surface is the ground, so the outline is the whole container.
 - A favourite who is waiting on an answer is marked in the theme's attention style. Faces (Serif, Classic) follow `shape.attention`: a dot or square on the shoulder, a ring, or inverted colours. The list and tile layouts (Mono, Ink, Blocks) also write "Missed call" or "New text". `PeopleViewModel.waiting` supplies who is waiting, from the same `unanswered` flow as the resting card and Waiting.
+- `OneColors.figure` is the colour of filled-in numerals, which is the clock. It equals `ink` unless a theme prints its figures in another ink, as Ticket does.
+- Ticket reuses the bundled Archivo at three-quarter width through its width axis, and adds Courier Prime Bold for the clock. Plain uses the phone's own sans and bundles nothing.
+- `Perforation` and `Stamp` in `ui/Controls.kt` are the two drawn pieces Ticket's variants use. A disabled primary button is faded as well as unfilled, in every theme.
 - A theme or tone change cross-fades over 200 ms (`Crossfade` in `LauncherActivity`). The window background is set to the theme's ground as well.
-- Seven font files are bundled, all under the SIL Open Font License 1.1, with licence texts in `assets/licenses/`. They take the debug APK to about 30 MB.
+- Eight font files are bundled, all under the SIL Open Font License 1.1, with licence texts in `assets/licenses/`. They take the debug APK to about 30 MB.
 
 Do not use Material theming for colours or type. Material components may be used where convenient, styled entirely from `OneTheme`.
 

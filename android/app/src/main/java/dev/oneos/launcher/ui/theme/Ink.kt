@@ -38,7 +38,7 @@ val ink = OneTheme(
         accent = Black, onAccent = Page, attention = Black,
     ),
     type = OneType(
-        clock = text(FontWeight.W800, 124, 0.9f).copy(letterSpacing = (-6).sp),
+        clock = text(FontWeight.W800, 124, 0.9f).copy(letterSpacing = (-0.048).em),
         title = text(FontWeight.W800, 60, 1f),
         name = text(FontWeight.W800, 44, 1.05f),
         headline = text(FontWeight.W800, 32, 1.08f),

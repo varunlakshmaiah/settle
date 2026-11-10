@@ -31,7 +31,7 @@ val mono = OneTheme(
         accent = Color(0xFFF2F2F2), onAccent = Color(0xFF000000), attention = Color(0xFFFF5A36),
     ),
     type = OneType(
-        clock = text(FontWeight.W200, 112, 1f).copy(letterSpacing = (-4).sp),
+        clock = text(FontWeight.W200, 112, 1f).copy(letterSpacing = (-0.036).em),
         title = text(FontWeight.W200, 44, 1.1f),
         name = text(FontWeight.W200, 32, 1.15f),
         headline = text(FontWeight.W400, 18, 1.45f),

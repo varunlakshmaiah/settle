@@ -138,6 +138,8 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Mono -> R.string.theme_mono
     ThemeName.Ink -> R.string.theme_ink
     ThemeName.Blocks -> R.string.theme_blocks
+    ThemeName.Ticket -> R.string.theme_ticket
+    ThemeName.Plain -> R.string.theme_plain
 }
 
 private fun toneLabel(lock: ToneLock): Int = when (lock) {

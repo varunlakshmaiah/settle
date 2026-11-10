@@ -6,6 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
 import dev.oneos.launcher.ui.Destination
 import dev.oneos.launcher.ui.Glyph
+import dev.oneos.launcher.ui.Perforation
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.theme.GestureHint
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -41,12 +46,14 @@ internal val hintEntries = listOf(
 )
 
 /** R-4: names the four directions, in the form the theme defines. Each label is also a button (N-5). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GestureHintView(onGo: (Destination) -> Unit) {
     val theme = OneTheme.current
     val (camera, type, waiting, people) = hintEntries
     when (theme.variants.gestureHint) {
-        GestureHint.Line -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // One line where it fits. With the system font size raised it wraps to two, and no label breaks.
+        GestureHint.Line -> FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             hintEntries.forEach { InlineHint(it, theme.colors.muted, onGo) }
         }
 
@@ -78,6 +85,16 @@ internal fun GestureHintView(onGo: (Destination) -> Unit) {
             }
         }
 
+        // Four ticket stubs in one outlined strip, divided by perforations.
+        GestureHint.Stubs -> Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).border(theme.shape.rule, theme.colors.line),
+        ) {
+            hintEntries.forEachIndexed { index, entry ->
+                if (index > 0) Perforation(Modifier.fillMaxHeight())
+                StackedHint(entry, theme.colors.ink, onGo, Modifier.weight(1f).padding(vertical = 8.dp))
+            }
+        }
+
         // Four tiles, each a slab of the theme's palette, the last on the plain surface.
         GestureHint.Tiles -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val plain = Slab(theme.colors.surface, theme.colors.ink)
@@ -102,7 +119,7 @@ private fun InlineHint(entry: HintEntry, color: Color, onGo: (Destination) -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!glyphLast) Glyph(entry.glyph, color)
-        Text(stringResource(entry.label), style = OneTheme.current.type.label, color = color)
+        Text(stringResource(entry.label), style = OneTheme.current.type.label, color = color, maxLines = 1)
         if (glyphLast) Glyph(entry.glyph, color)
     }
 }
