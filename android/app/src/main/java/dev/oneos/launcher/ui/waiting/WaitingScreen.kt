@@ -57,6 +57,7 @@ import dev.oneos.launcher.ui.SwipeToDismiss
 import dev.oneos.launcher.ui.people.timeLabel
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.shortName
+import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
@@ -142,7 +143,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 item(key = "app:$app") {
                     Text(
                         app,
-                        Modifier.padding(top = 20.dp, bottom = 6.dp),
+                        Modifier.padding(top = 20.dp, bottom = 6.dp).asHeading(),
                         style = theme.type.label,
                         color = theme.colors.muted,
                     )
@@ -167,7 +168,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 item(key = "held") {
                     Text(
                         stringResource(R.string.waiting_held_until, heldUntil(context)),
-                        Modifier.padding(top = 24.dp, bottom = 6.dp),
+                        Modifier.padding(top = 24.dp, bottom = 6.dp).asHeading(),
                         style = theme.type.label,
                         color = theme.colors.muted,
                     )

@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +48,7 @@ import dev.oneos.launcher.ui.TextAction
 import dev.oneos.launcher.ui.themedSurface
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.shortName
+import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import java.time.Instant
@@ -173,12 +176,13 @@ internal fun BackRow(
         Box(
             Modifier
                 .size(48.dp)
-                .clickable(onClickLabel = backLabel, role = Role.Button, onClick = onBack),
+                .clickable(role = Role.Button, onClick = onBack)
+                .semantics { contentDescription = backLabel },
             contentAlignment = Alignment.CenterStart,
         ) {
             Glyph(Glyph.Left, theme.colors.muted, size = 22.dp)
         }
-        Text(heading, Modifier.weight(1f), style = theme.type.name, maxLines = 1)
+        Text(heading, Modifier.weight(1f).asHeading(), style = theme.type.name, maxLines = 1)
     }
 }
 

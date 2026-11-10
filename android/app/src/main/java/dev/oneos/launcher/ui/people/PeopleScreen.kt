@@ -40,6 +40,7 @@ import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.rememberPermission
+import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import java.util.Date
@@ -99,7 +100,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
             if (recents.isNotEmpty()) item {
                 Text(
                     stringResource(R.string.people_recent),
-                    Modifier.padding(top = 16.dp, bottom = 6.dp),
+                    Modifier.padding(top = 16.dp, bottom = 6.dp).asHeading(),
                     style = theme.type.label,
                     color = theme.colors.muted,
                 )

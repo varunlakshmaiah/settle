@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
@@ -35,6 +36,7 @@ import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.people.BackRow
 import dev.oneos.launcher.ui.rememberPermission
+import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import dev.oneos.launcher.ui.theme.themeFor
@@ -173,7 +175,7 @@ private fun toneLabel(lock: ToneLock): Int = when (lock) {
 @Composable
 private fun Section(title: Int) {
     val theme = OneTheme.current
-    Text(stringResource(title), Modifier.padding(top = 28.dp, bottom = 8.dp), style = theme.type.label, color = theme.colors.muted)
+    Text(stringResource(title), Modifier.padding(top = 28.dp, bottom = 8.dp).asHeading(), style = theme.type.label, color = theme.colors.muted)
 }
 
 /** One option in a set. The chosen one says so in words, not by colour alone. */
@@ -182,7 +184,7 @@ private fun Choice(label: String, chosen: Boolean, preview: (@Composable () -> U
     val theme = OneTheme.current
     Rule()
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = onClick).heightIn(min = 56.dp).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().selectable(selected = chosen, role = Role.RadioButton, onClick = onClick).heightIn(min = 56.dp).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

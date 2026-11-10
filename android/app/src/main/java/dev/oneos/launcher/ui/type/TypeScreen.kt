@@ -67,6 +67,7 @@ import dev.oneos.launcher.ui.theme.Emphasis
 import dev.oneos.launcher.ui.themedSurface
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
@@ -307,7 +308,7 @@ private fun settingName(page: SettingsPage): Int = when (page) {
 @Composable
 private fun SectionLabel(text: Int) {
     val theme = OneTheme.current
-    Text(stringResource(text), Modifier.padding(top = 14.dp, bottom = 4.dp), style = theme.type.label, color = theme.colors.muted)
+    Text(stringResource(text), Modifier.padding(top = 14.dp, bottom = 4.dp).asHeading(), style = theme.type.label, color = theme.colors.muted)
 }
 
 /** T-10: what a hold on an app's row offers. Both open Android's own screens. Nothing is removed here. */

@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -94,6 +95,9 @@ fun AttentionMark(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Marks a section title, so a screen reader can jump between sections (N-5). */
+fun Modifier.asHeading(): Modifier = semantics { heading() }
 
 /** A plain text action with no fill, such as "Not this". */
 @Composable
