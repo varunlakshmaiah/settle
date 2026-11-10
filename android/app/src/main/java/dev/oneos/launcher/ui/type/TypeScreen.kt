@@ -48,7 +48,15 @@ import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import dev.oneos.launcher.domain.Command
 import dev.oneos.launcher.domain.CommandParser
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.SettingsPage
+import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.rememberPermission
 import java.util.Date
@@ -86,6 +94,10 @@ fun TypeScreen(
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
     val askedForToday = CommandParser.parse(query) == Command.Today
+    val clipboard = LocalClipboardManager.current
+    // T-10: the app whose "App info" and "Uninstall" buttons are showing, after a hold on its row.
+    var heldApp by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(query, active) { heldApp = null }
 
     fun open(result: TypeResult) = when (result) {
         is TypeResult.Run -> when (val action = result.action) {
@@ -94,6 +106,13 @@ fun TypeScreen(
             is Action.CallPerson ->
                 if (callPermission.granted) viewModel.call(action.person).let {} else onOpenPerson(action.person)
             is Action.TextPerson -> onOpenPerson(action.person)
+            is Action.CallNumber ->
+                if (callPermission.granted) viewModel.call(action.number).let {}
+                else onOpenPerson(Person(action.number, listOf(action.number)))
+            is Action.CopyAnswer -> {
+                clipboard.setText(AnnotatedString(action.answer))
+                Toast.makeText(context, context.getString(R.string.copied, action.answer), Toast.LENGTH_SHORT).show()
+            }
             Action.OpenSettings -> onOpenSettings()
             else -> viewModel.run(action)
         }
@@ -151,11 +170,21 @@ fun TypeScreen(
                 }
             }
             itemsIndexed(results, key = { _, result -> result.key() }) { index, result ->
+                val app = (result as? TypeResult.Installed)?.app
+                val onHold: (() -> Unit)? = app?.let { { heldApp = if (heldApp == result.key()) null else result.key() } }
+                // T-9: with nothing typed, the few apps opened most come first, under their own label.
+                if (result is TypeResult.Installed && query.isBlank()) {
+                    val previous = results.getOrNull(index - 1) as? TypeResult.Installed
+                    if (result.often && previous == null) SectionLabel(R.string.type_often_opened)
+                    if (!result.often && previous?.often == true) SectionLabel(R.string.type_all_apps)
+                }
                 if (index == 0 && query.isNotBlank()) {
-                    TopResult(result, viewModel) { open(result) }
+                    TopResult(result, viewModel, onHold) { open(result) }
+                    if (heldApp == result.key() && app != null) AppActions(app, viewModel)
                     if (results.size > 1) Rule()
                 } else {
-                    ResultRow(result, viewModel) { open(result) }
+                    ResultRow(result, viewModel, onHold) { open(result) }
+                    if (heldApp == result.key() && app != null) AppActions(app, viewModel)
                 }
             }
         }
@@ -211,7 +240,7 @@ private fun TypeResult.key(): String = when (this) {
     is TypeResult.Run -> "run:$action"
     is TypeResult.Happening -> "event:${event.id}:${event.begin}"
     is TypeResult.Contact -> "person:" + person.name + person.numbers.first()
-    is TypeResult.Installed -> app.component.flattenToString() + app.user
+    is TypeResult.Installed -> (if (often) "often:" else "app:") + app.key
 }
 
 /** What the row is, or for a command, exactly what choosing it will do (T-7). */
@@ -223,6 +252,12 @@ private fun TypeResult.title(): String = when (this) {
         Action.ShowAlarms -> stringResource(R.string.open_alarms)
         Action.OpenPhotos -> stringResource(R.string.do_open_photos)
         Action.OpenSettings -> stringResource(R.string.open_oneos_settings)
+        is Action.CopyAnswer -> stringResource(R.string.do_sum, action.sum, action.answer)
+        is Action.OpenSetting -> stringResource(R.string.do_open_setting, stringResource(settingName(action.page)))
+        is Action.SearchWeb -> stringResource(R.string.do_search_web, action.words)
+        is Action.OpenMap -> stringResource(R.string.do_open_map, action.place)
+        is Action.OpenFor -> stringResource(R.string.do_open_for, action.app.name, action.minutes)
+        is Action.CallNumber -> stringResource(R.string.call_person, action.number)
         is Action.SetTorch -> stringResource(if (action.on) R.string.do_torch_on else R.string.do_torch_off)
         is Action.CallPerson -> stringResource(R.string.call_person, action.person.name)
         is Action.TextPerson -> stringResource(R.string.text_person, action.person.name)
@@ -239,6 +274,10 @@ private fun TypeResult.detail(): String? = when (this) {
         is Action.StartTimer, is Action.SetAlarm -> stringResource(R.string.in_clock_app)
         is Action.CallPerson -> action.person.numbers.first()
         is Action.TextPerson -> stringResource(R.string.opens_conversation)
+        is Action.CopyAnswer -> stringResource(R.string.copies_answer, action.answer)
+        is Action.SearchWeb -> stringResource(R.string.in_your_browser)
+        is Action.OpenMap -> stringResource(R.string.in_your_maps_app)
+        is Action.OpenFor -> stringResource(R.string.starts_a_timer)
         else -> null
     }
     is TypeResult.Happening ->
@@ -251,8 +290,47 @@ private fun TypeResult.detail(): String? = when (this) {
     is TypeResult.Installed -> null
 }
 
+private fun settingName(page: SettingsPage): Int = when (page) {
+    SettingsPage.Wifi -> R.string.setting_wifi
+    SettingsPage.Bluetooth -> R.string.setting_bluetooth
+    SettingsPage.Battery -> R.string.setting_battery
+    SettingsPage.Display -> R.string.setting_display
+    SettingsPage.Sound -> R.string.setting_sound
+    SettingsPage.Storage -> R.string.setting_storage
+    SettingsPage.Location -> R.string.setting_location
+    SettingsPage.FlightMode -> R.string.setting_flight_mode
+    SettingsPage.Apps -> R.string.setting_apps
+    SettingsPage.DateTime -> R.string.setting_date_time
+    SettingsPage.Accessibility -> R.string.setting_accessibility
+}
+
 @Composable
-private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () -> Unit) {
+private fun SectionLabel(text: Int) {
+    val theme = OneTheme.current
+    Text(stringResource(text), Modifier.padding(top = 14.dp, bottom = 4.dp), style = theme.type.label, color = theme.colors.muted)
+}
+
+/** T-10: what a hold on an app's row offers. Both open Android's own screens. Nothing is removed here. */
+@Composable
+private fun AppActions(app: App, viewModel: TypeViewModel) {
+    Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuietButton(stringResource(R.string.app_info)) { viewModel.showInfo(app) }
+        QuietButton(stringResource(R.string.uninstall_app, app.name)) { viewModel.uninstall(app) }
+    }
+}
+
+/** A tap opens the row. A hold, where [onHold] is given, shows what else can be done with it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.opens(onHold: (() -> Unit)?, onClick: () -> Unit): Modifier = combinedClickable(
+    role = Role.Button,
+    onLongClickLabel = if (onHold != null) stringResource(R.string.app_more) else null,
+    onLongClick = onHold,
+    onClick = onClick,
+)
+
+@Composable
+private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() -> Unit)?, onClick: () -> Unit) {
     val theme = OneTheme.current
     // The top result stands out the way the theme makes things stand out: by size alone, as an
     // inverted row, or on a fill of the accent.
@@ -266,7 +344,7 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () 
             .fillMaxWidth()
             .padding(bottom = 20.dp)
             .then(if (fill != null) Modifier.clip(theme.shape.container).background(fill).padding(16.dp) else Modifier)
-            .clickable(role = Role.Button, onClick = onClick),
+            .opens(onHold, onClick),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -284,12 +362,12 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () 
 }
 
 @Composable
-private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onClick: () -> Unit) {
+private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() -> Unit)?, onClick: () -> Unit) {
     val theme = OneTheme.current
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .opens(onHold, onClick)
             .heightIn(min = 52.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,

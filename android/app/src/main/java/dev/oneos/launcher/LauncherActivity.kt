@@ -63,7 +63,7 @@ class LauncherActivity : ComponentActivity() {
             // The window's own background, seen behind the keyboard as it slides and under the system bars.
             SideEffect { window.decorView.setBackgroundColor(theme.colors.ground.toArgb()) }
             val typeViewModel = viewModel {
-                TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps)
+                TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps, app.usage)
             }
             val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.unanswered) }
             val restViewModel = viewModel { RestViewModel(app.unanswered, app.calendar, app.callLog, app.systemApps) }

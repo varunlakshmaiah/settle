@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.5 (core scope, system-app hand-offs, seven themes) |
+| Status | Draft v0.6 (core scope, system-app hand-offs, seven themes, Type learns and does more, chat replies and held notifications moved in from Later) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
@@ -14,6 +14,8 @@
 **What changed from v0.3:** the launcher ships five selectable themes (section 5.11). The theme system is built in M1 with the default theme, and the other four are added in M5.
 
 **What changed from v0.4:** two themes for bright daylight, Ticket and Plain, join the original five (section 5.11). L-5 and P-3 were also tightened during the build.
+
+**What changed from v0.5:** on 2026-11-11 the owner handed over the application for a night of unattended work, with the instruction to add features that fit the principles in section 3. Everything added is listed with its own ID: T-9 to T-15, P-13, P-14, W-8 to W-10, R-6, G-7 and N-7. Three items moved in from section 10 in a reduced form: timed sessions (T-14), replies to chat apps from their notifications (W-9), and held notifications (W-10). None of it has been run on a real phone.
 
 ## 1. Vision
 
@@ -90,6 +92,7 @@ All start on the resting screen, away from the screen edges that Android reserve
 | G-3 | Swipe left | The phone's camera app (5.6) | P0 |
 | G-4 | Swipe down | Waiting (5.7) | P0 |
 | G-5 | The reverse swipe, Back or Home returns to rest from any destination. | | P0 |
+| G-7 | A short touch-feedback tick when a swipe commits to a destination, if the phone has touch feedback on. | | P2 |
 | G-6 | Transitions follow the finger and complete in about 200 ms. They respect the system "remove animations" setting. | | P1 |
 
 Press and hold is reserved for voice (section 10) and does nothing in this prototype.
@@ -106,6 +109,13 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-6 | With an empty input, shows all apps in alphabetical order. | P0 |
 | T-7 | Typed commands, matched by local patterns: `timer 10`, `alarm 6:30`, `call <name>`, `text <name>`, `torch`. A command shows as a result row saying exactly what it will do, and runs only when chosen. | P1 |
 | T-8 | Selecting a contact opens that person in People. | P0 |
+| T-9 | Type learns. Among equally good matches, the app opened most often from Type comes first. With an empty input, up to four apps opened most come first under "Often opened", then all apps from A to Z. Only an app's identifier and a count are stored, on the phone. | P1 |
+| T-10 | Holding an app's row offers "App info" and "Uninstall". Both open Android's own screens; nothing is removed without Android's confirmation. | P1 |
+| T-11 | A typed sum (`12*7`, `(3+4.5)/2`, `240*15%`) shows its answer as a row. Choosing it copies the answer. | P1 |
+| T-12 | A typed settings word (`wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`) opens that page of Android's settings. | P1 |
+| T-13 | `search <words>` hands the words to the phone's browser, and `map <place>` hands the place to the phone's maps app. The launcher itself still has no internet permission and sends nothing anywhere. | P1 |
+| T-14 | `<app> <minutes>` (for example `youtube 20`) opens the app and starts a timer for that long in the clock app. Up to 180 minutes. The row is offered only when the whole line is not itself an app's name. | P1 |
+| T-15 | With a hardware keyboard, a letter or digit typed on the resting screen opens Type with it. | P2 |
 
 ### 5.5 People (phone, SMS, contacts)
 

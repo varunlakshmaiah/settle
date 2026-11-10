@@ -28,7 +28,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -173,6 +179,7 @@ fun GestureHost(
     LaunchedEffect(state.destination) {
         // A screen can leave mid-fling, before the list reports that its scroll has ended.
         scrollConnection.listScrolled = false
+        // Leaving Type clears what was typed. (Arriving at Type must not: T-15 arrives with a letter.)
         if (state.destination != Destination.Type) typeViewModel.query.value = ""
         // People opens on its list each time. Rest is the one place nothing can be on its way to a person from.
         if (state.destination == Destination.Rest) peopleViewModel.close()
@@ -181,6 +188,11 @@ fun GestureHost(
             Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
             state.destination = Destination.Rest
         }
+    }
+    // G-7: a short tick in the hand when a swipe commits, if the phone has touch feedback switched on.
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.destination) {
+        if (state.destination != Destination.Rest) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
     // L-4: Back returns to rest, and does nothing on rest.
     BackHandler { state.destination = Destination.Rest }
@@ -201,6 +213,20 @@ fun GestureHost(
             .fillMaxSize()
             .background(OneTheme.current.colors.ground)
             .onSizeChanged { state.size = it }
+            // T-15: with a hardware keyboard, a letter or digit typed on rest starts a search with it.
+            // Without this the first key press would land on whichever button happens to hold focus.
+            .onPreviewKeyEvent { event ->
+                val typed = event.utf16CodePoint.toChar()
+                if (state.destination == Destination.Rest && !state.settingsOpen &&
+                    event.type == KeyEventType.KeyDown && typed.isLetterOrDigit()
+                ) {
+                    typeViewModel.query.value = typed.toString()
+                    state.destination = Destination.Type
+                    true
+                } else {
+                    false
+                }
+            }
             .nestedScroll(scrollConnection)
             .draggable2D(
                 state = rememberDraggable2DState { state.dragBy(it) },

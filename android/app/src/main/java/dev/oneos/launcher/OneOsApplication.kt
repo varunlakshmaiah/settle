@@ -14,6 +14,8 @@ import dev.oneos.launcher.data.PreferencesSeenStore
 import dev.oneos.launcher.data.SeenStore
 import dev.oneos.launcher.data.PreferencesSettingsStore
 import dev.oneos.launcher.data.SettingsStore
+import dev.oneos.launcher.data.PreferencesUsageStore
+import dev.oneos.launcher.data.UsageStore
 import dev.oneos.launcher.data.SmsRepository
 import dev.oneos.launcher.data.AndroidCalendarRepository
 import dev.oneos.launcher.data.AndroidTorch
@@ -47,6 +49,7 @@ class OneOsApplication : Application() {
     private val background = CoroutineScope(SupervisorJob())
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }
     val settings: SettingsStore by lazy { PreferencesSettingsStore(this, background) }
+    val usage: UsageStore by lazy { PreferencesUsageStore(this, background) }
 
     override fun onCreate() {
         super.onCreate()

@@ -1,6 +1,9 @@
 package dev.oneos.launcher.domain
 
-/** What a line typed into Type asks for, when it is a command and not a search (T-7). */
+/** A page of Android's own settings that a typed word can open. */
+enum class SettingsPage { Wifi, Bluetooth, Battery, Display, Sound, Storage, Location, FlightMode, Apps, DateTime, Accessibility }
+
+/** What a line typed into Type asks for, when it is a command and not a search (T-7, T-11 to T-14). */
 sealed interface Command {
     data class Timer(val minutes: Int) : Command
     data class Alarm(val hour: Int, val minute: Int) : Command
@@ -11,6 +14,20 @@ sealed interface Command {
     data object Today : Command
     data object Photos : Command
     data object Settings : Command
+
+    /** A sum and its answer, such as "12*7" and "84". */
+    data class Calculate(val sum: String, val answer: String) : Command
+
+    data class Setting(val page: SettingsPage) : Command
+
+    /** Words to hand to the phone's browser. The launcher itself never goes online. */
+    data class WebSearch(val words: String) : Command
+
+    /** A place to hand to the phone's maps app. */
+    data class Map(val place: String) : Command
+
+    /** "instagram 15": open the app whose name is [app] and start a timer for [minutes]. */
+    data class Session(val app: String, val minutes: Int) : Command
 }
 
 /**
@@ -25,16 +42,36 @@ object CommandParser {
     private val timer = Regex("""timer\s+(\d{1,4})\s*(?:m|min|mins|minutes?)?""")
     private val alarm = Regex("""alarm\s+(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?""")
     private val person = Regex("""(call|text)\s+(\S.*)""")
+    private val web = Regex("""(?:search|web|google)\s+(\S.*)""")
+    private val map = Regex("""(?:map|navigate\s+to|navigate|directions\s+to)\s+(\S.*)""")
+    private val session = Regex("""(\S.*?)\s+(\d{1,3})\s*(?:m|min|mins|minutes?)?""")
+
+    private val words: kotlin.collections.Map<String, Command> = mapOf(
+        "torch" to Command.Torch,
+        "alarms" to Command.Alarms,
+        "today" to Command.Today,
+        "photos" to Command.Photos,
+        "settings" to Command.Settings,
+        "wifi" to Command.Setting(SettingsPage.Wifi),
+        "wi-fi" to Command.Setting(SettingsPage.Wifi),
+        "bluetooth" to Command.Setting(SettingsPage.Bluetooth),
+        "battery" to Command.Setting(SettingsPage.Battery),
+        "display" to Command.Setting(SettingsPage.Display),
+        "brightness" to Command.Setting(SettingsPage.Display),
+        "sound" to Command.Setting(SettingsPage.Sound),
+        "storage" to Command.Setting(SettingsPage.Storage),
+        "location" to Command.Setting(SettingsPage.Location),
+        "gps" to Command.Setting(SettingsPage.Location),
+        "flight mode" to Command.Setting(SettingsPage.FlightMode),
+        "airplane mode" to Command.Setting(SettingsPage.FlightMode),
+        "aeroplane mode" to Command.Setting(SettingsPage.FlightMode),
+        "date" to Command.Setting(SettingsPage.DateTime),
+        "accessibility" to Command.Setting(SettingsPage.Accessibility),
+    )
 
     fun parse(text: String): Command? {
         val line = text.trim().lowercase()
-        when (line) {
-            "torch" -> return Command.Torch
-            "alarms" -> return Command.Alarms
-            "today" -> return Command.Today
-            "photos" -> return Command.Photos
-            "settings" -> return Command.Settings
-        }
+        words[line]?.let { return it }
         timer.matchEntire(line)?.let { match ->
             val minutes = match.groupValues[1].toInt()
             return if (minutes in 1..24 * 60) Command.Timer(minutes) else null
@@ -52,6 +89,14 @@ object CommandParser {
         person.matchEntire(line)?.let { match ->
             val name = match.groupValues[2].trim()
             return if (match.groupValues[1] == "call") Command.Call(name) else Command.Text(name)
+        }
+        web.matchEntire(line)?.let { return Command.WebSearch(it.groupValues[1].trim()) }
+        map.matchEntire(line)?.let { return Command.Map(it.groupValues[1].trim()) }
+        Calculator.evaluate(text)?.let { return Command.Calculate(text.trim(), it) }
+        session.matchEntire(line)?.let { match ->
+            val minutes = match.groupValues[2].toInt()
+            // Up to three hours. "office 365" is a search, not a six-hour session.
+            return if (minutes in 1..180) Command.Session(match.groupValues[1].trim(), minutes) else null
         }
         return null
     }

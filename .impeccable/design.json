@@ -1,0 +1,2072 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-10T21:41:36+00:00",
+  "title": "Design System: OneOS",
+  "extensions": {
+    "note": "docs/DESIGN.md carries no token frontmatter, so the tokens for all seven themes are recorded here under themes, as built in android/app/src/main/java/dev/oneos/launcher/ui/theme. Sizes are sp for type and dp for shape.",
+    "themes": {
+      "serif": {
+        "source": "ui/theme/Serif.kt",
+        "tones": {
+          "dawn": {
+            "ground": "#E6ECF2",
+            "surface": "#D8E0E9",
+            "line": "#C3CDD9",
+            "ink": "#16202B",
+            "muted": "#536276",
+            "accent": "#B5440F",
+            "onAccent": "#FFFFFF",
+            "attention": "#B5440F",
+            "action": "#536276",
+            "figure": "#16202B",
+            "caption": "#B5440F"
+          },
+          "day": {
+            "ground": "#EEF1EC",
+            "surface": "#E1E6DE",
+            "line": "#CCD3C9",
+            "ink": "#17201B",
+            "muted": "#586159",
+            "accent": "#1F6B4A",
+            "onAccent": "#FFFFFF",
+            "attention": "#1F6B4A",
+            "action": "#586159",
+            "figure": "#17201B",
+            "caption": "#1F6B4A"
+          },
+          "dusk": {
+            "ground": "#261F33",
+            "surface": "#332A43",
+            "line": "#43395A",
+            "ink": "#F5EEF4",
+            "muted": "#B9ADC4",
+            "accent": "#F4A77F",
+            "onAccent": "#2A150B",
+            "attention": "#F4A77F",
+            "action": "#B9ADC4",
+            "figure": "#F5EEF4",
+            "caption": "#F4A77F"
+          },
+          "night": {
+            "ground": "#0F1113",
+            "surface": "#1B1E21",
+            "line": "#2A2D31",
+            "ink": "#F1EEE8",
+            "muted": "#A09D96",
+            "accent": "#E8C27A",
+            "onAccent": "#1A1408",
+            "attention": "#E8C27A",
+            "action": "#A09D96",
+            "figure": "#F1EEE8",
+            "caption": "#E8C27A"
+          }
+        },
+        "toneHours": {
+          "dawn": "05-07",
+          "day": "08-16",
+          "dusk": "17-19",
+          "night": "20-04"
+        },
+        "typography": {
+          "clock": {
+            "fontFamily": "Instrument Serif",
+            "fontWeight": 400,
+            "fontSize": "188sp",
+            "lineHeight": 0.84,
+            "letterSpacing": "-0.027em"
+          },
+          "title": {
+            "fontFamily": "Instrument Serif",
+            "fontWeight": 400,
+            "fontSize": "60sp",
+            "lineHeight": 1.05
+          },
+          "name": {
+            "fontFamily": "Instrument Serif",
+            "fontWeight": 400,
+            "fontSize": "46sp",
+            "lineHeight": 1.05
+          },
+          "headline": {
+            "fontFamily": "Instrument Serif",
+            "fontWeight": 400,
+            "fontSize": "34sp",
+            "lineHeight": 1.14
+          },
+          "item": {
+            "fontFamily": "DM Sans",
+            "fontWeight": 400,
+            "fontSize": "20sp"
+          },
+          "body": {
+            "fontFamily": "DM Sans",
+            "fontWeight": 400,
+            "fontSize": "16sp"
+          },
+          "label": {
+            "fontFamily": "DM Sans",
+            "fontWeight": 400,
+            "fontSize": "13sp"
+          },
+          "button": {
+            "fontFamily": "DM Sans",
+            "fontWeight": 600,
+            "fontSize": "15sp"
+          }
+        },
+        "shape": {
+          "control": "50%",
+          "container": "22dp",
+          "field": "26dp",
+          "bubbleSent": "22dp 22dp 6dp 22dp",
+          "bubbleReceived": "22dp 22dp 22dp 6dp",
+          "iconTile": "10dp",
+          "face": "50%",
+          "rule": "1dp",
+          "screenPadding": "28dp",
+          "containerStyle": "Bare",
+          "attention": "Dot",
+          "emphasis": "LargeType"
+        },
+        "variants": {
+          "rest": "Stacked",
+          "favourites": "StaggeredFaces",
+          "gestureHint": "Line"
+        }
+      },
+      "classic": {
+        "source": "ui/theme/Classic.kt",
+        "colors": {
+          "ground": "#0E0F11",
+          "surface": "#17191C",
+          "line": "#2A2E33",
+          "ink": "#ECEDEE",
+          "muted": "#A1A6AD",
+          "accent": "#B8F25A",
+          "onAccent": "#0E0F11",
+          "attention": "#B8F25A",
+          "action": "#A1A6AD",
+          "figure": "#ECEDEE",
+          "caption": "#B8F25A"
+        },
+        "typography": {
+          "clock": {
+            "fontFamily": "Space Grotesk",
+            "fontWeight": 500,
+            "fontSize": "96sp",
+            "lineHeight": 1,
+            "letterSpacing": "-0.031em"
+          },
+          "title": {
+            "fontFamily": "Space Grotesk",
+            "fontWeight": 600,
+            "fontSize": "32sp",
+            "lineHeight": 1.1
+          },
+          "name": {
+            "fontFamily": "Space Grotesk",
+            "fontWeight": 500,
+            "fontSize": "28sp",
+            "lineHeight": 1.15
+          },
+          "headline": {
+            "fontFamily": "Space Grotesk",
+            "fontWeight": 500,
+            "fontSize": "20sp",
+            "lineHeight": 1.3
+          },
+          "item": {
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontSize": "18sp"
+          },
+          "body": {
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontSize": "16sp"
+          },
+          "label": {
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontSize": "13sp"
+          },
+          "button": {
+            "fontFamily": "Inter",
+            "fontWeight": 600,
+            "fontSize": "15sp"
+          }
+        },
+        "shape": {
+          "control": "12dp",
+          "container": "16dp",
+          "field": "12dp",
+          "bubbleSent": "16dp",
+          "bubbleReceived": "16dp",
+          "iconTile": "10dp",
+          "face": "50%",
+          "rule": "1dp",
+          "screenPadding": "24dp",
+          "containerStyle": "Bordered",
+          "attention": "Ring",
+          "emphasis": "LargeType"
+        },
+        "variants": {
+          "rest": "CentredCard",
+          "favourites": "FaceGrid",
+          "gestureHint": "Compass"
+        }
+      },
+      "mono": {
+        "source": "ui/theme/Mono.kt",
+        "colors": {
+          "ground": "#000000",
+          "surface": "#000000",
+          "line": "#2B2B2B",
+          "ink": "#F2F2F2",
+          "muted": "#9A9A9A",
+          "accent": "#F2F2F2",
+          "onAccent": "#000000",
+          "attention": "#FF5A36",
+          "action": "#9A9A9A",
+          "figure": "#F2F2F2",
+          "caption": "#F2F2F2"
+        },
+        "typography": {
+          "clock": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 200,
+            "fontSize": "112sp",
+            "lineHeight": 1,
+            "letterSpacing": "-0.036em"
+          },
+          "title": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 200,
+            "fontSize": "44sp",
+            "lineHeight": 1.1
+          },
+          "name": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 200,
+            "fontSize": "32sp",
+            "lineHeight": 1.15
+          },
+          "headline": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontSize": "18sp",
+            "lineHeight": 1.45
+          },
+          "item": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontSize": "20sp",
+            "lineHeight": 1.3
+          },
+          "body": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontSize": "16sp",
+            "lineHeight": 1.45
+          },
+          "label": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontSize": "12sp",
+            "lineHeight": 1.3
+          },
+          "button": {
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 500,
+            "fontSize": "14sp",
+            "lineHeight": 1.3
+          }
+        },
+        "shape": {
+          "control": "0",
+          "container": "0",
+          "field": "0",
+          "bubbleSent": "0",
+          "bubbleReceived": "0",
+          "iconTile": "0",
+          "face": "0",
+          "rule": "1dp",
+          "screenPadding": "28dp",
+          "containerStyle": "Bordered",
+          "attention": "Square",
+          "emphasis": "Inverted"
+        },
+        "variants": {
+          "rest": "Panel",
+          "favourites": "NumberedList",
+          "gestureHint": "Grid"
+        }
+      },
+      "ink": {
+        "source": "ui/theme/Ink.kt",
+        "colors": {
+          "ground": "#F3F3F0",
+          "surface": "#F3F3F0",
+          "line": "#0B0B0B",
+          "ink": "#0B0B0B",
+          "muted": "#5A5A57",
+          "accent": "#0B0B0B",
+          "onAccent": "#F3F3F0",
+          "attention": "#0B0B0B",
+          "action": "#5A5A57",
+          "figure": "#0B0B0B",
+          "caption": "#0B0B0B"
+        },
+        "typography": {
+          "clock": {
+            "fontFamily": "Archivo",
+            "fontWeight": 800,
+            "fontSize": "124sp",
+            "lineHeight": 0.9,
+            "letterSpacing": "-0.048em"
+          },
+          "title": {
+            "fontFamily": "Archivo",
+            "fontWeight": 800,
+            "fontSize": "60sp",
+            "lineHeight": 1
+          },
+          "name": {
+            "fontFamily": "Archivo",
+            "fontWeight": 800,
+            "fontSize": "44sp",
+            "lineHeight": 1.05
+          },
+          "headline": {
+            "fontFamily": "Archivo",
+            "fontWeight": 800,
+            "fontSize": "32sp",
+            "lineHeight": 1.08
+          },
+          "item": {
+            "fontFamily": "Archivo",
+            "fontWeight": 600,
+            "fontSize": "20sp",
+            "lineHeight": 1.3
+          },
+          "body": {
+            "fontFamily": "Archivo",
+            "fontWeight": 400,
+            "fontSize": "17sp",
+            "lineHeight": 1.45
+          },
+          "label": {
+            "fontFamily": "Archivo",
+            "fontWeight": 600,
+            "fontSize": "13sp",
+            "lineHeight": 1.3
+          },
+          "button": {
+            "fontFamily": "Archivo",
+            "fontWeight": 600,
+            "fontSize": "16sp",
+            "lineHeight": 1.3
+          }
+        },
+        "shape": {
+          "control": "4dp",
+          "container": "4dp",
+          "field": "4dp",
+          "bubbleSent": "4dp",
+          "bubbleReceived": "4dp",
+          "iconTile": "4dp",
+          "face": "4dp",
+          "rule": "2dp",
+          "screenPadding": "28dp",
+          "containerStyle": "Bordered",
+          "attention": "Inverted",
+          "emphasis": "Inverted"
+        },
+        "variants": {
+          "rest": "Page",
+          "favourites": "Tiles",
+          "gestureHint": "RuledLine"
+        }
+      },
+      "blocks": {
+        "source": "ui/theme/Blocks.kt",
+        "colors": {
+          "ground": "#12162B",
+          "surface": "#1E2445",
+          "line": "#2B3260",
+          "ink": "#FFFFFF",
+          "muted": "#B4B9D6",
+          "accent": "#FFD23F",
+          "onAccent": "#1F1700",
+          "attention": "#FFD23F",
+          "action": "#B4B9D6",
+          "figure": "#FFFFFF",
+          "caption": "#FFD23F"
+        },
+        "slabs": [
+          {
+            "name": "coral",
+            "fill": "#FF7A66",
+            "text": "#2B0A05"
+          },
+          {
+            "name": "lilac",
+            "fill": "#B9A7FF",
+            "text": "#1A1040"
+          },
+          {
+            "name": "mint",
+            "fill": "#86E3B5",
+            "text": "#06281A"
+          },
+          {
+            "name": "sun",
+            "fill": "#FFD23F",
+            "text": "#1F1700"
+          }
+        ],
+        "typography": {
+          "clock": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 700,
+            "fontSize": "116sp",
+            "lineHeight": 0.95,
+            "letterSpacing": "-0.034em"
+          },
+          "title": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 700,
+            "fontSize": "52sp",
+            "lineHeight": 1
+          },
+          "name": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 700,
+            "fontSize": "40sp",
+            "lineHeight": 1.05
+          },
+          "headline": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 700,
+            "fontSize": "32sp",
+            "lineHeight": 1.08
+          },
+          "item": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 600,
+            "fontSize": "20sp",
+            "lineHeight": 1.3
+          },
+          "body": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 400,
+            "fontSize": "17sp",
+            "lineHeight": 1.4
+          },
+          "label": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 600,
+            "fontSize": "14sp",
+            "lineHeight": 1.3
+          },
+          "button": {
+            "fontFamily": "Bricolage Grotesque",
+            "fontWeight": 600,
+            "fontSize": "16sp",
+            "lineHeight": 1.3
+          }
+        },
+        "shape": {
+          "control": "50%",
+          "container": "36dp",
+          "field": "30dp",
+          "bubbleSent": "24dp",
+          "bubbleReceived": "24dp",
+          "iconTile": "12dp",
+          "face": "36dp",
+          "rule": "0dp",
+          "screenPadding": "16dp",
+          "containerStyle": "Filled",
+          "attention": "Dot",
+          "emphasis": "AccentFill"
+        },
+        "variants": {
+          "rest": "Slabs",
+          "favourites": "SlabTiles",
+          "gestureHint": "Tiles"
+        }
+      },
+      "ticket": {
+        "source": "ui/theme/Ticket.kt",
+        "colors": {
+          "ground": "#FFFFFF",
+          "surface": "#FFFFFF",
+          "line": "#14235A",
+          "ink": "#14235A",
+          "muted": "#4F5A8A",
+          "accent": "#14235A",
+          "onAccent": "#FFFFFF",
+          "attention": "#C8102E",
+          "action": "#4F5A8A",
+          "figure": "#4B3B8F",
+          "caption": "#14235A"
+        },
+        "typography": {
+          "clock": {
+            "fontFamily": "Courier Prime",
+            "fontWeight": 700,
+            "fontSize": "108sp",
+            "lineHeight": 1,
+            "letterSpacing": "-0.074em"
+          },
+          "title": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 700,
+            "fontSize": "48sp",
+            "lineHeight": 1.05
+          },
+          "name": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 700,
+            "fontSize": "36sp",
+            "lineHeight": 1.1
+          },
+          "headline": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 700,
+            "fontSize": "29sp",
+            "lineHeight": 1.1
+          },
+          "item": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 500,
+            "fontSize": "21sp",
+            "lineHeight": 1.25
+          },
+          "body": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 500,
+            "fontSize": "18sp",
+            "lineHeight": 1.4
+          },
+          "label": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 500,
+            "fontSize": "15sp",
+            "lineHeight": 1.25
+          },
+          "button": {
+            "fontFamily": "Archivo (width 75)",
+            "fontWeight": 700,
+            "fontSize": "17sp",
+            "lineHeight": 1.25
+          }
+        },
+        "shape": {
+          "control": "0",
+          "container": "0",
+          "field": "0",
+          "bubbleSent": "0",
+          "bubbleReceived": "0",
+          "iconTile": "0",
+          "face": "0",
+          "rule": "1.5dp",
+          "screenPadding": "22dp",
+          "containerStyle": "Bordered",
+          "attention": "Square",
+          "emphasis": "Inverted"
+        },
+        "variants": {
+          "rest": "Coupon",
+          "favourites": "Stubs",
+          "gestureHint": "Stubs"
+        }
+      },
+      "plain": {
+        "source": "ui/theme/Plain.kt",
+        "colors": {
+          "ground": "#FFFFFF",
+          "surface": "#F0F4F9",
+          "line": "#C4C7C5",
+          "ink": "#000000",
+          "muted": "#3C3C3C",
+          "accent": "#0B57D0",
+          "onAccent": "#FFFFFF",
+          "attention": "#B3261E",
+          "action": "#0B57D0",
+          "figure": "#000000",
+          "caption": "#3C3C3C"
+        },
+        "typography": {
+          "clock": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 700,
+            "fontSize": "112sp",
+            "lineHeight": 1,
+            "letterSpacing": "-0.027em"
+          },
+          "title": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 500,
+            "fontSize": "45sp",
+            "lineHeight": 1.1
+          },
+          "name": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 500,
+            "fontSize": "32sp",
+            "lineHeight": 1.15
+          },
+          "headline": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 500,
+            "fontSize": "28sp",
+            "lineHeight": 1.15
+          },
+          "item": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 400,
+            "fontSize": "20sp",
+            "lineHeight": 1.3
+          },
+          "body": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 400,
+            "fontSize": "17sp",
+            "lineHeight": 1.4
+          },
+          "label": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 500,
+            "fontSize": "14sp",
+            "lineHeight": 1.3
+          },
+          "button": {
+            "fontFamily": "system sans-serif",
+            "fontWeight": 500,
+            "fontSize": "16sp",
+            "lineHeight": 1.3
+          }
+        },
+        "shape": {
+          "control": "50%",
+          "container": "28dp",
+          "field": "28dp",
+          "bubbleSent": "20dp",
+          "bubbleReceived": "20dp",
+          "iconTile": "12dp",
+          "face": "50%",
+          "rule": "1dp",
+          "screenPadding": "24dp",
+          "containerStyle": "Filled",
+          "attention": "Dot",
+          "emphasis": "LargeType"
+        },
+        "variants": {
+          "rest": "Plain",
+          "favourites": "Avatars",
+          "gestureHint": "Line"
+        }
+      }
+    },
+    "colorMeta": {
+      "serif-dawn-ground": {
+        "role": "neutral",
+        "displayName": "Serif dawn ground",
+        "canonical": "#E6ECF2",
+        "tonalRamp": [
+          "#090B0E",
+          "#222529",
+          "#3E4347",
+          "#5D6267",
+          "#7E8388",
+          "#A1A6AA",
+          "#C6CACD",
+          "#EDEFF1"
+        ]
+      },
+      "serif-dawn-surface": {
+        "role": "neutral",
+        "displayName": "Serif dawn surface",
+        "canonical": "#D8E0E9",
+        "tonalRamp": [
+          "#080B0F",
+          "#21262B",
+          "#3C434A",
+          "#5B626A",
+          "#7C838B",
+          "#9FA6AD",
+          "#C5CACF",
+          "#ECEFF2"
+        ]
+      },
+      "serif-dawn-line": {
+        "role": "neutral",
+        "displayName": "Serif dawn line",
+        "canonical": "#C3CDD9",
+        "tonalRamp": [
+          "#080C10",
+          "#1F262D",
+          "#3B434C",
+          "#59626D",
+          "#7A838E",
+          "#9EA6B0",
+          "#C3CAD2",
+          "#EBEFF3"
+        ]
+      },
+      "serif-dawn-ink": {
+        "role": "neutral",
+        "displayName": "Serif dawn ink",
+        "canonical": "#16202B",
+        "tonalRamp": [
+          "#070C12",
+          "#1D262F",
+          "#39434F",
+          "#576370",
+          "#788491",
+          "#9BA6B3",
+          "#C1CAD4",
+          "#EAEFF4"
+        ]
+      },
+      "serif-dawn-muted": {
+        "role": "neutral",
+        "displayName": "Serif dawn muted",
+        "canonical": "#536276",
+        "tonalRamp": [
+          "#050B15",
+          "#1B2634",
+          "#364355",
+          "#536276",
+          "#748498",
+          "#98A6B9",
+          "#BFCAD9",
+          "#E9EFF7"
+        ]
+      },
+      "serif-dawn-accent": {
+        "role": "primary",
+        "displayName": "Serif dawn accent",
+        "canonical": "#B5440F",
+        "tonalRamp": [
+          "#280000",
+          "#530000",
+          "#7E1000",
+          "#A63600",
+          "#CB5C31",
+          "#EB8660",
+          "#FFB395",
+          "#FFE4D4"
+        ]
+      },
+      "serif-dawn-onAccent": {
+        "role": "primary",
+        "displayName": "Serif dawn onAccent",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "serif-dawn-attention": {
+        "role": "secondary",
+        "displayName": "Serif dawn attention",
+        "canonical": "#B5440F",
+        "tonalRamp": [
+          "#280000",
+          "#530000",
+          "#7E1000",
+          "#A63600",
+          "#CB5C31",
+          "#EB8660",
+          "#FFB395",
+          "#FFE4D4"
+        ]
+      },
+      "serif-day-ground": {
+        "role": "neutral",
+        "displayName": "Serif day ground",
+        "canonical": "#EEF1EC",
+        "tonalRamp": [
+          "#0A0C0A",
+          "#242623",
+          "#41433F",
+          "#60625E",
+          "#81837F",
+          "#A3A6A2",
+          "#C8CAC7",
+          "#EEEFED"
+        ]
+      },
+      "serif-day-surface": {
+        "role": "neutral",
+        "displayName": "Serif day surface",
+        "canonical": "#E1E6DE",
+        "tonalRamp": [
+          "#0A0C09",
+          "#232621",
+          "#40433D",
+          "#5E635C",
+          "#80847D",
+          "#A2A6A0",
+          "#C7CAC5",
+          "#EDEFEC"
+        ]
+      },
+      "serif-day-line": {
+        "role": "neutral",
+        "displayName": "Serif day line",
+        "canonical": "#CCD3C9",
+        "tonalRamp": [
+          "#090C08",
+          "#222720",
+          "#3E443C",
+          "#5D635B",
+          "#7E857C",
+          "#A1A79F",
+          "#C6CBC4",
+          "#EDEFEC"
+        ]
+      },
+      "serif-day-ink": {
+        "role": "neutral",
+        "displayName": "Serif day ink",
+        "canonical": "#17201B",
+        "tonalRamp": [
+          "#080C0A",
+          "#202723",
+          "#3B453F",
+          "#5A645E",
+          "#7B857F",
+          "#9EA8A2",
+          "#C4CBC7",
+          "#ECF0ED"
+        ]
+      },
+      "serif-day-muted": {
+        "role": "neutral",
+        "displayName": "Serif day muted",
+        "canonical": "#586159",
+        "tonalRamp": [
+          "#080C09",
+          "#212721",
+          "#3C443D",
+          "#5B645C",
+          "#7C857D",
+          "#9FA8A0",
+          "#C4CBC5",
+          "#ECEFEC"
+        ]
+      },
+      "serif-day-accent": {
+        "role": "primary",
+        "displayName": "Serif day accent",
+        "canonical": "#1F6B4A",
+        "tonalRamp": [
+          "#001204",
+          "#003018",
+          "#005032",
+          "#267150",
+          "#4E9371",
+          "#78B595",
+          "#A8D6BC",
+          "#DEF5E8"
+        ]
+      },
+      "serif-day-onAccent": {
+        "role": "primary",
+        "displayName": "Serif day onAccent",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "serif-day-attention": {
+        "role": "secondary",
+        "displayName": "Serif day attention",
+        "canonical": "#1F6B4A",
+        "tonalRamp": [
+          "#001204",
+          "#003018",
+          "#005032",
+          "#267150",
+          "#4E9371",
+          "#78B595",
+          "#A8D6BC",
+          "#DEF5E8"
+        ]
+      },
+      "serif-dusk-ground": {
+        "role": "neutral",
+        "displayName": "Serif dusk ground",
+        "canonical": "#261F33",
+        "tonalRamp": [
+          "#0D0914",
+          "#272232",
+          "#453E53",
+          "#645D74",
+          "#857E96",
+          "#A8A1B7",
+          "#CBC6D7",
+          "#EFEDF6"
+        ]
+      },
+      "serif-dusk-surface": {
+        "role": "neutral",
+        "displayName": "Serif dusk surface",
+        "canonical": "#332A43",
+        "tonalRamp": [
+          "#0D0815",
+          "#282135",
+          "#463D56",
+          "#655C78",
+          "#867D99",
+          "#A9A0BA",
+          "#CCC5DA",
+          "#F0ECF7"
+        ]
+      },
+      "serif-dusk-line": {
+        "role": "neutral",
+        "displayName": "Serif dusk line",
+        "canonical": "#43395A",
+        "tonalRamp": [
+          "#0D0818",
+          "#282039",
+          "#453C5B",
+          "#655A7E",
+          "#867CA0",
+          "#A89FC0",
+          "#CBC5DF",
+          "#F0ECFA"
+        ]
+      },
+      "serif-dusk-ink": {
+        "role": "neutral",
+        "displayName": "Serif dusk ink",
+        "canonical": "#F5EEF4",
+        "tonalRamp": [
+          "#0D0A0C",
+          "#282327",
+          "#454045",
+          "#655F64",
+          "#868085",
+          "#A9A3A8",
+          "#CCC7CB",
+          "#F0EEEF"
+        ]
+      },
+      "serif-dusk-muted": {
+        "role": "neutral",
+        "displayName": "Serif dusk muted",
+        "canonical": "#B9ADC4",
+        "tonalRamp": [
+          "#0E0912",
+          "#292130",
+          "#473D50",
+          "#675C71",
+          "#887D92",
+          "#AAA0B4",
+          "#CDC5D5",
+          "#F1ECF4"
+        ]
+      },
+      "serif-dusk-accent": {
+        "role": "primary",
+        "displayName": "Serif dusk accent",
+        "canonical": "#F4A77F",
+        "tonalRamp": [
+          "#1F0000",
+          "#451200",
+          "#6B2D02",
+          "#914C25",
+          "#B46E49",
+          "#D49473",
+          "#F0BCA2",
+          "#FFE8DB"
+        ]
+      },
+      "serif-dusk-onAccent": {
+        "role": "primary",
+        "displayName": "Serif dusk onAccent",
+        "canonical": "#2A150B",
+        "tonalRamp": [
+          "#140804",
+          "#322018",
+          "#533C31",
+          "#755B4F",
+          "#967C70",
+          "#B89F94",
+          "#D8C4BC",
+          "#F6ECE7"
+        ]
+      },
+      "serif-dusk-attention": {
+        "role": "secondary",
+        "displayName": "Serif dusk attention",
+        "canonical": "#F4A77F",
+        "tonalRamp": [
+          "#1F0000",
+          "#451200",
+          "#6B2D02",
+          "#914C25",
+          "#B46E49",
+          "#D49473",
+          "#F0BCA2",
+          "#FFE8DB"
+        ]
+      },
+      "serif-night-ground": {
+        "role": "neutral",
+        "displayName": "Serif night ground",
+        "canonical": "#0F1113",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#232527",
+          "#404245",
+          "#5F6164",
+          "#808385",
+          "#A3A5A8",
+          "#C7C9CB",
+          "#EDEEEF"
+        ]
+      },
+      "serif-night-surface": {
+        "role": "neutral",
+        "displayName": "Serif night surface",
+        "canonical": "#1B1E21",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#3F4246",
+          "#5E6265",
+          "#7F8386",
+          "#A2A5A9",
+          "#C7C9CC",
+          "#EDEFF0"
+        ]
+      },
+      "serif-night-line": {
+        "role": "neutral",
+        "displayName": "Serif night line",
+        "canonical": "#2A2D31",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#3F4246",
+          "#5E6166",
+          "#7F8387",
+          "#A2A5AA",
+          "#C7C9CD",
+          "#EDEEF0"
+        ]
+      },
+      "serif-night-ink": {
+        "role": "neutral",
+        "displayName": "Serif night ink",
+        "canonical": "#F1EEE8",
+        "tonalRamp": [
+          "#0C0B09",
+          "#272521",
+          "#44423D",
+          "#63615C",
+          "#85827D",
+          "#A7A5A0",
+          "#CBC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "serif-night-muted": {
+        "role": "neutral",
+        "displayName": "Serif night muted",
+        "canonical": "#A09D96",
+        "tonalRamp": [
+          "#0C0B08",
+          "#272520",
+          "#44423C",
+          "#64615A",
+          "#85827B",
+          "#A7A59F",
+          "#CBC9C4",
+          "#EFEEEC"
+        ]
+      },
+      "serif-night-accent": {
+        "role": "primary",
+        "displayName": "Serif night accent",
+        "canonical": "#E8C27A",
+        "tonalRamp": [
+          "#170700",
+          "#381F00",
+          "#5B3B00",
+          "#7D5B03",
+          "#9F7C37",
+          "#C0A065",
+          "#DEC699",
+          "#FAEDD6"
+        ]
+      },
+      "serif-night-onAccent": {
+        "role": "primary",
+        "displayName": "Serif night onAccent",
+        "canonical": "#1A1408",
+        "tonalRamp": [
+          "#0E0B05",
+          "#2A241A",
+          "#484134",
+          "#686052",
+          "#898173",
+          "#ABA497",
+          "#CEC8BE",
+          "#F1EEE9"
+        ]
+      },
+      "serif-night-attention": {
+        "role": "secondary",
+        "displayName": "Serif night attention",
+        "canonical": "#E8C27A",
+        "tonalRamp": [
+          "#170700",
+          "#381F00",
+          "#5B3B00",
+          "#7D5B03",
+          "#9F7C37",
+          "#C0A065",
+          "#DEC699",
+          "#FAEDD6"
+        ]
+      },
+      "classic-ground": {
+        "role": "neutral",
+        "displayName": "Classic ground",
+        "canonical": "#0E0F11",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242527",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#A4A5A7",
+          "#C8C9CB",
+          "#EEEEEF"
+        ]
+      },
+      "classic-surface": {
+        "role": "neutral",
+        "displayName": "Classic surface",
+        "canonical": "#17191C",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#404245",
+          "#5F6165",
+          "#808286",
+          "#A3A5A9",
+          "#C7C9CC",
+          "#EDEEF0"
+        ]
+      },
+      "classic-line": {
+        "role": "neutral",
+        "displayName": "Classic line",
+        "canonical": "#2A2E33",
+        "tonalRamp": [
+          "#090B0E",
+          "#222529",
+          "#3E4247",
+          "#5D6267",
+          "#7E8389",
+          "#A1A5AB",
+          "#C6C9CE",
+          "#EDEFF1"
+        ]
+      },
+      "classic-ink": {
+        "role": "neutral",
+        "displayName": "Classic ink",
+        "canonical": "#ECEDEE",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242526",
+          "#414243",
+          "#606162",
+          "#818283",
+          "#A4A5A6",
+          "#C8C9CA",
+          "#EEEEEF"
+        ]
+      },
+      "classic-muted": {
+        "role": "neutral",
+        "displayName": "Classic muted",
+        "canonical": "#A1A6AD",
+        "tonalRamp": [
+          "#090B0E",
+          "#22252A",
+          "#3E4248",
+          "#5D6268",
+          "#7E8389",
+          "#A1A5AB",
+          "#C6C9CE",
+          "#EDEFF1"
+        ]
+      },
+      "classic-accent": {
+        "role": "primary",
+        "displayName": "Classic accent",
+        "canonical": "#B8F25A",
+        "tonalRamp": [
+          "#001100",
+          "#0C2F00",
+          "#255000",
+          "#427200",
+          "#639400",
+          "#88B739",
+          "#B2D87F",
+          "#E3F7CB"
+        ]
+      },
+      "classic-onAccent": {
+        "role": "primary",
+        "displayName": "Classic onAccent",
+        "canonical": "#0E0F11",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242527",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#A4A5A7",
+          "#C8C9CB",
+          "#EEEEEF"
+        ]
+      },
+      "classic-attention": {
+        "role": "secondary",
+        "displayName": "Classic attention",
+        "canonical": "#B8F25A",
+        "tonalRamp": [
+          "#001100",
+          "#0C2F00",
+          "#255000",
+          "#427200",
+          "#639400",
+          "#88B739",
+          "#B2D87F",
+          "#E3F7CB"
+        ]
+      },
+      "mono-ground": {
+        "role": "neutral",
+        "displayName": "Mono ground",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-surface": {
+        "role": "neutral",
+        "displayName": "Mono surface",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-line": {
+        "role": "neutral",
+        "displayName": "Mono line",
+        "canonical": "#2B2B2B",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-ink": {
+        "role": "neutral",
+        "displayName": "Mono ink",
+        "canonical": "#F2F2F2",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-muted": {
+        "role": "neutral",
+        "displayName": "Mono muted",
+        "canonical": "#9A9A9A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-accent": {
+        "role": "primary",
+        "displayName": "Mono accent",
+        "canonical": "#F2F2F2",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-onAccent": {
+        "role": "primary",
+        "displayName": "Mono onAccent",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "mono-attention": {
+        "role": "secondary",
+        "displayName": "Mono attention",
+        "canonical": "#FF5A36",
+        "tonalRamp": [
+          "#2F0000",
+          "#600000",
+          "#8E0000",
+          "#BA0000",
+          "#E0431F",
+          "#FF7456",
+          "#FFA78E",
+          "#FFDFD1"
+        ]
+      },
+      "ink-ground": {
+        "role": "neutral",
+        "displayName": "Ink ground",
+        "canonical": "#F3F3F0",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#424240",
+          "#61615F",
+          "#828280",
+          "#A5A5A3",
+          "#C9C9C7",
+          "#EEEEED"
+        ]
+      },
+      "ink-surface": {
+        "role": "neutral",
+        "displayName": "Ink surface",
+        "canonical": "#F3F3F0",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#424240",
+          "#61615F",
+          "#828280",
+          "#A5A5A3",
+          "#C9C9C7",
+          "#EEEEED"
+        ]
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "Ink line",
+        "canonical": "#0B0B0B",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ink-ink": {
+        "role": "neutral",
+        "displayName": "Ink ink",
+        "canonical": "#0B0B0B",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink muted",
+        "canonical": "#5A5A57",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#42423F",
+          "#61615E",
+          "#82827F",
+          "#A5A5A2",
+          "#C9C9C7",
+          "#EEEEED"
+        ]
+      },
+      "ink-accent": {
+        "role": "primary",
+        "displayName": "Ink accent",
+        "canonical": "#0B0B0B",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ink-onAccent": {
+        "role": "primary",
+        "displayName": "Ink onAccent",
+        "canonical": "#F3F3F0",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#424240",
+          "#61615F",
+          "#828280",
+          "#A5A5A3",
+          "#C9C9C7",
+          "#EEEEED"
+        ]
+      },
+      "ink-attention": {
+        "role": "secondary",
+        "displayName": "Ink attention",
+        "canonical": "#0B0B0B",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "blocks-ground": {
+        "role": "neutral",
+        "displayName": "Blocks ground",
+        "canonical": "#12162B",
+        "tonalRamp": [
+          "#080A16",
+          "#202436",
+          "#3B4158",
+          "#59607A",
+          "#7A819B",
+          "#9EA4BC",
+          "#C3C8DC",
+          "#EBEEF8"
+        ]
+      },
+      "blocks-surface": {
+        "role": "neutral",
+        "displayName": "Blocks surface",
+        "canonical": "#1E2445",
+        "tonalRamp": [
+          "#07091B",
+          "#1D233E",
+          "#383F61",
+          "#565F85",
+          "#7780A7",
+          "#9AA3C7",
+          "#C0C8E4",
+          "#EAEEFD"
+        ]
+      },
+      "blocks-line": {
+        "role": "neutral",
+        "displayName": "Blocks line",
+        "canonical": "#2B3260",
+        "tonalRamp": [
+          "#060820",
+          "#1C2145",
+          "#363E6B",
+          "#545D8F",
+          "#747FB1",
+          "#98A2D1",
+          "#BEC7EC",
+          "#E9EEFF"
+        ]
+      },
+      "blocks-ink": {
+        "role": "neutral",
+        "displayName": "Blocks ink",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "blocks-muted": {
+        "role": "neutral",
+        "displayName": "Blocks muted",
+        "canonical": "#B4B9D6",
+        "tonalRamp": [
+          "#090A16",
+          "#212336",
+          "#3D4057",
+          "#5B5F79",
+          "#7C809B",
+          "#9FA3BC",
+          "#C4C8DB",
+          "#ECEEF8"
+        ]
+      },
+      "blocks-accent": {
+        "role": "primary",
+        "displayName": "Blocks accent",
+        "canonical": "#FFD23F",
+        "tonalRamp": [
+          "#1A0500",
+          "#3D1C00",
+          "#603900",
+          "#835900",
+          "#A57C00",
+          "#C5A124",
+          "#E3C776",
+          "#FCEEC7"
+        ]
+      },
+      "blocks-onAccent": {
+        "role": "primary",
+        "displayName": "Blocks onAccent",
+        "canonical": "#1F1700",
+        "tonalRamp": [
+          "#0F0B01",
+          "#2B2410",
+          "#4A4128",
+          "#6A6145",
+          "#8B8266",
+          "#ADA58C",
+          "#D0C9B5",
+          "#F2EEE4"
+        ]
+      },
+      "blocks-attention": {
+        "role": "secondary",
+        "displayName": "Blocks attention",
+        "canonical": "#FFD23F",
+        "tonalRamp": [
+          "#1A0500",
+          "#3D1C00",
+          "#603900",
+          "#835900",
+          "#A57C00",
+          "#C5A124",
+          "#E3C776",
+          "#FCEEC7"
+        ]
+      },
+      "blocks-slab-coral": {
+        "role": "tertiary",
+        "displayName": "Coral slab",
+        "canonical": "#FF7A66",
+        "tonalRamp": [
+          "#290000",
+          "#560000",
+          "#820000",
+          "#AB2C1E",
+          "#D15544",
+          "#F1806E",
+          "#FFAE9F",
+          "#FFE2D9"
+        ]
+      },
+      "blocks-slab-lilac": {
+        "role": "tertiary",
+        "displayName": "Lilac slab",
+        "canonical": "#B9A7FF",
+        "tonalRamp": [
+          "#0E0128",
+          "#291552",
+          "#46317A",
+          "#6551A1",
+          "#8573C4",
+          "#A798E2",
+          "#CAC0FA",
+          "#EFEAFF"
+        ]
+      },
+      "blocks-slab-mint": {
+        "role": "tertiary",
+        "displayName": "Mint slab",
+        "canonical": "#86E3B5",
+        "tonalRamp": [
+          "#001303",
+          "#003115",
+          "#00522F",
+          "#00744C",
+          "#3B966D",
+          "#6BB892",
+          "#9FD8BA",
+          "#DAF7E7"
+        ]
+      },
+      "blocks-slab-sun": {
+        "role": "tertiary",
+        "displayName": "Sun slab",
+        "canonical": "#FFD23F",
+        "tonalRamp": [
+          "#1A0500",
+          "#3D1C00",
+          "#603900",
+          "#835900",
+          "#A57C00",
+          "#C5A124",
+          "#E3C776",
+          "#FCEEC7"
+        ]
+      },
+      "ticket-ground": {
+        "role": "neutral",
+        "displayName": "Coupon stock",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ticket-surface": {
+        "role": "neutral",
+        "displayName": "Ticket surface",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ticket-line": {
+        "role": "neutral",
+        "displayName": "Ticket line",
+        "canonical": "#14235A",
+        "tonalRamp": [
+          "#030725",
+          "#13214D",
+          "#2C3E75",
+          "#485E9A",
+          "#6980BD",
+          "#8EA4DC",
+          "#B6C8F5",
+          "#E5EEFF"
+        ]
+      },
+      "ticket-ink": {
+        "role": "neutral",
+        "displayName": "Carrier navy",
+        "canonical": "#14235A",
+        "tonalRamp": [
+          "#030725",
+          "#13214D",
+          "#2C3E75",
+          "#485E9A",
+          "#6980BD",
+          "#8EA4DC",
+          "#B6C8F5",
+          "#E5EEFF"
+        ]
+      },
+      "ticket-muted": {
+        "role": "neutral",
+        "displayName": "Faded navy",
+        "canonical": "#4F5A8A",
+        "tonalRamp": [
+          "#06081F",
+          "#1B2245",
+          "#353E6A",
+          "#535E8E",
+          "#737FB0",
+          "#97A3D0",
+          "#BEC8EC",
+          "#E8EEFF"
+        ]
+      },
+      "ticket-accent": {
+        "role": "primary",
+        "displayName": "Ticket accent",
+        "canonical": "#14235A",
+        "tonalRamp": [
+          "#030725",
+          "#13214D",
+          "#2C3E75",
+          "#485E9A",
+          "#6980BD",
+          "#8EA4DC",
+          "#B6C8F5",
+          "#E5EEFF"
+        ]
+      },
+      "ticket-onAccent": {
+        "role": "primary",
+        "displayName": "Ticket onAccent",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ticket-attention": {
+        "role": "secondary",
+        "displayName": "Stamp red",
+        "canonical": "#C8102E",
+        "tonalRamp": [
+          "#2F0000",
+          "#600000",
+          "#8F0000",
+          "#BA0023",
+          "#E13D47",
+          "#FF7071",
+          "#FFA4A0",
+          "#FFDDDA"
+        ]
+      },
+      "ticket-figure": {
+        "role": "tertiary",
+        "displayName": "Carbon purple",
+        "canonical": "#4B3B8F",
+        "tonalRamp": [
+          "#0C012B",
+          "#251556",
+          "#413180",
+          "#5F51A7",
+          "#7F74CA",
+          "#A199E8",
+          "#C6C1FF",
+          "#ECEBFF"
+        ]
+      },
+      "plain-ground": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "plain-surface": {
+        "role": "neutral",
+        "displayName": "Cool grey fill",
+        "canonical": "#F0F4F9",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#3F4246",
+          "#5E6266",
+          "#7F8387",
+          "#A2A5A9",
+          "#C7C9CC",
+          "#EDEEF0"
+        ]
+      },
+      "plain-line": {
+        "role": "neutral",
+        "displayName": "List divider grey",
+        "canonical": "#C4C7C5",
+        "tonalRamp": [
+          "#0A0B0B",
+          "#242624",
+          "#404341",
+          "#5F6260",
+          "#808381",
+          "#A3A6A4",
+          "#C8CAC8",
+          "#EEEFEE"
+        ]
+      },
+      "plain-ink": {
+        "role": "neutral",
+        "displayName": "Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "plain-muted": {
+        "role": "neutral",
+        "displayName": "Near black",
+        "canonical": "#3C3C3C",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "plain-accent": {
+        "role": "primary",
+        "displayName": "Action blue",
+        "canonical": "#0B57D0",
+        "tonalRamp": [
+          "#00003E",
+          "#001073",
+          "#0033A4",
+          "#0A56CF",
+          "#377CF3",
+          "#64A3FF",
+          "#98CAFF",
+          "#D6F0FF"
+        ]
+      },
+      "plain-onAccent": {
+        "role": "primary",
+        "displayName": "Plain onAccent",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "plain-attention": {
+        "role": "secondary",
+        "displayName": "Alert red",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#2B0000",
+          "#590000",
+          "#860000",
+          "#B0231B",
+          "#D64F42",
+          "#F57C6C",
+          "#FFAC9E",
+          "#FFE1D8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "The clock on the resting screen. Drawn in the figure colour and shrunk to fit one line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen titles."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "A person's name at the top of their screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The one item on the resting screen."
+      },
+      "item": {
+        "displayName": "Item",
+        "purpose": "Names in lists and results."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Messages and running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Labels, captions and the gesture hint."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button and text action labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ticket-tear-out",
+        "value": "slide out to the right by the full width with a fade, 260ms, cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Ticket only. On \"Not this\" the part of the coupon to the right of the perforation leaves. Ends at once when the system has animations removed."
+      },
+      {
+        "name": "ticket-settle-in",
+        "value": "fade in, 180ms after a 160ms delay, cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Ticket only. The next coupon settles in after the tear."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Ticket primary button",
+      "kind": "button",
+      "refersTo": "ticket.PrimaryButton",
+      "description": "The one primary action on a screen in Ticket: a solid navy rectangle, at least 48 high.",
+      "html": "<button class=\"ds-ticket-primary\">Reply to Priya</button>",
+      "css": ".ds-ticket-primary { font-family: Archivo, 'Arial Narrow', sans-serif; font-stretch: 75%; font-weight: 700; font-size: 17px; background: #14235A; color: #FFFFFF; border: none; border-radius: 0; min-height: 48px; padding: 0 22px; }"
+    },
+    {
+      "name": "Ticket outlined button",
+      "kind": "button",
+      "refersTo": "ticket.QuietButton",
+      "description": "The secondary action in Ticket, such as \"Not this\": a 1.5 px navy outline on white.",
+      "html": "<button class=\"ds-ticket-quiet\">Not this</button>",
+      "css": ".ds-ticket-quiet { font-family: Archivo, 'Arial Narrow', sans-serif; font-stretch: 75%; font-weight: 700; font-size: 17px; background: #FFFFFF; color: #14235A; border: 1.5px solid #14235A; border-radius: 0; min-height: 48px; padding: 0 22px; }"
+    },
+    {
+      "name": "Ticket stamp",
+      "kind": "chip",
+      "refersTo": "Stamp",
+      "description": "The item's state stamped on the coupon: its label in a 2 px outline tilted 5 degrees. Red when a person is waiting, faded navy otherwise.",
+      "html": "<span class=\"ds-ticket-stamp\">Waiting</span>",
+      "css": ".ds-ticket-stamp { font-family: Archivo, 'Arial Narrow', sans-serif; font-stretch: 75%; display: inline-block; font-weight: 700; font-size: 17px; color: #C8102E; border: 2px solid #C8102E; padding: 3px 9px; transform: rotate(-5deg); }"
+    },
+    {
+      "name": "Ticket coupon",
+      "kind": "card",
+      "refersTo": "Coupon",
+      "description": "The one item on Ticket's resting screen: an outlined box with a perforation 14 from its left edge, the stamp, the headline, the quoted message and two buttons.",
+      "html": "<div class=\"ds-ticket-coupon\"><div class=\"ds-ticket-coupon-body\"><span class=\"ds-ticket-coupon-stamp\">Waiting</span><p class=\"ds-ticket-coupon-head\">Priya sent a text</p><p class=\"ds-ticket-coupon-quote\">“Are you coming at six?”</p><div class=\"ds-ticket-coupon-row\"><button class=\"ds-ticket-coupon-go\">Reply to Priya</button><button class=\"ds-ticket-coupon-no\">Not this</button></div></div></div>",
+      "css": ".ds-ticket-coupon { font-family: Archivo, 'Arial Narrow', sans-serif; font-stretch: 75%; background: #FFFFFF; color: #14235A; border: 1.5px solid #14235A; padding-left: 14px; } .ds-ticket-coupon-body { border-left: 1.5px dashed #14235A; padding: 14px; display: flex; flex-direction: column; gap: 10px; } .ds-ticket-coupon-stamp { align-self: flex-end; font-weight: 700; font-size: 17px; color: #C8102E; border: 2px solid #C8102E; padding: 3px 9px; transform: rotate(-5deg); } .ds-ticket-coupon-head { margin: 0; font-weight: 700; font-size: 29px; line-height: 1.1; } .ds-ticket-coupon-quote { margin: 0; font-weight: 500; font-size: 18px; line-height: 1.4; color: #4F5A8A; } .ds-ticket-coupon-row { display: flex; gap: 8px; padding-top: 4px; } .ds-ticket-coupon-row button { font: inherit; font-weight: 700; font-size: 17px; min-height: 48px; padding: 0 22px; border-radius: 0; } .ds-ticket-coupon-go { background: #14235A; color: #FFFFFF; border: none; } .ds-ticket-coupon-no { background: #FFFFFF; color: #14235A; border: 1.5px solid #14235A; }"
+    },
+    {
+      "name": "Ticket gesture stubs",
+      "kind": "nav",
+      "refersTo": "GestureHint.Stubs",
+      "description": "Ticket's gesture hint: one outlined strip of four stubs divided by perforations, each a chevron over a label.",
+      "html": "<div class=\"ds-ticket-stubs\"><button class=\"ds-ticket-stub\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 6 9 12l6 6\"/></svg>Camera</button><button class=\"ds-ticket-stub\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 15l6-6 6 6\"/></svg>Type</button><button class=\"ds-ticket-stub\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg>Waiting</button><button class=\"ds-ticket-stub\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>People</button></div>",
+      "css": ".ds-ticket-stubs { display: flex; border: 1.5px solid #14235A; background: #FFFFFF; } .ds-ticket-stub { font-family: Archivo, 'Arial Narrow', sans-serif; font-stretch: 75%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 8px 0; background: none; border: none; border-radius: 0; color: #14235A; font-weight: 500; font-size: 15px; } .ds-ticket-stub + .ds-ticket-stub { border-left: 1.5px dashed #14235A; }"
+    },
+    {
+      "name": "Plain primary button",
+      "kind": "button",
+      "refersTo": "plain.PrimaryButton",
+      "description": "The one primary action on a screen in Plain: a filled blue pill, at least 48 high.",
+      "html": "<button class=\"ds-plain-primary\">Reply to Priya</button>",
+      "css": ".ds-plain-primary { font-family: system-ui, Roboto, sans-serif; font-weight: 500; font-size: 16px; background: #0B57D0; color: #FFFFFF; border: none; border-radius: 999px; min-height: 48px; padding: 0 22px; }"
+    },
+    {
+      "name": "Plain text action",
+      "kind": "button",
+      "refersTo": "plain.TextAction",
+      "description": "A plain text action in Plain, such as \"Not this\": blue text with no fill, at least 48 high.",
+      "html": "<button class=\"ds-plain-action\">Not this</button>",
+      "css": ".ds-plain-action { font-family: system-ui, Roboto, sans-serif; font-weight: 500; font-size: 16px; background: none; color: #0B57D0; border: none; min-height: 48px; padding: 0 18px; }"
+    },
+    {
+      "name": "Plain input",
+      "kind": "input",
+      "refersTo": "plain.Field",
+      "description": "A text input in Plain: filled with the cool grey surface, radius 28, no border, blue cursor.",
+      "html": "<input class=\"ds-plain-field\" placeholder=\"Search or type a command\">",
+      "css": ".ds-plain-field { font-family: system-ui, Roboto, sans-serif; font-weight: 400; font-size: 17px; line-height: 1.4; background: #F0F4F9; color: #000000; caret-color: #0B57D0; border: none; border-radius: 28px; min-height: 52px; padding: 12px 22px; width: 100%; } .ds-plain-field::placeholder { color: #3C3C3C; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "",
+    "overview": "OneOS has seven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.",
+    "keyCharacteristics": [],
+    "rules": [],
+    "dos": [],
+    "donts": []
+  }
+}

@@ -20,7 +20,10 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-data class App(val name: String, val component: ComponentName, val user: UserHandle)
+data class App(val name: String, val component: ComponentName, val user: UserHandle) {
+    /** Names this app in the usage counts. Not shown to anyone. */
+    val key: String get() = component.flattenToString() + "#" + user.hashCode()
+}
 
 interface AppsRepository {
     /** Every launchable app, kept current as apps are installed, removed or changed (T-4). */
@@ -29,6 +32,9 @@ interface AppsRepository {
     suspend fun icon(app: App): ImageBitmap?
 
     fun launch(app: App)
+
+    /** Android's own "App info" page for this app, where it can be stopped, cleared or removed (T-10). */
+    fun showInfo(app: App)
 }
 
 class AndroidAppsRepository(private val context: Context) : AppsRepository {
@@ -72,6 +78,10 @@ class AndroidAppsRepository(private val context: Context) : AppsRepository {
     override fun launch(app: App) {
         // The app may have been removed since the list was read.
         runCatching { launcherApps.startMainActivity(app.component, app.user, null, null) }
+    }
+
+    override fun showInfo(app: App) {
+        runCatching { launcherApps.startAppDetailsActivity(app.component, app.user, null, null) }
     }
 
     private companion object {

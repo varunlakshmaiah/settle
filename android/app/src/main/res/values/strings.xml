@@ -10,7 +10,7 @@
 
     <string name="camera_not_found">No camera app was found on this phone.</string>
 
-    <string name="type_placeholder">Type an app, a name or a command</string>
+    <string name="type_placeholder">Type an app, a name or a sum</string>
     <string name="type_enter_opens">Enter opens</string>
     <string name="type_enter_runs">Enter does this</string>
     <string name="type_clear">Clear text</string>
@@ -153,4 +153,35 @@
 
     <string name="crash_explanation">OneOS stopped working twice in a row. This plain screen is here so you still have a home screen. You can try OneOS again, or choose another home app.</string>
     <string name="crash_try_again">Try OneOS again</string>
+
+    <string name="type_often_opened">Often opened</string>
+    <string name="type_all_apps">All apps</string>
+    <string name="app_more">Show app info and uninstall</string>
+    <string name="app_info">App info</string>
+    <string name="uninstall_app">Uninstall %1$s</string>
+    <string name="uninstall_failed">Android would not open the uninstall screen for %1$s. Try from App info.</string>
+    <string name="do_sum">%1$s = %2$s</string>
+    <string name="copies_answer">Copies %1$s</string>
+    <string name="copied">Copied %1$s.</string>
+    <string name="do_open_setting">Open %1$s settings</string>
+    <string name="setting_wifi">Wi-Fi</string>
+    <string name="setting_bluetooth">Bluetooth</string>
+    <string name="setting_battery">battery</string>
+    <string name="setting_display">display</string>
+    <string name="setting_sound">sound</string>
+    <string name="setting_storage">storage</string>
+    <string name="setting_location">location</string>
+    <string name="setting_flight_mode">flight mode</string>
+    <string name="setting_apps">apps</string>
+    <string name="setting_date_time">date and time</string>
+    <string name="setting_accessibility">accessibility</string>
+    <string name="no_settings_page">This phone has no such settings page. Try System settings at the top.</string>
+    <string name="do_search_web">Search the web for “%1$s”</string>
+    <string name="in_your_browser">In your browser</string>
+    <string name="no_browser">No browser or search app was found on this phone.</string>
+    <string name="do_open_map">Show “%1$s” on the map</string>
+    <string name="in_your_maps_app">In your maps app</string>
+    <string name="no_maps_app">No maps app was found on this phone.</string>
+    <string name="do_open_for">Open %1$s for %2$d min</string>
+    <string name="starts_a_timer">Starts a timer in the clock app</string>
 </resources>

@@ -15,6 +15,9 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!-- T-10: lets "Uninstall" open Android's own confirmation dialog. Granted at install. Nothing is removed without that dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
     <!-- Package visibility for the app list (T-4). Manifest only, no prompt. -->
     <queries>
         <intent>

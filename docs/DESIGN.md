@@ -1,6 +1,6 @@
 # OneOS: Design
 
-OneOS has five themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
+OneOS has seven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
 
 The mockups are in [`design/reference/`](../design/reference/). Those files are the source markup of design artboards. They do not run on their own, but every colour, size and spacing value in them is exact, so read them when building a screen. Translate the values into the Compose theme; do not embed the HTML.
 
@@ -13,7 +13,7 @@ A theme supplies four things:
 3. **Shape:** corner radius for controls and containers, rule thickness, and whether containers are bordered, filled or bare.
 4. **Three component variants:** the resting layout, the favourites layout in People, and the gesture hint.
 
-Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to all five themes; do not special-case one.
+Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to all seven themes; do not special-case one.
 
 ### Colour roles
 
@@ -27,6 +27,10 @@ Every other screen (Type, a person, Waiting, settings) is drawn from the first t
 | `accent` | The one primary action on a screen, and sent message bubbles |
 | `onAccent` | Text and icons on `accent` |
 | `attention` | Marks something unanswered (a missed call, an unread text) |
+| `figure` | Numerals that are filled in, which is the clock. The same as `ink` unless a theme prints its figures in another ink |
+| `action` | Plain text actions such as "Not this" and the links at the top of Type. `muted` unless a theme marks them with colour |
+
+A small caption that is not itself an action, such as "Enter opens", has no role of its own: it takes `accent`, or `muted` in a theme whose `action` is its `accent`.
 
 ## Themes
 
@@ -162,6 +166,60 @@ This theme also has a slab palette, used for tiles and for the gesture hint. Eac
 
 Slab colours carry no meaning on their own. The label always says what the state is.
 
+### Ticket
+
+Reference: none. There is no mockup. The decision sketch is `.impeccable/mocks/decision/challenger-ticket.html`, a working file that is not committed.
+
+White coupon stock printed in one navy, with square corners, ruled boxes and dashed perforations. For bright daylight.
+
+| Role | Value |
+|---|---|
+| `ground` | `#FFFFFF` |
+| `surface` | `#FFFFFF` (containers are outlined, not filled) |
+| `line` | `#14235A`, 1.5 px |
+| `ink` | `#14235A` |
+| `muted` | `#4F5A8A` |
+| `accent` | `#14235A` |
+| `onAccent` | `#FFFFFF` |
+| `attention` | `#C8102E` |
+| `figure` | `#4B3B8F` |
+
+- **Type:** Archivo at three-quarter width (the Ink font file, width axis at 75): 700 for titles, names, headlines and buttons, 500 for text and labels. Courier Prime Bold for the clock only.
+- **Sizes:** clock 108, screen title 48, person name 36, headline 29, names in lists 21, body 18, labels 15, buttons 17. Body and labels are larger than in the first five themes as built (body 16 to 17, labels 12 to 14).
+- **Shape:** radius 0 everywhere, faces and icon tiles included. Containers are 1.5 px `line` outlines. A perforation is a dashed `line` rule of the same thickness, 6 on and 5 off. The primary button is a solid navy rectangle; the secondary is outlined. Screen side padding 22.
+- **Rest:** a solid navy tab with the weekday on the left and the date on the right, then a ruled box with the clock on one line in `figure`, then the one item as a coupon. The coupon is an outlined box with a perforation 14 from its left edge, a stamp at the top right, the headline, the quoted message, a filled primary button and an outlined "Not this". The stamp is the item's label in a 2 px outline, tilted 5 degrees, in `attention` when a person is waiting and in `muted` otherwise.
+- **Favourites:** a two-column grid of outlined stubs (height 76 or more, 12 px gaps), each with a perforation 10 from its left edge and the name at 21. Anyone unanswered has an 8 px `attention` square and "New text" or "Missed call" in `attention` under the name.
+- **Gesture hint:** one outlined strip of four stubs divided by perforations, each a chevron over a label in `ink`.
+- **Motion:** one authored motion. On "Not this" the part of the coupon to the right of the perforation slides away to the right and fades in 260 ms, and the next settles in with a 180 ms fade. The stub and the perforation stay put. It ends at once when the system has animations removed.
+
+Red is the only second colour for state, and it never stands alone. The stamp and the stub labels say in words what is waiting.
+
+### Plain
+
+Reference: none. There is no mockup. The decision sketch is `.impeccable/mocks/decision/canon.html`, a working file that is not committed.
+
+Black on white in the phone's own typeface with one blue, to sit alongside stock Android. For bright daylight.
+
+| Role | Value |
+|---|---|
+| `ground` | `#FFFFFF` |
+| `surface` | `#F0F4F9` |
+| `line` | `#C4C7C5` (dividers only; nothing is outlined) |
+| `ink` | `#000000` |
+| `muted` | `#3C3C3C` |
+| `accent`, `action` | `#0B57D0` |
+| `onAccent` | `#FFFFFF` |
+| `attention` | `#B3261E` |
+
+- **Type:** the phone's own sans; no font is bundled for this theme. 700 for the clock, 500 for titles, names, headlines, labels and buttons, 400 for text.
+- **Sizes:** clock 112, screen title 45, person name 32, headline 28, names in lists 20, body 17, labels 14, buttons 16. Body is as large as the largest of the first five themes as built (Ink and Blocks at 17) and darker, with `muted` close to black.
+- **Shape:** buttons fully rounded. Containers and inputs are filled with `surface`, radius 28, no border. Message bubbles radius 20, icon tiles radius 12, faces round. Hairlines 1 px. Screen side padding 24.
+- **Rest:** the date, then the clock on one line, left-aligned, then the item: its label, the headline, the quoted message, a filled blue button and a plain blue "Not this". When a person is waiting the label is in `attention` with a dot beside it.
+- **Favourites:** round faces (68) four to a row, with the first name below. A small `attention` dot on anyone unanswered.
+- **Gesture hint:** the same line as Serif: four labels with chevrons along the bottom, in `muted`.
+
+Blue means "tap here" in this theme. Because text actions already take the blue, captions that are not actions stay `muted`.
+
 ## Screens not drawn for every theme
 
 Type, a person and Waiting are drawn only for Serif and partly for Classic. For Mono, Ink and Blocks, build them from the theme's colours, type and shape, following the Serif screens for structure:
@@ -174,6 +232,8 @@ Type, a person and Waiting are drawn only for Serif and partly for Classic. For 
 | Received bubble | `surface`, radius 22 | Outlined, left-aligned, radius 0 | 2 px outline, radius 4 | `surface`, radius 24 |
 | App icon tile | Rounded square | Square outline | Square outline | Rounded square |
 | Top result in Type | Largest type on screen | Inverted row | Inverted row | Sun slab |
+
+Ticket and Plain are not drawn for these screens either: Ticket uses outlined square containers with a 1.5 px rule as the divider, a solid navy sent bubble and an inverted navy row for the top result, and Plain uses filled rounded containers with a 1 px hairline as the divider, a blue sent bubble and large type for the top result.
 
 Review these three themes on a real phone once built, since they have not been drawn in full.
 

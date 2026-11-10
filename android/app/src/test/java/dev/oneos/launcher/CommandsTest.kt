@@ -3,7 +3,10 @@ package dev.oneos.launcher
 import dev.oneos.launcher.domain.Agenda
 import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Command
+import dev.oneos.launcher.data.Usage
 import dev.oneos.launcher.domain.CommandParser
+import dev.oneos.launcher.domain.Search
+import dev.oneos.launcher.domain.SettingsPage
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -56,6 +59,46 @@ class CommandsTest {
         assertEquals(Command.Settings, parse("settings"))
         assertNull(parse("tor"))
         assertNull(parse("photo"))
+    }
+
+    @Test fun sumsSettingsAndHandOffs() {
+        assertEquals(Command.Calculate("12*7", "84"), parse("12*7"))
+        assertEquals(Command.Setting(SettingsPage.Wifi), parse("wifi"))
+        assertEquals(Command.Setting(SettingsPage.FlightMode), parse("Flight mode"))
+        assertEquals(Command.WebSearch("train times to mysuru"), parse("search train times to Mysuru"))
+        assertEquals(Command.Map("city market"), parse("map city market"))
+        assertEquals(Command.Map("city market"), parse("navigate to city market"))
+        assertNull(parse("search"))
+        assertNull(parse("wif"))
+    }
+
+    @Test fun anAppNameAndMinutesIsATimedSession() {
+        assertEquals(Command.Session("instagram", 15), parse("instagram 15"))
+        assertEquals(Command.Session("you tube", 20), parse("you tube 20 min"))
+        // Not sessions: too long, or one of the other commands.
+        assertNull(parse("office 365"))
+        assertEquals(Command.Timer(10), parse("timer 10"))
+        assertEquals(Command.Alarm(7, 0), parse("alarm 7"))
+        assertEquals(Command.Call("911"), parse("call 911"))
+    }
+
+    @Test fun usageCountsFadeAndFeedTheOftenOpenedList() {
+        var counts = emptyMap<String, Int>()
+        repeat(100) { counts = Usage.afterOpening(counts, "a") }
+        counts = Usage.afterOpening(counts, "b")
+        assertEquals(mapOf("a" to 100, "b" to 1), counts)
+        // One more open of "a" passes the ceiling: everything halves, and "b" drops out.
+        assertEquals(mapOf("a" to 50), Usage.afterOpening(counts, "a"))
+        val opens = mapOf("mail" to 9, "maps" to 4, "clock" to 2, "music" to 3)
+        assertEquals(listOf("mail", "maps", "music"), Usage.often(opens.keys.toList(), { opens.getValue(it) }))
+    }
+
+    @Test fun amongEqualMatchesTheMostOpenedComesFirst() {
+        val apps = listOf("Calculator", "Calendar", "Camera", "Chrome")
+        val opens = mapOf("Chrome" to 12, "Camera" to 3)
+        assertEquals(listOf("Chrome", "Camera", "Calculator", "Calendar"), Search.rank("c", apps, { opens[it] ?: 0 }) { it })
+        // With nothing typed the order stays alphabetical, whatever the counts.
+        assertEquals(apps, Search.rank("", apps, { opens[it] ?: 0 }) { it })
     }
 
     @Test fun ordinarySearchesAreNotCommands() {

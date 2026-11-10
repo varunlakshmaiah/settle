@@ -1,6 +1,7 @@
 package dev.oneos.launcher.data
 
 import android.app.AlarmManager
+import android.app.SearchManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -15,6 +16,7 @@ import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
+import dev.oneos.launcher.domain.SettingsPage
 import dev.oneos.launcher.service.OneNotificationListener
 
 /** The only code that launches another app to do a job. */
@@ -46,6 +48,40 @@ class SystemApps(private val context: Context) {
 
     /** Opens the phone's own camera app in photo mode (C-1). False if there is none (C-3). */
     fun openCamera(): Boolean = start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
+
+    /** T-10: Android's own "uninstall this app?" dialog. Nothing is removed until the user confirms there. */
+    fun uninstall(packageName: String): Boolean =
+        start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)))
+
+    /** T-12: one page of Android's settings. */
+    fun openSettingsPage(page: SettingsPage): Boolean = start(
+        Intent(
+            when (page) {
+                SettingsPage.Wifi -> Settings.ACTION_WIFI_SETTINGS
+                SettingsPage.Bluetooth -> Settings.ACTION_BLUETOOTH_SETTINGS
+                SettingsPage.Battery -> Intent.ACTION_POWER_USAGE_SUMMARY
+                SettingsPage.Display -> Settings.ACTION_DISPLAY_SETTINGS
+                SettingsPage.Sound -> Settings.ACTION_SOUND_SETTINGS
+                SettingsPage.Storage -> Settings.ACTION_INTERNAL_STORAGE_SETTINGS
+                SettingsPage.Location -> Settings.ACTION_LOCATION_SOURCE_SETTINGS
+                SettingsPage.FlightMode -> Settings.ACTION_AIRPLANE_MODE_SETTINGS
+                SettingsPage.Apps -> Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS
+                SettingsPage.DateTime -> Settings.ACTION_DATE_SETTINGS
+                SettingsPage.Accessibility -> Settings.ACTION_ACCESSIBILITY_SETTINGS
+            },
+        ),
+    )
+
+    /**
+     * T-13: hands words to the phone's browser or search app. OneOS itself has no internet
+     * permission; whatever answers this intent does the searching.
+     */
+    fun searchWeb(words: String): Boolean =
+        start(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, words))
+
+    /** T-13: hands a place to the phone's maps app. */
+    fun openMap(place: String): Boolean =
+        start(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(place))))
 
     /** P-12: the phone's own editor for a contact. */
     fun editContact(contactId: Long): Boolean =

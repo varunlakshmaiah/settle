@@ -24,11 +24,17 @@ object Search {
         return null
     }
 
-    /** The items matching [query], best first. An empty query gives everything in alphabetical order. */
-    fun <T> rank(query: String, items: List<T>, name: (T) -> String): List<T> =
-        items.mapNotNull { item -> score(query, name(item))?.let { it to item } }
-            .sortedWith(compareBy({ it.first }, { name(it.second).lowercase() }))
+    /**
+     * The items matching [query], best first. Among equally good matches, the one with the higher
+     * [weight] comes first (T-9), then alphabetical order. An empty query gives everything in
+     * alphabetical order, whatever the weights.
+     */
+    fun <T> rank(query: String, items: List<T>, weight: (T) -> Int = { 0 }, name: (T) -> String): List<T> {
+        val weighted = query.isNotBlank()
+        return items.mapNotNull { item -> score(query, name(item))?.let { it to item } }
+            .sortedWith(compareBy({ it.first }, { if (weighted) -weight(it.second) else 0 }, { name(it.second).lowercase() }))
             .map { it.second }
+    }
 
     private fun isSubsequence(q: String, n: String): Boolean {
         var i = 0

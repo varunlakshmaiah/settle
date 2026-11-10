@@ -62,7 +62,7 @@ class PeopleViewModel(
 
     /** Contacts matching the search field (P-9). Empty while nothing is typed. */
     val found: StateFlow<List<Person>> =
-        combine(contacts.contacts, query) { c, q -> if (q.isBlank()) emptyList() else Search.rank(q, c, Person::name) }
+        combine(contacts.contacts, query) { c, q -> if (q.isBlank()) emptyList() else Search.rank(q, c, name = Person::name) }
             .whileShown()
 
     /** Texts and calls with the open person, newest last (P-2, P-4). New ones appear as they arrive (P-6). */
