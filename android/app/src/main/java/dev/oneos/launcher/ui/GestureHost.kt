@@ -37,6 +37,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
+import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.ui.people.PeopleScreen
+import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.rest.RestScreen
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
@@ -134,9 +137,8 @@ fun GestureHost(
     state: GestureHostState,
     now: LocalDateTime,
     typeViewModel: TypeViewModel,
-    onOpenCamera: () -> Boolean,
-    onOpenHomeSettings: () -> Unit,
-    onOpenSystemSettings: () -> Unit,
+    peopleViewModel: PeopleViewModel,
+    systemApps: SystemApps,
 ) {
     val context = LocalContext.current
     state.flingSpeed = with(LocalDensity.current) { 125.dp.toPx() }
@@ -147,8 +149,10 @@ fun GestureHost(
     }
     LaunchedEffect(state.destination) {
         if (state.destination != Destination.Type) typeViewModel.query.value = ""
+        // People opens on its list each time, unless Type has just sent a person there (T-8).
+        if (state.destination != Destination.People && state.destination != Destination.Type) peopleViewModel.close()
         // N-3: the camera opens the moment the swipe commits, not after the animation.
-        if (state.destination == Destination.Camera && !onOpenCamera()) {
+        if (state.destination == Destination.Camera && !systemApps.openCamera()) {
             Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
             state.destination = Destination.Rest
         }
@@ -202,12 +206,16 @@ fun GestureHost(
             TypeScreen(
                 typeViewModel,
                 active = state.destination == Destination.Type,
-                onOpenHomeSettings,
-                onOpenSystemSettings,
+                onOpenPerson = {
+                    peopleViewModel.open(it)
+                    state.destination = Destination.People
+                },
+                onOpenHomeSettings = systemApps::openHomeSettings,
+                onOpenSystemSettings = systemApps::openSystemSettings,
             )
         }
         if (showPeople) Box(Modifier.layer(Destination.People)) {
-            Placeholder(R.string.destination_people, R.string.people_placeholder)
+            PeopleScreen(peopleViewModel, onOpenAppSettings = systemApps::openAppSettings)
         }
         if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
             Placeholder(R.string.destination_waiting, R.string.waiting_placeholder)

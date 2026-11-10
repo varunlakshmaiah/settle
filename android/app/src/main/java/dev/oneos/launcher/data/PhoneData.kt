@@ -1,0 +1,226 @@
+package dev.oneos.launcher.data
+
+import android.Manifest
+import android.app.Activity
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Build
+import android.provider.CallLog
+import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.Telephony
+import android.telecom.TelecomManager
+import android.telephony.SmsManager
+import androidx.core.content.ContextCompat
+import dev.oneos.launcher.domain.Call
+import dev.oneos.launcher.domain.CallType
+import dev.oneos.launcher.domain.People
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.Sms
+import dev.oneos.launcher.domain.SmsStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+
+// Contacts, calls and messages are read from Android and handed on in memory.
+// Nothing here logs them or writes them anywhere (REQUIREMENTS.md section 6, rule 3).
+
+interface ContactsRepository {
+    /** Every contact that has a phone number, by name. Empty until contacts may be read. */
+    val contacts: Flow<List<Person>>
+}
+
+interface CallLogRepository {
+    /** Recent calls, newest first. Empty until call history may be read. */
+    val calls: Flow<List<Call>>
+
+    /** Starts a call. Only ever called from a tap on a control that names the call (rule 2). */
+    fun placeCall(number: String): Boolean
+}
+
+interface SmsRepository {
+    /** Recent texts with anyone, newest first. Empty until SMS may be read. */
+    val recent: Flow<List<Sms>>
+
+    /** Emits once for each text that Android reports it could not send (P-5). */
+    val sendFailures: Flow<Unit>
+
+    /** Recent texts to and from these numbers, newest first. */
+    fun thread(numbers: List<String>): Flow<List<Sms>>
+
+    /** Sends a text. Only ever called from a tap on a control that names the send (rule 2). */
+    fun send(number: String, text: String): Boolean
+}
+
+/**
+ * Runs [query] now and again whenever [uri] changes, but only while [permission] is held.
+ * [resumes] ticks when the launcher comes to the front, which is when a grant can have changed.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun <T> Context.observed(
+    permission: String,
+    uri: Uri,
+    resumes: Flow<*>,
+    query: () -> List<T>,
+): Flow<List<T>> = resumes
+    .map { checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }
+    .distinctUntilChanged()
+    .flatMapLatest { granted ->
+        if (!granted) flowOf(emptyList()) else callbackFlow {
+            val observer = object : ContentObserver(null) {
+                override fun onChange(selfChange: Boolean) { trySend(Unit) }
+            }
+            contentResolver.registerContentObserver(uri, true, observer)
+            send(Unit)
+            awaitClose { contentResolver.unregisterContentObserver(observer) }
+        }.conflate().map { query() }
+    }
+    .flowOn(Dispatchers.IO)
+
+class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) : ContactsRepository {
+
+    override val contacts = context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, resumes) {
+        // One row per phone number. Rows for one contact are gathered into one Person.
+        data class Row(val id: Long, val name: String, val number: String, val starred: Boolean)
+        val rows = mutableListOf<Row>()
+        context.contentResolver.query(
+            Phone.CONTENT_URI,
+            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val number = c.getString(2) ?: continue
+                rows += Row(c.getLong(0), c.getString(1) ?: number, number, c.getInt(3) != 0)
+            }
+        }
+        rows.groupBy { it.id }.values
+            .map { r -> Person(r[0].name, r.map { it.number }.distinctBy(People::phoneKey), r[0].starred) }
+            .sortedBy { it.name.lowercase() }
+    }
+}
+
+class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) : CallLogRepository {
+
+    override val calls = context.observed(Manifest.permission.READ_CALL_LOG, CallLog.Calls.CONTENT_URI, resumes) {
+        val calls = mutableListOf<Call>()
+        context.contentResolver.query(
+            CallLog.Calls.CONTENT_URI.buildUpon()
+                .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, CALL_LIMIT.toString()).build(),
+            arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.TYPE, CallLog.Calls.DURATION),
+            null, null, "${CallLog.Calls.DATE} DESC",
+        )?.use { c ->
+            while (c.moveToNext()) {
+                // Withheld numbers have no number to show or call back.
+                val number = c.getString(0)?.takeIf { it.isNotBlank() } ?: continue
+                val type = when (c.getInt(2)) {
+                    CallLog.Calls.OUTGOING_TYPE -> CallType.Outgoing
+                    CallLog.Calls.MISSED_TYPE -> CallType.Missed
+                    else -> CallType.Incoming
+                }
+                calls += Call(number, c.getLong(1), type, c.getLong(3))
+            }
+        }
+        calls
+    }
+
+    // Through Telecom, so Android's own in-call screen takes over and writes the call log (P-3).
+    override fun placeCall(number: String): Boolean = try {
+        context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", number, null), null)
+        true
+    } catch (e: SecurityException) {
+        false
+    }
+
+    private companion object {
+        const val CALL_LIMIT = 500
+    }
+}
+
+class AndroidSmsRepository(private val context: Context, private val resumes: Flow<*>) : SmsRepository {
+
+    override val sendFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    init {
+        // Android reports the outcome of each send here. Only this app can deliver to the receiver.
+        ContextCompat.registerReceiver(
+            context,
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    if (resultCode != Activity.RESULT_OK) sendFailures.tryEmit(Unit)
+                }
+            },
+            IntentFilter(ACTION_SENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override val recent = observedSms(RECENT_LIMIT, null, null)
+
+    override fun thread(numbers: List<String>): Flow<List<Sms>> {
+        // The store keeps each address as it arrived, so match loosely here and exactly by key below.
+        val keys = numbers.map(People::phoneKey).toSet()
+        val patterns = keys.map { key -> if (key.all(Char::isDigit)) "%" + key.takeLast(7) else key }
+        val where = patterns.joinToString(" OR ") { "${Telephony.Sms.ADDRESS} LIKE ?" }
+        return observedSms(THREAD_LIMIT, where, patterns.toTypedArray())
+            .map { texts -> texts.filter { People.phoneKey(it.address) in keys } }
+    }
+
+    private fun observedSms(limit: Int, where: String?, args: Array<String>?) =
+        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, resumes) {
+            val texts = mutableListOf<Sms>()
+            context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE),
+                where, args, "${Telephony.Sms.DATE} DESC",
+            )?.use { c ->
+                while (texts.size < limit && c.moveToNext()) {
+                    val status = when (c.getInt(3)) {
+                        Telephony.Sms.MESSAGE_TYPE_INBOX -> SmsStatus.Received
+                        Telephony.Sms.MESSAGE_TYPE_SENT -> SmsStatus.Sent
+                        Telephony.Sms.MESSAGE_TYPE_OUTBOX, Telephony.Sms.MESSAGE_TYPE_QUEUED -> SmsStatus.Sending
+                        Telephony.Sms.MESSAGE_TYPE_FAILED -> SmsStatus.Failed
+                        else -> continue // drafts
+                    }
+                    texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status)
+                }
+            }
+            texts
+        }
+
+    // OneOS is not the default SMS app, so Android itself records the sent text in the message store.
+    override fun send(number: String, text: String): Boolean = try {
+        val manager =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(SmsManager::class.java)
+            else @Suppress("DEPRECATION") SmsManager.getDefault()
+        val parts = manager.divideMessage(text)
+        val sent = PendingIntent.getBroadcast(
+            context, 0, Intent(ACTION_SENT).setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE,
+        )
+        manager.sendMultipartTextMessage(number, null, parts, ArrayList(parts.map { sent }), null)
+        true
+    } catch (e: SecurityException) {
+        false
+    } catch (e: IllegalArgumentException) {
+        false
+    }
+
+    private companion object {
+        const val ACTION_SENT = "dev.oneos.launcher.SMS_SENT"
+        const val RECENT_LIMIT = 1000
+        const val THREAD_LIMIT = 300
+    }
+}

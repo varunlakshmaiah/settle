@@ -16,7 +16,11 @@ Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no w
 
 M0 is built: a Compose skeleton in `android/` that registers as a launcher, shows the clock and date, and has the escape route (L-5). M0 is done: it passed `docs/M0-checklist.md` on a real phone (test phone, Android 16).
 
-M1 is built: the theme system with Serif, the resting screen, the four gestures, and app search and launch in Type. People and Waiting are placeholders. On the phone it passed every check in `docs/M1-checklist.md` that can be driven over adb. The checks marked "By hand" there are still open, so M1 is not done. Do not start M2 until they pass.
+M1 is built: the theme system with Serif, the resting screen, the four gestures, and app search and launch in Type. People and Waiting are placeholders. On the phone it passed every check in `docs/M1-checklist.md` that can be driven over adb. The checks marked "By hand" there are still open.
+
+M2 is built, at the owner's request before M1's hand checks were confirmed: People with favourites, recents, a person's timeline, calls, the dial pad, reading and sending SMS, contact search, and contacts in Type. It passed `docs/M2-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more: every phone check in that file is "By hand". M2 is not done. Do not start M3 until the hand checks for M1 and M2 pass.
+
+When testing People, never read the owner's real contacts or messages into a session, and never call or text a real number. Use the emulator with made-up contacts.
 
 Before building, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it.
 

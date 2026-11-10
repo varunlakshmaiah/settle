@@ -35,7 +35,7 @@ LauncherActivity
 | `AppsRepository` | Installed apps, icons and names, kept current. |
 | `ContactsRepository` | Contacts, starred contacts, photos, lookup by number. |
 | `CallLogRepository` | Recent and missed calls. Places calls. |
-| `SmsRepository` | Reads threads, sends messages, listens for incoming ones. Tracks "seen" locally. |
+| `SmsRepository` | Reads threads, sends messages, watches the message store for new ones. Tracks "seen" locally (from M3). |
 | `NotificationRepository` | Backed by a `NotificationListenerService`. Exposes current notifications as a flow, plus dismiss and media controls. |
 | `CalendarRepository` | Upcoming events. |
 | `SystemApps` | The only place that launches other apps for a job: camera, gallery, set alarm, set timer, show alarms. Reports whether a handler exists. Also reads the next alarm time from Android. |
@@ -50,7 +50,7 @@ Rules:
 - Repositories expose Kotlin flows. Screens observe them and never query Android directly.
 - All data access is off the main thread.
 - Nothing read from the system is written to disk by the app, except the "seen" markers and favourites.
-- The app runs no background work of its own beyond the notification listener and the SMS receiver.
+- The app runs no background work of its own beyond the notification listener.
 
 ## Navigation and gestures
 
@@ -123,6 +123,19 @@ The launcher is deliberately not the default phone app or default SMS app. That 
 - **Incoming SMS:** received through the SMS broadcast for live updates. The default messaging app still receives and stores it.
 - **Not possible without the role:** deleting messages, marking them read for other apps, multimedia messages, and RCS chats. See open decision 3.
 
+As built in M2 (`data/PhoneData.kt`, `domain/People.kt`, `ui/people/`):
+
+- **Calls** go through `TelecomManager.placeCall` in `CallLogRepository`, not an intent, so `SystemApps` stays the only code that starts another app's screen. Android's in-call screen still takes over.
+- **Incoming SMS** reach an open thread through a content observer on the message store, not the SMS broadcast. The app therefore has no receive-SMS permission, no manifest receiver and no background work for SMS. The default messaging app stores the message and the observer fires.
+- **Send failure** is shown two ways: a line above the reply field when Android reports a failed send to the app, and "Not sent" under the message when the message store marks it failed.
+- **Every repository flow** is empty until its permission is held. It re-checks each time the launcher comes to the front (`OneOsApplication.resumes`), which covers a grant from the dialog and a change made in system settings.
+- **Matching numbers:** `People.phoneKey` compares the last ten digits, so "+91 98765 43210" and "098765 43210" are one person. Sender names and short codes are compared whole.
+- **Favourites** are starred contacts by name, then the contacts with the most calls and texts in what was read (the last 500 calls and 1,000 texts). Android no longer reports a contact's own "times contacted" count.
+- **A person's number:** calls and texts go to the number last used with that person, shown under their name. Choosing between numbers is P-11.
+- **Limits read:** 500 calls, 1,000 recent texts for the list, 300 texts per thread.
+- **People's own navigation** (list, one person, dial pad) is state in `PeopleViewModel`. Back returns to the list first, then to rest. Leaving People by any route returns it to the list.
+- **Repositories are created once** in `OneOsApplication` and passed to the view models.
+
 ## Hand-offs to system apps
 
 All in `SystemApps`. Before each, check that an app can handle the intent, and fall back to a clear message if none can (C-3).
@@ -153,7 +166,7 @@ Requested when first needed (L-6). Verify each against current Android documenta
 | Screen | Permissions |
 |---|---|
 | Type | Package visibility for launcher intents; set-alarm (both manifest only, no prompt) |
-| People | Read contacts, read call log, call phone, read SMS, send SMS, receive SMS |
+| People | Read contacts, read call log, read SMS (each asked from its own line on the People list); call phone (asked on the first tap of a Call button); send SMS (asked on the first tap of Send). No receive-SMS permission. |
 | Waiting | Notification access (special access, granted in settings) |
 | Calendar | Read calendar |
 | Brightness (P2) | Modify system settings (special access) |
@@ -161,6 +174,10 @@ Requested when first needed (L-6). Verify each against current Android documenta
 The manifest must not declare the internet permission (safety rule 1). It also declares no camera, microphone, storage or exact-alarm permission in this prototype.
 
 SMS and call-log permissions are restricted on the Play Store. That does not matter for a sideloaded build.
+
+How a permission is asked (`ui/Permission.kt`): the screen shows one line saying why, with an "Allow ..." button. Nothing is requested until that button is tapped. After a grant made from a Call or Send tap, the call or text does not go by itself; the user taps Call or Send again (safety rule 2). If Android no longer shows its dialog, the button opens OneOS's page in system settings.
+
+Since Android 15, an app installed from a downloaded APK file cannot be given the SMS permission until the user chooses "Allow restricted settings" on the app's page in system settings. A build installed over adb is exempt (seen on the API 37 emulator: the SMS permissions carry the installer-exempt flag). Before handing anyone an APK file, add that step to the People screen's explanation.
 
 ## Project layout
 
@@ -176,8 +193,8 @@ OneOS/
       ui/               GestureHost, the minute clock, glyphs, and one package per screen
       ui/theme/         OneTheme, one file per theme, themed text
       data/             repositories and SystemApps
-      domain/           Search, CommandParser, RestCardRanker
-      service/          notification listener, SMS receiver
+      domain/           Search, People, CommandParser, RestCardRanker
+      service/          notification listener
 ```
 
 ## Testing

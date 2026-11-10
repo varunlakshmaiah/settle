@@ -1,0 +1,90 @@
+package dev.oneos.launcher.ui.people
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.oneos.launcher.data.CallLogRepository
+import dev.oneos.launcher.data.ContactsRepository
+import dev.oneos.launcher.data.SmsRepository
+import dev.oneos.launcher.domain.Event
+import dev.oneos.launcher.domain.People
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.Recent
+import dev.oneos.launcher.domain.Search
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** What People is showing: the list, one person, or the dial pad. */
+sealed interface PeopleView {
+    data object List : PeopleView
+    data class One(val person: Person) : PeopleView
+    data object DialPad : PeopleView
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PeopleViewModel(
+    contacts: ContactsRepository,
+    private val callLog: CallLogRepository,
+    private val sms: SmsRepository,
+) : ViewModel() {
+
+    val view = MutableStateFlow<PeopleView>(PeopleView.List)
+    val query = MutableStateFlow("")
+    val dialled = MutableStateFlow("")
+
+    /** True after a send that Android refused or reported as failed, until the next send (P-5). */
+    val sendFailed = MutableStateFlow(false)
+
+    val favourites: StateFlow<List<Person>> =
+        combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.favourites(c, calls, texts) }
+            .whileShown()
+
+    val recents: StateFlow<List<Recent>> =
+        combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.recents(c, calls, texts) }
+            .whileShown()
+
+    /** Contacts matching the search field (P-9). Empty while nothing is typed. */
+    val found: StateFlow<List<Person>> =
+        combine(contacts.contacts, query) { c, q -> if (q.isBlank()) emptyList() else Search.rank(q, c, Person::name) }
+            .whileShown()
+
+    /** Texts and calls with the open person, newest last (P-2, P-4). New ones appear as they arrive (P-6). */
+    val timeline: StateFlow<List<Event>> = view.flatMapLatest { v ->
+        if (v !is PeopleView.One) flowOf(emptyList())
+        else combine(callLog.calls, sms.thread(v.person.numbers)) { calls, texts -> People.timeline(v.person, calls, texts) }
+    }.whileShown()
+
+    init {
+        viewModelScope.launch { sms.sendFailures.collect { sendFailed.value = true } }
+    }
+
+    fun open(person: Person) {
+        sendFailed.value = false
+        view.value = PeopleView.One(person)
+    }
+
+    /** Back to the plain list, as People should be each time it is swiped to. */
+    fun close() {
+        view.value = PeopleView.List
+        query.value = ""
+        dialled.value = ""
+    }
+
+    fun call(number: String) = callLog.placeCall(number)
+
+    fun send(number: String, text: String) {
+        sendFailed.value = !sms.send(number, text)
+    }
+
+    private fun <T> Flow<List<T>>.whileShown(): StateFlow<List<T>> =
+        flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+}

@@ -45,12 +45,16 @@ data class OneType(
     val item: TextStyle,
     val body: TextStyle,
     val label: TextStyle,
+    val button: TextStyle,
 )
 
 @Immutable
 data class OneShape(
     val control: Shape,
     val container: Shape,
+    val field: Shape,
+    val bubbleSent: Shape,
+    val bubbleReceived: Shape,
     val iconTile: Shape,
     val rule: Dp,
     val screenPadding: Dp,

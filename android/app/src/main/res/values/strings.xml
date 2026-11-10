@@ -9,11 +9,50 @@
     <string name="destination_people">People</string>
 
     <string name="camera_not_found">No camera app was found on this phone.</string>
-    <string name="people_placeholder">Calls, texts and contacts will be here.</string>
     <string name="waiting_placeholder">Missed calls, unread texts and notifications will be here.</string>
 
-    <string name="type_placeholder">Type an app name</string>
+    <string name="type_placeholder">Type an app or a name</string>
     <string name="type_enter_opens">Enter opens</string>
     <string name="type_clear">Clear text</string>
-    <string name="type_no_match">No app matches “%1$s”. Check the spelling or try fewer letters.</string>
+    <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
+
+    <string name="reason_contacts">To show your contacts here, OneOS needs to read contacts.</string>
+    <string name="allow_contacts">Allow contacts</string>
+    <string name="reason_call_log">To show your calls here, OneOS needs to read call history.</string>
+    <string name="allow_call_log">Allow call history</string>
+    <string name="reason_read_sms">To show your messages here, OneOS needs to read SMS.</string>
+    <string name="allow_read_sms">Allow reading SMS</string>
+    <string name="reason_call">To call from here, OneOS needs to make phone calls.</string>
+    <string name="allow_call">Allow phone calls</string>
+    <string name="reason_send_sms">To text from here, OneOS needs to send SMS.</string>
+    <string name="allow_send_sms">Allow sending SMS</string>
+
+    <string name="people_recent">Recent</string>
+    <string name="people_search">Search contacts</string>
+    <string name="people_empty">No calls or texts yet. Search for a contact or open the dial pad.</string>
+    <string name="people_no_match">No contact matches “%1$s”. Check the spelling or try fewer letters.</string>
+    <string name="people_you_said">You: %1$s</string>
+    <string name="back_to_people">Back to people</string>
+
+    <string name="call_missed">Missed call</string>
+    <string name="call_incoming">Incoming call</string>
+    <string name="call_outgoing">Outgoing call</string>
+    <string name="call_line">%1$s · %2$s</string>
+    <string name="call_line_with_length">%1$s, %2$d min · %3$s</string>
+
+    <string name="call_person">Call %1$s</string>
+    <string name="text_person">Text %1$s</string>
+    <string name="send_to_person">Send to %1$s</string>
+    <string name="person_empty">No texts or calls with %1$s yet.</string>
+    <string name="sms_sending">Sending</string>
+    <string name="sms_not_sent">Not sent</string>
+    <string name="send_failed">That text was not sent. Check the signal and send it again.</string>
+
+    <string name="dial_pad">Dial pad</string>
+    <string name="dial_pad_hint">Enter a number to call</string>
+    <string name="dial_pad_call">Call</string>
+    <string name="dial_pad_delete">Delete</string>
+    <string name="dial_pad_plus">Add a plus sign</string>
+
+    <string name="type_person_hint">Messages and calls</string>
 </resources>

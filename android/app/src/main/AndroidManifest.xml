@@ -3,6 +3,14 @@
 
     <!-- Never declare android.permission.INTERNET here (REQUIREMENTS.md section 6, rule 1). -->
 
+    <!-- People (5.5). Each is asked for only when first needed (L-6). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
     <!-- Package visibility for the app list (T-4). Manifest only, no prompt. -->
     <queries>
         <intent>
@@ -12,6 +20,7 @@
     </queries>
 
     <application
+        android:name=".OneOsApplication"
         android:allowBackup="false"
         android:label="@string/app_name"
         android:theme="@style/Theme.OneOS">

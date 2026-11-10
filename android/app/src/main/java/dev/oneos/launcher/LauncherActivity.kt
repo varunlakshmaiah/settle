@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.luminance
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.oneos.launcher.data.AndroidAppsRepository
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.ui.Destination
 import dev.oneos.launcher.ui.GestureHost
@@ -21,6 +20,7 @@ import dev.oneos.launcher.ui.currentMinute
 import dev.oneos.launcher.ui.theme.LocalOneTheme
 import dev.oneos.launcher.ui.theme.SerifTone
 import dev.oneos.launcher.ui.theme.serif
+import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.type.TypeViewModel
 
 class LauncherActivity : ComponentActivity() {
@@ -47,15 +47,16 @@ class LauncherActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = lightGround
                 }
             }
-            val typeViewModel = viewModel { TypeViewModel(AndroidAppsRepository(applicationContext)) }
+            val app = application as OneOsApplication
+            val typeViewModel = viewModel { TypeViewModel(app.apps, app.contacts) }
+            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms) }
             CompositionLocalProvider(LocalOneTheme provides theme) {
                 GestureHost(
                     state = host,
                     now = now,
                     typeViewModel = typeViewModel,
-                    onOpenCamera = systemApps::openCamera,
-                    onOpenHomeSettings = systemApps::openHomeSettings,
-                    onOpenSystemSettings = systemApps::openSystemSettings,
+                    peopleViewModel = peopleViewModel,
+                    systemApps = systemApps,
                 )
             }
         }
@@ -65,6 +66,12 @@ class LauncherActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         host.destination = Destination.Rest
+    }
+
+    // A permission may have been given or taken away while the launcher was behind something else.
+    override fun onResume() {
+        super.onResume()
+        (application as OneOsApplication).resumes.value++
     }
 
     // L-3, C-2: coming back from another app always lands on rest.

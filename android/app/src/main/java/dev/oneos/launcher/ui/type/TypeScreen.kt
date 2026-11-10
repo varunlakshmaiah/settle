@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -44,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.R
 import dev.oneos.launcher.data.App
+import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.Glyph
+import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
@@ -53,6 +53,7 @@ import dev.oneos.launcher.ui.theme.Text
 fun TypeScreen(
     viewModel: TypeViewModel,
     active: Boolean,
+    onOpenPerson: (Person) -> Unit,
     onOpenHomeSettings: () -> Unit,
     onOpenSystemSettings: () -> Unit,
 ) {
@@ -63,6 +64,11 @@ fun TypeScreen(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val list = rememberLazyListState()
+
+    fun open(result: TypeResult) = when (result) {
+        is TypeResult.Contact -> onOpenPerson(result.person) // T-8
+        is TypeResult.Installed -> viewModel.open(result.app)
+    }
 
     LaunchedEffect(active) {
         if (active) {
@@ -100,12 +106,12 @@ fun TypeScreen(
                     )
                 }
             }
-            itemsIndexed(results, key = { _, app -> app.component.flattenToString() + app.user }) { index, app ->
+            itemsIndexed(results, key = { _, result -> result.key() }) { index, result ->
                 if (index == 0 && query.isNotBlank()) {
-                    TopResult(app, viewModel)
+                    TopResult(result, viewModel) { open(result) }
                     if (results.size > 1) Rule()
                 } else {
-                    AppRow(app, viewModel)
+                    ResultRow(result, viewModel) { open(result) }
                 }
             }
         }
@@ -124,7 +130,8 @@ fun TypeScreen(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Go,
                 ),
-                keyboardActions = KeyboardActions(onGo = { viewModel.openTop() }),
+                // T-5: Enter runs the top result. It does nothing until something is typed.
+                keyboardActions = KeyboardActions(onGo = { if (query.isNotBlank()) results.firstOrNull()?.let(::open) }),
                 decorationBox = { field ->
                     Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
@@ -156,37 +163,54 @@ fun TypeScreen(
     }
 }
 
+private fun TypeResult.key(): String = when (this) {
+    is TypeResult.Contact -> "person:" + person.name + person.numbers.first()
+    is TypeResult.Installed -> app.component.flattenToString() + app.user
+}
+
+private fun TypeResult.name(): String = when (this) {
+    is TypeResult.Contact -> person.name
+    is TypeResult.Installed -> app.name
+}
+
 @Composable
-private fun TopResult(app: App, viewModel: TypeViewModel) {
+private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () -> Unit) {
     val theme = OneTheme.current
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button) { viewModel.open(app) }
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(bottom = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.type_enter_opens), style = theme.type.label, color = theme.colors.accent)
-            Text(app.name, style = theme.type.name, maxLines = 2)
+            Text(result.name(), style = theme.type.name, maxLines = 2)
+            if (result is TypeResult.Contact) {
+                Text(stringResource(R.string.type_person_hint), style = theme.type.label, color = theme.colors.muted)
+            }
         }
-        AppIcon(app, viewModel, 52)
+        if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 52)
     }
 }
 
 @Composable
-private fun AppRow(app: App, viewModel: TypeViewModel) {
+private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onClick: () -> Unit) {
+    val theme = OneTheme.current
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button) { viewModel.open(app) }
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 52.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(app, viewModel, 36)
-        Text(app.name, style = OneTheme.current.type.item, maxLines = 1)
+        if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 36)
+        Text(result.name(), Modifier.weight(1f), style = theme.type.item, maxLines = 1)
+        if (result is TypeResult.Contact) {
+            Text(stringResource(R.string.type_person_hint), style = theme.type.label, color = theme.colors.muted)
+        }
     }
 }
 
@@ -200,12 +224,6 @@ private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int) {
     Box(Modifier.size(sizeDp.dp).clip(theme.shape.iconTile).background(theme.colors.surface)) {
         icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) }
     }
-}
-
-@Composable
-private fun Rule() {
-    val theme = OneTheme.current
-    Spacer(Modifier.fillMaxWidth().height(theme.shape.rule).background(theme.colors.line))
 }
 
 @Composable

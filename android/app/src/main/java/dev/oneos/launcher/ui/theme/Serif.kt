@@ -69,10 +69,15 @@ fun serif(tone: SerifTone) = OneTheme(
         item = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.W400, fontSize = 20.sp),
         body = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.W400, fontSize = 16.sp),
         label = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.W400, fontSize = 13.sp),
+        button = TextStyle(fontFamily = DmSans, fontWeight = FontWeight.W600, fontSize = 15.sp),
     ),
     shape = OneShape(
         control = RoundedCornerShape(percent = 50),
         container = RoundedCornerShape(22.dp),
+        field = RoundedCornerShape(26.dp),
+        // Radius 22 with the corner nearest the sender at 6.
+        bubbleSent = RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp),
+        bubbleReceived = RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp),
         iconTile = RoundedCornerShape(10.dp),
         rule = 1.dp,
         screenPadding = 28.dp,

@@ -1,0 +1,224 @@
+package dev.oneos.launcher.ui.people
+
+import android.Manifest
+import android.text.format.DateFormat
+import android.text.format.DateUtils
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.oneos.launcher.R
+import dev.oneos.launcher.domain.Event
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.SmsStatus
+import dev.oneos.launcher.ui.Field
+import dev.oneos.launcher.ui.Glyph
+import dev.oneos.launcher.ui.PermissionNotice
+import dev.oneos.launcher.ui.PrimaryButton
+import dev.oneos.launcher.ui.rememberPermission
+import dev.oneos.launcher.ui.theme.OneTheme
+import dev.oneos.launcher.ui.theme.Text
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Date
+
+/** One person: their texts and calls in one timeline, a Call button and a reply field (P-2 to P-5). */
+@Composable
+internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
+    val theme = OneTheme.current
+    val timeline by viewModel.timeline.collectAsStateWithLifecycle()
+    val sendFailed by viewModel.sendFailed.collectAsStateWithLifecycle()
+    val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
+    val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, onOpenAppSettings)
+    var askedToCall by rememberSaveable(person) { mutableStateOf(false) }
+    var askedToSend by rememberSaveable(person) { mutableStateOf(false) }
+    var reply by rememberSaveable(person) { mutableStateOf("") }
+
+    // Calls and texts go to the number last used with this person, shown under the name.
+    val number = when (val last = timeline.lastOrNull()) {
+        is Event.Text -> last.sms.address
+        is Event.Rang -> last.call.number
+        null -> person.numbers.first()
+    }
+    // "Priya" for a contact, the whole number for someone who is not one.
+    val shortName = if (person.name.any(Char::isLetter)) person.name.substringBefore(' ') else person.name
+
+    BackRow(person.name, onBack = viewModel::close)
+    Row(
+        Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(number, Modifier.weight(1f), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+        // Rule 2: a call starts only from this tap, on a control that names the call.
+        PrimaryButton(stringResource(R.string.call_person, shortName)) {
+            if (callPermission.granted) viewModel.call(number) else askedToCall = true
+        }
+    }
+    if (askedToCall && !callPermission.granted) {
+        PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
+    }
+
+    // Newest at the bottom, and the list opens there.
+    LazyColumn(
+        Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
+        reverseLayout = true,
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
+    ) {
+        if (timeline.isEmpty()) item {
+            Text(stringResource(R.string.person_empty, shortName), color = theme.colors.muted)
+        }
+        val newestFirst = timeline.asReversed()
+        itemsIndexed(newestFirst) { index, event ->
+            val older = newestFirst.getOrNull(index + 1)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
+                when (event) {
+                    is Event.Text -> Bubble(event)
+                    is Event.Rang -> CallLine(event)
+                }
+            }
+        }
+    }
+
+    if (sendFailed) {
+        Text(
+            stringResource(R.string.send_failed),
+            Modifier.padding(bottom = 8.dp),
+            style = theme.type.label,
+            color = theme.colors.attention,
+        )
+    }
+    if (askedToSend && !sendPermission.granted) {
+        PermissionNotice(R.string.reason_send_sms, R.string.allow_send_sms, sendPermission)
+    }
+    Field(
+        reply,
+        onValueChange = { reply = it },
+        hint = stringResource(R.string.text_person, shortName),
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = false,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    )
+    // Rule 2: a text is sent only from this tap, on a control that names the send.
+    PrimaryButton(
+        stringResource(R.string.send_to_person, shortName),
+        Modifier.align(Alignment.End).padding(top = 8.dp),
+        enabled = reply.isNotBlank(),
+    ) {
+        if (sendPermission.granted) {
+            viewModel.send(number, reply.trim())
+            reply = ""
+        } else {
+            askedToSend = true
+        }
+    }
+}
+
+/** A back arrow and a heading, shared by the person view and the dial pad. */
+@Composable
+internal fun BackRow(heading: String, onBack: () -> Unit) {
+    val theme = OneTheme.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clickable(onClickLabel = stringResource(R.string.back_to_people), role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Glyph(Glyph.Left, theme.colors.muted, size = 22.dp)
+        }
+        Text(heading, Modifier.weight(1f), style = theme.type.name, maxLines = 1)
+    }
+}
+
+@Composable
+private fun Bubble(event: Event.Text) {
+    val theme = OneTheme.current
+    val context = LocalContext.current
+    val mine = event.sms.status != SmsStatus.Received
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
+    ) {
+        Box(
+            Modifier
+                .widthIn(max = 270.dp)
+                .clip(if (mine) theme.shape.bubbleSent else theme.shape.bubbleReceived)
+                .background(if (mine) theme.colors.accent else theme.colors.surface)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(event.sms.body, color = if (mine) theme.colors.onAccent else theme.colors.ink)
+        }
+        when (event.sms.status) {
+            SmsStatus.Failed ->
+                Text(stringResource(R.string.sms_not_sent), style = theme.type.label, color = theme.colors.attention)
+            SmsStatus.Sending ->
+                Text(stringResource(R.string.sms_sending), style = theme.type.label, color = theme.colors.muted)
+            else -> Text(
+                DateFormat.getTimeFormat(context).format(Date(event.time)),
+                style = theme.type.label,
+                color = theme.colors.muted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CallLine(event: Event.Rang) {
+    val theme = OneTheme.current
+    val context = LocalContext.current
+    val time = DateFormat.getTimeFormat(context).format(Date(event.time))
+    val minutes = (event.call.seconds / 60).toInt()
+    Text(
+        // The length is shown once a call reaches a minute.
+        if (minutes == 0) stringResource(R.string.call_line, stringResource(callLabel(event.call.type)), time)
+        else stringResource(R.string.call_line_with_length, stringResource(callLabel(event.call.type)), minutes, time),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).wrapContentWidth(),
+        style = theme.type.label,
+        color = theme.colors.muted,
+    )
+}
+
+@Composable
+private fun DayLabel(time: Long) {
+    val theme = OneTheme.current
+    Text(
+        DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS).toString(),
+        Modifier.fillMaxWidth().padding(top = 8.dp).wrapContentWidth(),
+        style = theme.type.label,
+        color = theme.colors.muted,
+    )
+}
+
+private fun sameDay(a: Long, b: Long): Boolean {
+    val zone = ZoneId.systemDefault()
+    fun day(time: Long) = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
+    return day(a) == day(b)
+}
