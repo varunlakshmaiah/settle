@@ -111,7 +111,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 |---|---|---|
 | P-1 | Shows up to six favourite people, laid out as the active theme defines (faces, a list, or tiles). Default set: starred contacts, then most contacted. | P0 |
 | P-2 | Tap a face to open that person: their SMS thread and recent calls together, newest last. | P0 |
-| P-3 | Hold a face, or tap Call on a person, to place a call. Android's own in-call screen handles the call. | P0 |
+| P-3 | Tap Call on a person to place a call. Holding a face does not call, because a call needs a labelled control (section 6, rule 2). Android's own in-call screen handles the call. | P0 |
 | P-4 | Shows the SMS conversation with a person, sent and received, from the phone's message store. | P0 |
 | P-5 | Sends an SMS from the reply field. Long messages are split correctly. Delivery failure is shown. | P0 |
 | P-6 | New incoming SMS appear in an open thread without refreshing. | P1 |

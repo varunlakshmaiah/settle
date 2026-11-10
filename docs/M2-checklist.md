@@ -39,7 +39,7 @@ Notes:
 
 ## Known differences from the requirements and mockups
 
-- P-3 says "Hold a face ... to place a call". That is not built: a call from a hold on an unlabelled face breaks safety rule 2. A call takes two taps: the face, then "Call ...".
+- The People mockup says "Tap to open. Hold to call." Holding a face does not call: P-3 was changed on 2026-11-11 because a call from a hold on an unlabelled face breaks safety rule 2. A call takes two taps: the face, then "Call ...".
 - The mockup's round icon buttons for call and send are text buttons that name the action and the person, for the same rule.
 - Faces show initials only. Contact photos are P-10 (M5).
 - Face sizes follow the favourite's place in the list. Sizing by how often you contact each person, changing at most weekly (open decision 8), needs stored state and waits for M5.
