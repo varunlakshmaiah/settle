@@ -1,0 +1,7 @@
+<resources>
+    <!-- Window chrome only. Screen appearance comes from OneTheme (built in M1). -->
+    <style name="Theme.OneOS" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

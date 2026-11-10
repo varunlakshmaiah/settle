@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">OneOS</string>
+    <string name="open_home_app_settings">Home app settings</string>
+    <string name="open_system_settings">System settings</string>
+</resources>

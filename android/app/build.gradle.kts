@@ -1,0 +1,29 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "dev.oneos.launcher"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "dev.oneos.launcher"
+        minSdk = 28
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.0"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+// Nothing here may need network access at run time (REQUIREMENTS.md section 6, rule 1).
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+}

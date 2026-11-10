@@ -14,9 +14,9 @@ Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no w
 
 ## Current state
 
-Nothing is built yet. The repository contains documents and design references only, and is not yet a git repository. Start at milestone M0.
+M0 is built: a Compose skeleton in `android/` that registers as a launcher, shows the clock and date, and has the escape route (L-5). It has passed `docs/M0-checklist.md` on an emulator only. M0 is not done until that checklist passes on a real phone. Do not start M1 before then.
 
-Before M0, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it. Then run `git init` and make the first commit.
+Before building, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it.
 
 ## How to work here
 
@@ -31,20 +31,23 @@ Before M0, check the machine: Android SDK location, JDK version, and whether a p
 ## Layout
 
 ```
-android/   Gradle project (Kotlin, Compose). Does not exist yet; create it in M0.
+android/   Gradle project (Kotlin, Compose)
 docs/      Architecture, design, per-milestone test checklists
 design/    Mockup reference markup
 ```
 
 ## Commands
 
-To be filled in during M0, once the build exists. Expected shape:
+Gradle needs a JDK. This machine has no system JDK, so use the one inside Android Studio. The SDK location comes from `android/local.properties` (`sdk.dir=...`), which is not committed.
 
 ```
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd android && ./gradlew assembleDebug      # build
 cd android && ./gradlew installDebug       # install on the connected phone
-cd android && ./gradlew test               # unit tests
+cd android && ./gradlew test               # unit tests (none yet)
 ```
+
+Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Compose BOM 2026.09.00, compile and target SDK 37, minimum SDK 28.
 
 ## Rules that must not be broken
 

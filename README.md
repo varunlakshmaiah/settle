@@ -17,7 +17,7 @@ No AI, no accounts, no internet permission. Everything stays on the phone.
 
 ## Status
 
-Planning complete, nothing built yet. Next step is milestone M0 (project skeleton).
+Milestone M0 (project skeleton) is built and passes its checklist on an emulator. Next step is running [docs/M0-checklist.md](docs/M0-checklist.md) on a real phone, then M1.
 
 ## Documents
 
