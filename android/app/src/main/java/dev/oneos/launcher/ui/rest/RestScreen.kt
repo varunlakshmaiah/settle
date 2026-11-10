@@ -65,6 +65,8 @@ fun RestScreen(
                         is RestCard.MissedCall ->
                             if (callPermission.granted) viewModel.call(card.call.number) else onOpenPerson(card.person)
                         is RestCard.UnreadText -> onOpenPerson(card.person)
+                        is RestCard.NextEvent -> viewModel.open(card.event)
+                        is RestCard.NextAlarm -> viewModel.openAlarms()
                     }
                 },
                 onNotThis = { viewModel.notThis(card) },
@@ -81,17 +83,28 @@ fun RestScreen(
 private fun RestCardView(card: RestCard, onPrimary: () -> Unit, onNotThis: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
-    val name = card.person.shortName()
+    val waiting = card is RestCard.MissedCall || card is RestCard.UnreadText
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            AttentionMark()
-            Text(stringResource(R.string.rest_waiting), style = theme.type.label, color = theme.colors.attention)
+            // Only a person waiting on an answer gets the attention mark. An event or alarm is just next.
+            if (waiting) AttentionMark()
+            Text(
+                stringResource(if (waiting) R.string.rest_waiting else R.string.rest_coming_up),
+                style = theme.type.label,
+                color = if (waiting) theme.colors.attention else theme.colors.muted,
+            )
         }
         Text(
             when (card) {
                 is RestCard.MissedCall ->
                     stringResource(R.string.rest_missed_call, card.person.name, timeLabel(context, card.call.time))
                 is RestCard.UnreadText -> stringResource(R.string.rest_text, card.person.name, card.sms.body)
+                is RestCard.NextEvent -> stringResource(
+                    R.string.rest_event,
+                    card.event.title.ifBlank { stringResource(R.string.event_untitled) },
+                    timeLabel(context, card.event.begin),
+                )
+                is RestCard.NextAlarm -> stringResource(R.string.rest_alarm, timeLabel(context, card.time))
             },
             style = theme.type.headline,
             maxLines = 3,
@@ -99,8 +112,10 @@ private fun RestCardView(card: RestCard, onPrimary: () -> Unit, onNotThis: () ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             PrimaryButton(
                 when (card) {
-                    is RestCard.MissedCall -> stringResource(R.string.call_person, name)
-                    is RestCard.UnreadText -> stringResource(R.string.rest_reply, name)
+                    is RestCard.MissedCall -> stringResource(R.string.call_person, card.person.shortName())
+                    is RestCard.UnreadText -> stringResource(R.string.rest_reply, card.person.shortName())
+                    is RestCard.NextEvent -> stringResource(R.string.rest_open_event)
+                    is RestCard.NextAlarm -> stringResource(R.string.open_alarms)
                 },
                 onClick = onPrimary,
             )

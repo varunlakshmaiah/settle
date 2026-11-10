@@ -1,10 +1,12 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Call
 import dev.oneos.launcher.domain.CallType
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.RestCard
 import dev.oneos.launcher.domain.RestCardRanker
 import dev.oneos.launcher.domain.Sms
 import dev.oneos.launcher.domain.SmsStatus
@@ -84,15 +86,27 @@ class PeopleTest {
         assertEquals(emptyList<Any>(), People.unanswered(contacts, emptyList(), notPeople, emptyMap(), 0))
     }
 
-    @Test fun restCardPrefersMissedCallsThenTextsAndSkipsNotThis() {
+    @Test fun restCardOrderIsCallsTextsEventAlarmAndSkipsNotThis() {
         val waiting = People.unanswered(
             contacts, listOf(missed("9000000001", 10)), listOf(unread("9000000002", 20), unread("9000000003", 30)), emptyMap(), 0,
         )
-        val cards = RestCardRanker.candidates(waiting)
-        assertEquals(listOf("Asha", "Cy", "Ben"), cards.map { it.person.name })
-        assertEquals("Cy", RestCardRanker.pick(waiting, setOf(cards[0]))?.person?.name)
-        assertEquals(null, RestCardRanker.pick(waiting, cards.toSet()))
-        assertEquals(null, RestCardRanker.pick(emptyList(), emptySet()))
+        val event = CalendarEvent(1, "Review", 100, 200, allDay = false)
+        val cards = RestCardRanker.candidates(waiting, event, 500)
+        assertEquals(
+            listOf("call Asha", "text Cy", "text Ben", "event Review", "alarm 500"),
+            cards.map {
+                when (it) {
+                    is RestCard.MissedCall -> "call " + it.person.name
+                    is RestCard.UnreadText -> "text " + it.person.name
+                    is RestCard.NextEvent -> "event " + it.event.title
+                    is RestCard.NextAlarm -> "alarm " + it.time
+                }
+            },
+        )
+        assertEquals(cards[1], RestCardRanker.pick(waiting, event, 500, setOf(cards[0])))
+        assertEquals(RestCard.NextAlarm(500), RestCardRanker.pick(emptyList(), event, 500, setOf(RestCard.NextEvent(event))))
+        assertEquals(null, RestCardRanker.pick(waiting, event, 500, cards.toSet()))
+        assertEquals(null, RestCardRanker.pick(emptyList(), null, null, emptySet()))
     }
 
     @Test fun favouritesAreStarredThenMostContactedContactsOnly() {

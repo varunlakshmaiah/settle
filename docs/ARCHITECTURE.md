@@ -154,6 +154,16 @@ Some clock apps ignore the skip-UI extra and open anyway. That is acceptable (K-
 
 The launcher cannot read the clock app's running timers. Those show up in Waiting through the clock app's own notification.
 
+As built in M4 (`domain/CommandParser.kt`, `domain/Agenda.kt`, `data/CalendarRepository.kt`, `data/Torch.kt`):
+
+- `CommandParser.parse` returns a `Command` or null. `TypeViewModel` turns a command into result rows (`TypeResult.Run` with an `Action`), placed above people and apps. A row's text says exactly what choosing it does, and nothing runs until it is chosen.
+- A command is recognised only when typed in full. The patterns and their limits are listed in `docs/M4-checklist.md`.
+- `call <name>` and `text <name>` expand to up to three matching contacts. The screen, which knows the permissions, runs them: a call is placed through `CallLogRepository`, and without the call permission the row opens the person in People.
+- Timer, alarm, alarm list, gallery and calendar event go through `SystemApps`, which is now created once in `OneOsApplication`. A missing app gives a one-line message. The manifest declares the set-alarm permission, which Android grants at install.
+- `today` lists `Agenda.today` over `CalendarRepository.upcoming` (instances from yesterday to the end of tomorrow, visible calendars only). The calendar permission is asked for from the `today` results, nowhere else. The calendar is read again each time the launcher comes to the front, so the day rolls over.
+- The torch is Android's torch switch (`CameraManager.setTorchMode`), which needs no camera permission.
+- The resting card gains two candidates after people: the next timed event starting within two hours, and the next alarm if it rings within twelve hours. `RestViewModel` re-ranks once a minute while rest is on screen, since both come into range with time alone.
+
 ## Notifications
 
 A `NotificationListenerService` needs the user to grant notification access in system settings. On recent Android versions a sideloaded app must first be allowed "restricted settings" from its app-info page before that toggle can be enabled. Explain both steps in the onboarding for Waiting.
@@ -180,7 +190,7 @@ Requested when first needed (L-6). Verify each against current Android documenta
 | Type | Package visibility for launcher intents; set-alarm (both manifest only, no prompt) |
 | People | Read contacts, read call log, read SMS (each asked from its own line on the People list); call phone (asked on the first tap of a Call button); send SMS (asked on the first tap of Send). No receive-SMS permission. |
 | Waiting | Notification access (special access, granted in settings) |
-| Calendar | Read calendar |
+| Calendar | Read calendar (asked from the `today` results in Type) |
 | Brightness (P2) | Modify system settings (special access) |
 
 The manifest must not declare the internet permission (safety rule 1). It also declares no camera, microphone, storage or exact-alarm permission in this prototype.

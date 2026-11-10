@@ -11,6 +11,10 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <!-- Commands (5.8, 5.9). Setting alarms and timers is granted at install. The calendar is asked for by "today". -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- Package visibility for the app list (T-4). Manifest only, no prompt. -->
     <queries>
         <intent>

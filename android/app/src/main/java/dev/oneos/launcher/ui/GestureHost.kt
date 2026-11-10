@@ -211,6 +211,7 @@ fun GestureHost(
                 typeViewModel,
                 active = state.destination == Destination.Type,
                 onOpenPerson = openPerson,
+                onOpenAppSettings = systemApps::openAppSettings,
                 onOpenHomeSettings = systemApps::openHomeSettings,
                 onOpenSystemSettings = systemApps::openSystemSettings,
             )

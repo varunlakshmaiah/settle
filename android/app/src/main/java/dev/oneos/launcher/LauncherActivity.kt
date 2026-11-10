@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.luminance
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.ui.Destination
 import dev.oneos.launcher.ui.GestureHost
 import dev.oneos.launcher.ui.GestureHostState
@@ -33,7 +32,8 @@ class LauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val systemApps = SystemApps(this)
+        val app = application as OneOsApplication
+        val systemApps = app.systemApps
         // L-2. No "already asked" flag is kept: without the home role the launcher is only ever opened on purpose.
         if (savedInstanceState == null) systemApps.homeRoleRequest()?.let(askForHomeRole::launch)
 
@@ -49,10 +49,11 @@ class LauncherActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = lightGround
                 }
             }
-            val app = application as OneOsApplication
-            val typeViewModel = viewModel { TypeViewModel(app.apps, app.contacts) }
+            val typeViewModel = viewModel {
+                TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps)
+            }
             val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen) }
-            val restViewModel = viewModel { RestViewModel(app.unanswered, app.callLog) }
+            val restViewModel = viewModel { RestViewModel(app.unanswered, app.calendar, app.callLog, app.systemApps) }
             val waitingViewModel = viewModel {
                 WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen)
             }

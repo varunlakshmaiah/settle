@@ -42,7 +42,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.R
 import dev.oneos.launcher.data.App
+import android.Manifest
+import android.text.format.DateFormat
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import dev.oneos.launcher.domain.Command
+import dev.oneos.launcher.domain.CommandParser
 import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.ui.PermissionNotice
+import dev.oneos.launcher.ui.rememberPermission
+import java.util.Date
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -54,6 +63,7 @@ fun TypeScreen(
     viewModel: TypeViewModel,
     active: Boolean,
     onOpenPerson: (Person) -> Unit,
+    onOpenAppSettings: () -> Unit,
     onOpenHomeSettings: () -> Unit,
     onOpenSystemSettings: () -> Unit,
 ) {
@@ -65,9 +75,29 @@ fun TypeScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val list = rememberLazyListState()
 
+    val context = LocalContext.current
+    // Both are asked for where they are first needed: calls in People, the calendar here.
+    val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
+    val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
+    val askedForToday = CommandParser.parse(query) == Command.Today
+
     fun open(result: TypeResult) = when (result) {
+        is TypeResult.Run -> when (val action = result.action) {
+            // Rule 2: the row says "Call <name>" and the call starts only when that row is chosen.
+            // Without the permission, the row opens the person in People, where it is asked for.
+            is Action.CallPerson ->
+                if (callPermission.granted) viewModel.call(action.person).let {} else onOpenPerson(action.person)
+            is Action.TextPerson -> onOpenPerson(action.person)
+            else -> viewModel.run(action)
+        }
+        is TypeResult.Happening -> viewModel.open(result.event)
         is TypeResult.Contact -> onOpenPerson(result.person) // T-8
         is TypeResult.Installed -> viewModel.open(result.app)
+    }
+
+    // K-1, K-2: a short confirmation, or what went wrong.
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { Toast.makeText(context, context.getString(it.text, *it.args), Toast.LENGTH_SHORT).show() }
     }
 
     LaunchedEffect(active) {
@@ -97,7 +127,13 @@ fun TypeScreen(
 
         // Results sit directly above the input, best match first.
         LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.Bottom) {
-            if (results.isEmpty() && query.isNotBlank()) {
+            if (askedForToday && !calendarPermission.granted) {
+                item { PermissionNotice(R.string.reason_calendar, R.string.allow_calendar, calendarPermission) }
+            } else if (askedForToday && results.none { it is TypeResult.Happening }) {
+                item {
+                    Text(stringResource(R.string.today_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
+                }
+            } else if (results.isEmpty() && query.isNotBlank()) {
                 item {
                     Text(
                         stringResource(R.string.type_no_match, query.trim()),
@@ -164,13 +200,46 @@ fun TypeScreen(
 }
 
 private fun TypeResult.key(): String = when (this) {
+    is TypeResult.Run -> "run:$action"
+    is TypeResult.Happening -> "event:${event.id}:${event.begin}"
     is TypeResult.Contact -> "person:" + person.name + person.numbers.first()
     is TypeResult.Installed -> app.component.flattenToString() + app.user
 }
 
-private fun TypeResult.name(): String = when (this) {
+/** What the row is, or for a command, exactly what choosing it will do (T-7). */
+@Composable
+private fun TypeResult.title(): String = when (this) {
+    is TypeResult.Run -> when (action) {
+        is Action.StartTimer -> stringResource(R.string.do_start_timer, action.minutes)
+        is Action.SetAlarm -> stringResource(R.string.do_set_alarm, action.hour, action.minute)
+        Action.ShowAlarms -> stringResource(R.string.open_alarms)
+        Action.OpenPhotos -> stringResource(R.string.do_open_photos)
+        is Action.SetTorch -> stringResource(if (action.on) R.string.do_torch_on else R.string.do_torch_off)
+        is Action.CallPerson -> stringResource(R.string.call_person, action.person.name)
+        is Action.TextPerson -> stringResource(R.string.text_person, action.person.name)
+    }
+    is TypeResult.Happening -> event.title.ifBlank { stringResource(R.string.event_untitled) }
     is TypeResult.Contact -> person.name
     is TypeResult.Installed -> app.name
+}
+
+/** A second, quieter line, or null. */
+@Composable
+private fun TypeResult.detail(): String? = when (this) {
+    is TypeResult.Run -> when (action) {
+        is Action.StartTimer, is Action.SetAlarm -> stringResource(R.string.in_clock_app)
+        is Action.CallPerson -> action.person.numbers.first()
+        is Action.TextPerson -> stringResource(R.string.opens_conversation)
+        else -> null
+    }
+    is TypeResult.Happening ->
+        if (event.allDay) stringResource(R.string.event_all_day)
+        else {
+            val time = DateFormat.getTimeFormat(LocalContext.current)
+            stringResource(R.string.event_times, time.format(Date(event.begin)), time.format(Date(event.end)))
+        }
+    is TypeResult.Contact -> stringResource(R.string.type_person_hint)
+    is TypeResult.Installed -> null
 }
 
 @Composable
@@ -185,11 +254,13 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.type_enter_opens), style = theme.type.label, color = theme.colors.accent)
-            Text(result.name(), style = theme.type.name, maxLines = 2)
-            if (result is TypeResult.Contact) {
-                Text(stringResource(R.string.type_person_hint), style = theme.type.label, color = theme.colors.muted)
-            }
+            Text(
+                stringResource(if (result is TypeResult.Run) R.string.type_enter_runs else R.string.type_enter_opens),
+                style = theme.type.label,
+                color = theme.colors.accent,
+            )
+            Text(result.title(), style = theme.type.name, maxLines = 2)
+            result.detail()?.let { Text(it, style = theme.type.label, color = theme.colors.muted) }
         }
         if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 52)
     }
@@ -207,10 +278,8 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onClick: () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 36)
-        Text(result.name(), Modifier.weight(1f), style = theme.type.item, maxLines = 1)
-        if (result is TypeResult.Contact) {
-            Text(stringResource(R.string.type_person_hint), style = theme.type.label, color = theme.colors.muted)
-        }
+        Text(result.title(), Modifier.weight(1f), style = theme.type.item, maxLines = 1)
+        result.detail()?.let { Text(it, style = theme.type.label, color = theme.colors.muted, maxLines = 1) }
     }
 }
 

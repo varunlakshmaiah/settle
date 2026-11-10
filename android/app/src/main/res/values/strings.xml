@@ -10,8 +10,9 @@
 
     <string name="camera_not_found">No camera app was found on this phone.</string>
 
-    <string name="type_placeholder">Type an app or a name</string>
+    <string name="type_placeholder">Type an app, a name or a command</string>
     <string name="type_enter_opens">Enter opens</string>
+    <string name="type_enter_runs">Enter does this</string>
     <string name="type_clear">Clear text</string>
     <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
 
@@ -68,4 +69,31 @@
     <string name="open_notification_access">Open notification access</string>
     <string name="reason_restricted_settings">If Android says the setting is restricted, open OneOS app info, tap the menu at the top right and choose “Allow restricted settings”. Then come back and try again.</string>
     <string name="open_app_info">Open OneOS app info</string>
+
+    <string name="do_start_timer">Start a timer for %1$d min</string>
+    <string name="do_set_alarm">Set an alarm for %1$02d:%2$02d</string>
+    <string name="open_alarms">Open the alarm list</string>
+    <string name="do_open_photos">Open photos</string>
+    <string name="do_torch_on">Turn the torch on</string>
+    <string name="do_torch_off">Turn the torch off</string>
+    <string name="in_clock_app">In the clock app</string>
+    <string name="opens_conversation">Opens the conversation</string>
+    <string name="timer_set">Timer started for %1$d min.</string>
+    <string name="alarm_set">Alarm set for %1$02d:%2$02d.</string>
+    <string name="no_clock_app">No clock app was found on this phone.</string>
+    <string name="no_photos_app">No photos app was found on this phone.</string>
+    <string name="no_calendar_app">No calendar app was found on this phone.</string>
+    <string name="no_torch">The torch could not be switched. This phone may not have one, or the camera is in use.</string>
+
+    <string name="reason_calendar">To show your events here, OneOS needs to read the calendar.</string>
+    <string name="allow_calendar">Allow calendar</string>
+    <string name="today_empty">Nothing is in your calendar today.</string>
+    <string name="event_untitled">Untitled event</string>
+    <string name="event_all_day">All day</string>
+    <string name="event_times">%1$s to %2$s</string>
+
+    <string name="rest_coming_up">Coming up</string>
+    <string name="rest_event">%1$s at %2$s.</string>
+    <string name="rest_alarm">Alarm set for %1$s.</string>
+    <string name="rest_open_event">Open event</string>
 </resources>

@@ -13,6 +13,11 @@ import dev.oneos.launcher.data.NotificationRepository
 import dev.oneos.launcher.data.PreferencesSeenStore
 import dev.oneos.launcher.data.SeenStore
 import dev.oneos.launcher.data.SmsRepository
+import dev.oneos.launcher.data.AndroidCalendarRepository
+import dev.oneos.launcher.data.AndroidTorch
+import dev.oneos.launcher.data.CalendarRepository
+import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.data.Torch
 import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Recent
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +39,9 @@ class OneOsApplication : Application() {
     val callLog: CallLogRepository by lazy { AndroidCallLogRepository(this, resumes) }
     val sms: SmsRepository by lazy { AndroidSmsRepository(this, resumes) }
     val notifications: NotificationRepository by lazy { AndroidNotificationRepository(this, resumes) }
+    val calendar: CalendarRepository by lazy { AndroidCalendarRepository(this, resumes) }
+    val torch: Torch by lazy { AndroidTorch(this) }
+    val systemApps by lazy { SystemApps(this) }
     val seen: SeenStore by lazy { PreferencesSeenStore(this, CoroutineScope(SupervisorJob())) }
 
     /** People still waiting on an answer, for the resting card and for Waiting. */

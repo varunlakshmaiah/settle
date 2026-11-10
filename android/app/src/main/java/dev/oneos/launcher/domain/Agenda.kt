@@ -1,0 +1,33 @@
+package dev.oneos.launcher.domain
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+/** One occurrence of a calendar event. All-day events start and end at midnight UTC, as Android stores them. */
+data class CalendarEvent(val id: Long, val title: String, val begin: Long, val end: Long, val allDay: Boolean)
+
+/** Which calendar events matter now. Pure Kotlin. */
+object Agenda {
+
+    /** Events that fall on the day of [now] in [zone], all-day ones first, then by start time (D-2). */
+    fun today(events: List<CalendarEvent>, now: Long, zone: ZoneId): List<CalendarEvent> {
+        val day = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        return events.filter { event ->
+            if (event.allDay) day in event.allDayDates() else event.begin < end && event.end > start
+        }.sortedWith(compareBy({ !it.allDay }, { it.begin }))
+    }
+
+    /** The next timed event that starts within [within] milliseconds of [now], or null (R-2, D-1). */
+    fun next(events: List<CalendarEvent>, now: Long, within: Long): CalendarEvent? =
+        events.filter { !it.allDay && it.begin > now && it.begin - now <= within }.minByOrNull { it.begin }
+
+    private fun CalendarEvent.allDayDates(): ClosedRange<LocalDate> {
+        fun date(time: Long) = Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC).toLocalDate()
+        // The end is the midnight after the last day.
+        return date(begin)..date(end - 1)
+    }
+}

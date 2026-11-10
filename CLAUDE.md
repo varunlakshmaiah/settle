@@ -20,7 +20,11 @@ M1 is built: the theme system with Serif, the resting screen, the four gestures,
 
 M2 is built, at the owner's request before M1's hand checks were confirmed: People with favourites, recents, a person's timeline, calls, the dial pad, reading and sending SMS, contact search, and contacts in Type. It passed `docs/M2-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more: every phone check in that file is "By hand". M2 is not done.
 
-M3 is built, again at the owner's request ahead of the hand checks: Waiting with people first, notifications grouped by app, swipe to dismiss and "Clear all", and the resting card for a missed call or an unread text. It passed `docs/M3-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more. M3 is not done. Before starting M4, ask the owner whether the hand checks for M1, M2 and M3 have passed.
+M3 is built, again at the owner's request ahead of the hand checks: Waiting with people first, notifications grouped by app, swipe to dismiss and "Clear all", and the resting card for a missed call or an unread text. It passed `docs/M3-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more. M3 is not done.
+
+M4 is built: typed commands (`timer`, `alarm`, `alarms`, `photos`, `torch`, `call`, `text`, `today`), the calendar, and the next event and alarm on the resting card. It passed `docs/M4-checklist.md` on an emulator. On the real phone it is installed and nothing more. M4 is not done.
+
+Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 to be built regardless. Those problems are unknown and unfixed. Before starting M5, ask the owner what they were and fix them first.
 
 When testing People or Waiting, never read the owner's real contacts, messages or notifications into a session, and never call or text a real number. Use the emulator with made-up contacts.
 
