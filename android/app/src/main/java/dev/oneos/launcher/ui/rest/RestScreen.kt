@@ -84,9 +84,16 @@ fun RestScreen(
                 timeLabel(context, card.event.begin),
             )
             is RestCard.NextAlarm -> stringResource(R.string.rest_alarm, timeLabel(context, card.time))
+            is RestCard.BatteryLow -> stringResource(R.string.rest_battery, card.percent)
         }
         CardText(
-            label = stringResource(if (waiting) R.string.rest_waiting else R.string.rest_coming_up),
+            label = stringResource(
+                when {
+                    waiting -> R.string.rest_waiting
+                    card is RestCard.BatteryLow -> R.string.rest_worth_knowing
+                    else -> R.string.rest_coming_up
+                },
+            ),
             waiting = waiting,
             sentence = sentence,
             headline = if (card is RestCard.UnreadText) stringResource(R.string.rest_text_headline, card.person.name) else sentence,
@@ -96,6 +103,7 @@ fun RestScreen(
                 is RestCard.UnreadText -> stringResource(R.string.rest_reply, card.person.shortName())
                 is RestCard.NextEvent -> stringResource(R.string.rest_open_event)
                 is RestCard.NextAlarm -> stringResource(R.string.open_alarms)
+                is RestCard.BatteryLow -> stringResource(R.string.do_open_setting, stringResource(R.string.setting_battery))
             },
             onPrimary = {
                 when (card) {
@@ -106,6 +114,7 @@ fun RestScreen(
                     is RestCard.UnreadText -> onOpenPerson(card.person)
                     is RestCard.NextEvent -> viewModel.open(card.event).let {}
                     is RestCard.NextAlarm -> viewModel.openAlarms().let {}
+                    is RestCard.BatteryLow -> viewModel.openBattery().let {}
                 }
             },
             onNotThis = { viewModel.notThis(card) },

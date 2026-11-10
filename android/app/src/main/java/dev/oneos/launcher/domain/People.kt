@@ -97,6 +97,16 @@ object People {
             keys.all { key -> key.length >= 7 && key.all(Char::isDigit) && (seen[key] ?: 0) < recent.last.time }
     }
 
+    /**
+     * Contacts with a number that contains the digits typed on the dial pad (P-13). Nothing is
+     * suggested until three digits are in, since one or two match almost everyone.
+     */
+    fun withNumberContaining(contacts: List<Person>, typed: String, limit: Int = 3): List<Person> {
+        val digits = typed.filter(Char::isDigit)
+        if (digits.length < 3) return emptyList()
+        return contacts.filter { person -> person.numbers.any { digits in it.filter(Char::isDigit) } }.take(limit)
+    }
+
     /** Starred contacts by name, topped up with the contacts most called and texted (P-1, open decision 2). */
     fun favourites(contacts: List<Person>, calls: List<Call>, texts: List<Sms>, max: Int = 6): List<Person> {
         val byKey = contactsByKey(contacts)

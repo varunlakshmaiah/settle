@@ -4,7 +4,10 @@ import android.Manifest
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +29,7 @@ import dev.oneos.launcher.R
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
+import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
@@ -39,8 +43,21 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     var askedToCall by rememberSaveable { mutableStateOf(false) }
 
+    val matches by viewModel.dialMatches.collectAsStateWithLifecycle()
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
     Spacer(Modifier.weight(1f))
+    // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
+    matches.forEach { person ->
+        Rule()
+        Column(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.open(person) }.heightIn(min = 56.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        ) {
+            Text(person.name, maxLines = 1)
+            Text(person.numbers.joinToString(), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+        }
+    }
+    if (matches.isNotEmpty()) Rule()
     Text(
         number.ifEmpty { stringResource(R.string.dial_pad_hint) },
         Modifier.padding(vertical = 16.dp),

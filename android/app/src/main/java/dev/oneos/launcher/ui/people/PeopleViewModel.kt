@@ -65,6 +65,10 @@ class PeopleViewModel(
         combine(contacts.contacts, query) { c, q -> if (q.isBlank()) emptyList() else Search.rank(q, c, name = Person::name) }
             .whileShown()
 
+    /** P-13: contacts whose number contains what has been dialled so far. */
+    val dialMatches: StateFlow<List<Person>> =
+        combine(contacts.contacts, dialled) { c, typed -> People.withNumberContaining(c, typed) }.whileShown()
+
     /** Texts and calls with the open person, newest last (P-2, P-4). New ones appear as they arrive (P-6). */
     val timeline: StateFlow<List<Event>> = view.flatMapLatest { v ->
         if (v !is PeopleView.One) flowOf(emptyList())

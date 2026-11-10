@@ -10,6 +10,7 @@ import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Recent
 import dev.oneos.launcher.domain.RestCard
 import dev.oneos.launcher.domain.RestCardRanker
+import dev.oneos.launcher.domain.SettingsPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +44,7 @@ class RestViewModel(
     /** The one item for the resting card, or null for none (R-2). Runs only while rest is on screen. */
     val card: StateFlow<RestCard?> = combine(unanswered, calendar.upcoming, minutes, notThese) { waiting, events, now, skip ->
         val alarm = systemApps.nextAlarm()?.takeIf { it - now in 0..ALARM_WINDOW }
-        RestCardRanker.pick(waiting, Agenda.next(events, now, EVENT_WINDOW), alarm, skip)
+        RestCardRanker.pick(waiting, Agenda.next(events, now, EVENT_WINDOW), alarm, skip, systemApps.lowBattery())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** R-3: show the next candidate. */
@@ -54,6 +55,8 @@ class RestViewModel(
     fun open(event: CalendarEvent) = systemApps.openEvent(event.id)
 
     fun openAlarms() = systemApps.showAlarms()
+
+    fun openBattery() = systemApps.openSettingsPage(SettingsPage.Battery)
 
     private companion object {
         /** R-2: the next calendar event counts when it starts within two hours. */

@@ -76,10 +76,11 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | ID | Requirement | Priority |
 |---|---|---|
 | R-1 | Shows a large clock and the date. | P0 |
-| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, next calendar event within two hours, next alarm. | P1 |
+| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, low battery (R-6), next calendar event within two hours, next alarm within twelve hours. | P1 |
 | R-3 | The card has one primary action (Call back, Reply, Open) and a "Not this" control that shows the next candidate. | P1 |
 | R-4 | Shows a small gesture hint naming the four directions, in the form the active theme defines. It can be turned off in settings. | P0 |
 | R-5 | Shows no app icons, badges or counts. | P0 |
+| R-6 | A battery at or under 15 per cent and not charging is a candidate for the card, after people and before the next event. It is shown rounded down to five per cent so the card does not tick. | P1 |
 
 ### 5.3 Gestures
 
@@ -133,6 +134,8 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-10 | Shows contact photos when they exist, initials otherwise. | P1 |
 | P-11 | On dual-SIM phones, calls and texts use the system default SIM. Choosing a SIM per person. | P2 |
 | P-12 | Adding and editing contacts opens the system contacts editor. | P1 |
+| P-13 | The dial pad suggests up to three contacts whose number contains the digits typed, once three digits are in. Tapping one opens that person. | P1 |
+| P-14 | A person with several numbers shows "Use <number> for calls and texts" for each other number. Until one is picked, the number last used with them is used. | P1 |
 
 Known limits, accepted for the prototype:
 

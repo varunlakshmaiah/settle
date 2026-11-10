@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.R
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.domain.Event
+import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.SmsStatus
 import dev.oneos.launcher.ui.Field
@@ -64,12 +65,16 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     var askedToSend by rememberSaveable(person) { mutableStateOf(false) }
     var reply by rememberSaveable(person) { mutableStateOf("") }
 
-    // Calls and texts go to the number last used with this person, shown under the name.
-    val number = when (val last = timeline.lastOrNull()) {
+    // Calls and texts go to the number last used with this person, shown under the name, unless
+    // another of their numbers is picked below (P-14).
+    var picked by rememberSaveable(person) { mutableStateOf<String?>(null) }
+    val lastUsed = when (val last = timeline.lastOrNull()) {
         is Event.Text -> last.sms.address
         is Event.Rang -> last.call.number
         null -> person.numbers.first()
     }
+    val number = picked ?: lastUsed
+    val others = person.numbers.filter { People.phoneKey(it) != People.phoneKey(number) }
     val shortName = person.shortName()
 
     BackRow(person.name, onBack = viewModel::close)
@@ -86,6 +91,11 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     }
     if (askedToCall && !callPermission.granted) {
         PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
+    }
+    others.forEach { other ->
+        TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp) {
+            picked = other
+        }
     }
     // P-12: adding and editing happen in the phone's own contacts editor.
     val contactId = person.contactId

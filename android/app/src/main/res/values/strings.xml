@@ -198,4 +198,8 @@
     <string name="hold_three_hourly">Hold, and deliver at 9, 12, 3, 6 and 9</string>
     <string name="settings_hold_how">Calls, messages, alarms, reminders and anything in progress always come through at once. Everything else waits for the next delivery time. A held notification may still make a brief sound as it arrives. Waiting lists what is being held.</string>
     <string name="settings_hold_needs_access">Holding needs notification access. Allow it under Permissions below.</string>
+
+    <string name="rest_worth_knowing">Worth knowing</string>
+    <string name="rest_battery">The battery is at %1$d%%.</string>
+    <string name="use_number">Use %1$s for calls and texts</string>
 </resources>

@@ -100,6 +100,7 @@ class PeopleTest {
                     is RestCard.UnreadText -> "text " + it.person.name
                     is RestCard.NextEvent -> "event " + it.event.title
                     is RestCard.NextAlarm -> "alarm " + it.time
+                    is RestCard.BatteryLow -> "battery " + it.percent
                 }
             },
         )
@@ -107,6 +108,20 @@ class PeopleTest {
         assertEquals(RestCard.NextAlarm(500), RestCardRanker.pick(emptyList(), event, 500, setOf(RestCard.NextEvent(event))))
         assertEquals(null, RestCardRanker.pick(waiting, event, 500, cards.toSet()))
         assertEquals(null, RestCardRanker.pick(emptyList(), null, null, emptySet()))
+    }
+
+    @Test fun dialPadSuggestsContactsOnceThreeDigitsAreIn() {
+        assertEquals(emptyList<Person>(), People.withNumberContaining(contacts, "90"))
+        assertEquals(listOf(asha, ben, cy), People.withNumberContaining(contacts, "900"))
+        assertEquals(listOf(ben), People.withNumberContaining(contacts, "000 22"))
+        assertEquals(emptyList<Person>(), People.withNumberContaining(contacts, "7777"))
+    }
+
+    @Test fun aLowBatteryComesAfterPeopleAndBeforeEvents() {
+        val event = CalendarEvent(1, "Review", 100, 200, allDay = false)
+        val cards = RestCardRanker.candidates(emptyList(), event, 500, lowBattery = 10)
+        assertEquals(listOf(RestCard.BatteryLow(10), RestCard.NextEvent(event), RestCard.NextAlarm(500)), cards)
+        assertEquals(RestCard.NextEvent(event), RestCardRanker.pick(emptyList(), event, null, setOf(RestCard.BatteryLow(10)), 10))
     }
 
     @Test fun favouritesAreStarredThenMostContactedContactsOnly() {

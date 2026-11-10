@@ -4,6 +4,8 @@ package dev.oneos.launcher.domain
 sealed interface RestCard {
     data class MissedCall(val person: Person, val call: Call) : RestCard
     data class UnreadText(val person: Person, val sms: Sms) : RestCard
+    /** The battery is low and not charging. */
+    data class BatteryLow(val percent: Int) : RestCard
     data class NextEvent(val event: CalendarEvent) : RestCard
     data class NextAlarm(val time: Long) : RestCard
 }
@@ -12,10 +14,16 @@ sealed interface RestCard {
 object RestCardRanker {
 
     /**
-     * Every candidate in priority order: missed calls, unread texts (each newest first), the next
-     * calendar event, the next alarm. The caller decides which event and alarm are near enough to count.
+     * Every candidate in priority order: missed calls, unread texts (each newest first), a low
+     * battery, the next calendar event, the next alarm. The caller decides which event and alarm are
+     * near enough to count, and when the battery counts as low.
      */
-    fun candidates(unanswered: List<Recent>, nextEvent: CalendarEvent?, nextAlarm: Long?): List<RestCard> {
+    fun candidates(
+        unanswered: List<Recent>,
+        nextEvent: CalendarEvent?,
+        nextAlarm: Long?,
+        lowBattery: Int? = null,
+    ): List<RestCard> {
         val people = unanswered.sortedByDescending { it.last.time }.map { recent ->
             when (val last = recent.last) {
                 is Event.Rang -> RestCard.MissedCall(recent.person, last.call)
@@ -24,10 +32,19 @@ object RestCardRanker {
         }
         return people.filterIsInstance<RestCard.MissedCall>() +
             people.filterIsInstance<RestCard.UnreadText>() +
-            listOfNotNull(nextEvent?.let(RestCard::NextEvent), nextAlarm?.let(RestCard::NextAlarm))
+            listOfNotNull(
+                lowBattery?.let(RestCard::BatteryLow),
+                nextEvent?.let(RestCard::NextEvent),
+                nextAlarm?.let(RestCard::NextAlarm),
+            )
     }
 
     /** The first candidate the user has not answered "Not this" to (R-3), or null for no card. */
-    fun pick(unanswered: List<Recent>, nextEvent: CalendarEvent?, nextAlarm: Long?, notThese: Set<RestCard>): RestCard? =
-        candidates(unanswered, nextEvent, nextAlarm).firstOrNull { it !in notThese }
+    fun pick(
+        unanswered: List<Recent>,
+        nextEvent: CalendarEvent?,
+        nextAlarm: Long?,
+        notThese: Set<RestCard>,
+        lowBattery: Int? = null,
+    ): RestCard? = candidates(unanswered, nextEvent, nextAlarm, lowBattery).firstOrNull { it !in notThese }
 }

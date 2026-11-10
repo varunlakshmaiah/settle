@@ -8,8 +8,10 @@ import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioManager
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.provider.AlarmClock
 import android.provider.CalendarContract
@@ -122,6 +124,21 @@ class SystemApps(private val context: Context) {
 
     /** K-4: when the next alarm will ring, as Android reports it, or null if none is set. */
     fun nextAlarm(): Long? = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
+
+    /**
+     * R-6: the battery's level when it is at or under [threshold] per cent and not charging,
+     * otherwise null. Rounded down to a multiple of five so the resting card does not tick.
+     */
+    fun lowBattery(threshold: Int = 15): Int? {
+        // Android keeps the last battery report on hand. Reading it registers nothing.
+        val report = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+        val level = report.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = report.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        val plugged = report.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        if (level < 0 || scale <= 0 || plugged) return null
+        val percent = level * 100 / scale
+        return if (percent in 1..threshold) maxOf(5, percent / 5 * 5) else null
+    }
 
     /** C-4: the phone's gallery app. */
     fun openPhotos(): Boolean =
