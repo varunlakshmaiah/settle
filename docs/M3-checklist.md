@@ -48,6 +48,6 @@ Notes:
 
 ## Not in M3
 
-- The attention dot on a favourite's face is not built yet.
+- The attention mark on a favourite was built after M5. Its checks are 14a and 14b in `docs/M5-checklist.md`.
 - Media controls (W-5), torch and volume (W-6) and brightness (W-7) are later.
 - The calendar event and next alarm on the card come with M4.

@@ -47,6 +47,6 @@ Notes:
 
 ## Not in M2
 
-- Unread marks and the resting card come with M3. The attention dot on a face is not built yet.
+- Unread marks and the resting card come with M3. The attention mark on a favourite was built after M5.
 - `call <name>` and `text <name>` commands come with M4.
 - Adding and editing contacts (P-12) and choosing a SIM (P-11) are later.

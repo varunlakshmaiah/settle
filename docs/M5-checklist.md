@@ -32,6 +32,8 @@ The design document asks for Mono, Ink and Blocks to be reviewed on a real phone
 
 | # | Check | Requirement | Emulator | Real phone |
 |---|---|---|---|---|
+| 14a | A favourite with a missed call or an unread text is marked: a dot on the face (Serif), a ring (Classic), "Missed call" or "New text" with a square (Mono), an inverted tile with the label (Ink), a coral or yellow slab with the label (Blocks). Opening the person clears it | P-1, TH-2 | Pass in all five themes (Mono by its text only). Clearing: pass | By hand |
+| 14b | TalkBack says "Missed call" or "New text" on a marked face | N-5 | Not run | By hand |
 | 15 | A favourite with a contact photo shows the photo, others show an initial | P-10 | Not run (no photos on the emulator) | By hand |
 | 16 | On a contact's screen, "Edit contact" opens the phone's contact editor. On an unknown number, "Add to contacts" opens a new contact with the number filled in | P-12 | Edit: pass. Add: not run | By hand |
 | 17 | While music or a podcast plays, Waiting shows what is playing with "Previous", "Pause" or "Play", and "Next", and they work | W-5 | Not run (nothing to play on the emulator) | By hand |
@@ -59,8 +61,7 @@ Notes:
 - **Classic's compass** leaves out the "Hold to speak" ring, as the design document says.
 - **Sent message bubbles in Mono** are filled with the accent, where the design table says outlined. Every theme fills sent bubbles with its accent.
 - **Mono's input** has no `>` prompt.
-- **The Blocks favourites** colour the first two tiles (mint and lilac) by position. The design gives sun and coral to people who are unanswered, which is not wired to the tiles.
-- **The attention mark on a favourite** (dot, ring, square, inverted tile) is still not built in any theme.
+- **The Blocks favourites** give coral to a missed call and sun to a new text, each with its label. The design does not say which colour goes with which. The first two tiles that are not waiting take mint and lilac by position.
 - **Mono's favourites list** has no "last contact" on the right. **Ink's tiles** have no "last contact" at the top.
 - **Serif face sizes** follow the favourite's place in the list. Open decision 8 (size by how often, changing at most weekly) is not built.
 

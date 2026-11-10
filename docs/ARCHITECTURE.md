@@ -107,6 +107,7 @@ As built in M5:
 - `OneTheme` gained a `name`, an optional slab palette on the colours (Blocks only), a `face` shape, and `emphasis` (large type, inverted, or accent fill), which decides how the top result in Type stands out.
 - Each variant enum now has five entries. The composables are `ui/rest/RestLayouts.kt`, `ui/rest/GestureHints.kt` and `ui/people/Favourites.kt`. The words of the resting card are worked out once (`CardText` in `RestScreen.kt`) and every layout arranges the same words.
 - `Modifier.themedSurface(shape)` in `ui/Controls.kt` is the fill behind every control and container. It adds an outline in the themes whose containers are bordered (Classic, Mono, Ink). In Mono and Ink the surface is the ground, so the outline is the whole container.
+- A favourite who is waiting on an answer is marked in the theme's attention style. Faces (Serif, Classic) follow `shape.attention`: a dot or square on the shoulder, a ring, or inverted colours. The list and tile layouts (Mono, Ink, Blocks) also write "Missed call" or "New text". `PeopleViewModel.waiting` supplies who is waiting, from the same `unanswered` flow as the resting card and Waiting.
 - A theme or tone change cross-fades over 200 ms (`Crossfade` in `LauncherActivity`). The window background is set to the theme's ground as well.
 - Seven font files are bundled, all under the SIL Open Font License 1.1, with licence texts in `assets/licenses/`. They take the debug APK to about 30 MB.
 

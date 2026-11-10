@@ -24,7 +24,7 @@ M3 is built, again at the owner's request ahead of the hand checks: Waiting with
 
 M4 is built: typed commands (`timer`, `alarm`, `alarms`, `photos`, `torch`, `call`, `text`, `today`), the calendar, and the next event and alarm on the resting card. It passed `docs/M4-checklist.md` on an emulator. On the real phone it is installed and nothing more. M4 is not done.
 
-M5 is built: the settings screen, the Classic, Mono, Ink and Blocks themes, the Serif tone lock, the gesture hint switch, contact photos, contact editing, media controls, torch and volume in Waiting, and crash recovery. It passed the parts of `docs/M5-checklist.md` that an emulator can show. On the real phone it is installed and nothing more. M5 is not done.
+M5 is built: the settings screen, the Classic, Mono, Ink and Blocks themes, the Serif tone lock, the gesture hint switch, contact photos, contact editing, media controls, torch and volume in Waiting, crash recovery, and (added afterwards) the attention mark on favourites. It passed the parts of `docs/M5-checklist.md` that an emulator can show. On the real phone it is installed and nothing more. M5 is not done.
 
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 

@@ -65,7 +65,7 @@ class LauncherActivity : ComponentActivity() {
             val typeViewModel = viewModel {
                 TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps)
             }
-            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen) }
+            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.unanswered) }
             val restViewModel = viewModel { RestViewModel(app.unanswered, app.calendar, app.callLog, app.systemApps) }
             val waitingViewModel = viewModel {
                 WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch)

@@ -72,6 +72,7 @@ fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
 private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
     val theme = OneTheme.current
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
+    val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
@@ -93,7 +94,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
         }
         if (query.isBlank()) {
             if (favourites.isNotEmpty()) item {
-                Favourites(favourites, viewModel::photo, onOpen = viewModel::open, Modifier.padding(top = 16.dp, bottom = 12.dp))
+                Favourites(favourites, waiting, viewModel::photo, onOpen = viewModel::open, Modifier.padding(top = 16.dp, bottom = 12.dp))
             }
             if (recents.isNotEmpty()) item {
                 Text(

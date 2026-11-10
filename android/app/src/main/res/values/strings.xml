@@ -104,6 +104,7 @@
     <string name="rest_text_headline">%1$s is waiting for a reply</string>
     <string name="rest_week">Week %1$d</string>
 
+    <string name="favourite_new_text">New text</string>
     <string name="edit_contact">Edit contact</string>
     <string name="add_contact">Add to contacts</string>
 

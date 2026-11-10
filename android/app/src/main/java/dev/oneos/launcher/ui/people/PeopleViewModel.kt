@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -37,7 +38,12 @@ class PeopleViewModel(
     private val callLog: CallLogRepository,
     private val sms: SmsRepository,
     private val seenStore: SeenStore,
+    unanswered: Flow<List<Recent>>,
 ) : ViewModel() {
+
+    /** Who has a missed call or an unread text nobody has answered, and which it is, for marking favourites. */
+    val waiting: StateFlow<Map<Person, Event>> = unanswered.map { list -> list.associate { it.person to it.last } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val view = MutableStateFlow<PeopleView>(PeopleView.List)
     val query = MutableStateFlow("")

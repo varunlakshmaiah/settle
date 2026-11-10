@@ -2,6 +2,7 @@ package dev.oneos.launcher.ui.people
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,11 +25,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.oneos.launcher.R
+import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.ui.AttentionMark
 import dev.oneos.launcher.ui.Rule
+import dev.oneos.launcher.ui.theme.AttentionStyle
 import dev.oneos.launcher.ui.theme.FavouritesLayout
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Slab
@@ -36,10 +44,17 @@ import dev.oneos.launcher.ui.theme.Text
 import dev.oneos.launcher.ui.themedSurface
 import java.util.Locale
 
-/** P-1: up to six favourite people, laid out as the active theme defines. A tap opens the person. */
+/**
+ * P-1: up to six favourite people, laid out as the active theme defines. A tap opens the person.
+ *
+ * Anyone in [waiting] has a missed call or an unread text nobody has answered, and is marked the
+ * way the theme marks attention. The mark is never colour alone: TalkBack is told what is waiting,
+ * and the layouts with room for words say it in words.
+ */
 @Composable
 internal fun Favourites(
     people: List<Person>,
+    waiting: Map<Person, Event>,
     photo: suspend (Person) -> ImageBitmap?,
     onOpen: (Person) -> Unit,
     modifier: Modifier = Modifier,
@@ -55,7 +70,7 @@ internal fun Favourites(
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp * scale), verticalAlignment = Alignment.Bottom) {
                     people.take(3).zip(listOf(128, 96, 76)).forEach { (person, size) ->
-                        Face(person, size.dp * scale, photo) { onOpen(person) }
+                        Face(person, size.dp * scale, waiting[person], photo) { onOpen(person) }
                     }
                 }
                 Row(
@@ -64,7 +79,7 @@ internal fun Favourites(
                     verticalAlignment = Alignment.Top,
                 ) {
                     people.drop(3).zip(listOf(80, 104, 72)).forEach { (person, size) ->
-                        Face(person, size.dp * scale, photo) { onOpen(person) }
+                        Face(person, size.dp * scale, waiting[person], photo) { onOpen(person) }
                     }
                 }
             }
@@ -74,15 +89,16 @@ internal fun Favourites(
         FavouritesLayout.FaceGrid -> Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             people.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { person -> Face(person, 88.dp, photo) { onOpen(person) } }
+                    row.forEach { person -> Face(person, 88.dp, waiting[person], photo) { onOpen(person) } }
                     repeat(3 - row.size) { Spacer(Modifier.width(88.dp)) }
                 }
             }
         }
 
-        // A numbered list, 01 to 06.
+        // A numbered list, 01 to 06. What is waiting is named on the right, beside the mark.
         FavouritesLayout.NumberedList -> Column(modifier) {
             people.forEachIndexed { index, person ->
+                val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
                 Rule()
                 Row(
                     Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(person) }.heightIn(min = 56.dp),
@@ -90,27 +106,65 @@ internal fun Favourites(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(String.format(Locale.ROOT, "%02d", index + 1), style = theme.type.label, color = theme.colors.muted)
-                    Text(person.name, style = theme.type.item, maxLines = 1)
+                    Text(person.name, Modifier.weight(1f), style = theme.type.item, maxLines = 1)
+                    if (what != null) {
+                        Text(what, style = theme.type.label, color = theme.colors.attention)
+                        AttentionMark(Modifier.size(8.dp))
+                    }
                 }
             }
             Rule()
         }
 
-        // Two columns of outlined tiles with the name at the bottom.
+        // Two columns of outlined tiles with the name at the bottom. Someone waiting is inverted,
+        // with what is waiting written at the top.
         FavouritesLayout.Tiles -> TileGrid(people, modifier) { _, person, tile ->
-            Box(tile.height(128.dp).themedSurface(theme.shape.container).clickable(role = Role.Button) { onOpen(person) }) {
-                Text(person.name, Modifier.align(Alignment.BottomStart).padding(14.dp), style = theme.type.item, maxLines = 2)
+            val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
+            val text = if (what != null) theme.colors.ground else theme.colors.ink
+            Box(
+                tile.height(128.dp)
+                    .then(
+                        if (what != null) Modifier.clip(theme.shape.container).background(theme.colors.ink)
+                        else Modifier.themedSurface(theme.shape.container),
+                    )
+                    .clickable(role = Role.Button) { onOpen(person) },
+            ) {
+                if (what != null) {
+                    Text(what, Modifier.align(Alignment.TopStart).padding(14.dp), style = theme.type.label, color = text)
+                }
+                Text(
+                    person.name,
+                    Modifier.align(Alignment.BottomStart).padding(14.dp),
+                    style = theme.type.item,
+                    color = text,
+                    maxLines = 2,
+                )
             }
         }
 
-        // Two columns of slabs. The first two take a colour from the palette. The colour means nothing by itself.
+        // Two columns of slabs. Someone waiting takes one of the two loud colours, with what is
+        // waiting written on it. Otherwise the first two take a quiet colour. No colour means anything
+        // by itself: the words say it.
         FavouritesLayout.SlabTiles -> TileGrid(people, modifier) { index, person, tile ->
-            val slab = listOf(2, 1).getOrNull(index)?.let { theme.colors.slabs.getOrNull(it) }
-                ?: Slab(theme.colors.surface, theme.colors.ink)
+            val event = waiting[person]
+            val plain = Slab(theme.colors.surface, theme.colors.ink)
+            val slab = when {
+                event is Event.Rang -> theme.colors.slabs.getOrNull(0)
+                event is Event.Text -> theme.colors.slabs.getOrNull(3)
+                else -> listOf(2, 1).getOrNull(index)?.let { theme.colors.slabs.getOrNull(it) }
+            } ?: plain
             Box(
                 tile.height(148.dp).clip(theme.shape.container).background(slab.fill)
                     .clickable(role = Role.Button) { onOpen(person) },
             ) {
+                if (event != null) {
+                    Text(
+                        stringResource(waitingLabel(event)),
+                        Modifier.align(Alignment.TopStart).padding(20.dp),
+                        style = theme.type.label,
+                        color = slab.text,
+                    )
+                }
                 Text(
                     person.name.substringBefore(' '),
                     Modifier.align(Alignment.BottomStart).padding(20.dp),
@@ -121,6 +175,12 @@ internal fun Favourites(
             }
         }
     }
+}
+
+/** "Missed call" or "New text". */
+private fun waitingLabel(event: Event): Int = when (event) {
+    is Event.Rang -> R.string.call_missed
+    is Event.Text -> R.string.favourite_new_text
 }
 
 @Composable
@@ -139,30 +199,73 @@ private fun TileGrid(
     }
 }
 
-/** P-10: the contact's photo when there is one, their initial otherwise, with their first name below. */
+/**
+ * P-10: the contact's photo when there is one, their initial otherwise, with their first name below.
+ * Someone [waiting] carries the theme's attention mark, and TalkBack hears what is waiting.
+ */
 @Composable
-private fun Face(person: Person, size: Dp, photo: suspend (Person) -> ImageBitmap?, onClick: () -> Unit) {
+private fun Face(
+    person: Person,
+    size: Dp,
+    waiting: Event?,
+    photo: suspend (Person) -> ImageBitmap?,
+    onClick: () -> Unit,
+) {
     val theme = OneTheme.current
     val picture by produceState<ImageBitmap?>(null, person) { value = photo(person) }
+    val what = waiting?.let { stringResource(waitingLabel(it)) }
+    val style = theme.shape.attention.takeIf { waiting != null }
     Column(
-        Modifier.width(size).clickable(role = Role.Button, onClick = onClick),
+        Modifier
+            .width(size)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { if (what != null) stateDescription = what },
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(size).themedSurface(theme.shape.face), Alignment.Center) {
-            val shown = picture
-            if (shown != null) {
-                // The name below says who this is.
-                Image(shown, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            } else {
-                Text(
-                    person.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "#",
-                    style = when {
-                        size >= 110.dp -> theme.type.title
-                        size >= 90.dp -> theme.type.name
-                        else -> theme.type.headline
-                    },
-                )
+        Box(Modifier.size(size)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(
+                        when (style) {
+                            AttentionStyle.Inverted -> Modifier.clip(theme.shape.face).background(theme.colors.ink)
+                            AttentionStyle.Ring ->
+                                Modifier.themedSurface(theme.shape.face).border(3.dp, theme.colors.attention, theme.shape.face)
+                            else -> Modifier.themedSurface(theme.shape.face)
+                        },
+                    ),
+                Alignment.Center,
+            ) {
+                val shown = picture
+                if (shown != null) {
+                    // The name below says who this is.
+                    Image(shown, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    Text(
+                        person.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "#",
+                        style = when {
+                            size >= 110.dp -> theme.type.title
+                            size >= 90.dp -> theme.type.name
+                            else -> theme.type.headline
+                        },
+                        color = if (style == AttentionStyle.Inverted) theme.colors.ground else theme.colors.ink,
+                    )
+                }
+            }
+            if (style == AttentionStyle.Dot || style == AttentionStyle.Square) {
+                // A small mark on the face's shoulder, ringed in the ground colour so it reads on a photo too.
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(size / 16)
+                        .size(14.dp)
+                        .clip(theme.shape.face)
+                        .background(theme.colors.ground),
+                    Alignment.Center,
+                ) {
+                    AttentionMark(Modifier.size(8.dp))
+                }
             }
         }
         Text(person.name.substringBefore(' '), maxLines = 1)
