@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.ContentObserver
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.provider.CallLog
@@ -16,6 +17,8 @@ import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.telephony.SmsManager
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
 import dev.oneos.launcher.domain.Call
 import dev.oneos.launcher.domain.CallType
@@ -23,7 +26,10 @@ import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.Sms
 import dev.oneos.launcher.domain.SmsStatus
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +48,9 @@ import kotlinx.coroutines.flow.map
 interface ContactsRepository {
     /** Every contact that has a phone number, by name. Empty until contacts may be read. */
     val contacts: Flow<List<Person>>
+
+    /** The contact's small photo, or null if they have none (P-10). Kept in memory only. */
+    suspend fun photo(person: Person): ImageBitmap?
 }
 
 interface CallLogRepository {
@@ -95,21 +104,39 @@ class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) 
 
     override val contacts = context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, resumes) {
         // One row per phone number. Rows for one contact are gathered into one Person.
-        data class Row(val id: Long, val name: String, val number: String, val starred: Boolean)
+        data class Row(val id: Long, val name: String, val number: String, val starred: Boolean, val photo: String?)
         val rows = mutableListOf<Row>()
         context.contentResolver.query(
             Phone.CONTENT_URI,
-            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED),
+            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED, Phone.PHOTO_THUMBNAIL_URI),
             null, null, null,
         )?.use { c ->
             while (c.moveToNext()) {
                 val number = c.getString(2) ?: continue
-                rows += Row(c.getLong(0), c.getString(1) ?: number, number, c.getInt(3) != 0)
+                rows += Row(c.getLong(0), c.getString(1) ?: number, number, c.getInt(3) != 0, c.getString(4))
             }
         }
         rows.groupBy { it.id }.values
-            .map { r -> Person(r[0].name, r.map { it.number }.distinctBy(People::phoneKey), r[0].starred) }
+            .map { r ->
+                Person(r[0].name, r.map { it.number }.distinctBy(People::phoneKey), r[0].starred, r[0].id, r[0].photo)
+            }
             .sortedBy { it.name.lowercase() }
+    }
+
+    private val photos = ConcurrentHashMap<String, ImageBitmap>()
+
+    override suspend fun photo(person: Person): ImageBitmap? {
+        val uri = person.photo ?: return null
+        return photos[uri] ?: withContext(Dispatchers.IO) {
+            try {
+                context.contentResolver.openInputStream(Uri.parse(uri))?.use { BitmapFactory.decodeStream(it) }
+                    ?.asImageBitmap()?.also { photos[uri] = it }
+            } catch (e: IOException) {
+                null
+            } catch (e: SecurityException) {
+                null
+            }
+        }
     }
 }
 

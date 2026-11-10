@@ -10,6 +10,7 @@ sealed interface Command {
     data object Alarms : Command
     data object Today : Command
     data object Photos : Command
+    data object Settings : Command
 }
 
 /**
@@ -32,6 +33,7 @@ object CommandParser {
             "alarms" -> return Command.Alarms
             "today" -> return Command.Today
             "photos" -> return Command.Photos
+            "settings" -> return Command.Settings
         }
         timer.matchEntire(line)?.let { match ->
             val minutes = match.groupValues[1].toInt()

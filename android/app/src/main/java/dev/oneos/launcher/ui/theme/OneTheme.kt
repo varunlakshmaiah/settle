@@ -8,10 +8,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import dev.oneos.launcher.data.ThemeName
+import dev.oneos.launcher.data.ToneLock
+import java.time.LocalDateTime
 
 /** Everything about how the launcher looks (TH-2). Screens read this and nothing else for appearance. */
 @Immutable
 data class OneTheme(
+    val name: ThemeName,
     val colors: OneColors,
     val type: OneType,
     val shape: OneShape,
@@ -34,7 +38,12 @@ data class OneColors(
     val accent: Color,
     val onAccent: Color,
     val attention: Color,
+    /** Flat fills with their own text colour, for themes built from blocks of colour. Empty in the others. */
+    val slabs: List<Slab> = emptyList(),
 )
+
+@Immutable
+data class Slab(val fill: Color, val text: Color)
 
 @Immutable
 data class OneType(
@@ -56,18 +65,23 @@ data class OneShape(
     val bubbleSent: Shape,
     val bubbleReceived: Shape,
     val iconTile: Shape,
+    val face: Shape,
     val rule: Dp,
     val screenPadding: Dp,
     val containerStyle: ContainerStyle,
     val attention: AttentionStyle,
+    val emphasis: Emphasis,
 )
+
+/** How the one thing that matters most on a screen stands out, such as the top result in Type. */
+enum class Emphasis { LargeType, Inverted, AccentFill }
 
 enum class ContainerStyle { Bare, Bordered, Filled }
 
 /** How a theme marks something unanswered. A style, not only a colour, because Ink marks by inversion. */
 enum class AttentionStyle { Dot, Ring, Square, Inverted }
 
-/** The three components a theme may lay out its own way. M5 adds one entry per theme. */
+/** The three components a theme may lay out its own way, one entry per theme. */
 @Immutable
 data class OneVariants(
     val rest: RestLayout,
@@ -75,8 +89,25 @@ data class OneVariants(
     val gestureHint: GestureHint,
 )
 
-enum class RestLayout { Stacked }
-enum class FavouritesLayout { StaggeredFaces }
-enum class GestureHint { Line }
+enum class RestLayout { Stacked, CentredCard, Panel, Page, Slabs }
+enum class FavouritesLayout { StaggeredFaces, FaceGrid, NumberedList, Tiles, SlabTiles }
+enum class GestureHint { Line, Compass, Grid, RuledLine, Tiles }
 
 val LocalOneTheme = staticCompositionLocalOf<OneTheme> { error("No OneTheme provided") }
+
+/** The theme for a name. Only Serif changes with the time of day, unless a tone is locked (TH-4). */
+fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime): OneTheme = when (name) {
+    ThemeName.Serif -> serif(
+        when (toneLock) {
+            ToneLock.FollowTime -> SerifTone.at(now.hour)
+            ToneLock.Dawn -> SerifTone.Dawn
+            ToneLock.Day -> SerifTone.Day
+            ToneLock.Dusk -> SerifTone.Dusk
+            ToneLock.Night -> SerifTone.Night
+        },
+    )
+    ThemeName.Classic -> classic
+    ThemeName.Mono -> mono
+    ThemeName.Ink -> ink
+    ThemeName.Blocks -> blocks
+}

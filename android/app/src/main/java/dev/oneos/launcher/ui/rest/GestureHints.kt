@@ -1,0 +1,126 @@
+package dev.oneos.launcher.ui.rest
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.oneos.launcher.R
+import dev.oneos.launcher.ui.Destination
+import dev.oneos.launcher.ui.Glyph
+import dev.oneos.launcher.ui.Rule
+import dev.oneos.launcher.ui.theme.GestureHint
+import dev.oneos.launcher.ui.theme.OneTheme
+import dev.oneos.launcher.ui.theme.Slab
+import dev.oneos.launcher.ui.theme.Text
+
+/** One direction of the hint: its label, the arrow for the swipe, where it leads, and its TalkBack action. */
+internal class HintEntry(val label: Int, val open: Int, val glyph: Glyph, val destination: Destination)
+
+/** In the order they read along the bottom: left, up, down, right. The same in every theme. */
+internal val hintEntries = listOf(
+    HintEntry(R.string.destination_camera, R.string.open_camera, Glyph.Left, Destination.Camera),
+    HintEntry(R.string.destination_type, R.string.open_type, Glyph.Up, Destination.Type),
+    HintEntry(R.string.destination_waiting, R.string.open_waiting, Glyph.Down, Destination.Waiting),
+    HintEntry(R.string.destination_people, R.string.open_people, Glyph.Right, Destination.People),
+)
+
+/** R-4: names the four directions, in the form the theme defines. Each label is also a button (N-5). */
+@Composable
+internal fun GestureHintView(onGo: (Destination) -> Unit) {
+    val theme = OneTheme.current
+    val (camera, type, waiting, people) = hintEntries
+    when (theme.variants.gestureHint) {
+        GestureHint.Line -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            hintEntries.forEach { InlineHint(it, theme.colors.muted, onGo) }
+        }
+
+        // Four labels around an empty centre.
+        GestureHint.Compass -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            StackedHint(type, theme.colors.muted, onGo, Modifier.width(96.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                InlineHint(camera, theme.colors.muted, onGo)
+                InlineHint(people, theme.colors.muted, onGo)
+            }
+            StackedHint(waiting, theme.colors.muted, onGo, Modifier.width(96.dp), glyphFirst = false)
+        }
+
+        // Four outlined cells in a row.
+        GestureHint.Grid -> Row(Modifier.fillMaxWidth().border(theme.shape.rule, theme.colors.line)) {
+            hintEntries.forEach { entry ->
+                StackedHint(
+                    entry, theme.colors.muted, onGo,
+                    Modifier.weight(1f).border(theme.shape.rule / 2, theme.colors.line).padding(vertical = 6.dp),
+                )
+            }
+        }
+
+        // One line of labels above nothing, under a rule.
+        GestureHint.RuledLine -> Column(Modifier.fillMaxWidth()) {
+            Rule()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                hintEntries.forEach { InlineHint(it, theme.colors.ink, onGo) }
+            }
+        }
+
+        // Four tiles, each a slab of the theme's palette, the last on the plain surface.
+        GestureHint.Tiles -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val plain = Slab(theme.colors.surface, theme.colors.ink)
+            hintEntries.forEachIndexed { index, entry ->
+                val slab = if (index < 3) theme.colors.slabs.getOrNull(index) ?: plain else plain
+                StackedHint(
+                    entry, slab.text, onGo,
+                    Modifier.weight(1f).height(88.dp).clip(theme.shape.container).background(slab.fill),
+                )
+            }
+        }
+    }
+}
+
+/** Arrow and label side by side. The arrow sits on the side it points to. */
+@Composable
+private fun InlineHint(entry: HintEntry, color: Color, onGo: (Destination) -> Unit) {
+    val glyphLast = entry.glyph == Glyph.Right
+    Row(
+        Modifier.clickable(role = Role.Button) { onGo(entry.destination) }.heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (!glyphLast) Glyph(entry.glyph, color)
+        Text(stringResource(entry.label), style = OneTheme.current.type.label, color = color)
+        if (glyphLast) Glyph(entry.glyph, color)
+    }
+}
+
+/** Arrow above (or below) the label. */
+@Composable
+private fun StackedHint(
+    entry: HintEntry,
+    color: Color,
+    onGo: (Destination) -> Unit,
+    modifier: Modifier = Modifier,
+    glyphFirst: Boolean = true,
+) {
+    Box(modifier.clickable(role = Role.Button) { onGo(entry.destination) }.heightIn(min = 48.dp), Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (glyphFirst) Glyph(entry.glyph, color)
+            Text(stringResource(entry.label), style = OneTheme.current.type.label, color = color, maxLines = 1)
+            if (!glyphFirst) Glyph(entry.glyph, color)
+        }
+    }
+}

@@ -3,17 +3,20 @@ package dev.oneos.launcher.ui.waiting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.oneos.launcher.data.CallLogRepository
+import dev.oneos.launcher.data.MediaCommand
 import dev.oneos.launcher.data.Note
 import dev.oneos.launcher.data.NoteKind
 import dev.oneos.launcher.data.NotificationRepository
 import dev.oneos.launcher.data.SeenStore
 import dev.oneos.launcher.data.SmsRepository
+import dev.oneos.launcher.data.Torch
 import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Recent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 class WaitingViewModel(
@@ -22,7 +25,14 @@ class WaitingViewModel(
     private val callLog: CallLogRepository,
     private val sms: SmsRepository,
     private val seenStore: SeenStore,
+    private val torch: Torch,
 ) : ViewModel() {
+
+    val torchOn: StateFlow<Boolean> = torch.on
+
+    /** W-5: what is playing, or paused, if any app has a media notification up. */
+    val media: StateFlow<Note?> = notifications.notes.map { notes -> notes.firstOrNull { it.kind == NoteKind.Media } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val access: StateFlow<Boolean> =
         notifications.access.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
@@ -38,7 +48,7 @@ class WaitingViewModel(
     val groups: StateFlow<List<Pair<String, List<Note>>>> = combine(notifications.notes, unanswered) { notes, waiting ->
         val names = waiting.map { it.person.name }.toSet()
         val numbers = waiting.flatMap { it.person.numbers }.map(People::phoneKey).toSet()
-        notes.filterNot { it.kind != NoteKind.Other && (it.title in names || it.text in names || People.phoneKey(it.title) in numbers) }
+        notes.filterNot { it.kind == NoteKind.Media || it.kind != NoteKind.Other && (it.title in names || it.text in names || People.phoneKey(it.title) in numbers) }
             .groupBy { it.app }.toList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -55,6 +65,10 @@ class WaitingViewModel(
         notifications.dismissAll()
         people.value.forEach(::dismiss)
     }
+
+    fun media(note: Note, command: MediaCommand) = notifications.media(note.key, command)
+
+    fun setTorch(on: Boolean) = torch.set(on)
 
     fun call(number: String) = callLog.placeCall(number)
 

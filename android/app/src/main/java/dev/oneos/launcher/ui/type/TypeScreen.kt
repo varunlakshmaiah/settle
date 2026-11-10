@@ -54,6 +54,10 @@ import dev.oneos.launcher.ui.rememberPermission
 import java.util.Date
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.Rule
+import dev.oneos.launcher.ui.theme.Emphasis
+import dev.oneos.launcher.ui.themedSurface
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
@@ -64,6 +68,7 @@ fun TypeScreen(
     active: Boolean,
     onOpenPerson: (Person) -> Unit,
     onOpenAppSettings: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenHomeSettings: () -> Unit,
     onOpenSystemSettings: () -> Unit,
 ) {
@@ -88,6 +93,7 @@ fun TypeScreen(
             is Action.CallPerson ->
                 if (callPermission.granted) viewModel.call(action.person).let {} else onOpenPerson(action.person)
             is Action.TextPerson -> onOpenPerson(action.person)
+            Action.OpenSettings -> onOpenSettings()
             else -> viewModel.run(action)
         }
         is TypeResult.Happening -> viewModel.open(result.event)
@@ -120,7 +126,8 @@ fun TypeScreen(
             .padding(horizontal = theme.shape.screenPadding),
     ) {
         // L-5: the escape route, in sight whenever Type is open.
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            EscapeLink(stringResource(R.string.open_oneos_settings), onOpenSettings)
             EscapeLink(stringResource(R.string.open_home_app_settings), onOpenHomeSettings)
             EscapeLink(stringResource(R.string.open_system_settings), onOpenSystemSettings)
         }
@@ -214,6 +221,7 @@ private fun TypeResult.title(): String = when (this) {
         is Action.SetAlarm -> stringResource(R.string.do_set_alarm, action.hour, action.minute)
         Action.ShowAlarms -> stringResource(R.string.open_alarms)
         Action.OpenPhotos -> stringResource(R.string.do_open_photos)
+        Action.OpenSettings -> stringResource(R.string.open_oneos_settings)
         is Action.SetTorch -> stringResource(if (action.on) R.string.do_torch_on else R.string.do_torch_off)
         is Action.CallPerson -> stringResource(R.string.call_person, action.person.name)
         is Action.TextPerson -> stringResource(R.string.text_person, action.person.name)
@@ -245,11 +253,19 @@ private fun TypeResult.detail(): String? = when (this) {
 @Composable
 private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () -> Unit) {
     val theme = OneTheme.current
+    // The top result stands out the way the theme makes things stand out: by size alone, as an
+    // inverted row, or on a fill of the accent.
+    val (fill, text, quiet) = when (theme.shape.emphasis) {
+        Emphasis.LargeType -> Triple(null, theme.colors.ink, theme.colors.muted)
+        Emphasis.Inverted -> Triple(theme.colors.ink, theme.colors.ground, theme.colors.ground)
+        Emphasis.AccentFill -> Triple(theme.colors.accent, theme.colors.onAccent, theme.colors.onAccent)
+    }
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(bottom = 20.dp),
+            .padding(bottom = 20.dp)
+            .then(if (fill != null) Modifier.clip(theme.shape.container).background(fill).padding(16.dp) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -257,10 +273,10 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onClick: () 
             Text(
                 stringResource(if (result is TypeResult.Run) R.string.type_enter_runs else R.string.type_enter_opens),
                 style = theme.type.label,
-                color = theme.colors.accent,
+                color = if (fill != null) quiet else theme.colors.accent,
             )
-            Text(result.title(), style = theme.type.name, maxLines = 2)
-            result.detail()?.let { Text(it, style = theme.type.label, color = theme.colors.muted) }
+            Text(result.title(), style = theme.type.name, color = text, maxLines = 2)
+            result.detail()?.let { Text(it, style = theme.type.label, color = quiet) }
         }
         if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 52)
     }
@@ -290,7 +306,7 @@ private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int) {
     val icon by produceState(initialValue = null as androidx.compose.ui.graphics.ImageBitmap?, app) {
         value = viewModel.icon(app)
     }
-    Box(Modifier.size(sizeDp.dp).clip(theme.shape.iconTile).background(theme.colors.surface)) {
+    Box(Modifier.size(sizeDp.dp).themedSurface(theme.shape.iconTile)) {
         icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) }
     }
 }

@@ -17,7 +17,9 @@ No AI, no accounts, no internet permission. Everything stays on the phone.
 
 ## Status
 
-Milestone M0 (project skeleton) is done. Milestone M1 (rest and type) is built and runs on a real phone: the Serif theme, the resting screen, the four swipes, and app search. Milestone M2 (people) is built and installed: calls, SMS, contacts, the dial pad, and contacts in search. Milestone M3 (waiting) is built and installed too: notifications, people waiting on an answer, and the resting card. Milestone M4 (commands, clock, calendar) is built and installed as well: typed commands such as `timer 10`, `alarm 6:30` and `today`, and the next event and alarm on the resting card. M2, M3 and M4 have been tested on an emulator with made-up data only. The hand checks in the four checklists under [docs/](docs/) need doing on the phone, and the problems found there need fixing, before M5 (themes and polish) starts.
+Milestone M0 (project skeleton) is done. Milestone M1 (rest and type) is built and runs on a real phone: the Serif theme, the resting screen, the four swipes, and app search. Milestone M2 (people) is built and installed: calls, SMS, contacts, the dial pad, and contacts in search. Milestone M3 (waiting) is built and installed too: notifications, people waiting on an answer, and the resting card. Milestone M4 (commands, clock, calendar) is built and installed as well: typed commands such as `timer 10`, `alarm 6:30` and `today`, and the next event and alarm on the resting card. M2, M3 and M4 have been tested on an emulator with made-up data only. Milestone M5 (themes and polish) is built and installed too: the settings screen, all five themes, contact photos, media controls and crash recovery.
+
+Every milestone of prototype 1 is now built. M2 to M5 have been tested on an emulator with made-up data only. What is left is the hand checks in the five checklists under [docs/](docs/), on the phone, and fixing what they find.
 
 ## Documents
 

@@ -12,6 +12,8 @@ import dev.oneos.launcher.data.AndroidNotificationRepository
 import dev.oneos.launcher.data.NotificationRepository
 import dev.oneos.launcher.data.PreferencesSeenStore
 import dev.oneos.launcher.data.SeenStore
+import dev.oneos.launcher.data.PreferencesSettingsStore
+import dev.oneos.launcher.data.SettingsStore
 import dev.oneos.launcher.data.SmsRepository
 import dev.oneos.launcher.data.AndroidCalendarRepository
 import dev.oneos.launcher.data.AndroidTorch
@@ -42,7 +44,14 @@ class OneOsApplication : Application() {
     val calendar: CalendarRepository by lazy { AndroidCalendarRepository(this, resumes) }
     val torch: Torch by lazy { AndroidTorch(this) }
     val systemApps by lazy { SystemApps(this) }
-    val seen: SeenStore by lazy { PreferencesSeenStore(this, CoroutineScope(SupervisorJob())) }
+    private val background = CoroutineScope(SupervisorJob())
+    val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }
+    val settings: SettingsStore by lazy { PreferencesSettingsStore(this, background) }
+
+    override fun onCreate() {
+        super.onCreate()
+        CrashGuard.install(this)
+    }
 
     /** People still waiting on an answer, for the resting card and for Waiting. */
     val unanswered: Flow<List<Recent>> by lazy {

@@ -33,7 +33,7 @@ sealed interface PeopleView {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PeopleViewModel(
-    contacts: ContactsRepository,
+    private val contacts: ContactsRepository,
     private val callLog: CallLogRepository,
     private val sms: SmsRepository,
     private val seenStore: SeenStore,
@@ -82,6 +82,8 @@ class PeopleViewModel(
         query.value = ""
         dialled.value = ""
     }
+
+    suspend fun photo(person: Person) = contacts.photo(person)
 
     fun call(number: String) = callLog.placeCall(number)
 

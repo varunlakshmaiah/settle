@@ -3,6 +3,7 @@ package dev.oneos.launcher
 import dev.oneos.launcher.domain.Search
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchTest {
@@ -36,6 +37,16 @@ class SearchTest {
 
     @Test fun exactStartRanksAboveTypoMatch() =
         assertEquals("Clock", rank("clo").first())
+
+    /** N-2: results within 50 ms of a keystroke. Ranking is the only real work in that. */
+    @Test fun rankingFiveHundredNamesIsWellInsideFiftyMilliseconds() {
+        val names = (1..500).map { "Application number $it for testing" }
+        repeat(20) { Search.rank("aplication 4", names) { it } } // let the JVM warm up
+        val start = System.nanoTime()
+        Search.rank("aplication 4", names) { it }
+        val millis = (System.nanoTime() - start) / 1_000_000
+        assertTrue("took $millis ms", millis < 50)
+    }
 
     @Test fun unrelatedTextMatchesNothing() {
         assertEquals(emptyList<String>(), rank("zzz"))

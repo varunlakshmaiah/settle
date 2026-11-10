@@ -24,7 +24,11 @@ M3 is built, again at the owner's request ahead of the hand checks: Waiting with
 
 M4 is built: typed commands (`timer`, `alarm`, `alarms`, `photos`, `torch`, `call`, `text`, `today`), the calendar, and the next event and alarm on the resting card. It passed `docs/M4-checklist.md` on an emulator. On the real phone it is installed and nothing more. M4 is not done.
 
-Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 to be built regardless. Those problems are unknown and unfixed. Before starting M5, ask the owner what they were and fix them first.
+M5 is built: the settings screen, the Classic, Mono, Ink and Blocks themes, the Serif tone lock, the gesture hint switch, contact photos, contact editing, media controls, torch and volume in Waiting, and crash recovery. It passed the parts of `docs/M5-checklist.md` that an emulator can show. On the real phone it is installed and nothing more. M5 is not done.
+
+Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
+
+Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 and then M5 to be built regardless. Those problems are unknown and unfixed. Ask the owner what they were.
 
 When testing People or Waiting, never read the owner's real contacts, messages or notifications into a session, and never call or text a real number. Use the emulator with made-up contacts.
 
@@ -59,6 +63,8 @@ cd android && ./gradlew installDebug       # install on the connected phone
 cd android && ./gradlew test               # unit tests
 ```
 
+The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.
+
 Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Compose BOM 2026.09.00, compile and target SDK 37, minimum SDK 28.
 
 ## Rules that must not be broken
@@ -78,6 +84,6 @@ Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Co
 - `CommandParser`, `RestCardRanker` and `Search` are pure Kotlin with unit tests.
 - Coroutines for async work. No blocking calls on the main thread.
 - The launcher has five themes (`docs/DESIGN.md`). All appearance comes from `OneTheme`. No literal colours, fonts or corner radii in screen code.
-- Build the theme system in M1 with the Serif theme only. Do not add the other four themes before M5, but never write a screen in a way that assumes Serif.
+- All five themes exist. Never write a screen in a way that assumes one of them. A new screen must be looked at in all five.
 - A theme may change how something looks, never what a screen contains or what a gesture does.
 - User-facing text is plain, in sentence case, and names the real thing being acted on.

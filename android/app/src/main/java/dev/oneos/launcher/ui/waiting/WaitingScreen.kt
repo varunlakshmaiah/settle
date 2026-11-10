@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.R
+import dev.oneos.launcher.data.MediaCommand
 import dev.oneos.launcher.data.Note
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.domain.Event
@@ -54,6 +55,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val access by viewModel.access.collectAsStateWithLifecycle()
     val people by viewModel.people.collectAsStateWithLifecycle()
     val groups by viewModel.groups.collectAsStateWithLifecycle()
+    val media by viewModel.media.collectAsStateWithLifecycle()
+    val torchOn by viewModel.torchOn.collectAsStateWithLifecycle()
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -94,6 +97,24 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     )
                 }
             }
+            media?.let { playing ->
+                // W-5: what is playing, with previous, play or pause, and next.
+                item(key = "media") {
+                    Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Rule()
+                        Text(playing.app, style = theme.type.label, color = theme.colors.muted)
+                        if (playing.title.isNotEmpty()) Text(playing.title, maxLines = 1)
+                        if (playing.text.isNotEmpty()) Text(playing.text, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuietButton(stringResource(R.string.media_previous)) { viewModel.media(playing, MediaCommand.Previous) }
+                            QuietButton(stringResource(if (playing.playing) R.string.media_pause else R.string.media_play)) {
+                                viewModel.media(playing, MediaCommand.PlayPause)
+                            }
+                            QuietButton(stringResource(R.string.media_next)) { viewModel.media(playing, MediaCommand.Next) }
+                        }
+                    }
+                }
+            }
             if (!access) item(key = "access") {
                 // L-6. Notification access is given in system settings, in up to two steps.
                 Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -122,9 +143,16 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     }
                 }
             }
-            if (access && people.isEmpty() && groups.isEmpty()) item(key = "empty") {
+            if (access && people.isEmpty() && groups.isEmpty() && media == null) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
             }
+        }
+        // W-6: quick controls. Each label says what a tap will do.
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on)) {
+                viewModel.setTorch(!torchOn)
+            }
+            QuietButton(stringResource(R.string.open_volume), onClick = systemApps::showVolumePanel)
         }
     }
 }

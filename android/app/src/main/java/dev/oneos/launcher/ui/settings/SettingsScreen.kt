@@ -1,0 +1,226 @@
+package dev.oneos.launcher.ui.settings
+
+import android.Manifest
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import dev.oneos.launcher.R
+import dev.oneos.launcher.data.Settings
+import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.data.ThemeName
+import dev.oneos.launcher.data.ToneLock
+import dev.oneos.launcher.ui.QuietButton
+import dev.oneos.launcher.ui.Rule
+import dev.oneos.launcher.ui.people.BackRow
+import dev.oneos.launcher.ui.rememberPermission
+import dev.oneos.launcher.ui.theme.OneTheme
+import dev.oneos.launcher.ui.theme.Text
+import dev.oneos.launcher.ui.theme.themeFor
+import java.time.LocalDateTime
+
+/** The one settings screen (5.10): theme, favourite people, gesture hint, home app, and permissions. */
+@Composable
+fun SettingsScreen(
+    settings: Settings,
+    now: LocalDateTime,
+    notificationAccess: Boolean,
+    systemApps: SystemApps,
+    onChange: (Settings) -> Unit,
+    onClose: () -> Unit,
+) {
+    val theme = OneTheme.current
+    BackHandler(onBack = onClose)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(theme.colors.ground)
+            .safeDrawingPadding()
+            .padding(horizontal = theme.shape.screenPadding)
+            .padding(top = 24.dp),
+    ) {
+        BackRow(stringResource(R.string.settings), stringResource(R.string.settings_back), onClose)
+        LazyColumn(Modifier.weight(1f)) {
+            // TH-1: the change applies at once and is remembered.
+            item { Section(R.string.settings_theme) }
+            items(ThemeName.entries) { name ->
+                Choice(
+                    label = stringResource(themeLabel(name)),
+                    chosen = settings.theme == name,
+                    preview = { ThemePreview(name, settings.toneLock, now) },
+                ) { onChange(settings.copy(theme = name)) }
+            }
+
+            // TH-4: only Serif has tones.
+            if (settings.theme == ThemeName.Serif) {
+                item { Section(R.string.settings_tone) }
+                items(ToneLock.entries) { lock ->
+                    Choice(stringResource(toneLabel(lock)), chosen = settings.toneLock == lock) {
+                        onChange(settings.copy(toneLock = lock))
+                    }
+                }
+            }
+
+            item { Section(R.string.settings_hint) }
+            item {
+                Choice(stringResource(R.string.settings_hint_on), chosen = settings.gestureHint) {
+                    onChange(settings.copy(gestureHint = true))
+                }
+            }
+            item {
+                Choice(stringResource(R.string.settings_hint_off), chosen = !settings.gestureHint) {
+                    onChange(settings.copy(gestureHint = false))
+                }
+            }
+
+            item { Section(R.string.settings_favourites) }
+            item {
+                Explained(R.string.settings_favourites_how) {
+                    QuietButton(stringResource(R.string.open_contacts)) { systemApps.openContacts() }
+                }
+            }
+
+            // L-5: the escape route again.
+            item { Section(R.string.settings_home_app) }
+            item {
+                Explained(R.string.settings_home_app_how) {
+                    QuietButton(stringResource(R.string.open_home_app_settings), onClick = systemApps::openHomeSettings)
+                    QuietButton(stringResource(R.string.open_system_settings), onClick = systemApps::openSystemSettings)
+                }
+            }
+
+            item { Section(R.string.settings_permissions) }
+            items(permissions) { (label, permission) -> PermissionRow(label, permission, systemApps::openAppSettings) }
+            item {
+                StateRow(
+                    stringResource(R.string.permission_notifications),
+                    allowed = notificationAccess,
+                    onClick = systemApps::openNotificationAccess,
+                )
+            }
+            item { Box(Modifier.padding(bottom = 24.dp)) { Rule() } }
+        }
+    }
+}
+
+private val permissions = listOf(
+    R.string.permission_contacts to Manifest.permission.READ_CONTACTS,
+    R.string.permission_call_log to Manifest.permission.READ_CALL_LOG,
+    R.string.permission_read_sms to Manifest.permission.READ_SMS,
+    R.string.permission_send_sms to Manifest.permission.SEND_SMS,
+    R.string.permission_call to Manifest.permission.CALL_PHONE,
+    R.string.permission_calendar to Manifest.permission.READ_CALENDAR,
+)
+
+internal fun themeLabel(name: ThemeName): Int = when (name) {
+    ThemeName.Serif -> R.string.theme_serif
+    ThemeName.Classic -> R.string.theme_classic
+    ThemeName.Mono -> R.string.theme_mono
+    ThemeName.Ink -> R.string.theme_ink
+    ThemeName.Blocks -> R.string.theme_blocks
+}
+
+private fun toneLabel(lock: ToneLock): Int = when (lock) {
+    ToneLock.FollowTime -> R.string.tone_follow
+    ToneLock.Dawn -> R.string.tone_dawn
+    ToneLock.Day -> R.string.tone_day
+    ToneLock.Dusk -> R.string.tone_dusk
+    ToneLock.Night -> R.string.tone_night
+}
+
+@Composable
+private fun Section(title: Int) {
+    val theme = OneTheme.current
+    Text(stringResource(title), Modifier.padding(top = 28.dp, bottom = 8.dp), style = theme.type.label, color = theme.colors.muted)
+}
+
+/** One option in a set. The chosen one says so in words, not by colour alone. */
+@Composable
+private fun Choice(label: String, chosen: Boolean, preview: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    val theme = OneTheme.current
+    Rule()
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = onClick).heightIn(min = 56.dp).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        preview?.invoke()
+        Text(label, Modifier.weight(1f), style = theme.type.item, maxLines = 1)
+        if (chosen) Text(stringResource(R.string.settings_chosen), style = theme.type.label, color = theme.colors.accent)
+    }
+}
+
+/** A small swatch of a theme: its ground, its type and its accent. Decorative, the name is beside it. */
+@Composable
+private fun ThemePreview(name: ThemeName, toneLock: ToneLock, now: LocalDateTime) {
+    val preview = themeFor(name, toneLock, now)
+    val here = OneTheme.current
+    Box(
+        Modifier
+            .size(width = 64.dp, height = 44.dp)
+            .clip(preview.shape.iconTile)
+            .background(preview.colors.ground)
+            .border(here.shape.rule.coerceAtLeast(1.dp), here.colors.line, preview.shape.iconTile)
+            .clearAndSetSemantics {},
+    ) {
+        Text("Aa", Modifier.align(Alignment.CenterStart).padding(start = 10.dp), style = preview.type.item, color = preview.colors.ink)
+        Box(
+            Modifier.align(Alignment.CenterEnd).padding(end = 10.dp).size(12.dp)
+                .clip(preview.shape.control).background(preview.colors.accent),
+        )
+    }
+}
+
+@Composable
+private fun Explained(text: Int, actions: @Composable () -> Unit) {
+    Rule()
+    Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(text), color = OneTheme.current.colors.muted)
+        actions()
+    }
+}
+
+/** A permission and whether it is held. Tapping one that is not held asks for it (L-6). */
+@Composable
+private fun PermissionRow(label: Int, permission: String, onOpenAppSettings: () -> Unit) {
+    val state = rememberPermission(permission, onOpenAppSettings)
+    StateRow(stringResource(label), state.granted, onClick = if (state.granted) onOpenAppSettings else state.request)
+}
+
+@Composable
+private fun StateRow(label: String, allowed: Boolean, onClick: () -> Unit) {
+    val theme = OneTheme.current
+    Rule()
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), maxLines = 2)
+        Text(
+            stringResource(if (allowed) R.string.permission_allowed else R.string.permission_not_allowed),
+            style = theme.type.label,
+            color = if (allowed) theme.colors.muted else theme.colors.attention,
+        )
+    }
+}

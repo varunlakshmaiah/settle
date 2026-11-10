@@ -17,8 +17,11 @@ import dev.oneos.launcher.ui.GestureHost
 import dev.oneos.launcher.ui.GestureHostState
 import dev.oneos.launcher.ui.currentMinute
 import dev.oneos.launcher.ui.theme.LocalOneTheme
-import dev.oneos.launcher.ui.theme.SerifTone
-import dev.oneos.launcher.ui.theme.serif
+import dev.oneos.launcher.ui.theme.themeFor
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.rest.RestViewModel
 import dev.oneos.launcher.ui.waiting.WaitingViewModel
@@ -34,13 +37,21 @@ class LauncherActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = application as OneOsApplication
         val systemApps = app.systemApps
+        // N-6: if OneOS keeps crashing, show a plain screen with the escape route and nothing else.
+        if (CrashGuard.keepsCrashing(this)) {
+            CrashGuard.showPlainScreen(this, systemApps)
+            return
+        }
         // L-2. No "already asked" flag is kept: without the home role the launcher is only ever opened on purpose.
         if (savedInstanceState == null) systemApps.homeRoleRequest()?.let(askForHomeRole::launch)
 
         setContent {
+            // Nothing is drawn for the few milliseconds before the stored settings are read.
+            val settings = app.settings.settings.collectAsStateWithLifecycle().value ?: return@setContent
             val now = currentMinute()
-            val tone = SerifTone.at(now.hour)
-            val theme = remember(tone) { serif(tone) }
+            val current = themeFor(settings.theme, settings.toneLock, now)
+            // The same theme object until the theme or tone really changes, so nothing recomposes each minute.
+            val theme = remember(current.name, current.colors) { current }
             // Status and navigation bar icons must stay readable on the theme's ground.
             SideEffect {
                 val lightGround = theme.colors.ground.luminance() > 0.5f
@@ -49,24 +60,31 @@ class LauncherActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = lightGround
                 }
             }
+            // The window's own background, seen behind the keyboard as it slides and under the system bars.
+            SideEffect { window.decorView.setBackgroundColor(theme.colors.ground.toArgb()) }
             val typeViewModel = viewModel {
                 TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps)
             }
             val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen) }
             val restViewModel = viewModel { RestViewModel(app.unanswered, app.calendar, app.callLog, app.systemApps) }
             val waitingViewModel = viewModel {
-                WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen)
+                WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch)
             }
-            CompositionLocalProvider(LocalOneTheme provides theme) {
-                GestureHost(
-                    state = host,
-                    now = now,
-                    typeViewModel = typeViewModel,
-                    peopleViewModel = peopleViewModel,
-                    restViewModel = restViewModel,
-                    waitingViewModel = waitingViewModel,
-                    systemApps = systemApps,
-                )
+            // TH-1: a new theme, or a new Serif tone, fades in over about 200 ms with no restart.
+            Crossfade(theme, animationSpec = tween(200), label = "theme") { shown ->
+                CompositionLocalProvider(LocalOneTheme provides shown) {
+                    GestureHost(
+                        state = host,
+                        now = now,
+                        typeViewModel = typeViewModel,
+                        peopleViewModel = peopleViewModel,
+                        restViewModel = restViewModel,
+                        waitingViewModel = waitingViewModel,
+                        systemApps = systemApps,
+                        settings = settings,
+                        onSettingsChange = app.settings::set,
+                    )
+                }
             }
         }
     }
@@ -75,6 +93,7 @@ class LauncherActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         host.destination = Destination.Rest
+        host.settingsOpen = false
     }
 
     // A permission may have been given or taken away while the launcher was behind something else.

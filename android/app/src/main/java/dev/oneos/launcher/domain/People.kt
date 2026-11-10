@@ -1,7 +1,15 @@
 package dev.oneos.launcher.domain
 
 /** A contact, or a bare number that is not in contacts (then [name] is the number as written). */
-data class Person(val name: String, val numbers: List<String>, val starred: Boolean = false)
+data class Person(
+    val name: String,
+    val numbers: List<String>,
+    val starred: Boolean = false,
+    /** Android's id for the contact, or null for a bare number. */
+    val contactId: Long? = null,
+    /** Where Android keeps the contact's small photo, or null if there is none. */
+    val photo: String? = null,
+)
 
 enum class CallType { Incoming, Outgoing, Missed }
 

@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -23,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.theme.AttentionStyle
+import dev.oneos.launcher.ui.theme.ContainerStyle
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
@@ -38,11 +40,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
+
+/**
+ * The fill behind a control or container: the theme's `surface`, with an outline in the themes
+ * whose containers are bordered (in Mono and Ink the surface is the ground, so the outline is all there is).
+ */
+@Composable
+fun Modifier.themedSurface(shape: Shape): Modifier {
+    val theme = OneTheme.current
+    val filled = clip(shape).background(theme.colors.surface)
+    return if (theme.shape.containerStyle == ContainerStyle.Bordered) {
+        filled.border(theme.shape.rule, theme.colors.line, shape)
+    } else {
+        filled
+    }
+}
 
 /** "Priya" for a contact, the whole number for someone who is not one. Used in button labels. */
 fun Person.shortName(): String = if (name.any(Char::isLetter)) name.substringBefore(' ') else name
@@ -63,13 +82,18 @@ fun AttentionMark(modifier: Modifier = Modifier) {
 
 /** A plain text action with no fill, such as "Not this". */
 @Composable
-fun TextAction(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun TextAction(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = OneTheme.current.colors.muted,
+    onClick: () -> Unit,
+) {
     val theme = OneTheme.current
     Box(
         modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = theme.type.button, color = theme.colors.muted, maxLines = 1)
+        Text(text, style = theme.type.button, color = color, maxLines = 1)
     }
 }
 
@@ -113,12 +137,20 @@ fun Rule(modifier: Modifier = Modifier) {
 
 /** The one primary action on a screen. Its text names the action and what it acts on. */
 @Composable
-fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    // For a button that itself sits on an accent fill: the two colours swap.
+    onAccent: Boolean = false,
+    onClick: () -> Unit,
+) {
     val theme = OneTheme.current
+    val fill = if (onAccent) theme.colors.onAccent else theme.colors.accent
+    val label = if (onAccent) theme.colors.accent else theme.colors.onAccent
     Box(
         modifier
-            .clip(theme.shape.control)
-            .background(if (enabled) theme.colors.accent else theme.colors.surface)
+            .then(if (enabled) Modifier.clip(theme.shape.control).background(fill) else Modifier.themedSurface(theme.shape.control))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = 22.dp),
@@ -127,7 +159,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
         Text(
             text,
             style = theme.type.button,
-            color = if (enabled) theme.colors.onAccent else theme.colors.muted,
+            color = if (enabled) label else theme.colors.muted,
             maxLines = 1,
         )
     }
@@ -139,8 +171,7 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
     val theme = OneTheme.current
     Box(
         modifier
-            .clip(theme.shape.control)
-            .background(theme.colors.surface)
+            .themedSurface(theme.shape.control)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = 22.dp),
@@ -173,8 +204,7 @@ fun Field(
         decorationBox = { field ->
             Box(
                 Modifier
-                    .clip(theme.shape.field)
-                    .background(theme.colors.surface)
+                    .themedSurface(theme.shape.field)
                     .heightIn(min = 52.dp)
                     .padding(horizontal = 22.dp, vertical = 12.dp),
                 contentAlignment = Alignment.CenterStart,

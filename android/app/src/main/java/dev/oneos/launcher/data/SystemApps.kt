@@ -7,10 +7,12 @@ import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.provider.AlarmClock
 import android.provider.CalendarContract
+import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import dev.oneos.launcher.service.OneNotificationListener
@@ -44,6 +46,25 @@ class SystemApps(private val context: Context) {
 
     /** Opens the phone's own camera app in photo mode (C-1). False if there is none (C-3). */
     fun openCamera(): Boolean = start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
+
+    /** P-12: the phone's own editor for a contact. */
+    fun editContact(contactId: Long): Boolean =
+        start(Intent(Intent.ACTION_EDIT, ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId)))
+
+    /** P-12: the phone's own "new contact" screen, with the number filled in. */
+    fun addContact(number: String): Boolean = start(
+        Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+            .putExtra(ContactsContract.Intents.Insert.PHONE, number),
+    )
+
+    /** The phone's contacts app, where favourites are starred (open decision 2). */
+    fun openContacts(): Boolean = start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
+
+    /** W-6: Android's own volume panel. */
+    fun showVolumePanel() {
+        context.getSystemService(AudioManager::class.java)
+            .adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+    }
 
     /** K-1: starts a timer in the phone's clock app, without opening it where the clock app allows (K-5). */
     fun setTimer(minutes: Int): Boolean = start(

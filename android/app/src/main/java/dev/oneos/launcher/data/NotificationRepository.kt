@@ -6,6 +6,9 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.session.MediaController
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
 import android.provider.Settings
 import android.provider.Telephony
@@ -16,7 +19,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
-enum class NoteKind { MissedCall, Message, Other }
+enum class NoteKind { MissedCall, Message, Media, Other }
+
+enum class MediaCommand { Previous, PlayPause, Next }
 
 /** One notification, as Waiting shows it. */
 data class Note(
@@ -27,6 +32,8 @@ data class Note(
     val time: Long,
     val clearable: Boolean,
     val kind: NoteKind,
+    /** For a media notification: whether something is playing now. */
+    val playing: Boolean = false,
 )
 
 interface NotificationRepository {
@@ -43,6 +50,9 @@ interface NotificationRepository {
 
     /** Dismisses every notification that can be dismissed (W-4). */
     fun dismissAll()
+
+    /** W-5: play, pause or skip, sent to the app that posted the media notification. */
+    fun media(key: String, command: MediaCommand)
 }
 
 class AndroidNotificationRepository(private val context: Context, resumes: Flow<*>) : NotificationRepository {
@@ -70,7 +80,9 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
                     text = text,
                     time = sbn.postTime,
                     clearable = sbn.isClearable,
+                    playing = controller(sbn.notification)?.playbackState?.state == PlaybackState.STATE_PLAYING,
                     kind = when {
+                        mediaSession(sbn.notification) != null -> NoteKind.Media
                         sbn.notification.category == Notification.CATEGORY_MISSED_CALL -> NoteKind.MissedCall
                         sbn.packageName == smsApp -> NoteKind.Message
                         else -> NoteKind.Other
@@ -105,6 +117,28 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
     override fun dismissAll() {
         OneNotificationListener.connected?.cancelAllNotifications()
     }
+
+    override fun media(key: String, command: MediaCommand) {
+        val notification = OneNotificationListener.active.value[key]?.notification ?: return
+        val controller = controller(notification) ?: return
+        when (command) {
+            MediaCommand.Previous -> controller.transportControls.skipToPrevious()
+            MediaCommand.Next -> controller.transportControls.skipToNext()
+            MediaCommand.PlayPause ->
+                if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) controller.transportControls.pause()
+                else controller.transportControls.play()
+        }
+    }
+
+    private fun mediaSession(notification: Notification): MediaSession.Token? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notification.extras.getParcelable(Notification.EXTRA_MEDIA_SESSION, MediaSession.Token::class.java)
+        } else {
+            @Suppress("DEPRECATION") notification.extras.getParcelable(Notification.EXTRA_MEDIA_SESSION)
+        }
+
+    private fun controller(notification: Notification): MediaController? =
+        mediaSession(notification)?.let { MediaController(context, it) }
 
     // Apps with no launcher icon are hidden from OneOS by package visibility. Those show their package name.
     private fun appName(packageName: String): String = try {

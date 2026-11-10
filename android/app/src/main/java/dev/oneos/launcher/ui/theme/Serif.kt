@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.oneos.launcher.R
+import dev.oneos.launcher.data.ThemeName
 
 enum class SerifTone {
     Dawn, Day, Dusk, Night;
@@ -58,6 +59,7 @@ private fun colors(tone: SerifTone): OneColors = when (tone) {
 }
 
 fun serif(tone: SerifTone) = OneTheme(
+    name = ThemeName.Serif,
     colors = colors(tone),
     type = OneType(
         clock = TextStyle(
@@ -79,10 +81,12 @@ fun serif(tone: SerifTone) = OneTheme(
         bubbleSent = RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp),
         bubbleReceived = RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp),
         iconTile = RoundedCornerShape(10.dp),
+        face = RoundedCornerShape(percent = 50),
         rule = 1.dp,
         screenPadding = 28.dp,
         containerStyle = ContainerStyle.Bare,
         attention = AttentionStyle.Dot,
+        emphasis = Emphasis.LargeType,
     ),
     variants = OneVariants(
         rest = RestLayout.Stacked,

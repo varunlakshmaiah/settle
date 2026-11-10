@@ -1,0 +1,58 @@
+package dev.oneos.launcher.data
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+enum class ThemeName { Serif, Classic, Mono, Ink, Blocks }
+
+/** Whether the Serif theme follows the time of day or stays on one tone (TH-4). */
+enum class ToneLock { FollowTime, Dawn, Day, Dusk, Night }
+
+data class Settings(
+    val theme: ThemeName = ThemeName.Serif,
+    val toneLock: ToneLock = ToneLock.FollowTime,
+    val gestureHint: Boolean = true,
+)
+
+interface SettingsStore {
+    /** Null until the stored settings have been read, which takes a few milliseconds at start. */
+    val settings: StateFlow<Settings?>
+
+    fun set(settings: Settings)
+}
+
+/** The user's choices, in the app's private preferences. Nothing personal is kept here. */
+class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : SettingsStore {
+
+    private val preferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    override val settings = MutableStateFlow<Settings?>(null)
+
+    init {
+        // Read off the main thread. The launcher draws nothing until it lands, so no wrong theme flashes.
+        scope.launch(Dispatchers.IO) {
+            val defaults = Settings()
+            settings.value = Settings(
+                theme = named(preferences.getString("theme", null), defaults.theme),
+                toneLock = named(preferences.getString("tone", null), defaults.toneLock),
+                gestureHint = preferences.getBoolean("hint", defaults.gestureHint),
+            )
+        }
+    }
+
+    override fun set(settings: Settings) {
+        this.settings.value = settings
+        preferences.edit()
+            .putString("theme", settings.theme.name)
+            .putString("tone", settings.toneLock.name)
+            .putBoolean("hint", settings.gestureHint)
+            .apply()
+    }
+
+    // A name from an older build that no longer exists falls back to the default.
+    private inline fun <reified T : Enum<T>> named(name: String?, fallback: T): T =
+        enumValues<T>().firstOrNull { it.name == name } ?: fallback
+}

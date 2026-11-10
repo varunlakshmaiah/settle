@@ -53,6 +53,7 @@ class CommandsTest {
         assertEquals(Command.Alarms, parse("ALARMS"))
         assertEquals(Command.Today, parse("today"))
         assertEquals(Command.Photos, parse("photos"))
+        assertEquals(Command.Settings, parse("settings"))
         assertNull(parse("tor"))
         assertNull(parse("photo"))
     }

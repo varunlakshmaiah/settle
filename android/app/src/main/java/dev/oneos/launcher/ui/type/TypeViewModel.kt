@@ -33,6 +33,7 @@ sealed interface Action {
     data class SetAlarm(val hour: Int, val minute: Int) : Action
     data object ShowAlarms : Action
     data object OpenPhotos : Action
+    data object OpenSettings : Action
     data class SetTorch(val on: Boolean) : Action
     data class CallPerson(val person: Person) : Action
     data class TextPerson(val person: Person) : Action
@@ -73,6 +74,7 @@ class TypeViewModel(
                 is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute)))
                 Command.Alarms -> listOf(TypeResult.Run(Action.ShowAlarms))
                 Command.Photos -> listOf(TypeResult.Run(Action.OpenPhotos))
+                Command.Settings -> listOf(TypeResult.Run(Action.OpenSettings))
                 Command.Torch -> listOf(TypeResult.Run(Action.SetTorch(!torchOn)))
                 is Command.Call -> matches(command.name, people).map { TypeResult.Run(Action.CallPerson(it)) }
                 is Command.Text -> matches(command.name, people).map { TypeResult.Run(Action.TextPerson(it)) }
@@ -97,7 +99,7 @@ class TypeViewModel(
 
     fun call(person: Person) = callLog.placeCall(person.numbers.first())
 
-    /** Runs a command the user chose. Calling and texting are handled by the screen, which knows the permissions. */
+    /** Runs a command the user chose. Calling, texting and opening settings are handled by the screen. */
     fun run(action: Action) {
         when (action) {
             is Action.StartTimer ->
@@ -109,7 +111,7 @@ class TypeViewModel(
             Action.ShowAlarms -> if (!systemApps.showAlarms()) messages.tryEmit(Message(R.string.no_clock_app))
             Action.OpenPhotos -> if (!systemApps.openPhotos()) messages.tryEmit(Message(R.string.no_photos_app))
             is Action.SetTorch -> if (!torch.set(action.on)) messages.tryEmit(Message(R.string.no_torch))
-            is Action.CallPerson, is Action.TextPerson -> Unit
+            is Action.CallPerson, is Action.TextPerson, Action.OpenSettings -> Unit
         }
     }
 

@@ -37,7 +37,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
+import dev.oneos.launcher.data.Settings
 import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.ui.settings.SettingsScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.people.PeopleScreen
 import dev.oneos.launcher.ui.people.PeopleViewModel
@@ -70,6 +73,9 @@ class GestureHostState {
     var size = IntSize.Zero
     var flingSpeed = 0f
 
+    /** The settings screen sits over everything. While it is open, swipes move nothing underneath. */
+    var settingsOpen by mutableStateOf(false)
+
     private var horizontal = false
 
     fun position(destination: Destination): Offset = when (destination) {
@@ -82,6 +88,7 @@ class GestureHostState {
 
     /** Moves with the finger and returns how much of [delta] was used. */
     fun dragBy(delta: Offset): Offset {
+        if (settingsOpen) return Offset.Zero
         if (!dragging) {
             // Lock to one axis. From rest the first movement decides; a destination only moves back the way it came.
             horizontal = when (destination) {
@@ -133,6 +140,7 @@ class GestureHostState {
         dragging = false
         destination = Destination.Rest
         offset = Offset.Zero
+        settingsOpen = false
     }
 }
 
@@ -145,6 +153,8 @@ fun GestureHost(
     restViewModel: RestViewModel,
     waitingViewModel: WaitingViewModel,
     systemApps: SystemApps,
+    settings: Settings,
+    onSettingsChange: (Settings) -> Unit,
 ) {
     val openPerson: (Person) -> Unit = {
         peopleViewModel.open(it)
@@ -197,32 +207,40 @@ fun GestureHost(
                 onDragStopped = { state.settle(Offset(it.x, it.y)) },
             ),
     ) {
-        Box(Modifier.layer(Destination.Rest)) {
-            RestScreen(
-                now,
-                restViewModel,
-                onOpenPerson = openPerson,
-                onOpenAppSettings = systemApps::openAppSettings,
-                onGo = { state.destination = it },
-            )
+        // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
+        if (state.settingsOpen) {
+            val access by waitingViewModel.access.collectAsStateWithLifecycle()
+            SettingsScreen(settings, now, access, systemApps, onSettingsChange, onClose = { state.settingsOpen = false })
+        } else {
+            Box(Modifier.layer(Destination.Rest)) {
+                RestScreen(
+                    now,
+                    restViewModel,
+                    showHint = settings.gestureHint,
+                    onOpenPerson = openPerson,
+                    onOpenAppSettings = systemApps::openAppSettings,
+                    onGo = { state.destination = it },
+                )
+            }
+            if (showType) Box(Modifier.layer(Destination.Type)) {
+                TypeScreen(
+                    typeViewModel,
+                    active = state.destination == Destination.Type,
+                    onOpenPerson = openPerson,
+                    onOpenAppSettings = systemApps::openAppSettings,
+                    onOpenSettings = { state.settingsOpen = true },
+                    onOpenHomeSettings = systemApps::openHomeSettings,
+                    onOpenSystemSettings = systemApps::openSystemSettings,
+                )
+            }
+            if (showPeople) Box(Modifier.layer(Destination.People)) {
+                PeopleScreen(peopleViewModel, systemApps)
+            }
+            if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
+                WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
+            }
+            if (showCamera) Box(Modifier.layer(Destination.Camera)) { CameraAffordance() }
         }
-        if (showType) Box(Modifier.layer(Destination.Type)) {
-            TypeScreen(
-                typeViewModel,
-                active = state.destination == Destination.Type,
-                onOpenPerson = openPerson,
-                onOpenAppSettings = systemApps::openAppSettings,
-                onOpenHomeSettings = systemApps::openHomeSettings,
-                onOpenSystemSettings = systemApps::openSystemSettings,
-            )
-        }
-        if (showPeople) Box(Modifier.layer(Destination.People)) {
-            PeopleScreen(peopleViewModel, onOpenAppSettings = systemApps::openAppSettings)
-        }
-        if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
-            WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
-        }
-        if (showCamera) Box(Modifier.layer(Destination.Camera)) { CameraAffordance() }
     }
 }
 

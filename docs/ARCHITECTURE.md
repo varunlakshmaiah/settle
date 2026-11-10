@@ -42,7 +42,8 @@ LauncherActivity
 | `Search` | Fuzzy matching over apps and contacts. |
 | `CommandParser` | Turns typed text into a command (`timer 10`, `call priya`) or nothing. Pure function, no side effects. |
 | `RestCardRanker` | Picks the one item for the resting card from the candidates in R-2. Pure function. |
-| `Settings` | Preferences, including the chosen theme (M5). Use SharedPreferences as `SeenStore` does, unless something needs more. |
+| `SettingsStore` | The chosen theme, the Serif tone lock and whether the gesture hint shows, in SharedPreferences. Null until read, and the launcher draws nothing until then, so no wrong theme flashes at start. |
+| `CrashGuard` | Counts crashes. After two within a minute, the next start shows a plain screen with the escape route. |
 | `SeenStore` | When each number's calls and texts were last seen in OneOS. |
 | `OneTheme` | The active theme: colours, type, shape and the three component variants. Provided to the whole Compose tree. |
 
@@ -100,6 +101,15 @@ As built in M1:
 - `ui/theme/Text.kt` is the themed text composable. `ui/Glyph.kt` draws the few line icons (chevrons, cross, camera) in a colour passed from the theme. No Material dependency is used.
 - Bundled so far: Instrument Serif Regular and the DM Sans variable font, both under the SIL Open Font License 1.1. Their licence texts ship in `assets/licenses/`.
 
+As built in M5:
+
+- All five themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt` and `Blocks.kt`, each building one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
+- `OneTheme` gained a `name`, an optional slab palette on the colours (Blocks only), a `face` shape, and `emphasis` (large type, inverted, or accent fill), which decides how the top result in Type stands out.
+- Each variant enum now has five entries. The composables are `ui/rest/RestLayouts.kt`, `ui/rest/GestureHints.kt` and `ui/people/Favourites.kt`. The words of the resting card are worked out once (`CardText` in `RestScreen.kt`) and every layout arranges the same words.
+- `Modifier.themedSurface(shape)` in `ui/Controls.kt` is the fill behind every control and container. It adds an outline in the themes whose containers are bordered (Classic, Mono, Ink). In Mono and Ink the surface is the ground, so the outline is the whole container.
+- A theme or tone change cross-fades over 200 ms (`Crossfade` in `LauncherActivity`). The window background is set to the theme's ground as well.
+- Seven font files are bundled, all under the SIL Open Font License 1.1, with licence texts in `assets/licenses/`. They take the debug APK to about 30 MB.
+
 Do not use Material theming for colours or type. Material components may be used where convenient, styled entirely from `OneTheme`.
 
 ## Screens
@@ -111,7 +121,7 @@ Do not use Material theming for colours or type. Material components may be used
 | People | Grid of favourites, then Recents, a dial-pad button and a search field. |
 | Person | A merged timeline of SMS and calls for one contact, with a reply field and a Call button. |
 | Waiting | Sections: people (missed calls, unread SMS), media, everything else grouped by app. |
-| Settings | Reached by typing `settings`, or from the escape route. |
+| Settings | Reached by typing `settings`, or from the "OneOS settings" link at the top of Type. It replaces the gesture screens while open, and Back or Home closes it. It reads and writes `SettingsStore` directly, with no view model of its own. |
 
 ## Phone and SMS without the default-app roles
 
@@ -218,6 +228,14 @@ OneOS/
       domain/           Search, People, CommandParser, RestCardRanker
       service/          notification listener
 ```
+
+## Crash recovery
+
+How N-6 and safety rule 5 are met:
+
+1. A crash kills the process. Android starts the home app again, and OneOS always starts on rest.
+2. Android has its own protection for a home app that keeps crashing. Seen on the API 37 emulator: after the second crash it shows "OneOS keeps stopping", takes the home role away, and asks "Select a Home app" at the next Home press.
+3. `CrashGuard` is OneOS's own layer. It records a time and a count when the process crashes. If there were two crashes within a minute, the next start shows a plain screen built from Android's own views, with none of OneOS's screens, themes or data, offering "Try OneOS again", "Home app settings" and "System settings".
 
 ## Testing
 

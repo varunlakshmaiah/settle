@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.R
+import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.SmsStatus
@@ -40,6 +41,8 @@ import dev.oneos.launcher.ui.Field
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.PrimaryButton
+import dev.oneos.launcher.ui.TextAction
+import dev.oneos.launcher.ui.themedSurface
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.shortName
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -50,7 +53,8 @@ import java.util.Date
 
 /** One person: their texts and calls in one timeline, a Call button and a reply field (P-2 to P-5). */
 @Composable
-internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
+internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel, systemApps: SystemApps) {
+    val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
     val timeline by viewModel.timeline.collectAsStateWithLifecycle()
     val sendFailed by viewModel.sendFailed.collectAsStateWithLifecycle()
@@ -83,6 +87,12 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     if (askedToCall && !callPermission.granted) {
         PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
     }
+    // P-12: adding and editing happen in the phone's own contacts editor.
+    val contactId = person.contactId
+    TextAction(
+        stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact),
+        Modifier.align(Alignment.Start),
+    ) { if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number) }
 
     // Newest at the bottom, and the list opens there.
     LazyColumn(
@@ -142,13 +152,17 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
 
 /** A back arrow and a heading, shared by the person view and the dial pad. */
 @Composable
-internal fun BackRow(heading: String, onBack: () -> Unit) {
+internal fun BackRow(
+    heading: String,
+    backLabel: String = stringResource(R.string.back_to_people),
+    onBack: () -> Unit,
+) {
     val theme = OneTheme.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
                 .size(48.dp)
-                .clickable(onClickLabel = stringResource(R.string.back_to_people), role = Role.Button, onClick = onBack),
+                .clickable(onClickLabel = backLabel, role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.CenterStart,
         ) {
             Glyph(Glyph.Left, theme.colors.muted, size = 22.dp)
@@ -170,8 +184,10 @@ private fun Bubble(event: Event.Text) {
         Box(
             Modifier
                 .widthIn(max = 270.dp)
-                .clip(if (mine) theme.shape.bubbleSent else theme.shape.bubbleReceived)
-                .background(if (mine) theme.colors.accent else theme.colors.surface)
+                .then(
+                    if (mine) Modifier.clip(theme.shape.bubbleSent).background(theme.colors.accent)
+                    else Modifier.themedSurface(theme.shape.bubbleReceived),
+                )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Text(event.sms.body, color = if (mine) theme.colors.onAccent else theme.colors.ink)

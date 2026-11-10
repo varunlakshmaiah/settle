@@ -8,8 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -19,22 +17,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.R
+import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.domain.CallType
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.Person
@@ -45,13 +40,13 @@ import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.rememberPermission
-import dev.oneos.launcher.ui.theme.FavouritesLayout
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import java.util.Date
 
 @Composable
-fun PeopleScreen(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
+fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
+    val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
     val view by viewModel.view.collectAsStateWithLifecycle()
     // Back from a person or the dial pad returns to the list first.
@@ -67,7 +62,7 @@ fun PeopleScreen(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
     ) {
         when (val v = view) {
             PeopleView.List -> PeopleList(viewModel, onOpenAppSettings)
-            is PeopleView.One -> PersonScreen(v.person, viewModel, onOpenAppSettings)
+            is PeopleView.One -> PersonScreen(v.person, viewModel, systemApps)
             PeopleView.DialPad -> DialPad(viewModel, onOpenAppSettings)
         }
     }
@@ -98,7 +93,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
         }
         if (query.isBlank()) {
             if (favourites.isNotEmpty()) item {
-                Favourites(favourites, onOpen = viewModel::open, Modifier.padding(top = 16.dp, bottom = 12.dp))
+                Favourites(favourites, viewModel::photo, onOpen = viewModel::open, Modifier.padding(top = 16.dp, bottom = 12.dp))
             }
             if (recents.isNotEmpty()) item {
                 Text(
@@ -139,57 +134,6 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
             modifier = Modifier.weight(1f),
         )
         QuietButton(stringResource(R.string.dial_pad)) { viewModel.view.value = PeopleView.DialPad }
-    }
-}
-
-/** P-1: up to six favourite people, laid out as the active theme defines. */
-@Composable
-private fun Favourites(people: List<Person>, onOpen: (Person) -> Unit, modifier: Modifier = Modifier) {
-    when (OneTheme.current.variants.favourites) {
-        FavouritesLayout.StaggeredFaces -> BoxWithConstraints(modifier) {
-            // Sizes from the mockup, largest for the first favourite, shrunk together on a narrow screen.
-            // shortcut: size follows the favourite's place in the list. Open decision 8 (size by how often,
-            // changing at most weekly) needs stored state and waits for settings in M5.
-            val scale = (maxWidth / 356.dp).coerceAtMost(1f)
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp * scale), verticalAlignment = Alignment.Bottom) {
-                    people.take(3).zip(listOf(128, 96, 76)).forEach { (person, size) ->
-                        Face(person, size.dp * scale) { onOpen(person) }
-                    }
-                }
-                Row(
-                    Modifier.padding(start = 20.dp * scale),
-                    horizontalArrangement = Arrangement.spacedBy(18.dp * scale),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    people.drop(3).zip(listOf(80, 104, 72)).forEach { (person, size) ->
-                        Face(person, size.dp * scale) { onOpen(person) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Face(person: Person, size: Dp, onClick: () -> Unit) {
-    val theme = OneTheme.current
-    Column(
-        Modifier.width(size).clickable(role = Role.Button, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(size).clip(theme.shape.control).background(theme.colors.surface), Alignment.Center) {
-            Text(
-                person.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "#",
-                style = when {
-                    size >= 110.dp -> theme.type.title
-                    size >= 90.dp -> theme.type.name
-                    else -> theme.type.headline
-                },
-            )
-        }
-        Text(person.name.substringBefore(' '), maxLines = 1)
     }
 }
 
