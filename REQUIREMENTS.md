@@ -64,7 +64,7 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | L-2 | On first run it offers to become the default launcher, using the system dialog. | P0 |
 | L-3 | Pressing Home from anywhere returns to the resting screen. | P0 |
 | L-4 | Back from a gesture destination returns to the resting screen. On the resting screen it does nothing. | P0 |
-| L-5 | A visible way to open Android's home-app settings and system settings exists in every build. | P0 |
+| L-5 | A visible way to open Android's home-app settings and system settings exists in every build, at the top of Type. | P0 |
 | L-6 | Each permission is requested only when the first screen that needs it opens, with a one-line reason. If refused, the screen says what is missing and offers to ask again. | P0 |
 
 ### 5.2 Resting screen
