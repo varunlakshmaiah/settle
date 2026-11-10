@@ -14,7 +14,9 @@ Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no w
 
 ## Current state
 
-M0 is built: a Compose skeleton in `android/` that registers as a launcher, shows the clock and date, and has the escape route (L-5). M0 is done: it passed `docs/M0-checklist.md` on a real phone (test phone, Android 16). Next is M1.
+M0 is built: a Compose skeleton in `android/` that registers as a launcher, shows the clock and date, and has the escape route (L-5). M0 is done: it passed `docs/M0-checklist.md` on a real phone (test phone, Android 16).
+
+M1 is built: the theme system with Serif, the resting screen, the four gestures, and app search and launch in Type. People and Waiting are placeholders. On the phone it passed every check in `docs/M1-checklist.md` that can be driven over adb. The checks marked "By hand" there are still open, so M1 is not done. Do not start M2 until they pass.
 
 Before building, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it.
 
@@ -44,7 +46,7 @@ Gradle needs a JDK. This machine has no system JDK, so use the one inside Androi
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd android && ./gradlew assembleDebug      # build
 cd android && ./gradlew installDebug       # install on the connected phone
-cd android && ./gradlew test               # unit tests (none yet)
+cd android && ./gradlew test               # unit tests
 ```
 
 Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Compose BOM 2026.09.00, compile and target SDK 37, minimum SDK 28.

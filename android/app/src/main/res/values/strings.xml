@@ -2,4 +2,18 @@
     <string name="app_name">OneOS</string>
     <string name="open_home_app_settings">Home app settings</string>
     <string name="open_system_settings">System settings</string>
+
+    <string name="destination_camera">Camera</string>
+    <string name="destination_type">Type</string>
+    <string name="destination_waiting">Waiting</string>
+    <string name="destination_people">People</string>
+
+    <string name="camera_not_found">No camera app was found on this phone.</string>
+    <string name="people_placeholder">Calls, texts and contacts will be here.</string>
+    <string name="waiting_placeholder">Missed calls, unread texts and notifications will be here.</string>
+
+    <string name="type_placeholder">Type an app name</string>
+    <string name="type_enter_opens">Enter opens</string>
+    <string name="type_clear">Clear text</string>
+    <string name="type_no_match">No app matches “%1$s”. Check the spelling or try fewer letters.</string>
 </resources>

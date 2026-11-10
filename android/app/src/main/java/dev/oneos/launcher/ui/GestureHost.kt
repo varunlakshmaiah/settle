@@ -1,0 +1,248 @@
+package dev.oneos.launcher.ui
+
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.draggable2D
+import androidx.compose.foundation.gestures.rememberDraggable2DState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
+import dev.oneos.launcher.R
+import dev.oneos.launcher.ui.rest.RestScreen
+import dev.oneos.launcher.ui.theme.OneTheme
+import dev.oneos.launcher.ui.theme.Text
+import dev.oneos.launcher.ui.type.TypeScreen
+import dev.oneos.launcher.ui.type.TypeViewModel
+import java.time.LocalDateTime
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Rest is the centre. Each of the others is one swipe away. Camera is a hand-off, not a screen. */
+enum class Destination { Rest, Type, People, Waiting, Camera }
+
+/**
+ * Where the host is, as one two-axis offset in pixels. Zero is rest. A drag moves the offset along
+ * one axis, and letting go picks the destination the offset then settles on.
+ */
+class GestureHostState {
+    /** Where the host is settled, or heading once the finger lifts. */
+    var destination by mutableStateOf(Destination.Rest)
+    var offset by mutableStateOf(Offset.Zero)
+        private set
+    var dragging by mutableStateOf(false)
+        private set
+    var size = IntSize.Zero
+    var flingSpeed = 0f
+
+    private var horizontal = false
+
+    fun position(destination: Destination): Offset = when (destination) {
+        Destination.Rest -> Offset.Zero
+        Destination.Type -> Offset(0f, -size.height.toFloat())
+        Destination.People -> Offset(size.width.toFloat(), 0f)
+        Destination.Waiting -> Offset(0f, size.height.toFloat())
+        Destination.Camera -> Offset(-size.width.toFloat(), 0f)
+    }
+
+    /** Moves with the finger and returns how much of [delta] was used. */
+    fun dragBy(delta: Offset): Offset {
+        if (!dragging) {
+            // Lock to one axis. From rest the first movement decides; a destination only moves back the way it came.
+            horizontal = when (destination) {
+                Destination.Rest -> abs(delta.x) > abs(delta.y)
+                Destination.People, Destination.Camera -> true
+                Destination.Type, Destination.Waiting -> false
+            }
+        }
+        // From rest the whole axis is open. From a destination, only the stretch between it and rest.
+        val end = position(destination)
+        fun limit(value: Float, end: Float, max: Int) =
+            if (destination == Destination.Rest) value.coerceIn(-max.toFloat(), max.toFloat())
+            else value.coerceIn(minOf(0f, end), maxOf(0f, end))
+        val moved =
+            if (horizontal) Offset(limit(offset.x + delta.x, end.x, size.width), 0f)
+            else Offset(0f, limit(offset.y + delta.y, end.y, size.height))
+        val used = moved - offset
+        if (used != Offset.Zero) {
+            dragging = true
+            offset = moved
+        }
+        return used
+    }
+
+    /** The finger lifted: a quick flick decides by its direction, a slow drag by passing a third of the way. */
+    fun settle(velocity: Offset) {
+        if (!dragging) return
+        val at = if (horizontal) offset.x else offset.y
+        val speed = if (horizontal) velocity.x else velocity.y
+        val length = if (horizontal) size.width else size.height
+        val outward = at != 0f && if (abs(speed) > flingSpeed) (speed > 0) == (at > 0) else abs(at) > length / 3f
+        destination = when {
+            !outward -> Destination.Rest
+            horizontal -> if (at > 0) Destination.People else Destination.Camera
+            else -> if (at > 0) Destination.Waiting else Destination.Type
+        }
+        dragging = false
+    }
+
+    suspend fun animateToDestination() {
+        // Runs in the composition's clock, so it finishes at once when the system has animations removed (G-6).
+        animate(Offset.VectorConverter, offset, position(destination), animationSpec = tween(200)) { value, _ ->
+            offset = value
+        }
+    }
+
+    /** Straight back to rest with no animation, for when the launcher is not on screen. */
+    fun reset() {
+        dragging = false
+        destination = Destination.Rest
+        offset = Offset.Zero
+    }
+}
+
+@Composable
+fun GestureHost(
+    state: GestureHostState,
+    now: LocalDateTime,
+    typeViewModel: TypeViewModel,
+    onOpenCamera: () -> Boolean,
+    onOpenHomeSettings: () -> Unit,
+    onOpenSystemSettings: () -> Unit,
+) {
+    val context = LocalContext.current
+    state.flingSpeed = with(LocalDensity.current) { 125.dp.toPx() }
+
+    // Restarting on a new drag cancels the animation, so the screen never fights the finger.
+    LaunchedEffect(state.destination, state.dragging) {
+        if (!state.dragging) state.animateToDestination()
+    }
+    LaunchedEffect(state.destination) {
+        if (state.destination != Destination.Type) typeViewModel.query.value = ""
+        // N-3: the camera opens the moment the swipe commits, not after the animation.
+        if (state.destination == Destination.Camera && !onOpenCamera()) {
+            Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
+            state.destination = Destination.Rest
+        }
+    }
+    // L-4: Back returns to rest, and does nothing on rest.
+    BackHandler { state.destination = Destination.Rest }
+
+    // A drag that starts on a list reaches the host only through what the list does not use.
+    val scrollConnection = remember(state) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+                if (state.dragging && source == NestedScrollSource.UserInput) state.dragBy(available) else Offset.Zero
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+                if (source == NestedScrollSource.UserInput) state.dragBy(available) else Offset.Zero
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (!state.dragging) return Velocity.Zero
+                state.settle(Offset(available.x, available.y))
+                return available
+            }
+        }
+    }
+
+    val showType by remember { derivedStateOf { state.offset.y < 0f || state.destination == Destination.Type } }
+    val showPeople by remember { derivedStateOf { state.offset.x > 0f || state.destination == Destination.People } }
+    val showWaiting by remember { derivedStateOf { state.offset.y > 0f || state.destination == Destination.Waiting } }
+    val showCamera by remember { derivedStateOf { state.offset.x < 0f || state.destination == Destination.Camera } }
+
+    /** Places a layer where it rests relative to the resting screen, moved by the shared offset. */
+    fun Modifier.layer(home: Destination) = offset {
+        val at = state.offset - state.position(home)
+        IntOffset(at.x.roundToInt(), at.y.roundToInt())
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(OneTheme.current.colors.ground)
+            .onSizeChanged { state.size = it }
+            .nestedScroll(scrollConnection)
+            .draggable2D(
+                state = rememberDraggable2DState { state.dragBy(it) },
+                onDragStopped = { state.settle(Offset(it.x, it.y)) },
+            ),
+    ) {
+        Box(Modifier.layer(Destination.Rest)) {
+            RestScreen(now, onGo = { state.destination = it })
+        }
+        if (showType) Box(Modifier.layer(Destination.Type)) {
+            TypeScreen(
+                typeViewModel,
+                active = state.destination == Destination.Type,
+                onOpenHomeSettings,
+                onOpenSystemSettings,
+            )
+        }
+        if (showPeople) Box(Modifier.layer(Destination.People)) {
+            Placeholder(R.string.destination_people, R.string.people_placeholder)
+        }
+        if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
+            Placeholder(R.string.destination_waiting, R.string.waiting_placeholder)
+        }
+        if (showCamera) Box(Modifier.layer(Destination.Camera)) { CameraAffordance() }
+    }
+}
+
+/** Stands in for a screen a later milestone builds. */
+@Composable
+private fun Placeholder(title: Int, text: Int) {
+    val theme = OneTheme.current
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(theme.colors.ground)
+            .safeDrawingPadding()
+            .padding(horizontal = theme.shape.screenPadding, vertical = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(title), style = theme.type.title)
+        Text(stringResource(text), color = theme.colors.muted)
+    }
+}
+
+/** What slides in under the finger on the left swipe. The camera app itself replaces it. */
+@Composable
+private fun CameraAffordance() {
+    val theme = OneTheme.current
+    Column(
+        Modifier.fillMaxSize().background(theme.colors.ground),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Glyph(Glyph.Camera, theme.colors.ink, size = 48.dp)
+        Text(stringResource(R.string.destination_camera), style = theme.type.headline)
+    }
+}

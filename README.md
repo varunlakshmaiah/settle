@@ -17,7 +17,7 @@ No AI, no accounts, no internet permission. Everything stays on the phone.
 
 ## Status
 
-Milestone M0 (project skeleton) is done: it passes [docs/M0-checklist.md](docs/M0-checklist.md) on a real phone. Next step is M1 (rest and type).
+Milestone M0 (project skeleton) is done. Milestone M1 (rest and type) is built and runs on a real phone: the Serif theme, the resting screen, the four swipes, and app search. A few checks in [docs/M1-checklist.md](docs/M1-checklist.md) still need doing by hand before M2 (people) starts.
 
 ## Documents
 

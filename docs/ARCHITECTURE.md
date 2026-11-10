@@ -61,6 +61,17 @@ Rules:
 - Back and Home always return to rest. The activity is single-instance for its task so Home lands on the same screen.
 - Provide accessibility actions on the resting screen for each destination, so TalkBack users can reach them without swiping (N-5).
 
+As built in M1 (`ui/GestureHost.kt`):
+
+- `GestureHostState` holds the offset, the destination and the axis lock. The activity owns it, so `onStop` can reset it to rest and `onNewIntent` (Home pressed while in front) can send it to rest.
+- Letting go commits to the destination after a flick in its direction, or a slow drag past a third of the screen. Otherwise it returns.
+- A drag that starts on a scrolling list reaches the host through nested scrolling: the host takes only what the list cannot use. So on Type, swiping down returns to rest only when the list is already at its top.
+- Each label in the gesture hint is also a button. That is the non-gesture way to each destination until the hint can be turned off (M5), when accessibility actions must replace it.
+- The camera is launched when the left swipe commits, not when its animation ends (N-3).
+- Destinations other than rest are composed only while on screen, so the keyboard and TalkBack never see a hidden one.
+- The escape route (L-5) is two text buttons at the top of Type: "Home app settings" and "System settings".
+- First run (L-2): if OneOS does not hold the home role when it is opened, it shows Android's role dialog. No "already asked" flag is stored. The manifest also declares a launcher icon so a fresh install can be opened from the old launcher. OneOS leaves itself out of its own app list.
+
 ## Theming
 
 Five themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M1 with Serif only; add the others in M5. Getting the structure right in M1 is what makes M5 cheap.
@@ -77,6 +88,16 @@ Five themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M
 - The Serif tone comes from a clock-driven flow that emits only when the tone boundary is crossed, so the tree is not recomposed every minute for it.
 - A lint check or a unit test should fail if a screen file contains a literal colour or font (TH-3).
 - Fonts are bundled as resources. Seven families across the five themes; confirm each licence permits bundling.
+
+As built in M1:
+
+- Type roles are `clock`, `title`, `name`, `headline`, `item`, `body` and `label`. `item` is the list-row style.
+- `shape` holds ready-made shapes (`control`, `container`, `iconTile`), the rule thickness, the screen side padding, the container style and the attention style. The attention style is an enum (dot, ring, square, inverted), which is enough until a style needs data of its own.
+- The variant components for rest and the gesture hint live in `ui/rest/`, not `ui/theme/`, so the TH-3 test covers them. Each variant enum has only its Serif entry until M5.
+- The Serif tone is worked out from the same once-a-minute clock that drives the resting screen. The theme object is rebuilt only when the tone changes.
+- `ThemeTest` is the TH-3 and TH-5 check. It scans every file under `ui/` outside `ui/theme/` for literal colours, fonts, text sizes and corner shapes, and computes contrast for every tone.
+- `ui/theme/Text.kt` is the themed text composable. `ui/Glyph.kt` draws the few line icons (chevrons, cross, camera) in a colour passed from the theme. No Material dependency is used.
+- Bundled so far: Instrument Serif Regular and the DM Sans variable font, both under the SIL Open Font License 1.1. Their licence texts ship in `assets/licenses/`.
 
 Do not use Material theming for colours or type. Material components may be used where convenient, styled entirely from `OneTheme`.
 
@@ -152,8 +173,8 @@ OneOS/
   design/reference/     source markup of the UI mockups
   android/              Gradle project
     app/src/main/java/dev/oneos/launcher/
-      ui/               one package per screen
-      ui/theme/         OneTheme, one file per theme, the three variant components
+      ui/               GestureHost, the minute clock, glyphs, and one package per screen
+      ui/theme/         OneTheme, one file per theme, themed text
       data/             repositories and SystemApps
       domain/           Search, CommandParser, RestCardRanker
       service/          notification listener, SMS receiver
