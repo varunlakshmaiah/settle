@@ -27,6 +27,8 @@ M4 is built: typed commands (`timer`, `alarm`, `alarms`, `photos`, `torch`, `cal
 
 M5 is built: the settings screen, the Classic, Mono, Ink and Blocks themes, the Serif tone lock, the gesture hint switch, contact photos, contact editing, media controls, torch and volume in Waiting, crash recovery, and (added afterwards) the attention mark on favourites. It passed the parts of `docs/M5-checklist.md` that an emulator can show. On the real phone it is installed and nothing more. M5 is not done.
 
+On the night of 2026-11-11 the owner asked for unattended feature work. Added, on the emulator only: the Ticket and Plain themes, learned app ranking and "Often opened", app actions on hold, sums, settings words, `search`, `map`, timed sessions, copying codes, replies to chat notifications, held notifications, dial pad suggestions, number choice, the low battery card, and screen-reader headings (`REQUIREMENTS.md` v0.6, `docs/overnight-checklist.md`). None of it has been on the phone. The phone still has the build from commit `ab417fd`.
+
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 
 Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 and then M5 to be built regardless. Those problems are unknown and unfixed. Ask the owner what they were.

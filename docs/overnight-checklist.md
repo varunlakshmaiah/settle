@@ -1,0 +1,39 @@
+# Checklist for the night of 2026-11-11
+
+Everything here was built unattended and tried on an emulator with made-up data only. Nothing was installed on the phone. Every line is "By hand", on the phone.
+
+Install first: `cd android && ./gradlew installDebug`.
+
+## Themes (TH-8)
+
+- [ ] Settings lists seven themes. Ticket and Plain can be chosen and every screen is readable in each, outdoors.
+- [ ] Ticket: the clock fits on one line in 12-hour and 24-hour time. "Not this" tears the card off.
+
+## Type (T-9 to T-15, G-7)
+
+- [ ] After opening a few apps from Type, "Often opened" shows them first, and a one-letter search puts the usual app on top.
+- [ ] Hold an app: "App info" and "Uninstall" open Android's screens. Nothing is removed without confirming there.
+- [ ] `12*7` shows 84 and a tap copies it. `240*15%` shows 36.
+- [ ] `wifi`, `bluetooth`, `battery` open the right settings page on this phone.
+- [ ] `search train times` opens the browser. `map city market` opens the maps app.
+- [ ] `youtube 20` opens the app and a 20 minute timer is running in the clock app.
+- [ ] `call` and a number shows "Call ..." and calls only on the tap.
+- [ ] A swipe that carries on gives one short tick.
+
+## Waiting (W-8 to W-10)
+
+- [ ] A one-time code in a notification shows "Copy ...", and pasting gives the code.
+- [ ] A chat app's notification shows "Reply to ...". The reply arrives, sent only from "Send to ...". Not tried with any real chat app.
+- [ ] With holding on, an ordinary app's notification goes under "Held until ..." and comes back at the time. Calls, messages and alarms are never held.
+- [ ] Note whether a held notification still sounds as it arrives.
+
+## People and rest (P-13, P-14, R-6)
+
+- [ ] Three digits on the dial pad list matching contacts.
+- [ ] A person with two numbers offers "Use ... for calls and texts", and the call button then names that number.
+- [ ] At 15 per cent or less and not charging, the card says so. It goes when the charger is plugged in.
+- [ ] Changing the phone's time zone updates the clock at once.
+
+## TalkBack (N-5)
+
+- [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.
