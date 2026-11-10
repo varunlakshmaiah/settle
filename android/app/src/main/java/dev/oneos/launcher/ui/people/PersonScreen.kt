@@ -41,6 +41,7 @@ import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.rememberPermission
+import dev.oneos.launcher.ui.shortName
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import java.time.Instant
@@ -65,8 +66,7 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         is Event.Rang -> last.call.number
         null -> person.numbers.first()
     }
-    // "Priya" for a contact, the whole number for someone who is not one.
-    val shortName = if (person.name.any(Char::isLetter)) person.name.substringBefore(' ') else person.name
+    val shortName = person.shortName()
 
     BackRow(person.name, onBack = viewModel::close)
     Row(

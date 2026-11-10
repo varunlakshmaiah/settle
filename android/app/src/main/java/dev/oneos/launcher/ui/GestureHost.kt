@@ -38,13 +38,17 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
 import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.people.PeopleScreen
 import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.rest.RestScreen
+import dev.oneos.launcher.ui.rest.RestViewModel
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import dev.oneos.launcher.ui.type.TypeScreen
 import dev.oneos.launcher.ui.type.TypeViewModel
+import dev.oneos.launcher.ui.waiting.WaitingScreen
+import dev.oneos.launcher.ui.waiting.WaitingViewModel
 import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -138,19 +142,30 @@ fun GestureHost(
     now: LocalDateTime,
     typeViewModel: TypeViewModel,
     peopleViewModel: PeopleViewModel,
+    restViewModel: RestViewModel,
+    waitingViewModel: WaitingViewModel,
     systemApps: SystemApps,
 ) {
+    val openPerson: (Person) -> Unit = {
+        peopleViewModel.open(it)
+        state.destination = Destination.People
+    }
     val context = LocalContext.current
     state.flingSpeed = with(LocalDensity.current) { 125.dp.toPx() }
+
+    // A drag that starts on a list reaches the host only through what the list does not use.
+    val scrollConnection = remember(state) { HostScrollConnection(state) }
 
     // Restarting on a new drag cancels the animation, so the screen never fights the finger.
     LaunchedEffect(state.destination, state.dragging) {
         if (!state.dragging) state.animateToDestination()
     }
     LaunchedEffect(state.destination) {
+        // A screen can leave mid-fling, before the list reports that its scroll has ended.
+        scrollConnection.listScrolled = false
         if (state.destination != Destination.Type) typeViewModel.query.value = ""
-        // People opens on its list each time, unless Type has just sent a person there (T-8).
-        if (state.destination != Destination.People && state.destination != Destination.Type) peopleViewModel.close()
+        // People opens on its list each time. Rest is the one place nothing can be on its way to a person from.
+        if (state.destination == Destination.Rest) peopleViewModel.close()
         // N-3: the camera opens the moment the swipe commits, not after the animation.
         if (state.destination == Destination.Camera && !systemApps.openCamera()) {
             Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
@@ -159,23 +174,6 @@ fun GestureHost(
     }
     // L-4: Back returns to rest, and does nothing on rest.
     BackHandler { state.destination = Destination.Rest }
-
-    // A drag that starts on a list reaches the host only through what the list does not use.
-    val scrollConnection = remember(state) {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
-                if (state.dragging && source == NestedScrollSource.UserInput) state.dragBy(available) else Offset.Zero
-
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-                if (source == NestedScrollSource.UserInput) state.dragBy(available) else Offset.Zero
-
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                if (!state.dragging) return Velocity.Zero
-                state.settle(Offset(available.x, available.y))
-                return available
-            }
-        }
-    }
 
     val showType by remember { derivedStateOf { state.offset.y < 0f || state.destination == Destination.Type } }
     val showPeople by remember { derivedStateOf { state.offset.x > 0f || state.destination == Destination.People } }
@@ -200,16 +198,19 @@ fun GestureHost(
             ),
     ) {
         Box(Modifier.layer(Destination.Rest)) {
-            RestScreen(now, onGo = { state.destination = it })
+            RestScreen(
+                now,
+                restViewModel,
+                onOpenPerson = openPerson,
+                onOpenAppSettings = systemApps::openAppSettings,
+                onGo = { state.destination = it },
+            )
         }
         if (showType) Box(Modifier.layer(Destination.Type)) {
             TypeScreen(
                 typeViewModel,
                 active = state.destination == Destination.Type,
-                onOpenPerson = {
-                    peopleViewModel.open(it)
-                    state.destination = Destination.People
-                },
+                onOpenPerson = openPerson,
                 onOpenHomeSettings = systemApps::openHomeSettings,
                 onOpenSystemSettings = systemApps::openSystemSettings,
             )
@@ -218,26 +219,9 @@ fun GestureHost(
             PeopleScreen(peopleViewModel, onOpenAppSettings = systemApps::openAppSettings)
         }
         if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
-            Placeholder(R.string.destination_waiting, R.string.waiting_placeholder)
+            WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
         }
         if (showCamera) Box(Modifier.layer(Destination.Camera)) { CameraAffordance() }
-    }
-}
-
-/** Stands in for a screen a later milestone builds. */
-@Composable
-private fun Placeholder(title: Int, text: Int) {
-    val theme = OneTheme.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(theme.colors.ground)
-            .safeDrawingPadding()
-            .padding(horizontal = theme.shape.screenPadding, vertical = 36.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(title), style = theme.type.title)
-        Text(stringResource(text), color = theme.colors.muted)
     }
 }
 
@@ -252,5 +236,34 @@ private fun CameraAffordance() {
     ) {
         Glyph(Glyph.Camera, theme.colors.ink, size = 48.dp)
         Text(stringResource(R.string.destination_camera), style = theme.type.headline)
+    }
+}
+
+/** Lets a drag that starts on a list reach the host, through what the list does not use. */
+private class HostScrollConnection(private val state: GestureHostState) : NestedScrollConnection {
+
+    // Once a drag has scrolled the list, reaching the list's end must not carry on into
+    // leaving the screen. Only a drag that starts with the list already at its end moves the host.
+    var listScrolled = false
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+        if (state.dragging && source == NestedScrollSource.UserInput) state.dragBy(available) else Offset.Zero
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        // Compared by distance: a list at its end reports a consumed offset of minus zero.
+        if (!state.dragging && consumed.getDistanceSquared() > 0f) listScrolled = true
+        return if (listScrolled) Offset.Zero else state.dragBy(available)
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        if (!state.dragging) return Velocity.Zero
+        state.settle(Offset(available.x, available.y))
+        return available
+    }
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        listScrolled = false
+        return Velocity.Zero
     }
 }

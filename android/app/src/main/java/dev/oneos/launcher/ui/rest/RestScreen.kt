@@ -6,13 +6,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.Manifest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,7 +25,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.RestCard
+import dev.oneos.launcher.ui.AttentionMark
 import dev.oneos.launcher.ui.Destination
+import dev.oneos.launcher.ui.PrimaryButton
+import dev.oneos.launcher.ui.TextAction
+import dev.oneos.launcher.ui.people.timeLabel
+import dev.oneos.launcher.ui.rememberPermission
+import dev.oneos.launcher.ui.shortName
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.theme.GestureHint
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -34,15 +45,73 @@ import java.util.Locale
 
 /** The resting screen, laid out as the active theme defines. [onGo] is the non-gesture way to each destination. */
 @Composable
-fun RestScreen(now: LocalDateTime, onGo: (Destination) -> Unit) {
+fun RestScreen(
+    now: LocalDateTime,
+    viewModel: RestViewModel,
+    onOpenPerson: (Person) -> Unit,
+    onOpenAppSettings: () -> Unit,
+    onGo: (Destination) -> Unit,
+) {
+    val card by viewModel.card.collectAsStateWithLifecycle()
+    val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
+    val cardContent: @Composable () -> Unit = {
+        card?.let { card ->
+            RestCardView(
+                card,
+                onPrimary = {
+                    when (card) {
+                        // Rule 2: the call starts only from the tap on "Call <name>". The permission is
+                        // asked for in People, so without it the button opens the person there.
+                        is RestCard.MissedCall ->
+                            if (callPermission.granted) viewModel.call(card.call.number) else onOpenPerson(card.person)
+                        is RestCard.UnreadText -> onOpenPerson(card.person)
+                    }
+                },
+                onNotThis = { viewModel.notThis(card) },
+            )
+        }
+    }
     when (OneTheme.current.variants.rest) {
-        RestLayout.Stacked -> StackedRest(now, onGo)
+        RestLayout.Stacked -> StackedRest(now, cardContent, onGo)
     }
 }
 
-/** Serif: the date, then hours over minutes, then the hint along the bottom. */
+/** R-2, R-3: one item, one primary action that names what it does, and "Not this". No counts (R-5). */
 @Composable
-private fun StackedRest(now: LocalDateTime, onGo: (Destination) -> Unit) {
+private fun RestCardView(card: RestCard, onPrimary: () -> Unit, onNotThis: () -> Unit) {
+    val theme = OneTheme.current
+    val context = LocalContext.current
+    val name = card.person.shortName()
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AttentionMark()
+            Text(stringResource(R.string.rest_waiting), style = theme.type.label, color = theme.colors.attention)
+        }
+        Text(
+            when (card) {
+                is RestCard.MissedCall ->
+                    stringResource(R.string.rest_missed_call, card.person.name, timeLabel(context, card.call.time))
+                is RestCard.UnreadText -> stringResource(R.string.rest_text, card.person.name, card.sms.body)
+            },
+            style = theme.type.headline,
+            maxLines = 3,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            PrimaryButton(
+                when (card) {
+                    is RestCard.MissedCall -> stringResource(R.string.call_person, name)
+                    is RestCard.UnreadText -> stringResource(R.string.rest_reply, name)
+                },
+                onClick = onPrimary,
+            )
+            TextAction(stringResource(R.string.rest_not_this), onClick = onNotThis)
+        }
+    }
+}
+
+/** Serif: the date, then hours over minutes, then the one item if there is one, then the hint along the bottom. */
+@Composable
+private fun StackedRest(now: LocalDateTime, card: @Composable () -> Unit, onGo: (Destination) -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     val locale = Locale.getDefault()
@@ -66,7 +135,7 @@ private fun StackedRest(now: LocalDateTime, onGo: (Destination) -> Unit) {
             Modifier.padding(top = 8.dp).clearAndSetSemantics { contentDescription = "$hours:$minutes" },
             style = theme.type.clock,
         )
-        Spacer(Modifier.weight(1f))
+        Box(Modifier.weight(1f).padding(top = 40.dp)) { card() }
         GestureHintView(onGo)
     }
 }

@@ -42,7 +42,8 @@ LauncherActivity
 | `Search` | Fuzzy matching over apps and contacts. |
 | `CommandParser` | Turns typed text into a command (`timer 10`, `call priya`) or nothing. Pure function, no side effects. |
 | `RestCardRanker` | Picks the one item for the resting card from the candidates in R-2. Pure function. |
-| `Settings` | Preferences in DataStore, including the chosen theme. |
+| `Settings` | Preferences, including the chosen theme (M5). Use SharedPreferences as `SeenStore` does, unless something needs more. |
+| `SeenStore` | When each number's calls and texts were last seen in OneOS. |
 | `OneTheme` | The active theme: colours, type, shape and the three component variants. Provided to the whole Compose tree. |
 
 Rules:
@@ -65,7 +66,7 @@ As built in M1 (`ui/GestureHost.kt`):
 
 - `GestureHostState` holds the offset, the destination and the axis lock. The activity owns it, so `onStop` can reset it to rest and `onNewIntent` (Home pressed while in front) can send it to rest.
 - Letting go commits to the destination after a flick in its direction, or a slow drag past a third of the screen. Otherwise it returns.
-- A drag that starts on a scrolling list reaches the host through nested scrolling: the host takes only what the list cannot use. So on Type, swiping down returns to rest only when the list is already at its top.
+- A drag that starts on a scrolling list reaches the host through nested scrolling: the host takes only what the list cannot use. So on Type, swiping down returns to rest only when the list is already at its top. A drag that has scrolled the list never moves the host, even after the list reaches its end.
 - Each label in the gesture hint is also a button. That is the non-gesture way to each destination until the hint can be turned off (M5), when accessibility actions must replace it.
 - The camera is launched when the left swipe commits, not when its animation ends (N-3).
 - Destinations other than rest are composed only while on screen, so the keyboard and TalkBack never see a hidden one.
@@ -158,6 +159,17 @@ The launcher cannot read the clock app's running timers. Those show up in Waitin
 A `NotificationListenerService` needs the user to grant notification access in system settings. On recent Android versions a sideloaded app must first be allowed "restricted settings" from its app-info page before that toggle can be enabled. Explain both steps in the onboarding for Waiting.
 
 Sensitive notifications such as one-time codes may be redacted for third-party listeners on Android 15 and later. Show them as the system provides them.
+
+As built in M3 (`service/OneNotificationListener.kt`, `data/NotificationRepository.kt`, `ui/waiting/`):
+
+- The listener keeps the current notifications in a map in memory, updated as each is posted or removed. It does no other work, and the list is turned into rows only while Waiting is on screen.
+- Group summaries and OneOS's own notifications are left out. A notification is opened by sending its own pending intent, with the opt-in that Android 14 and later need.
+- Whether access is held is read from the system's list of enabled listeners each time the launcher comes to the front.
+- **People waiting** come from the call log and the message store, not from notifications, so they work without notification access. `People.unanswered` decides who is waiting; `docs/M3-checklist.md` lists the rules. The phone and messaging apps' own notifications about a person already listed are hidden by matching the notification's title or text to that person's name or number.
+- **Seen marks** (`data/SeenStore.kt`): a phone number and a time, in the app's private preferences. This uses the platform's SharedPreferences, read off the main thread, not DataStore: it needed no new dependency. Settings (M5) should use the same unless it needs more.
+- **The resting card** is picked by `RestCardRanker` from the same list: missed calls, then unread texts, newest first. "Not this" is kept in memory only.
+- The one flow of people waiting is built in `OneOsApplication.unanswered` and shared by `RestViewModel` and `WaitingViewModel`.
+- Sideways swipe-to-dismiss is `SwipeToDismiss` in `ui/Controls.kt`, with a TalkBack action of the same name.
 
 ## Permissions
 

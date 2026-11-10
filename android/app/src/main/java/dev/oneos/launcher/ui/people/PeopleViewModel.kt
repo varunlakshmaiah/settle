@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.oneos.launcher.data.CallLogRepository
 import dev.oneos.launcher.data.ContactsRepository
+import dev.oneos.launcher.data.SeenStore
 import dev.oneos.launcher.data.SmsRepository
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.People
@@ -35,6 +36,7 @@ class PeopleViewModel(
     contacts: ContactsRepository,
     private val callLog: CallLogRepository,
     private val sms: SmsRepository,
+    private val seenStore: SeenStore,
 ) : ViewModel() {
 
     val view = MutableStateFlow<PeopleView>(PeopleView.List)
@@ -68,6 +70,8 @@ class PeopleViewModel(
     }
 
     fun open(person: Person) {
+        // Opening someone counts as having seen what they sent, so it stops waiting (5.5, known limits).
+        seenStore.markSeen(person.numbers.map(People::phoneKey), System.currentTimeMillis())
         sendFailed.value = false
         view.value = PeopleView.One(person)
     }

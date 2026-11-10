@@ -120,7 +120,10 @@ class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) :
         context.contentResolver.query(
             CallLog.Calls.CONTENT_URI.buildUpon()
                 .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, CALL_LIMIT.toString()).build(),
-            arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.TYPE, CallLog.Calls.DURATION),
+            arrayOf(
+                CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.TYPE, CallLog.Calls.DURATION,
+                CallLog.Calls.IS_READ,
+            ),
             null, null, "${CallLog.Calls.DATE} DESC",
         )?.use { c ->
             while (c.moveToNext()) {
@@ -131,7 +134,7 @@ class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) :
                     CallLog.Calls.MISSED_TYPE -> CallType.Missed
                     else -> CallType.Incoming
                 }
-                calls += Call(number, c.getLong(1), type, c.getLong(3))
+                calls += Call(number, c.getLong(1), type, c.getLong(3), unread = c.getInt(4) != 1)
             }
         }
         calls
@@ -184,7 +187,10 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
             val texts = mutableListOf<Sms>()
             context.contentResolver.query(
                 Telephony.Sms.CONTENT_URI,
-                arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE),
+                arrayOf(
+                    Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE,
+                    Telephony.Sms.READ,
+                ),
                 where, args, "${Telephony.Sms.DATE} DESC",
             )?.use { c ->
                 while (texts.size < limit && c.moveToNext()) {
@@ -195,7 +201,7 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
                         Telephony.Sms.MESSAGE_TYPE_FAILED -> SmsStatus.Failed
                         else -> continue // drafts
                     }
-                    texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status)
+                    texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status, unread = c.getInt(4) == 0)
                 }
             }
             texts

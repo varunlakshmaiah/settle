@@ -21,6 +21,8 @@ import dev.oneos.launcher.ui.theme.LocalOneTheme
 import dev.oneos.launcher.ui.theme.SerifTone
 import dev.oneos.launcher.ui.theme.serif
 import dev.oneos.launcher.ui.people.PeopleViewModel
+import dev.oneos.launcher.ui.rest.RestViewModel
+import dev.oneos.launcher.ui.waiting.WaitingViewModel
 import dev.oneos.launcher.ui.type.TypeViewModel
 
 class LauncherActivity : ComponentActivity() {
@@ -49,13 +51,19 @@ class LauncherActivity : ComponentActivity() {
             }
             val app = application as OneOsApplication
             val typeViewModel = viewModel { TypeViewModel(app.apps, app.contacts) }
-            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms) }
+            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen) }
+            val restViewModel = viewModel { RestViewModel(app.unanswered, app.callLog) }
+            val waitingViewModel = viewModel {
+                WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen)
+            }
             CompositionLocalProvider(LocalOneTheme provides theme) {
                 GestureHost(
                     state = host,
                     now = now,
                     typeViewModel = typeViewModel,
                     peopleViewModel = peopleViewModel,
+                    restViewModel = restViewModel,
+                    waitingViewModel = waitingViewModel,
                     systemApps = systemApps,
                 )
             }

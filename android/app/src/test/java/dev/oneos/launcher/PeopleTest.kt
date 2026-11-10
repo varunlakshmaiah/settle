@@ -5,6 +5,7 @@ import dev.oneos.launcher.domain.CallType
 import dev.oneos.launcher.domain.Event
 import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.RestCardRanker
 import dev.oneos.launcher.domain.Sms
 import dev.oneos.launcher.domain.SmsStatus
 import org.junit.Assert.assertEquals
@@ -51,6 +52,47 @@ class PeopleTest {
     @Test fun recentsShowANumberThatIsNotAContact() {
         val recents = People.recents(contacts, listOf(call("+1 555 010 9999", 5)), emptyList())
         assertEquals(Person("+1 555 010 9999", listOf("+1 555 010 9999")), recents.single().person)
+    }
+
+    private fun missed(number: String, time: Long) = Call(number, time, CallType.Missed, 0, unread = true)
+    private fun unread(address: String, time: Long) = Sms(address, time, "text at $time", SmsStatus.Received, unread = true)
+    private fun waiting(calls: List<Call>, texts: List<Sms>, seen: Map<String, Long> = emptyMap(), since: Long = 0) =
+        People.unanswered(contacts, calls, texts, seen, since).map { it.person.name }
+
+    @Test fun missedCallsAndUnreadTextsAreWaitingNewestFirst() =
+        assertEquals(listOf("Ben", "Asha"), waiting(listOf(missed("9000000001", 10)), listOf(unread("9000000002", 20))))
+
+    @Test fun answeringStopsTheWait() {
+        val calledBack = listOf(missed("9000000001", 10), call("9000000001", 30, CallType.Outgoing))
+        assertEquals(emptyList<String>(), waiting(calledBack, emptyList()))
+        val replied = listOf(unread("9000000002", 10), text("9000000002", 30, SmsStatus.Sent))
+        assertEquals(emptyList<String>(), waiting(emptyList(), replied))
+    }
+
+    @Test fun readInThePhonesOwnAppsIsNotWaiting() =
+        assertEquals(emptyList<String>(), waiting(listOf(call("9000000001", 10, CallType.Missed)), listOf(text("9000000002", 20))))
+
+    @Test fun seenInOneOsIsNotWaitingUntilSomethingNewerArrives() {
+        val texts = listOf(unread("9000000002", 20))
+        assertEquals(emptyList<String>(), waiting(emptyList(), texts, seen = mapOf("9000000002" to 20L)))
+        assertEquals(listOf("Ben"), waiting(emptyList(), texts + unread("9000000002", 25), seen = mapOf("9000000002" to 20L)))
+    }
+
+    @Test fun oldItemsAndSendersThatAreNotPhoneNumbersAreLeftOut() {
+        assertEquals(emptyList<String>(), waiting(listOf(missed("9000000001", 10)), emptyList(), since = 11))
+        val notPeople = listOf(unread("AD-MYBANK", 10), unread("56161", 20))
+        assertEquals(emptyList<Any>(), People.unanswered(contacts, emptyList(), notPeople, emptyMap(), 0))
+    }
+
+    @Test fun restCardPrefersMissedCallsThenTextsAndSkipsNotThis() {
+        val waiting = People.unanswered(
+            contacts, listOf(missed("9000000001", 10)), listOf(unread("9000000002", 20), unread("9000000003", 30)), emptyMap(), 0,
+        )
+        val cards = RestCardRanker.candidates(waiting)
+        assertEquals(listOf("Asha", "Cy", "Ben"), cards.map { it.person.name })
+        assertEquals("Cy", RestCardRanker.pick(waiting, setOf(cards[0]))?.person?.name)
+        assertEquals(null, RestCardRanker.pick(waiting, cards.toSet()))
+        assertEquals(null, RestCardRanker.pick(emptyList(), emptySet()))
     }
 
     @Test fun favouritesAreStarredThenMostContactedContactsOnly() {

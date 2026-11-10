@@ -1,6 +1,30 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.ui.theme.AttentionStyle
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +43,66 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
+
+/** "Priya" for a contact, the whole number for someone who is not one. Used in button labels. */
+fun Person.shortName(): String = if (name.any(Char::isLetter)) name.substringBefore(' ') else name
+
+/** Marks something unanswered, in the way the theme marks it. */
+@Composable
+fun AttentionMark(modifier: Modifier = Modifier) {
+    val theme = OneTheme.current
+    Canvas(modifier.size(6.dp)) {
+        when (theme.shape.attention) {
+            AttentionStyle.Dot -> drawCircle(theme.colors.attention)
+            AttentionStyle.Ring -> drawCircle(theme.colors.attention, style = Stroke(size.minDimension / 4))
+            AttentionStyle.Square -> drawRect(theme.colors.attention)
+            AttentionStyle.Inverted -> drawRect(theme.colors.ink) // Ink has no colour. A solid block stands in.
+        }
+    }
+}
+
+/** A plain text action with no fill, such as "Not this". */
+@Composable
+fun TextAction(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val theme = OneTheme.current
+    Box(
+        modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = theme.type.button, color = theme.colors.muted, maxLines = 1)
+    }
+}
+
+/**
+ * Lets [content] be swiped away sideways (W-4). Past a third of its width, or flicked, it goes.
+ * TalkBack offers the same thing as an action named [label] (N-5).
+ */
+@Composable
+fun SwipeToDismiss(label: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    var offset by remember { mutableFloatStateOf(0f) }
+    var width by remember { mutableIntStateOf(1) }
+    val flick = with(LocalDensity.current) { 125.dp.toPx() }
+    Box(
+        Modifier
+            .onSizeChanged { width = it.width }
+            .semantics {
+                customActions = listOf(CustomAccessibilityAction(label) { onDismiss(); true })
+            }
+            .draggable(
+                orientation = Orientation.Horizontal,
+                state = rememberDraggableState { delta -> offset += delta },
+                onDragStopped = { velocity ->
+                    val away = abs(offset) > width / 3f || abs(velocity) > flick && velocity * offset > 0
+                    val end = if (!away) 0f else if (offset > 0) width.toFloat() else -width.toFloat()
+                    animate(offset, end, animationSpec = tween(150)) { value, _ -> offset = value }
+                    if (away) onDismiss()
+                },
+            )
+            .offset { IntOffset(offset.roundToInt(), 0) },
+    ) {
+        content()
+    }
+}
 
 /** A section divider in the theme's rule thickness. */
 @Composable

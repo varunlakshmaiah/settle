@@ -17,7 +17,7 @@ No AI, no accounts, no internet permission. Everything stays on the phone.
 
 ## Status
 
-Milestone M0 (project skeleton) is done. Milestone M1 (rest and type) is built and runs on a real phone: the Serif theme, the resting screen, the four swipes, and app search. Milestone M2 (people) is built and installed: calls, SMS, contacts, the dial pad, and contacts in search. It has been tested on an emulator with made-up data only. The hand checks in [docs/M1-checklist.md](docs/M1-checklist.md) and [docs/M2-checklist.md](docs/M2-checklist.md) need doing on the phone before M3 (waiting) starts.
+Milestone M0 (project skeleton) is done. Milestone M1 (rest and type) is built and runs on a real phone: the Serif theme, the resting screen, the four swipes, and app search. Milestone M2 (people) is built and installed: calls, SMS, contacts, the dial pad, and contacts in search. Milestone M3 (waiting) is built and installed too: notifications, people waiting on an answer, and the resting card. M2 and M3 have been tested on an emulator with made-up data only. The hand checks in [docs/M1-checklist.md](docs/M1-checklist.md), [docs/M2-checklist.md](docs/M2-checklist.md) and [docs/M3-checklist.md](docs/M3-checklist.md) need doing on the phone before M4 (commands, clock, calendar) starts.
 
 ## Documents
 

@@ -8,7 +8,19 @@ import dev.oneos.launcher.data.AndroidSmsRepository
 import dev.oneos.launcher.data.AppsRepository
 import dev.oneos.launcher.data.CallLogRepository
 import dev.oneos.launcher.data.ContactsRepository
+import dev.oneos.launcher.data.AndroidNotificationRepository
+import dev.oneos.launcher.data.NotificationRepository
+import dev.oneos.launcher.data.PreferencesSeenStore
+import dev.oneos.launcher.data.SeenStore
 import dev.oneos.launcher.data.SmsRepository
+import dev.oneos.launcher.domain.People
+import dev.oneos.launcher.domain.Recent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Holds the one instance of each repository. */
@@ -21,4 +33,19 @@ class OneOsApplication : Application() {
     val contacts: ContactsRepository by lazy { AndroidContactsRepository(this, resumes) }
     val callLog: CallLogRepository by lazy { AndroidCallLogRepository(this, resumes) }
     val sms: SmsRepository by lazy { AndroidSmsRepository(this, resumes) }
+    val notifications: NotificationRepository by lazy { AndroidNotificationRepository(this, resumes) }
+    val seen: SeenStore by lazy { PreferencesSeenStore(this, CoroutineScope(SupervisorJob())) }
+
+    /** People still waiting on an answer, for the resting card and for Waiting. */
+    val unanswered: Flow<List<Recent>> by lazy {
+        combine(contacts.contacts, callLog.calls, sms.recent, seen.seen) { people, calls, texts, seen ->
+            People.unanswered(people, calls, texts, seen, since = System.currentTimeMillis() - WAITING_WINDOW)
+        }.flowOn(Dispatchers.Default)
+    }
+
+    private companion object {
+        // shortcut: a missed call or unread text older than a week no longer counts as waiting.
+        // Make it a setting if a week turns out wrong.
+        const val WAITING_WINDOW = 7L * 24 * 60 * 60 * 1000
+    }
 }

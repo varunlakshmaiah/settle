@@ -5,11 +5,19 @@ data class Person(val name: String, val numbers: List<String>, val starred: Bool
 
 enum class CallType { Incoming, Outgoing, Missed }
 
-data class Call(val number: String, val time: Long, val type: CallType, val seconds: Long)
+/** [unread] is true until the call has been looked at in the phone's own call list. */
+data class Call(val number: String, val time: Long, val type: CallType, val seconds: Long, val unread: Boolean = false)
 
 enum class SmsStatus { Received, Sent, Sending, Failed }
 
-data class Sms(val address: String, val time: Long, val body: String, val status: SmsStatus)
+/** [unread] is true until the text has been read in the phone's own messaging app. */
+data class Sms(
+    val address: String,
+    val time: Long,
+    val body: String,
+    val status: SmsStatus,
+    val unread: Boolean = false,
+)
 
 /** One entry in a person's timeline: a text or a call. */
 sealed interface Event {
@@ -56,6 +64,29 @@ object People {
             .map { (number, event) -> Recent(byKey[phoneKey(number)] ?: Person(number, listOf(number)), event) }
             .distinctBy { it.person }
             .take(limit)
+    }
+
+    /**
+     * People whose latest call or text is one they are still waiting on: a missed call or an unread
+     * text, with nothing sent back since (W-2, R-2). Newest first.
+     *
+     * Left out: anything at or before the time in [seen] for that number (looked at in OneOS),
+     * anything older than [since], and senders that are not phone numbers, such as banks and shops.
+     */
+    fun unanswered(
+        contacts: List<Person>,
+        calls: List<Call>,
+        texts: List<Sms>,
+        seen: Map<String, Long>,
+        since: Long,
+    ): List<Recent> = recents(contacts, calls, texts, limit = Int.MAX_VALUE).filter { recent ->
+        val waiting = when (val last = recent.last) {
+            is Event.Rang -> last.call.type == CallType.Missed && last.call.unread
+            is Event.Text -> last.sms.status == SmsStatus.Received && last.sms.unread
+        }
+        val keys = recent.person.numbers.map(::phoneKey)
+        waiting && recent.last.time >= since &&
+            keys.all { key -> key.length >= 7 && key.all(Char::isDigit) && (seen[key] ?: 0) < recent.last.time }
     }
 
     /** Starred contacts by name, topped up with the contacts most called and texted (P-1, open decision 2). */

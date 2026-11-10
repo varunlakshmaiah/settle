@@ -18,9 +18,11 @@ M0 is built: a Compose skeleton in `android/` that registers as a launcher, show
 
 M1 is built: the theme system with Serif, the resting screen, the four gestures, and app search and launch in Type. People and Waiting are placeholders. On the phone it passed every check in `docs/M1-checklist.md` that can be driven over adb. The checks marked "By hand" there are still open.
 
-M2 is built, at the owner's request before M1's hand checks were confirmed: People with favourites, recents, a person's timeline, calls, the dial pad, reading and sending SMS, contact search, and contacts in Type. It passed `docs/M2-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more: every phone check in that file is "By hand". M2 is not done. Do not start M3 until the hand checks for M1 and M2 pass.
+M2 is built, at the owner's request before M1's hand checks were confirmed: People with favourites, recents, a person's timeline, calls, the dial pad, reading and sending SMS, contact search, and contacts in Type. It passed `docs/M2-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more: every phone check in that file is "By hand". M2 is not done.
 
-When testing People, never read the owner's real contacts or messages into a session, and never call or text a real number. Use the emulator with made-up contacts.
+M3 is built, again at the owner's request ahead of the hand checks: Waiting with people first, notifications grouped by app, swipe to dismiss and "Clear all", and the resting card for a missed call or an unread text. It passed `docs/M3-checklist.md` on an emulator with made-up data. On the real phone it is installed and nothing more. M3 is not done. Before starting M4, ask the owner whether the hand checks for M1, M2 and M3 have passed.
+
+When testing People or Waiting, never read the owner's real contacts, messages or notifications into a session, and never call or text a real number. Use the emulator with made-up contacts.
 
 Before building, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it.
 

@@ -2,12 +2,14 @@ package dev.oneos.launcher.data
 
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
+import dev.oneos.launcher.service.OneNotificationListener
 
 /** The only code that launches another app to do a job. */
 class SystemApps(private val context: Context) {
@@ -24,6 +26,16 @@ class SystemApps(private val context: Context) {
     /** OneOS's own page in system settings, where a refused permission can still be given (L-6). */
     fun openAppSettings() {
         start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+    }
+
+    /** The system page where the user gives OneOS notification access (W-1). */
+    fun openNotificationAccess() {
+        val listener = ComponentName(context, OneNotificationListener::class.java).flattenToString()
+        val direct = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && start(
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener),
+        )
+        if (!direct) start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 
     /** Opens the phone's own camera app in photo mode (C-1). False if there is none (C-3). */
