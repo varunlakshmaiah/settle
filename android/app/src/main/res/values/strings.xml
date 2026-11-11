@@ -173,7 +173,14 @@
 
     <string name="type_often_opened">Often opened</string>
     <string name="type_all_apps">All apps</string>
-    <string name="app_more">Show app info and uninstall</string>
+    <string name="hold_more">Show more actions</string>
+    <string name="hold_close">Close the menu</string>
+    <string name="menu_open">Open</string>
+    <string name="menu_copy_text">Copy text</string>
+    <string name="menu_your_text">Your text</string>
+    <string name="menu_their_text">Their text</string>
+    <string name="copy_this">Copy %1$s</string>
+    <string name="copied_plain">Copied.</string>
     <string name="app_info">App info</string>
     <string name="uninstall_app">Uninstall %1$s</string>
     <string name="uninstall_failed">Android would not open the uninstall screen for %1$s. Try from App info.</string>

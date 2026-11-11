@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.platform.LocalContext
+import dev.oneos.launcher.ui.holdable
+import dev.oneos.launcher.ui.personMenu
+import dev.oneos.launcher.ui.LocalHoldMenu
 import android.Manifest
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -44,13 +48,23 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     var askedToCall by rememberSaveable { mutableStateOf(false) }
 
     val matches by viewModel.dialMatches.collectAsStateWithLifecycle()
+    val show = LocalHoldMenu.current
+    val context = LocalContext.current
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
     Spacer(Modifier.weight(1f))
     // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
     matches.forEach { person ->
         Rule()
         Column(
-            Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.open(person) }.heightIn(min = 56.dp),
+            Modifier.fillMaxWidth().holdable({
+                show(
+                    personMenu(
+                        context, person,
+                        onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()) else viewModel.open(person) },
+                        onText = { viewModel.open(person) },
+                    ),
+                )
+            }) { viewModel.open(person) }.heightIn(min = 56.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {
             Text(person.name, maxLines = 1)

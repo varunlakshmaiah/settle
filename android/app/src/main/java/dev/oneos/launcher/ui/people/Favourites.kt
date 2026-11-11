@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.holdable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +61,7 @@ internal fun Favourites(
     waiting: Map<Person, Event>,
     photo: suspend (Person) -> ImageBitmap?,
     onOpen: (Person) -> Unit,
+    onHold: (Person) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val theme = OneTheme.current
@@ -73,7 +75,7 @@ internal fun Favourites(
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp * scale), verticalAlignment = Alignment.Bottom) {
                     people.take(3).zip(listOf(128, 96, 76)).forEach { (person, size) ->
-                        Face(person, size.dp * scale, waiting[person], photo) { onOpen(person) }
+                        Face(person, size.dp * scale, waiting[person], photo, { onHold(person) }) { onOpen(person) }
                     }
                 }
                 Row(
@@ -82,7 +84,7 @@ internal fun Favourites(
                     verticalAlignment = Alignment.Top,
                 ) {
                     people.drop(3).zip(listOf(80, 104, 72)).forEach { (person, size) ->
-                        Face(person, size.dp * scale, waiting[person], photo) { onOpen(person) }
+                        Face(person, size.dp * scale, waiting[person], photo, { onHold(person) }) { onOpen(person) }
                     }
                 }
             }
@@ -92,7 +94,7 @@ internal fun Favourites(
         FavouritesLayout.FaceGrid -> Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             people.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { person -> Face(person, 88.dp, waiting[person], photo) { onOpen(person) } }
+                    row.forEach { person -> Face(person, 88.dp, waiting[person], photo, { onHold(person) }) { onOpen(person) } }
                     repeat(3 - row.size) { Spacer(Modifier.width(88.dp)) }
                 }
             }
@@ -104,7 +106,7 @@ internal fun Favourites(
                 val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
                 Rule()
                 Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(person) }.heightIn(min = 56.dp),
+                    Modifier.fillMaxWidth().holdable({ onHold(person) }) { onOpen(person) }.heightIn(min = 56.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -130,7 +132,7 @@ internal fun Favourites(
                         if (what != null) Modifier.clip(theme.shape.container).background(theme.colors.ink)
                         else Modifier.themedSurface(theme.shape.container),
                     )
-                    .clickable(role = Role.Button) { onOpen(person) },
+                    .holdable({ onHold(person) }) { onOpen(person) },
             ) {
                 if (what != null) {
                     Text(what, Modifier.align(Alignment.TopStart).padding(14.dp), style = theme.type.label, color = text)
@@ -150,7 +152,7 @@ internal fun Favourites(
             val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
             Row(
                 tile.height(IntrinsicSize.Min).heightIn(min = 76.dp).border(theme.shape.rule, theme.colors.line)
-                    .clickable(role = Role.Button) { onOpen(person) },
+                    .holdable({ onHold(person) }) { onOpen(person) },
             ) {
                 Spacer(Modifier.width(10.dp))
                 Perforation(Modifier.fillMaxHeight())
@@ -173,7 +175,7 @@ internal fun Favourites(
         FavouritesLayout.Avatars -> Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             people.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { person -> Face(person, 68.dp, waiting[person], photo) { onOpen(person) } }
+                    row.forEach { person -> Face(person, 68.dp, waiting[person], photo, { onHold(person) }) { onOpen(person) } }
                     repeat(4 - row.size) { Spacer(Modifier.width(68.dp)) }
                 }
             }
@@ -192,7 +194,7 @@ internal fun Favourites(
             } ?: plain
             Box(
                 tile.height(148.dp).clip(theme.shape.container).background(slab.fill)
-                    .clickable(role = Role.Button) { onOpen(person) },
+                    .holdable({ onHold(person) }) { onOpen(person) },
             ) {
                 if (event != null) {
                     Text(
@@ -246,6 +248,7 @@ private fun Face(
     size: Dp,
     waiting: Event?,
     photo: suspend (Person) -> ImageBitmap?,
+    onHold: () -> Unit,
     onClick: () -> Unit,
 ) {
     val theme = OneTheme.current
@@ -255,7 +258,7 @@ private fun Face(
     Column(
         Modifier
             .width(size)
-            .clickable(role = Role.Button, onClick = onClick)
+            .holdable(onHold, onClick)
             .semantics { if (what != null) stateDescription = what },
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

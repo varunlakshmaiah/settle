@@ -1,0 +1,159 @@
+package dev.oneos.launcher.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.oneos.launcher.R
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.ui.theme.OneTheme
+import dev.oneos.launcher.ui.theme.Text
+
+/**
+ * What a hold on something offers (G-8): the thing's name, then actions that each say what they do.
+ * A hold only ever opens this. Whatever happens next happens from a tap on one of its rows (rule 2).
+ */
+class HoldMenu(val title: String, val actions: List<Pair<String, () -> Unit>>)
+
+/** Shows a menu over the current screen. `GestureHost` provides it and draws the menu. */
+val LocalHoldMenu = staticCompositionLocalOf<(HoldMenu) -> Unit> { {} }
+
+/** A tap does [onClick]. A hold, where [onHold] is given, shows what else can be done. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun Modifier.holdable(onHold: (() -> Unit)?, onClick: () -> Unit): Modifier = combinedClickable(
+    role = Role.Button,
+    onLongClickLabel = if (onHold != null) stringResource(R.string.hold_more) else null,
+    onLongClick = onHold,
+    onClick = onClick,
+)
+
+/** A hold on something that a tap does nothing to, such as a message or the resting screen. */
+@Composable
+fun Modifier.holdOnly(onHold: () -> Unit): Modifier {
+    val current by rememberUpdatedState(onHold)
+    val haptics = LocalHapticFeedback.current
+    return pointerInput(Unit) {
+        detectTapGestures(onLongPress = {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            current()
+        })
+    }
+}
+
+/** The menu itself: a card floating at the bottom of the screen, over a dimmed screen. */
+@Composable
+fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
+    val theme = OneTheme.current
+    BackHandler(onBack = onDismiss)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(theme.colors.ground.copy(alpha = 0.7f))
+            .clickable(
+                interactionSource = null,
+                indication = null,
+                onClickLabel = stringResource(R.string.hold_close),
+                onClick = onDismiss,
+            )
+            .safeDrawingPadding()
+            .padding(theme.shape.screenPadding),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Column(
+            Modifier
+                .widthIn(max = 360.dp)
+                .fillMaxWidth()
+                .shadow(12.dp, theme.shape.container)
+                .themedSurface(theme.shape.container)
+                // A tap on the card's own title or edge must not close it.
+                .pointerInput(Unit) { detectTapGestures {} }
+                .padding(vertical = 6.dp),
+        ) {
+            Text(
+                menu.title,
+                Modifier.padding(horizontal = 20.dp, vertical = 12.dp).asHeading(),
+                style = theme.type.label,
+                color = theme.colors.muted,
+                maxLines = 1,
+            )
+            menu.actions.forEach { (label, action) ->
+                Rule()
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) {
+                            onDismiss()
+                            action()
+                        }
+                        .heightIn(min = 52.dp)
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(label, maxLines = 2)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * What a hold on a person offers. [onCall] runs only from the tap on "Call ...", a row that names
+ * the call and the person (rule 2).
+ */
+fun personMenu(
+    context: Context,
+    person: Person,
+    onCall: () -> Unit,
+    onText: () -> Unit,
+    onEdit: (() -> Unit)? = null,
+    extra: List<Pair<String, () -> Unit>> = emptyList(),
+): HoldMenu {
+    val name = person.shortName()
+    val number = person.numbers.first()
+    return HoldMenu(
+        person.name,
+        listOfNotNull(
+            context.getString(R.string.call_person, name) to onCall,
+            context.getString(R.string.text_person, name) to onText,
+            context.getString(R.string.copy_this, number) to { copyText(context, number) },
+            onEdit?.let { context.getString(if (person.contactId != null) R.string.edit_contact else R.string.add_contact) to it },
+        ) + extra,
+    )
+}
+
+fun copyText(context: Context, text: String) {
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    // Android 13 and later confirm a copy themselves. Older versions need telling.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.copied_plain, Toast.LENGTH_SHORT).show()
+    }
+}

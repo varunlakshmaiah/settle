@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.holdable
+import dev.oneos.launcher.ui.personMenu
+import dev.oneos.launcher.ui.LocalHoldMenu
 import android.Manifest
 import android.content.Context
 import android.text.format.DateFormat
@@ -62,7 +65,7 @@ fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
             .padding(top = 24.dp, bottom = 16.dp),
     ) {
         when (val v = view) {
-            PeopleView.List -> PeopleList(viewModel, onOpenAppSettings)
+            PeopleView.List -> PeopleList(viewModel, systemApps)
             is PeopleView.One -> PersonScreen(v.person, viewModel, systemApps)
             PeopleView.DialPad -> DialPad(viewModel, onOpenAppSettings)
         }
@@ -70,8 +73,27 @@ fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
 }
 
 @Composable
-private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
+private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: SystemApps) {
+    val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
+    val context = LocalContext.current
+    val show = LocalHoldMenu.current
+    val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
+    // G-8: a hold on anyone here offers the same things. Without the call permission, "Call" opens
+    // the person, where it is asked for.
+    val hold: (Person) -> Unit = { person ->
+        show(
+            personMenu(
+                context, person,
+                onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()) else viewModel.open(person) },
+                onText = { viewModel.open(person) },
+                onEdit = {
+                    val id = person.contactId
+                    if (id != null) systemApps.editContact(id) else systemApps.addContact(person.numbers.first())
+                },
+            ),
+        )
+    }
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
@@ -95,7 +117,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
         }
         if (query.isBlank()) {
             if (favourites.isNotEmpty()) item {
-                Favourites(favourites, waiting, viewModel::photo, onOpen = viewModel::open, Modifier.padding(top = 16.dp, bottom = 12.dp))
+                Favourites(favourites, waiting, viewModel::photo, onOpen = viewModel::open, onHold = hold, modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
             }
             if (recents.isNotEmpty()) item {
                 Text(
@@ -105,7 +127,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
                     color = theme.colors.muted,
                 )
             }
-            items(recents, key = { it.person.numbers.first() }) { RecentRow(it) { viewModel.open(it.person) } }
+            items(recents, key = { it.person.numbers.first() }) { RecentRow(it, { hold(it.person) }) { viewModel.open(it.person) } }
             if (favourites.isEmpty() && recents.isEmpty() && contacts.granted && callLog.granted && sms.granted) item {
                 Text(
                     stringResource(R.string.people_empty),
@@ -114,7 +136,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
                 )
             }
         } else {
-            items(found, key = { it.numbers.first() + it.name }) { PersonRow(it) { viewModel.open(it) } }
+            items(found, key = { it.numbers.first() + it.name }) { PersonRow(it, { hold(it) }) { viewModel.open(it) } }
             if (found.isEmpty()) item {
                 Text(
                     stringResource(if (contacts.granted) R.string.people_no_match else R.string.reason_contacts, query.trim()),
@@ -140,12 +162,12 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, onOpenAppSettings
 }
 
 @Composable
-private fun RecentRow(recent: Recent, onClick: () -> Unit) {
+private fun RecentRow(recent: Recent, onHold: () -> Unit, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     Rule()
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp),
+        Modifier.fillMaxWidth().holdable(onHold, onClick).heightIn(min = 60.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -171,11 +193,11 @@ private fun RecentRow(recent: Recent, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PersonRow(person: Person, onClick: () -> Unit) {
+private fun PersonRow(person: Person, onHold: () -> Unit, onClick: () -> Unit) {
     val theme = OneTheme.current
     Rule()
     Column(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp),
+        Modifier.fillMaxWidth().holdable(onHold, onClick).heightIn(min = 60.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
         Text(person.name, maxLines = 1)

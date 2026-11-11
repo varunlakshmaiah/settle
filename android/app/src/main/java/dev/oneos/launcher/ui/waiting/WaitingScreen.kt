@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.copyText
+import dev.oneos.launcher.ui.holdable
+import dev.oneos.launcher.ui.personMenu
+import dev.oneos.launcher.ui.HoldMenu
+import dev.oneos.launcher.ui.LocalHoldMenu
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import dev.oneos.launcher.ui.currentMinute
@@ -79,6 +84,16 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val context = LocalContext.current
     // Moves "Held until ..." on when a delivery time passes with Waiting open.
     val now = currentMinute()
+    val show = LocalHoldMenu.current
+    // G-8: what a hold on a notification offers. A held one cannot be dismissed, only opened.
+    fun noteMenu(note: Note, dismissable: Boolean) = HoldMenu(
+        note.title.ifEmpty { note.app },
+        listOfNotNull(
+            context.getString(R.string.menu_open) to { viewModel.open(note) },
+            (context.getString(R.string.menu_copy_text) to { copyText(context, note.text) }).takeIf { note.text.isNotEmpty() },
+            (context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(note) }).takeIf { dismissable },
+        ),
+    )
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -126,6 +141,19 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     PersonWaiting(
                         recent,
                         onOpen = { onOpenPerson(recent.person) },
+                        onHold = {
+                            show(
+                                personMenu(
+                                    context, recent.person,
+                                    onCall = {
+                                        if (callPermission.granted) viewModel.call(recent.person.numbers.first())
+                                        else onOpenPerson(recent.person)
+                                    },
+                                    onText = { onOpenPerson(recent.person) },
+                                    extra = listOf(context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
+                                ),
+                            )
+                        },
                         onCall = { number ->
                             if (callPermission.granted) viewModel.call(number) else onOpenPerson(recent.person)
                         },
@@ -180,10 +208,10 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     }
                     if (note.clearable) {
                         SwipeToDismiss(stringResource(R.string.waiting_dismiss), onDismiss = { viewModel.dismiss(note) }) {
-                            NoteRow(note, onReply) { viewModel.open(note) }
+                            NoteRow(note, onReply, { show(noteMenu(note, true)) }) { viewModel.open(note) }
                         }
                     } else {
-                        NoteRow(note, onReply) { viewModel.open(note) }
+                        NoteRow(note, onReply, { show(noteMenu(note, false)) }) { viewModel.open(note) }
                     }
                 }
             }
@@ -197,7 +225,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         color = theme.colors.muted,
                     )
                 }
-                items(held, key = { "held:" + it.key }) { note -> NoteRow(note, onReply = null, quiet = true) { viewModel.open(note) } }
+                items(held, key = { "held:" + it.key }) { note -> NoteRow(note, onReply = null, onHold = { show(noteMenu(note, false)) }, quiet = true) { viewModel.open(note) } }
             }
             if (access && people.isEmpty() && groups.isEmpty() && media == null && held.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
@@ -218,6 +246,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
 private fun PersonWaiting(
     recent: Recent,
     onOpen: () -> Unit,
+    onHold: () -> Unit,
     onCall: (String) -> Unit,
     onSend: (String, String) -> Boolean,
 ) {
@@ -227,7 +256,7 @@ private fun PersonWaiting(
     Column(Modifier.fillMaxWidth().background(theme.colors.ground)) {
         Rule()
         Column(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(top = 12.dp),
+            Modifier.fillMaxWidth().holdable(onHold, onOpen).padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -267,7 +296,7 @@ private fun PersonWaiting(
  * [quiet] draws a held notification, which has neither.
  */
 @Composable
-private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, quiet: Boolean = false, onClick: () -> Unit) {
+private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> Unit, quiet: Boolean = false, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     var replying by rememberSaveable(note.key) { mutableStateOf(false) }
@@ -275,7 +304,7 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, quiet: Boolean 
     Column(Modifier.fillMaxWidth().background(theme.colors.ground)) {
         Rule()
         Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().holdable(onHold, onClick).heightIn(min = 60.dp).padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

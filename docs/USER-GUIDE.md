@@ -87,6 +87,17 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
 - **Back** returns to the resting screen. On the resting screen it does nothing.
 - **Home** returns to the resting screen from anywhere.
 - **Coming back from another app always lands on the resting screen**, not where you left.
+- **Hold on something to see what else you can do with it.** A menu floats up from the bottom, with the thing's name at the top. Nothing happens until you tap one of its rows. Tap outside it, or go back, to close it.
+
+  | Hold on | The menu offers |
+  |---|---|
+  | The resting screen, away from the card | OneOS settings, Home app settings |
+  | A person, in People, the dial pad or Type | Call, Text, Copy their number, Edit contact |
+  | A person in Waiting | The same, and Dismiss |
+  | An app in Type | Open, App info, Uninstall |
+  | A notification in Waiting | Open, Copy text, Dismiss |
+  | A message in a conversation | Copy text |
+
 - **A short tick in the hand** marks the moment a swipe carries on, if your phone has touch feedback switched on.
 
 Inside a scrolling list, a swipe scrolls the list. To leave the screen by swiping, start the swipe when the list is already at its end: the top of the list in Type, the bottom in Waiting.
@@ -106,7 +117,8 @@ Swipe up. The keyboard opens and the cursor is ready.
 - Part of a name works ("calc" finds Calculator), and so does a later word ("maps" finds Google Maps).
 - From four letters on, a typing slip still finds the app ("clac", "cmaera").
 - The cross on the right clears what you typed.
-- **Hold an app** to see "App info" and "Uninstall". Both open Android's own screens, and nothing is removed until you confirm there.
+- **Hold an app** for "Open", "App info" and "Uninstall". The last two open Android's own screens, and nothing is removed until you confirm there.
+- **Hold a person** in the results for "Call", "Text" and "Copy" their number.
 - With a hardware keyboard attached, typing a letter on the resting screen opens Type with it.
 
 ### Finding a person

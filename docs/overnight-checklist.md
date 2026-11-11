@@ -42,6 +42,14 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] With no signal, a text shows "Not sent" and "Send again to ...", and that button sends it once.
 - [ ] A long contact name on a button wraps to a second line or a new row, and is not cut.
 
+## Hold menus (G-8)
+
+- [ ] A hold on the resting screen, a favourite, a recent person, an app, a notification and a message each opens a menu, with a short buzz.
+- [ ] "Call ..." in the menu calls only when tapped. Holding alone never calls.
+- [ ] A tap outside the menu, and Back, both close it. A swipe does nothing while it is open.
+- [ ] Holding does not get in the way of swiping between screens or scrolling a list.
+- [ ] The menu is readable in every theme, Mono and Ink included.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

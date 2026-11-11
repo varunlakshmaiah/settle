@@ -1,5 +1,11 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import dev.oneos.launcher.ui.copyText
+import dev.oneos.launcher.ui.holdOnly
+import dev.oneos.launcher.ui.HoldMenu
+import dev.oneos.launcher.ui.LocalHoldMenu
 import dev.oneos.launcher.ui.QuietButton
 import android.Manifest
 import android.text.format.DateFormat
@@ -195,6 +201,11 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
     val theme = OneTheme.current
     val context = LocalContext.current
     val mine = event.sms.status != SmsStatus.Received
+    // G-8: a hold on a message offers to copy it.
+    val show = LocalHoldMenu.current
+    val copyLabel = stringResource(R.string.menu_copy_text)
+    val title = stringResource(if (mine) R.string.menu_your_text else R.string.menu_their_text)
+    val copy = { copyText(context, event.sms.body) }
     Column(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -203,6 +214,8 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
         Box(
             Modifier
                 .widthIn(max = 270.dp)
+                .holdOnly { show(HoldMenu(title, listOf(copyLabel to copy))) }
+                .semantics { customActions = listOf(CustomAccessibilityAction(copyLabel) { copy(); true }) }
                 .then(
                     if (mine) Modifier.clip(theme.shape.bubbleSent).background(theme.colors.accent)
                     else Modifier.themedSurface(theme.shape.bubbleReceived),

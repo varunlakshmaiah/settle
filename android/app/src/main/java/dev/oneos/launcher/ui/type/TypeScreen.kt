@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.holdable
+import dev.oneos.launcher.ui.personMenu
+import dev.oneos.launcher.ui.HoldMenu
+import dev.oneos.launcher.ui.LocalHoldMenu
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import dev.oneos.launcher.ui.ButtonRow
@@ -102,9 +106,7 @@ fun TypeScreen(
     val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
     val askedForToday = CommandParser.parse(query) == Command.Today
     val clipboard = LocalClipboardManager.current
-    // T-10: the app whose "App info" and "Uninstall" buttons are showing, after a hold on its row.
-    var heldApp by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(query, active) { heldApp = null }
+    val show = LocalHoldMenu.current
 
     fun open(result: TypeResult) = when (result) {
         is TypeResult.Run -> when (val action = result.action) {
@@ -179,8 +181,37 @@ fun TypeScreen(
                 }
             }
             itemsIndexed(results, key = { _, result -> result.key() }) { index, result ->
-                val app = (result as? TypeResult.Installed)?.app
-                val onHold: (() -> Unit)? = app?.let { { heldApp = if (heldApp == result.key()) null else result.key() } }
+                // T-10, G-8: a hold on an app or a person shows what else can be done with it.
+                val onHold: (() -> Unit)? = when (result) {
+                    is TypeResult.Installed -> {
+                        {
+                            val app = result.app
+                            show(
+                                HoldMenu(
+                                    app.name,
+                                    listOf(
+                                        context.getString(R.string.menu_open) to { viewModel.open(app) },
+                                        context.getString(R.string.app_info) to { viewModel.showInfo(app) },
+                                        context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
+                                    ),
+                                ),
+                            )
+                        }
+                    }
+                    is TypeResult.Contact -> {
+                        {
+                            val person = result.person
+                            show(
+                                personMenu(
+                                    context, person,
+                                    onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
+                                    onText = { onOpenPerson(person) },
+                                ),
+                            )
+                        }
+                    }
+                    else -> null
+                }
                 // T-9: with nothing typed, the few apps opened most come first, under their own label.
                 if (result is TypeResult.Installed && query.isBlank()) {
                     val previous = results.getOrNull(index - 1) as? TypeResult.Installed
@@ -189,11 +220,9 @@ fun TypeScreen(
                 }
                 if (index == 0 && query.isNotBlank()) {
                     TopResult(result, viewModel, onHold) { open(result) }
-                    if (heldApp == result.key() && app != null) AppActions(app, viewModel)
                     if (results.size > 1) Rule()
                 } else {
                     ResultRow(result, viewModel, onHold) { open(result) }
-                    if (heldApp == result.key() && app != null) AppActions(app, viewModel)
                 }
             }
         }
@@ -327,25 +356,6 @@ private fun SectionLabel(text: Int) {
     Text(stringResource(text), Modifier.padding(top = 14.dp, bottom = 4.dp).asHeading(), style = theme.type.label, color = theme.colors.muted)
 }
 
-/** T-10: what a hold on an app's row offers. Both open Android's own screens. Nothing is removed here. */
-@Composable
-private fun AppActions(app: App, viewModel: TypeViewModel) {
-    ButtonRow(Modifier.padding(bottom = 10.dp)) {
-        QuietButton(stringResource(R.string.app_info)) { viewModel.showInfo(app) }
-        QuietButton(stringResource(R.string.uninstall_app, app.name)) { viewModel.uninstall(app) }
-    }
-}
-
-/** A tap opens the row. A hold, where [onHold] is given, shows what else can be done with it. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun Modifier.opens(onHold: (() -> Unit)?, onClick: () -> Unit): Modifier = combinedClickable(
-    role = Role.Button,
-    onLongClickLabel = if (onHold != null) stringResource(R.string.app_more) else null,
-    onLongClick = onHold,
-    onClick = onClick,
-)
-
 @Composable
 private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() -> Unit)?, onClick: () -> Unit) {
     val theme = OneTheme.current
@@ -361,7 +371,7 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
             .fillMaxWidth()
             .padding(bottom = 20.dp)
             .then(if (fill != null) Modifier.clip(theme.shape.container).background(fill).padding(16.dp) else Modifier)
-            .opens(onHold, onClick),
+            .holdable(onHold, onClick),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -390,7 +400,7 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
     Row(
         Modifier
             .fillMaxWidth()
-            .opens(onHold, onClick)
+            .holdable(onHold, onClick)
             .heightIn(min = 52.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,

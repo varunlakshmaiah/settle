@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.VectorConverter
@@ -82,6 +83,9 @@ class GestureHostState {
     /** The settings screen sits over everything. While it is open, swipes move nothing underneath. */
     var settingsOpen by mutableStateOf(false)
 
+    /** G-8: the menu a hold opened, floating over whatever screen is showing. */
+    var menu by mutableStateOf<HoldMenu?>(null)
+
     private var horizontal = false
 
     fun position(destination: Destination): Offset = when (destination) {
@@ -94,7 +98,7 @@ class GestureHostState {
 
     /** Moves with the finger and returns how much of [delta] was used. */
     fun dragBy(delta: Offset): Offset {
-        if (settingsOpen) return Offset.Zero
+        if (settingsOpen || menu != null) return Offset.Zero
         if (!dragging) {
             // Lock to one axis. From rest the first movement decides; a destination only moves back the way it came.
             horizontal = when (destination) {
@@ -147,6 +151,7 @@ class GestureHostState {
         destination = Destination.Rest
         offset = Offset.Zero
         settingsOpen = false
+        menu = null
     }
 }
 
@@ -177,6 +182,7 @@ fun GestureHost(
         if (!state.dragging) state.animateToDestination()
     }
     LaunchedEffect(state.destination) {
+        state.menu = null
         // A screen can leave mid-fling, before the list reports that its scroll has ended.
         scrollConnection.listScrolled = false
         // Leaving Type clears what was typed. (Arriving at Type must not: T-15 arrives with a letter.)
@@ -233,6 +239,7 @@ fun GestureHost(
                 onDragStopped = { state.settle(Offset(it.x, it.y)) },
             ),
     ) {
+      CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }) {
         // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
         if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
@@ -246,6 +253,8 @@ fun GestureHost(
                     onOpenPerson = openPerson,
                     onOpenAppSettings = systemApps::openAppSettings,
                     onGo = { state.destination = it },
+                    onOpenSettings = { state.settingsOpen = true },
+                    onOpenHomeSettings = systemApps::openHomeSettings,
                 )
             }
             if (showType) Box(Modifier.layer(Destination.Type)) {
@@ -267,6 +276,8 @@ fun GestureHost(
             }
             if (showCamera) Box(Modifier.layer(Destination.Camera)) { CameraAffordance() }
         }
+        state.menu?.let { menu -> HoldMenuCard(menu) { state.menu = null } }
+      }
     }
 }
 

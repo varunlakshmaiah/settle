@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.ui.holdOnly
+import dev.oneos.launcher.ui.LocalHoldMenu
+import dev.oneos.launcher.ui.HoldMenu
 import android.Manifest
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Box
@@ -60,6 +63,8 @@ fun RestScreen(
     onOpenPerson: (Person) -> Unit,
     onOpenAppSettings: () -> Unit,
     onGo: (Destination) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenHomeSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     val locale = Locale.getDefault()
@@ -123,12 +128,19 @@ fun RestScreen(
 
     val destinations = hintEntries.map { entry -> stringResource(entry.open) to entry.destination }
     val hint: @Composable () -> Unit = { if (showHint) GestureHintView(onGo) }
+    // G-8: a hold on the resting screen itself leads to settings, as on any home screen.
+    val show = LocalHoldMenu.current
+    val settingsLabel = stringResource(R.string.open_oneos_settings)
+    val homeLabel = stringResource(R.string.open_home_app_settings)
+    val appName = stringResource(R.string.app_name)
     Box(
-        Modifier.fillMaxSize().semantics {
-            customActions = destinations.map { (label, destination) ->
-                CustomAccessibilityAction(label) { onGo(destination); true }
-            }
-        },
+        Modifier.fillMaxSize()
+            .holdOnly { show(HoldMenu(appName, listOf(settingsLabel to onOpenSettings, homeLabel to onOpenHomeSettings))) }
+            .semantics {
+                customActions = destinations.map { (label, destination) ->
+                    CustomAccessibilityAction(label) { onGo(destination); true }
+                } + CustomAccessibilityAction(settingsLabel) { onOpenSettings(); true }
+            },
     ) {
         when (OneTheme.current.variants.rest) {
             RestLayout.Stacked -> StackedRest(clock, cardText, hint)
