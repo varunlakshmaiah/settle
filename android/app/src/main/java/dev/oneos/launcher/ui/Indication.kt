@@ -49,6 +49,12 @@ data class PressAndFocus(private val ink: Color, private val ground: Color) : In
         }
 
         override fun ContentDrawScope.draw() {
+            // Under the content, so the outline never covers a letter of a control with no padding.
+            if (focused) {
+                val width = 2.dp.toPx()
+                drawRect(ink, Offset(width / 2, width / 2), Size(size.width - width, size.height - width), style = Stroke(width))
+                drawRect(ground, Offset(width * 1.5f, width * 1.5f), Size(size.width - width * 3, size.height - width * 3), style = Stroke(width))
+            }
             if (presses > 0) {
                 drawIntoCanvas { canvas ->
                     canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = 0.55f })
@@ -57,11 +63,6 @@ data class PressAndFocus(private val ink: Color, private val ground: Color) : In
                 }
             } else {
                 drawContent()
-            }
-            if (focused) {
-                val width = 2.dp.toPx()
-                drawRect(ink, Offset(width / 2, width / 2), Size(size.width - width, size.height - width), style = Stroke(width))
-                drawRect(ground, Offset(width * 1.5f, width * 1.5f), Size(size.width - width * 3, size.height - width * 3), style = Stroke(width))
             }
         }
     }

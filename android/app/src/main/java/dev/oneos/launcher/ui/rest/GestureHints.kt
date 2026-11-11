@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -136,7 +138,15 @@ private fun StackedHint(
     Box(modifier.clickable(role = Role.Button) { onGo(entry.destination) }.heightIn(min = 48.dp), Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (glyphFirst) Glyph(entry.glyph, color)
-            Text(stringResource(entry.label), style = OneTheme.current.type.label, color = color, maxLines = 1)
+            // Shrinks to fit its cell, so a raised font size never cuts a destination's name short.
+            val label = OneTheme.current.type.label
+            BasicText(
+                stringResource(entry.label),
+                style = label.copy(color = color),
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = label.fontSize * 0.5f, maxFontSize = label.fontSize),
+            )
             if (!glyphFirst) Glyph(entry.glyph, color)
         }
     }

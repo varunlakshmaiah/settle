@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import dev.oneos.launcher.ui.currentMinute
 import dev.oneos.launcher.ui.ButtonRow
 import kotlinx.coroutines.delay
@@ -64,6 +66,7 @@ import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
 /** Everything that is waiting: people first, then other notifications grouped by app (5.7). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPerson: (Person) -> Unit) {
     val theme = OneTheme.current
@@ -89,8 +92,13 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             .padding(horizontal = theme.shape.screenPadding)
             .padding(top = 24.dp, bottom = 16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.destination_waiting), Modifier.weight(1f), style = theme.type.title)
+        // "Clear all" drops under the title when the two do not fit side by side.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.destination_waiting), style = theme.type.title, maxLines = 1)
             // Cleared notifications cannot be brought back, so "Clear all" asks once with the number.
             val clearable = people.size + groups.sumOf { group -> group.second.count { it.clearable } }
             var confirmClear by remember { mutableStateOf(false) }

@@ -2,6 +2,10 @@
 
 An audit of prototype 1 at commit `4ff6fa9`, after the fixes to the first run. It reports and scores. It fixes nothing. The first run's full report is in git at `eddd1e6`.
 
+## Status
+
+Fixed after this run, and seen on the emulator at the largest font: A (labels shrink to fit), B ("Clear all" drops under the title), C (the outline is drawn under the text) and D (the hint is now "Search"). E is left on purpose. The scores below are from before these fixes.
+
 ## How it was done
 
 - The screen files changed since the first run were read again, with the favourites layouts and the permission code, which the first run had not read.

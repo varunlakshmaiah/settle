@@ -166,7 +166,7 @@ Swipe right.
 - **Favourites**: up to six people at the top. They are the contacts you have starred, then the people you call and text most. To change them, star or unstar a contact in your contacts app.
 - **A mark on a favourite** means they have a missed call or an unread text you have not answered. Opening them clears it.
 - **Recent**: the latest call or text with each person, newest first. A missed call is marked. A number that is not a contact shows as the number.
-- **Search contacts**, at the bottom, finds any contact by part of their name.
+- **Search**, at the bottom, finds any contact by part of their name.
 - **Dial pad**, beside it, is for numbers that are not contacts.
 
 Tap a favourite, a recent row or a search result to open that person.
