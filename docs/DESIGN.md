@@ -281,7 +281,7 @@ Off by default. When on, Android draws the phone's wallpaper behind the window a
 ## Screen structure (all themes)
 
 - **Rest:** date, clock, at most one item with a primary action and "Not this", the gesture hint.
-- **Type:** results directly above the input, which sits on the keyboard. Commands first, then people, then apps. With an empty input, all apps.
+- **Type:** the input at the top of the screen, results directly under it. Commands first, then people, then apps. With an empty input, all apps.
 - **People:** title, favourites, Recents, then a search field and a dial-pad button at the bottom.
 - **A person:** name and a Call button at the top; one timeline of texts and calls, newest at the bottom, calls as small centred lines; a reply field at the bottom.
 - **Waiting:** title and "Clear all"; people first, each with their message or missed call and one action; then other notifications grouped by app; torch and volume at the bottom.

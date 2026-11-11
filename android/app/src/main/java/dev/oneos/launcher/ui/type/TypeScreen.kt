@@ -154,8 +154,57 @@ fun TypeScreen(
             .imePadding()
             .padding(horizontal = theme.shape.screenPadding),
     ) {
-        // Results sit directly above the input, best match first.
-        LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.Bottom) {
+        Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Text put in from outside (a help row, a key typed on rest) leaves the cursor at its end.
+            var field by remember { mutableStateOf(TextFieldValue(query)) }
+            if (field.text != query) field = TextFieldValue(query, TextRange(query.length))
+            BasicTextField(
+                value = field,
+                onValueChange = {
+                    field = it
+                    viewModel.query.value = it.text
+                },
+                modifier = Modifier.weight(1f).focusRequester(focus),
+                textStyle = theme.type.headline.copy(color = theme.colors.ink),
+                singleLine = true,
+                cursorBrush = SolidColor(theme.colors.accent),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Go,
+                ),
+                // T-5: Enter runs the top result. It does nothing until something is typed.
+                keyboardActions = KeyboardActions(onGo = { if (query.isNotBlank()) results.firstOrNull()?.let(::open) }),
+                decorationBox = { field ->
+                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(
+                                stringResource(R.string.type_placeholder),
+                                style = theme.type.headline,
+                                color = theme.colors.muted,
+                                maxLines = 2,
+                            )
+                        }
+                        field()
+                    }
+                },
+            )
+            if (query.isNotEmpty()) {
+                val clearLabel = stringResource(R.string.type_clear)
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clickable(role = Role.Button) { viewModel.query.value = "" }
+                        .semantics { contentDescription = clearLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Glyph(Glyph.Cross, theme.colors.muted, size = 18.dp)
+                }
+            }
+        }
+        Rule()
+        // Results sit directly under the input, best match first.
+        LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.Top) {
             if (askedForToday && !calendarPermission.granted) {
                 item { PermissionNotice(R.string.reason_calendar, R.string.allow_calendar, calendarPermission) }
             } else if (askedForToday && results.none { it is TypeResult.Happening }) {
@@ -215,56 +264,6 @@ fun TypeScreen(
                     if (results.size > 1) Rule()
                 } else {
                     ResultRow(result, viewModel, onHold) { open(result) }
-                }
-            }
-        }
-
-        Rule()
-        Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Text put in from outside (a help row, a key typed on rest) leaves the cursor at its end.
-            var field by remember { mutableStateOf(TextFieldValue(query)) }
-            if (field.text != query) field = TextFieldValue(query, TextRange(query.length))
-            BasicTextField(
-                value = field,
-                onValueChange = {
-                    field = it
-                    viewModel.query.value = it.text
-                },
-                modifier = Modifier.weight(1f).focusRequester(focus),
-                textStyle = theme.type.headline.copy(color = theme.colors.ink),
-                singleLine = true,
-                cursorBrush = SolidColor(theme.colors.accent),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Go,
-                ),
-                // T-5: Enter runs the top result. It does nothing until something is typed.
-                keyboardActions = KeyboardActions(onGo = { if (query.isNotBlank()) results.firstOrNull()?.let(::open) }),
-                decorationBox = { field ->
-                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) {
-                            Text(
-                                stringResource(R.string.type_placeholder),
-                                style = theme.type.headline,
-                                color = theme.colors.muted,
-                                maxLines = 2,
-                            )
-                        }
-                        field()
-                    }
-                },
-            )
-            if (query.isNotEmpty()) {
-                val clearLabel = stringResource(R.string.type_clear)
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .clickable(role = Role.Button) { viewModel.query.value = "" }
-                        .semantics { contentDescription = clearLabel },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Glyph(Glyph.Cross, theme.colors.muted, size = 18.dp)
                 }
             }
         }

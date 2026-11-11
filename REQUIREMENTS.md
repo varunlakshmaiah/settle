@@ -104,7 +104,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | ID | Requirement | Priority |
 |---|---|---|
 | T-1 | Opens with the keyboard up and the input focused. | P0 |
-| T-2 | Typing shows results above the input: commands first, then contacts, then apps. | P0 |
+| T-2 | Typing shows results under the input, which sits at the top of the screen: commands first, then contacts, then apps. | P0 |
 | T-3 | App and contact matching is local, instant, and tolerant of typos and partial names. | P0 |
 | T-4 | Every installed, launchable app is listed with its real icon and name, and the list stays current. | P0 |
 | T-5 | Enter runs the top result. Tapping any result runs it. | P0 |
