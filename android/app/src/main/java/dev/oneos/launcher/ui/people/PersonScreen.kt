@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.withSim
+import dev.oneos.launcher.ui.long
+import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.raised
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -96,12 +99,33 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     ) {
         Text(number, Modifier.weight(1f), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
         // Rule 2: a call starts only from this tap, on a control that names the call.
-        PrimaryButton(stringResource(R.string.call_person, shortName)) {
+        PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName)) {
             if (callPermission.granted) viewModel.call(number) else askedToCall = true
         }
     }
     if (askedToCall && !callPermission.granted) {
         PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
+    }
+    // P-15: with two SIMs in use, which one a call and a text from here go out on.
+    val sims = LocalSims.current
+    val context = LocalContext.current
+    if (sims.several) {
+        val calls = sims.forCalls
+        Text(
+            if (calls != null) stringResource(R.string.sim_calls_on, calls.long(context)) else stringResource(R.string.sim_calls_ask),
+            Modifier.padding(top = 4.dp),
+            style = theme.type.label,
+            color = theme.colors.muted,
+        )
+        sims.forTexts?.let {
+            Text(stringResource(R.string.sim_texts_on, it.long(context)), style = theme.type.label, color = theme.colors.muted)
+        }
+    } else if (sims.twoSlots && sims.all.isEmpty()) {
+        // Asked for here, by a tap, and only on a phone that can hold two SIMs (L-6).
+        val simPermission = rememberPermission(Manifest.permission.READ_PHONE_STATE, onOpenAppSettings)
+        if (!simPermission.granted) {
+            TextAction(stringResource(R.string.allow_sim), Modifier.align(Alignment.Start), sidePadding = 0.dp, onClick = simPermission.request)
+        }
     }
     others.forEach { other ->
         TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp) {
@@ -234,7 +258,7 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
             SmsStatus.Sending ->
                 Text(stringResource(R.string.sms_sending), style = theme.type.label, color = theme.colors.muted)
             else -> Text(
-                DateFormat.getTimeFormat(context).format(Date(event.time)),
+                withSim(context, DateFormat.getTimeFormat(context).format(Date(event.time)), LocalSims.current.ofText(event.sms.subscription)),
                 style = theme.type.label,
                 color = theme.colors.muted,
             )
@@ -246,12 +270,17 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
 private fun CallLine(event: Event.Rang) {
     val theme = OneTheme.current
     val context = LocalContext.current
+    val sim = LocalSims.current.ofCall(event.call.account)
     val time = DateFormat.getTimeFormat(context).format(Date(event.time))
     val minutes = (event.call.seconds / 60).toInt()
     Text(
         // The length is shown once a call reaches a minute.
-        if (minutes == 0) stringResource(R.string.call_line, stringResource(callLabel(event.call.type)), time)
-        else stringResource(R.string.call_line_with_length, stringResource(callLabel(event.call.type)), minutes, time),
+        withSim(
+            context,
+            if (minutes == 0) stringResource(R.string.call_line, stringResource(callLabel(event.call.type)), time)
+            else stringResource(R.string.call_line_with_length, stringResource(callLabel(event.call.type)), minutes, time),
+            sim,
+        ),
         Modifier.fillMaxWidth().padding(vertical = 4.dp).wrapContentWidth(),
         style = theme.type.label,
         color = theme.colors.muted,

@@ -64,6 +64,15 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] A hold on the resting screen offers "OneOS settings", "Home app settings" and "System settings", and each opens the right page.
 - [ ] From "Home app settings" another home app can be chosen, and OneOS can be chosen again.
 
+## SIM details (P-15), on a phone with two SIMs in use
+
+- [ ] Open a person and tap "Show which SIM is used". It may be allowed with no dialog.
+- [ ] The call button reads "Call ... · SIM n", and the SIM is the one Android's settings give as the default for calls.
+- [ ] With Android set to ask each time, the button names no SIM, the line under the number says Android asks, and Android does ask.
+- [ ] "Texts go out on SIM n" matches Android's default SIM for texts.
+- [ ] In a conversation, past calls and texts end with the SIM they used. Note whether calls show it on this phone.
+- [ ] The dial pad, Waiting, the resting card, Type and the hold menu all name the same SIM on their Call controls.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

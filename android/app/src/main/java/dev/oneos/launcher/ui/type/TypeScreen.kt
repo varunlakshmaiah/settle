@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.LocalSims
+import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
@@ -103,6 +105,7 @@ fun TypeScreen(
     val askedForToday = CommandParser.parse(query) == Command.Today
     val clipboard = LocalClipboardManager.current
     val show = LocalHoldMenu.current
+    val sims = LocalSims.current
 
     fun open(result: TypeResult) = when (result) {
         is TypeResult.Run -> when (val action = result.action) {
@@ -194,6 +197,7 @@ fun TypeScreen(
                                     context, person,
                                     onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
                                     onText = { onOpenPerson(person) },
+                                    sims = sims,
                                 ),
                             )
                         }
@@ -289,9 +293,9 @@ private fun TypeResult.title(): String = when (this) {
         is Action.SearchWeb -> stringResource(R.string.do_search_web, action.words)
         is Action.OpenMap -> stringResource(R.string.do_open_map, action.place)
         is Action.OpenFor -> stringResource(R.string.do_open_for, action.app.name, action.minutes)
-        is Action.CallNumber -> stringResource(R.string.call_person, action.number)
+        is Action.CallNumber -> callLabel(action.number)
         is Action.SetTorch -> stringResource(if (action.on) R.string.do_torch_on else R.string.do_torch_off)
-        is Action.CallPerson -> stringResource(R.string.call_person, action.person.name)
+        is Action.CallPerson -> callLabel(action.person.name)
         is Action.TextPerson -> stringResource(R.string.text_person, action.person.name)
     }
     is TypeResult.Happening -> event.title.ifBlank { stringResource(R.string.event_untitled) }

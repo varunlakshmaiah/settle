@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.LocalSims
+import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.copyText
 import dev.oneos.launcher.ui.holdable
@@ -86,6 +88,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     // Moves "Held until ..." on when a delivery time passes with Waiting open.
     val now = currentMinute()
     val show = LocalHoldMenu.current
+    val sims = LocalSims.current
     // G-8: what a hold on a notification offers. A held one cannot be dismissed, only opened.
     fun noteMenu(note: Note, dismissable: Boolean) = HoldMenu(
         note.title.ifEmpty { note.app },
@@ -152,6 +155,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                                     },
                                     onText = { onOpenPerson(recent.person) },
                                     extra = listOf(context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
+                                    sims = sims,
                                 ),
                             )
                         },
@@ -274,7 +278,7 @@ private fun PersonWaiting(
         when (val last = recent.last) {
             // Rule 2: the call starts only from this tap, on a control that names the call.
             is Event.Rang -> PrimaryButton(
-                stringResource(R.string.call_person, name),
+                callLabel(name),
                 Modifier.padding(vertical = 12.dp),
             ) { onCall(last.call.number) }
             is Event.Text -> {

@@ -250,6 +250,10 @@ Built unattended at the owner's request, on an emulator only. Requirement IDs ar
 - **Clock.** `currentMinute` also listens for the time, date and zone change broadcasts.
 - **Haptics (G-7).** A tick through Compose's haptic feedback when the destination changes away from rest.
 
+## SIM details (P-15)
+
+`AndroidSimRepository` reads the SIMs in use (`SubscriptionManager.getActiveSubscriptionInfoList`, which needs `READ_PHONE_STATE`) and Android's default SIM for calls and for texts, each time the launcher comes to the front. `Sims` in `domain/` is the pure part: it answers "which SIM" only when two or more are in use. The activity collects it and provides it as `LocalSims`; `callLabel()` in `ui/Sims.kt` is the one place a call control's text is built. A past call's SIM comes from `CallLog.Calls.PHONE_ACCOUNT_ID`, which recent Android writes as the subscription id; where a phone writes something else there, the SIM is simply not shown. A past text's SIM comes from `Telephony.Sms.SUBSCRIPTION_ID`. OneOS never passes a SIM to Android when calling or texting: Android uses its default, or asks.
+
 ## Crash recovery
 
 How N-6 and safety rule 5 are met:

@@ -14,7 +14,15 @@ data class Person(
 enum class CallType { Incoming, Outgoing, Missed }
 
 /** [unread] is true until the call has been looked at in the phone's own call list. */
-data class Call(val number: String, val time: Long, val type: CallType, val seconds: Long, val unread: Boolean = false)
+data class Call(
+    val number: String,
+    val time: Long,
+    val type: CallType,
+    val seconds: Long,
+    val unread: Boolean = false,
+    /** Which SIM the call used, as Android records it (P-15). */
+    val account: String? = null,
+)
 
 enum class SmsStatus { Received, Sent, Sending, Failed }
 
@@ -25,6 +33,8 @@ data class Sms(
     val body: String,
     val status: SmsStatus,
     val unread: Boolean = false,
+    /** Which SIM the text used (P-15). */
+    val subscription: Int = -1,
 )
 
 /** One entry in a person's timeline: a text or a call. */

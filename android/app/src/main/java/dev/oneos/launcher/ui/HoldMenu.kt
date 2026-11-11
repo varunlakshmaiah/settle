@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import dev.oneos.launcher.domain.Sims
 import android.os.PersistableBundle
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -137,13 +138,14 @@ fun personMenu(
     onText: () -> Unit,
     onEdit: (() -> Unit)? = null,
     extra: List<Pair<String, () -> Unit>> = emptyList(),
+    sims: Sims = Sims(),
 ): HoldMenu {
     val name = person.shortName()
     val number = person.numbers.first()
     return HoldMenu(
         person.name,
         listOfNotNull(
-            context.getString(R.string.call_person, name) to onCall,
+            withSim(context, context.getString(R.string.call_person, name), sims.forCalls) to onCall,
             context.getString(R.string.text_person, name) to onText,
             context.getString(R.string.copy_this, number) to { copyText(context, number) },
             onEdit?.let { context.getString(if (person.contactId != null) R.string.edit_contact else R.string.add_contact) to it },

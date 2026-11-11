@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
@@ -79,6 +80,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val theme = OneTheme.current
     val context = LocalContext.current
     val show = LocalHoldMenu.current
+    val sims = LocalSims.current
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     // G-8: a hold on anyone here offers the same things. Without the call permission, "Call" opens
     // the person, where it is asked for.
@@ -92,6 +94,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                     val id = person.contactId
                     if (id != null) systemApps.editContact(id) else systemApps.addContact(person.numbers.first())
                 },
+                sims = sims,
             ),
         )
     }

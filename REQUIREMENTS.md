@@ -138,6 +138,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-12 | Adding and editing contacts opens the system contacts editor. | P1 |
 | P-13 | The dial pad suggests up to three contacts whose number contains the digits typed, once three digits are in. Tapping one opens that person. | P1 |
 | P-14 | A person with several numbers shows "Use <number> for calls and texts" for each other number. Until one is picked, the number last used with them is used. | P1 |
+| P-15 | On a phone with two SIMs in use, every control that places a call also says which SIM the call goes out on ("Call Asha · SIM 1"), when Android has a default SIM for calls. The person screen says which SIM calls and texts go out on, or that Android asks each time. Each past call and text in a conversation says which SIM it used. With one SIM, nothing about SIMs is shown. OneOS shows the SIM; it does not choose it. It reads each SIM's slot and name, never its phone number. Needs the permission to read the phone's SIM state, asked for only from the person screen or settings. Added 2026-11-11 at the owner's request. | P1 |
 
 Known limits, accepted for the prototype:
 

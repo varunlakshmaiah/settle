@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.themedSurface
 import dev.oneos.launcher.ui.Glyph
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -59,6 +60,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
 
     val matches by viewModel.dialMatches.collectAsStateWithLifecycle()
     val show = LocalHoldMenu.current
+    val sims = LocalSims.current
     val context = LocalContext.current
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
     Spacer(Modifier.weight(1f))
@@ -72,6 +74,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
                         context, person,
                         onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()) else viewModel.open(person) },
                         onText = { viewModel.open(person) },
+                        sims = sims,
                     ),
                 )
             }) { viewModel.open(person) }.heightIn(min = 56.dp),
@@ -153,7 +156,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     }
     // Rule 2: the call starts only from this tap, on a control that shows the number being called.
     PrimaryButton(
-        if (number.isEmpty()) stringResource(R.string.dial_pad_call) else stringResource(R.string.call_person, number),
+        if (number.isEmpty()) stringResource(R.string.dial_pad_call) else dev.oneos.launcher.ui.callLabel(number),
         Modifier.fillMaxWidth().padding(top = 16.dp),
         enabled = number.isNotEmpty(),
     ) {

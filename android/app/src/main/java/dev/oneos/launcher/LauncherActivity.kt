@@ -1,5 +1,8 @@
 package dev.oneos.launcher
 
+import androidx.compose.runtime.getValue
+import dev.oneos.launcher.domain.Sims
+import dev.oneos.launcher.ui.LocalSims
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clipToBounds
@@ -76,6 +79,7 @@ class LauncherActivity : ComponentActivity() {
             SideEffect {
                 window.decorView.setBackgroundColor((if (settings.wallpaper) Color.Transparent else theme.colors.ground).toArgb())
             }
+            val sims by app.sims.sims.collectAsStateWithLifecycle(Sims())
             val typeViewModel = viewModel {
                 TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps, app.usage)
             }
@@ -88,6 +92,7 @@ class LauncherActivity : ComponentActivity() {
             Crossfade(theme, animationSpec = tween(200), label = "theme") { shown ->
                 CompositionLocalProvider(
                     LocalOneTheme provides shown,
+                    LocalSims provides sims,
                     LocalIndication provides remember(shown) { PressAndFocus(shown.colors.ink, shown.colors.ground) },
                 ) {
                     // On a tablet or an unfolded phone the screens keep a phone's width, in the middle.
@@ -122,6 +127,12 @@ class LauncherActivity : ComponentActivity() {
     // A permission may have been given or taken away while the launcher was behind something else.
     override fun onResume() {
         super.onResume()
+        (application as OneOsApplication).resumes.value++
+    }
+
+    // A permission given without a dialog (one from a group already allowed) brings no resume, so tick here too.
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         (application as OneOsApplication).resumes.value++
     }
 

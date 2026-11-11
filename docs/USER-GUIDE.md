@@ -179,6 +179,7 @@ Tap a favourite, a recent row or a search result to open that person.
 ### A person
 
 - **A text that was not sent** shows "Not sent" and, while it is the newest thing in the list, a "Send again to ..." button.
+- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. Each past call and text in the list ends with the SIM it used. OneOS shows the SIM that Android will use; to change it, change the default SIM in Android's settings. The first time, tap "Show which SIM is used" to allow it.
 - **Their name**, with the number OneOS will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
 - **Call Priya** places the call. Android's own call screen takes over.
 - **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
@@ -332,6 +333,7 @@ Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to 
 | Make phone calls | Placing a call | The first tap on a Call button |
 | Send SMS | Sending a text | The first tap on a Send button |
 | Read the calendar | `today`, and the next event on the resting card | Typing `today`, "Allow calendar" |
+| Read SIM details | Which SIM a call or a text uses, on a phone with two SIMs | A person's screen, or settings |
 | Notification access | The notification list in Waiting, replies, held notifications | Waiting, in Android's settings |
 
 Setting alarms and timers needs no question from you; Android grants it at install.

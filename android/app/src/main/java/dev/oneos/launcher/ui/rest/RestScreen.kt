@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.holdOnly
 import dev.oneos.launcher.ui.LocalHoldMenu
 import dev.oneos.launcher.ui.HoldMenu
@@ -105,7 +106,7 @@ fun RestScreen(
             headline = if (card is RestCard.UnreadText) stringResource(R.string.rest_text_headline, card.person.name) else sentence,
             quote = (card as? RestCard.UnreadText)?.sms?.body,
             primary = when (card) {
-                is RestCard.MissedCall -> stringResource(R.string.call_person, card.person.shortName())
+                is RestCard.MissedCall -> callLabel(card.person.shortName())
                 is RestCard.UnreadText -> stringResource(R.string.rest_reply, card.person.shortName())
                 is RestCard.NextEvent -> stringResource(R.string.rest_open_event)
                 is RestCard.NextAlarm -> stringResource(R.string.open_alarms)

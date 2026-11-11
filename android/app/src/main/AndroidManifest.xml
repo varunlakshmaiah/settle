@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- P-15: which SIM a call or a text uses. Asked for only from the person screen or settings. No phone number is read. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- Commands (5.8, 5.9). Setting alarms and timers is granted at install. The calendar is asked for by "today". -->

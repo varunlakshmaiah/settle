@@ -161,6 +161,7 @@ private val permissions = listOf(
     R.string.permission_send_sms to Manifest.permission.SEND_SMS,
     R.string.permission_call to Manifest.permission.CALL_PHONE,
     R.string.permission_calendar to Manifest.permission.READ_CALENDAR,
+    R.string.permission_sim to Manifest.permission.READ_PHONE_STATE,
 )
 
 internal fun themeLabel(name: ThemeName): Int = when (name) {

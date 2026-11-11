@@ -1,5 +1,7 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.data.AndroidSimRepository
+import dev.oneos.launcher.data.SimRepository
 import android.app.Application
 import dev.oneos.launcher.data.AndroidAppsRepository
 import dev.oneos.launcher.data.AndroidCallLogRepository
@@ -48,6 +50,7 @@ class OneOsApplication : Application() {
     val notifications: NotificationRepository by lazy { AndroidNotificationRepository(this, resumes) }
     val calendar: CalendarRepository by lazy { AndroidCalendarRepository(this, resumes) }
     val torch: Torch by lazy { AndroidTorch(this) }
+    val sims: SimRepository by lazy { AndroidSimRepository(this, resumes) }
     val systemApps by lazy { SystemApps(this) }
     private val background = CoroutineScope(SupervisorJob())
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }
