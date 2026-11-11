@@ -1,0 +1,51 @@
+package dev.oneos.launcher
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.IntSize
+import dev.oneos.launcher.ui.Destination
+import dev.oneos.launcher.ui.GestureHostState
+import dev.oneos.launcher.ui.HoldMenu
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class GestureHostTest {
+
+    private fun host() = GestureHostState().apply {
+        size = IntSize(900, 1800)
+        flingSpeed = 100f
+    }
+
+    private fun GestureHostState.swipe(by: Offset, speed: Offset = Offset.Zero): Destination {
+        dragBy(by)
+        settle(speed)
+        return destination
+    }
+
+    @Test fun aSlowDragNeedsAThirdOfTheWay() {
+        assertEquals(Destination.Rest, host().swipe(Offset(0f, -500f)))
+        assertEquals(Destination.Type, host().swipe(Offset(0f, -700f)))
+        assertEquals(Destination.Waiting, host().swipe(Offset(0f, 700f)))
+        assertEquals(Destination.People, host().swipe(Offset(400f, 0f)))
+        assertEquals(Destination.Camera, host().swipe(Offset(-400f, 0f)))
+    }
+
+    @Test fun aFlickDecidesByItsDirection() {
+        assertEquals(Destination.Type, host().swipe(Offset(0f, -40f), speed = Offset(0f, -500f)))
+        // Flicked back the way it came.
+        assertEquals(Destination.Rest, host().swipe(Offset(0f, -700f), speed = Offset(0f, 500f)))
+    }
+
+    @Test fun aDragKeepsToTheAxisItStartedOn() {
+        val host = host()
+        host.dragBy(Offset(-30f, -200f))
+        host.dragBy(Offset(500f, 0f))
+        assertEquals(Offset(0f, -200f), host.offset)
+    }
+
+    @Test fun nothingMovesUnderSettingsOrAMenu() {
+        val settings = host().apply { settingsOpen = true }
+        assertEquals(Offset.Zero, settings.dragBy(Offset(0f, -700f)))
+        val menu = host().apply { menu = HoldMenu("Made up", emptyList()) }
+        assertEquals(Offset.Zero, menu.dragBy(Offset(0f, -700f)))
+    }
+}

@@ -26,6 +26,12 @@ class PeopleTest {
     private fun text(address: String, time: Long, status: SmsStatus = SmsStatus.Received) =
         Sms(address, time, "text at $time", status)
 
+    @Test fun anUnknownNumberWrittenTwoWaysIsOneRecentRow() {
+        val recents = People.recents(contacts, listOf(call("+91 95555 00009", 20)), listOf(text("09555500009", 10)))
+        assertEquals(1, recents.size)
+        assertEquals(20L, recents.single().last.time)
+    }
+
     @Test fun differentSpellingsOfANumberShareAKey() {
         assertEquals(People.phoneKey("+91 90000 00001"), People.phoneKey("09000000001"))
         assertEquals(People.phoneKey("(900) 000-0001"), People.phoneKey("9000000001"))

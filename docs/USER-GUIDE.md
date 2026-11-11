@@ -157,7 +157,7 @@ Details:
 - **`call`** shows up to three matching contacts, each as its own row with the number it will call. If OneOS may not make calls yet, the row opens the person in People.
 - **`today`** asks for the calendar the first time, with an "Allow calendar" button. All-day events come first.
 - **Sums** understand `+`, `-`, `*`, `/`, `^`, brackets and `%` (`240*15%` is 36). A number on its own is not a sum.
-- **Settings words:** `wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`.
+- **Settings words:** `wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`, `apps`.
 - **`search` and `map`** pass what you typed to another app, which does the looking up. OneOS itself still cannot use the internet.
 - **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; OneOS does not close the app. The row is offered only when what you typed is not itself an app's name.
 

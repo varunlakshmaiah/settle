@@ -49,8 +49,13 @@ class PeopleViewModel(
     val query = MutableStateFlow("")
     val dialled = MutableStateFlow("")
 
-    /** True after a send that Android refused or reported as failed, until the next send (P-5). */
-    val sendFailed = MutableStateFlow(false)
+    // The number whose last text Android refused or reported as failed, until the next send.
+    private val failedFor = MutableStateFlow<String?>(null)
+
+    /** True while the open person is the one whose last text was not sent (P-5). */
+    val sendFailed: StateFlow<Boolean> = combine(view, failedFor) { v, key ->
+        v is PeopleView.One && key != null && v.person.numbers.any { People.phoneKey(it) == key }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val favourites: StateFlow<List<Person>> =
         combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.favourites(c, calls, texts) }
@@ -76,13 +81,12 @@ class PeopleViewModel(
     }.whileShown()
 
     init {
-        viewModelScope.launch { sms.sendFailures.collect { sendFailed.value = true } }
+        viewModelScope.launch { sms.sendFailures.collect { failedFor.value = it } }
     }
 
     fun open(person: Person) {
         // Opening someone counts as having seen what they sent, so it stops waiting (5.5, known limits).
         seenStore.markSeen(person.numbers.map(People::phoneKey), System.currentTimeMillis())
-        sendFailed.value = false
         view.value = PeopleView.One(person)
     }
 
@@ -98,7 +102,7 @@ class PeopleViewModel(
     fun call(number: String) = callLog.placeCall(number)
 
     fun send(number: String, text: String) {
-        sendFailed.value = !sms.send(number, text)
+        failedFor.value = if (sms.send(number, text)) null else People.phoneKey(number)
     }
 
     private fun <T> Flow<List<T>>.whileShown(): StateFlow<List<T>> =

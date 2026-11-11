@@ -68,9 +68,9 @@ class WaitingViewModel(
     fun dismiss(recent: Recent) =
         seenStore.markSeen(recent.person.numbers.map(People::phoneKey), recent.last.time)
 
-    /** W-4: dismisses every notification that can be dismissed, and every person waiting. */
     fun heldUntil(now: LocalDateTime): LocalDateTime = notifications.heldUntil(now)
 
+    /** W-4: dismisses every notification that can be dismissed, and every person waiting. */
     fun clearAll() {
         notifications.dismissAll()
         people.value.forEach(::dismiss)

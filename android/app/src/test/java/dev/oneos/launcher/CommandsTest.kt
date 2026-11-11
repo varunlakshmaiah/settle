@@ -71,6 +71,7 @@ class CommandsTest {
         assertEquals(Command.Calculate("12*7", "84"), parse("12*7"))
         assertEquals(Command.Setting(SettingsPage.Wifi), parse("wifi"))
         assertEquals(Command.Setting(SettingsPage.FlightMode), parse("Flight mode"))
+        assertEquals(Command.Setting(SettingsPage.Apps), parse("apps"))
         assertEquals(Command.WebSearch("train times to mysuru"), parse("search train times to Mysuru"))
         assertEquals(Command.Map("city market"), parse("map city market"))
         assertEquals(Command.Map("city market"), parse("navigate to city market"))

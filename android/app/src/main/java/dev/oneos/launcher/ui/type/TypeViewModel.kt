@@ -79,6 +79,60 @@ private val examples = listOf(
     "settings" to R.string.help_settings,
 ).map { (text, about) -> TypeResult.Example(text, about) }
 
+/**
+ * What Type lists for [q]. Commands first, then people, then apps (T-2), each best match first.
+ * Kept apart from the view model so it can be tested: Enter runs whatever this puts on top.
+ */
+internal fun typeResults(
+    q: String,
+    allApps: List<App>,
+    counts: Map<String, Int>,
+    people: List<Person>,
+    events: List<CalendarEvent>,
+    torchOn: Boolean,
+    now: Long = System.currentTimeMillis(),
+): List<TypeResult> {
+    val opens: (App) -> Int = { counts[it.key] ?: 0 }
+    val matchingApps = Search.rank(q, allApps, opens, App::name)
+    val commandRows: List<TypeResult> = when (val command = CommandParser.parse(q)) {
+        is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.minutes)))
+        is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute)))
+        Command.Alarms -> listOf(TypeResult.Run(Action.ShowAlarms))
+        Command.Photos -> listOf(TypeResult.Run(Action.OpenPhotos))
+        Command.Settings -> listOf(TypeResult.Run(Action.OpenSettings))
+        Command.Torch -> listOf(TypeResult.Run(Action.SetTorch(!torchOn)))
+        is Command.Call ->
+            // "call 98765" dials the digits. "call priya" offers the contacts that match.
+            if (command.name.all { it.isDigit() || it in "+ -*#" } && command.name.any(Char::isDigit)) {
+                listOf(TypeResult.Run(Action.CallNumber(command.name.filterNot { it == ' ' || it == '-' })))
+            } else {
+                matches(command.name, people).map { TypeResult.Run(Action.CallPerson(it)) }
+            }
+        is Command.Text -> matches(command.name, people).map { TypeResult.Run(Action.TextPerson(it)) }
+        Command.Today ->
+            Agenda.today(events, now, ZoneId.systemDefault()).map(TypeResult::Happening)
+        is Command.Calculate -> listOf(TypeResult.Run(Action.CopyAnswer(command.sum, command.answer)))
+        is Command.Setting -> listOf(TypeResult.Run(Action.OpenSetting(command.page)))
+        is Command.WebSearch -> listOf(TypeResult.Run(Action.SearchWeb(command.words)))
+        is Command.Map -> listOf(TypeResult.Run(Action.OpenMap(command.place)))
+        // Only when the whole line is not itself an app's name, and its first part clearly is one.
+        is Command.Session ->
+            if (matchingApps.isNotEmpty()) emptyList()
+            else allApps.filter { (Search.score(command.app, it.name) ?: 9) <= 1 }
+                .sortedByDescending(opens).take(2)
+                .map { TypeResult.Run(Action.OpenFor(it, command.minutes)) }
+        Command.Help -> examples
+        null -> emptyList()
+    }
+    val matchingPeople = if (q.isBlank()) emptyList() else Search.rank(q, people, name = Person::name)
+    // With nothing typed: the few apps opened most, then everything from A to Z (T-6, T-9).
+    val often = if (q.isBlank()) Usage.often(allApps, opens).map { TypeResult.Installed(it, often = true) } else emptyList()
+    return commandRows + matchingPeople.map(TypeResult::Contact) + often + matchingApps.map { TypeResult.Installed(it) }
+}
+
+// A few at most: "call a" should not fill the screen with Call buttons.
+private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)
+
 /** A short confirmation or failure to show the user: a string resource and what goes into it. */
 class Message(val text: Int, vararg val args: Any)
 
@@ -102,44 +156,7 @@ class TypeViewModel(
      */
     val results: StateFlow<List<TypeResult>> = combine(
         combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, query,
-    ) { (allApps, counts), people, events, torchOn, q ->
-        val opens: (App) -> Int = { counts[it.key] ?: 0 }
-        val matchingApps = Search.rank(q, allApps, opens, App::name)
-        val commandRows: List<TypeResult> = when (val command = CommandParser.parse(q)) {
-            is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.minutes)))
-            is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute)))
-            Command.Alarms -> listOf(TypeResult.Run(Action.ShowAlarms))
-            Command.Photos -> listOf(TypeResult.Run(Action.OpenPhotos))
-            Command.Settings -> listOf(TypeResult.Run(Action.OpenSettings))
-            Command.Torch -> listOf(TypeResult.Run(Action.SetTorch(!torchOn)))
-            is Command.Call ->
-                // "call 98765" dials the digits. "call priya" offers the contacts that match.
-                if (command.name.all { it.isDigit() || it in "+ -*#" } && command.name.any(Char::isDigit)) {
-                    listOf(TypeResult.Run(Action.CallNumber(command.name.filterNot { it == ' ' || it == '-' })))
-                } else {
-                    matches(command.name, people).map { TypeResult.Run(Action.CallPerson(it)) }
-                }
-            is Command.Text -> matches(command.name, people).map { TypeResult.Run(Action.TextPerson(it)) }
-            Command.Today ->
-                Agenda.today(events, System.currentTimeMillis(), ZoneId.systemDefault()).map(TypeResult::Happening)
-            is Command.Calculate -> listOf(TypeResult.Run(Action.CopyAnswer(command.sum, command.answer)))
-            is Command.Setting -> listOf(TypeResult.Run(Action.OpenSetting(command.page)))
-            is Command.WebSearch -> listOf(TypeResult.Run(Action.SearchWeb(command.words)))
-            is Command.Map -> listOf(TypeResult.Run(Action.OpenMap(command.place)))
-            // Only when the whole line is not itself an app's name, and its first part clearly is one.
-            is Command.Session ->
-                if (matchingApps.isNotEmpty()) emptyList()
-                else allApps.filter { (Search.score(command.app, it.name) ?: 9) <= 1 }
-                    .sortedByDescending(opens).take(2)
-                    .map { TypeResult.Run(Action.OpenFor(it, command.minutes)) }
-            Command.Help -> examples
-            null -> emptyList()
-        }
-        val matchingPeople = if (q.isBlank()) emptyList() else Search.rank(q, people, name = Person::name)
-        // With nothing typed: the few apps opened most, then everything from A to Z (T-6, T-9).
-        val often = if (q.isBlank()) Usage.often(allApps, opens).map { TypeResult.Installed(it, often = true) } else emptyList()
-        commandRows + matchingPeople.map(TypeResult::Contact) + often + matchingApps.map { TypeResult.Installed(it) }
-    }
+    ) { (allApps, counts), people, events, torchOn, q -> typeResults(q, allApps, counts, people, events, torchOn) }
         .flowOn(Dispatchers.Default)
         // Eagerly, so the list is ready before the first swipe up and stays current.
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -194,7 +211,4 @@ class TypeViewModel(
         messages.tryEmit(message)
         query.value = ""
     }
-
-    // A few at most: "call a" should not fill the screen with Call buttons.
-    private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)
 }

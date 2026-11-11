@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import java.util.concurrent.ConcurrentHashMap
 import dev.oneos.launcher.domain.Holding
 import java.time.LocalDateTime
 import android.app.ActivityOptions
@@ -193,10 +194,14 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
         mediaSession(notification)?.let { MediaController(context, it) }
 
     // Apps with no launcher icon are hidden from OneOS by package visibility. Those show their package name.
-    private fun appName(packageName: String): String = try {
-        val packages = context.packageManager
-        packages.getApplicationLabel(packages.getApplicationInfo(packageName, 0)).toString()
-    } catch (e: PackageManager.NameNotFoundException) {
-        packageName
+    private val appNames = ConcurrentHashMap<String, String>()
+
+    private fun appName(packageName: String): String = appNames.getOrPut(packageName) {
+        try {
+            val packages = context.packageManager
+            packages.getApplicationLabel(packages.getApplicationInfo(packageName, 0)).toString()
+        } catch (e: PackageManager.NameNotFoundException) {
+            packageName
+        }
     }
 }

@@ -65,8 +65,8 @@ interface SmsRepository {
     /** Recent texts with anyone, newest first. Empty until SMS may be read. */
     val recent: Flow<List<Sms>>
 
-    /** Emits once for each text that Android reports it could not send (P-5). */
-    val sendFailures: Flow<Unit>
+    /** Emits the phone key of the number, once for each text that Android reports it could not send (P-5). */
+    val sendFailures: Flow<String>
 
     /** Recent texts to and from these numbers, newest first. */
     fun thread(numbers: List<String>): Flow<List<Sms>>
@@ -102,9 +102,13 @@ private fun <T> Context.observed(
 
 class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) : ContactsRepository {
 
+    private val photos = ConcurrentHashMap<String, ImageBitmap>()
+
     override val contacts = context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, resumes) {
         // One row per phone number. Rows for one contact are gathered into one Person.
         data class Row(val id: Long, val name: String, val number: String, val starred: Boolean, val photo: String?)
+        // A changed photo keeps its address, so the kept ones are dropped whenever contacts change.
+        photos.clear()
         val rows = mutableListOf<Row>()
         context.contentResolver.query(
             Phone.CONTENT_URI,
@@ -122,8 +126,6 @@ class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) 
             }
             .sortedBy { it.name.lowercase() }
     }
-
-    private val photos = ConcurrentHashMap<String, ImageBitmap>()
 
     override suspend fun photo(person: Person): ImageBitmap? {
         val uri = person.photo ?: return null
@@ -182,7 +184,7 @@ class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) :
 
 class AndroidSmsRepository(private val context: Context, private val resumes: Flow<*>) : SmsRepository {
 
-    override val sendFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val sendFailures = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
     init {
         // Android reports the outcome of each send here. Only this app can deliver to the receiver.
@@ -190,7 +192,7 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
             context,
             object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent) {
-                    if (resultCode != Activity.RESULT_OK) sendFailures.tryEmit(Unit)
+                    if (resultCode != Activity.RESULT_OK) intent.getStringExtra(EXTRA_TO)?.let(sendFailures::tryEmit)
                 }
             },
             IntentFilter(ACTION_SENT),
@@ -240,8 +242,11 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(SmsManager::class.java)
             else @Suppress("DEPRECATION") SmsManager.getDefault()
         val parts = manager.divideMessage(text)
+        // The report says who the text was for, so a failure is shown on that person and no other.
+        val key = People.phoneKey(number)
         val sent = PendingIntent.getBroadcast(
-            context, 0, Intent(ACTION_SENT).setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE,
+            context, key.hashCode(), Intent(ACTION_SENT).setPackage(context.packageName).putExtra(EXTRA_TO, key),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         manager.sendMultipartTextMessage(number, null, parts, ArrayList(parts.map { sent }), null)
         true
@@ -253,6 +258,7 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
 
     private companion object {
         const val ACTION_SENT = "dev.oneos.launcher.SMS_SENT"
+        const val EXTRA_TO = "to"
         const val RECENT_LIMIT = 1000
         const val THREAD_LIMIT = 300
     }

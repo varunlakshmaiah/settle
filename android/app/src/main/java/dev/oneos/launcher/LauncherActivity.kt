@@ -112,6 +112,7 @@ class LauncherActivity : ComponentActivity() {
         super.onNewIntent(intent)
         host.destination = Destination.Rest
         host.settingsOpen = false
+        host.menu = null
     }
 
     // A permission may have been given or taken away while the launcher was behind something else.

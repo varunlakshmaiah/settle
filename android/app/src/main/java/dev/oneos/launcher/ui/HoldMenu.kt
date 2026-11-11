@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import android.os.PersistableBundle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -150,8 +151,11 @@ fun personMenu(
     )
 }
 
+/** Copies [text], marked as sensitive so Android does not show it in its clipboard preview: it may hold a code. */
 fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    val clip = ClipData.newPlainText(null, text)
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     // Android 13 and later confirm a copy themselves. Older versions need telling.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         Toast.makeText(context, R.string.copied_plain, Toast.LENGTH_SHORT).show()

@@ -59,5 +59,6 @@ class CalculatorTest {
         assertNull(Codes.find("Call 9000000001 about your password"))
         assertNull(Codes.find("Pay Rs 4500 with your PIN"))
         assertNull(Codes.find("See you at 5"))
+        assertNull(Codes.find("New login to your account on 11 Nov 2026"))
     }
 }

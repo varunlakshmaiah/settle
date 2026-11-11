@@ -35,7 +35,8 @@ class OneNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val now = LocalDateTime.now()
-        if (Holding.shouldHold(arrival(sbn), holdMode, now)) {
+        // The mode first: working out what arrived asks Android two questions, wasted while holding is off.
+        if (holdMode != HoldMode.Off && Holding.shouldHold(arrival(sbn), holdMode, now)) {
             // Android keeps it and posts it again, with its sound, when the time is up.
             val wait = Duration.between(now, Holding.nextDelivery(holdMode, now)).toMillis()
             runCatching { snoozeNotification(sbn.key, wait) }
@@ -48,6 +49,8 @@ class OneNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         active.update { it - sbn.key }
+        // A snooze takes effect a moment after it is asked for. Its removal is when the held list is right.
+        if (holdMode != HoldMode.Off) refreshHeld()
     }
 
     private fun arrival(sbn: StatusBarNotification): Arrival {

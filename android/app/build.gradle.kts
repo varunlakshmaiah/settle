@@ -18,6 +18,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Lets a unit test build an `App`, which holds two of Android's classes. They do nothing in a test.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 // Nothing here may need network access at run time (REQUIREMENTS.md section 6, rule 1).

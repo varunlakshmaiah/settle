@@ -73,6 +73,7 @@ object CommandParser {
         "aeroplane mode" to Command.Setting(SettingsPage.FlightMode),
         "date" to Command.Setting(SettingsPage.DateTime),
         "accessibility" to Command.Setting(SettingsPage.Accessibility),
+        "apps" to Command.Setting(SettingsPage.Apps),
     )
 
     fun parse(text: String): Command? {

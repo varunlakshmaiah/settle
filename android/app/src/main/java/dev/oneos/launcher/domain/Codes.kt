@@ -3,7 +3,7 @@ package dev.oneos.launcher.domain
 /** Finds a one-time code in a message, so it can be offered as "Copy 482913". Pure Kotlin. */
 object Codes {
 
-    private val keyword = Regex("""\b(otp|code|passcode|password|pin|verification|verify|login|log in|sign in|one[- ]time)\b""", RegexOption.IGNORE_CASE)
+    private val keyword = Regex("""\b(otp|code|passcode|password|pin|verification|verify|one[- ]time)\b""", RegexOption.IGNORE_CASE)
     // Four to eight digits, optionally split in two groups by a space or a dash.
     private val digits = Regex("""(?<![\d.,])(\d{3,4}[ -]\d{3,4}|\d{4,8})(?![\d]|[.,]\d)""")
     private val money = Regex("""(rs\.?|inr|usd|eur|gbp|₹|\$|€|£)\s*$""", RegexOption.IGNORE_CASE)

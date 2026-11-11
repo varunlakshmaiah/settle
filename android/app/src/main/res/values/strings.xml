@@ -210,8 +210,6 @@
     <string name="starts_a_timer">Starts a timer in the clock app</string>
 
     <string name="copy_code">Copy %1$s</string>
-    <string name="code_clip_label">One-time code</string>
-    <string name="code_copied">Code copied.</string>
     <string name="reply_to">Reply to %1$s</string>
     <string name="reply_failed">That reply was not sent. Tap the notification and reply in its app.</string>
     <string name="waiting_held_until">Held until %1$s</string>

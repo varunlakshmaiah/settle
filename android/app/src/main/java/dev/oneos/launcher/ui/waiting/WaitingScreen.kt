@@ -321,7 +321,7 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> U
         if (note.code != null || (canReply && !replying)) {
             ButtonRow(Modifier.padding(bottom = 10.dp)) {
                 note.code?.let { code ->
-                    QuietButton(stringResource(R.string.copy_code, code)) { copyCode(context, code) }
+                    QuietButton(stringResource(R.string.copy_code, code)) { copyText(context, code) }
                 }
                 if (canReply && !replying) {
                     QuietButton(stringResource(R.string.reply_to, note.title)) { replying = true }
@@ -348,14 +348,3 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> U
 /** A time of day as the phone writes times. */
 private fun clockTime(context: Context, time: LocalDateTime): String =
     DateFormat.getTimeFormat(context).format(Date.from(time.atZone(ZoneId.systemDefault()).toInstant()))
-
-/** Copies a one-time code, marked as sensitive so Android does not show it in its clipboard preview. */
-private fun copyCode(context: Context, code: String) {
-    val clip = ClipData.newPlainText(context.getString(R.string.code_clip_label), code)
-    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
-    // Android 13 and later confirm a copy themselves. Older versions need telling.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        Toast.makeText(context, R.string.code_copied, Toast.LENGTH_SHORT).show()
-    }
-}

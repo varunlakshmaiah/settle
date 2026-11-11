@@ -70,7 +70,9 @@ object People {
         return events(calls, texts)
             .sortedByDescending { it.second.time }
             .map { (number, event) -> Recent(byKey[phoneKey(number)] ?: Person(number, listOf(number)), event) }
-            .distinctBy { it.person }
+            // By number, not by how it was written: an unknown caller logged as "+91 98765 43210" and as
+            // "9876543210" is one person.
+            .distinctBy { phoneKey(it.person.numbers.first()) }
             .take(limit)
     }
 
