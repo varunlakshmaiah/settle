@@ -109,6 +109,19 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val sms = rememberPermission(Manifest.permission.READ_SMS, onOpenAppSettings)
 
     Text(stringResource(R.string.destination_people), style = theme.type.title)
+    Row(
+        Modifier.padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Field(
+            query,
+            onValueChange = { viewModel.query.value = it },
+            hint = stringResource(R.string.people_search),
+            modifier = Modifier.weight(1f),
+        )
+        QuietButton(stringResource(R.string.dial_pad)) { viewModel.view.value = PeopleView.DialPad }
+    }
     LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
         if (!contacts.granted) item {
             PermissionNotice(R.string.reason_contacts, R.string.allow_contacts, contacts)
@@ -149,19 +162,6 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 )
             }
         }
-    }
-    Row(
-        Modifier.padding(top = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Field(
-            query,
-            onValueChange = { viewModel.query.value = it },
-            hint = stringResource(R.string.people_search),
-            modifier = Modifier.weight(1f),
-        )
-        QuietButton(stringResource(R.string.dial_pad)) { viewModel.view.value = PeopleView.DialPad }
     }
 }
 
