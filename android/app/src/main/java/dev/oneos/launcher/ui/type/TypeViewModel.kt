@@ -147,6 +147,9 @@ class TypeViewModel(
 ) : ViewModel() {
 
     val query = MutableStateFlow("")
+
+    /** Every launchable app, A to Z, for choosing what a swipe opens (G-9). */
+    val installed: StateFlow<List<App>> = apps.apps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val messages = MutableSharedFlow<Message>(extraBufferCapacity = 1)
 
     /**

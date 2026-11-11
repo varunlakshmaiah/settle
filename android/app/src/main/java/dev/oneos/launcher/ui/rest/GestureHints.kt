@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import dev.oneos.launcher.data.App
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,15 +38,21 @@ import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Slab
 import dev.oneos.launcher.ui.theme.Text
 
-/** One direction of the hint: its label, the arrow for the swipe, where it leads, and its TalkBack action. */
-internal class HintEntry(val label: Int, val open: Int, val glyph: Glyph, val destination: Destination)
+/** One direction of the hint: its label, the arrow for the swipe, where it leads, its TalkBack action, and the swipe's name. */
+internal class HintEntry(val label: Int, val open: Int, val glyph: Glyph, val destination: Destination, val swipe: Int)
+
+/** G-9: the directions the user gave an app, and that app. The hint names the app instead of the screen. */
+val LocalSwipeApps = staticCompositionLocalOf<Map<Destination, App>> { emptyMap() }
+
+@Composable
+private fun HintEntry.name(): String = LocalSwipeApps.current[destination]?.name ?: stringResource(label)
 
 /** In the order they read along the bottom: left, up, down, right. The same in every theme. */
 internal val hintEntries = listOf(
-    HintEntry(R.string.destination_camera, R.string.open_camera, Glyph.Left, Destination.Camera),
-    HintEntry(R.string.destination_type, R.string.open_type, Glyph.Up, Destination.Type),
-    HintEntry(R.string.destination_waiting, R.string.open_waiting, Glyph.Down, Destination.Waiting),
-    HintEntry(R.string.destination_people, R.string.open_people, Glyph.Right, Destination.People),
+    HintEntry(R.string.destination_camera, R.string.open_camera, Glyph.Left, Destination.Camera, R.string.swipe_left),
+    HintEntry(R.string.destination_type, R.string.open_type, Glyph.Up, Destination.Type, R.string.swipe_up),
+    HintEntry(R.string.destination_waiting, R.string.open_waiting, Glyph.Down, Destination.Waiting, R.string.swipe_down),
+    HintEntry(R.string.destination_people, R.string.open_people, Glyph.Right, Destination.People, R.string.swipe_right),
 )
 
 /** R-4: names the four directions, in the form the theme defines. Each label is also a button (N-5). */
@@ -121,7 +129,7 @@ private fun InlineHint(entry: HintEntry, color: Color, onGo: (Destination) -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!glyphLast) Glyph(entry.glyph, color)
-        Text(stringResource(entry.label), style = OneTheme.current.type.label, color = color, maxLines = 1)
+        Text(entry.name(), style = OneTheme.current.type.label, color = color, maxLines = 1)
         if (glyphLast) Glyph(entry.glyph, color)
     }
 }
@@ -141,7 +149,7 @@ private fun StackedHint(
             // Shrinks to fit its cell, so a raised font size never cuts a destination's name short.
             val label = OneTheme.current.type.label
             BasicText(
-                stringResource(entry.label),
+                entry.name(),
                 style = label.copy(color = color),
                 maxLines = 1,
                 softWrap = false,

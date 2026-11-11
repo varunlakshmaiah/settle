@@ -19,6 +19,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import dev.oneos.launcher.data.App
+import dev.oneos.launcher.ui.rest.HintEntry
+import dev.oneos.launcher.ui.rest.hintEntries
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,11 +57,14 @@ fun SettingsScreen(
     now: LocalDateTime,
     notificationAccess: Boolean,
     systemApps: SystemApps,
+    apps: List<App>,
     onChange: (Settings) -> Unit,
     onClose: () -> Unit,
 ) {
     val theme = OneTheme.current
     BackHandler(onBack = onClose)
+    // G-9: the swipe whose choices are open, one at a time.
+    var choosing by remember { mutableStateOf<HintEntry?>(null) }
     Column(
         Modifier
             .fillMaxSize()
@@ -112,6 +122,33 @@ fun SettingsScreen(
             }
 
             // W-10: off unless asked for.
+            // G-9: each swipe leads to its own screen unless given an app.
+            item { Section(R.string.settings_swipes) }
+            item { Text(stringResource(R.string.settings_swipes_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
+            hintEntries.forEach { entry ->
+                val key = entry.destination.name
+                val chosen = settings.swipeApps[key]?.let { app -> apps.firstOrNull { it.key == app } }
+                item(key = "swipe:$key") {
+                    StateRow(stringResource(entry.swipe), chosen?.name ?: stringResource(entry.label), attention = false) {
+                        choosing = if (choosing == entry) null else entry
+                    }
+                }
+                if (choosing == entry) {
+                    item(key = "own:$key") {
+                        Choice(stringResource(R.string.swipe_own_screen, stringResource(entry.label)), chosen = chosen == null) {
+                            onChange(settings.copy(swipeApps = settings.swipeApps - key))
+                            choosing = null
+                        }
+                    }
+                    items(apps, key = { "app:$key:" + it.key }) { app ->
+                        Choice(app.name, chosen = chosen == app) {
+                            onChange(settings.copy(swipeApps = settings.swipeApps + (key to app.key)))
+                            choosing = null
+                        }
+                    }
+                }
+            }
+
             item { Section(R.string.settings_hold) }
             items(HoldMode.entries) { mode ->
                 Choice(stringResource(holdLabel(mode)), chosen = settings.hold == mode) { onChange(settings.copy(hold = mode)) }
@@ -145,7 +182,8 @@ fun SettingsScreen(
             item {
                 StateRow(
                     stringResource(R.string.permission_notifications),
-                    allowed = notificationAccess,
+                    stringResource(if (notificationAccess) R.string.permission_allowed else R.string.permission_not_allowed),
+                    attention = !notificationAccess,
                     onClick = systemApps::openNotificationAccess,
                 )
             }
@@ -244,11 +282,15 @@ private fun Explained(text: Int, actions: @Composable () -> Unit) {
 @Composable
 private fun PermissionRow(label: Int, permission: String, onOpenAppSettings: () -> Unit) {
     val state = rememberPermission(permission, onOpenAppSettings)
-    StateRow(stringResource(label), state.granted, onClick = if (state.granted) onOpenAppSettings else state.request)
+    StateRow(
+        stringResource(label),
+        stringResource(if (state.granted) R.string.permission_allowed else R.string.permission_not_allowed),
+        attention = !state.granted,
+        onClick = if (state.granted) onOpenAppSettings else state.request)
 }
 
 @Composable
-private fun StateRow(label: String, allowed: Boolean, onClick: () -> Unit) {
+private fun StateRow(label: String, value: String, attention: Boolean, onClick: () -> Unit) {
     val theme = OneTheme.current
     Rule()
     Row(
@@ -257,11 +299,7 @@ private fun StateRow(label: String, allowed: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, Modifier.weight(1f), maxLines = 2)
-        Text(
-            stringResource(if (allowed) R.string.permission_allowed else R.string.permission_not_allowed),
-            style = theme.type.label,
-            color = if (allowed) theme.colors.muted else theme.colors.attention,
-        )
+        Text(value, Modifier.weight(1f, fill = false), style = theme.type.label, color = if (attention) theme.colors.attention else theme.colors.muted, maxLines = 1)
         RowChevron()
     }
 }

@@ -75,6 +75,13 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] In a conversation, past calls and texts end with the SIM they used. Note whether calls show it on this phone.
 - [ ] The dial pad, Waiting, the resting card, Type and the hold menu all name the same SIM on their Call controls.
 
+## Swipes (G-9)
+
+- [ ] Settings, Swipes: tap "Swipe right", choose an app. The hint on rest names that app, and a right swipe opens it.
+- [ ] With the right swipe on an app, open a person from Type or from the resting card: People opens on that person.
+- [ ] Give the up swipe an app. Hold the resting screen, open OneOS settings, and set "Swipe up" back to "Type (built in)".
+- [ ] TalkBack's actions on rest say "Open <app>" for a swipe given an app.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

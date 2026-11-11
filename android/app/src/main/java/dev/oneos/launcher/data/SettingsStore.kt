@@ -21,6 +21,8 @@ data class Settings(
     val hold: HoldMode = HoldMode.Off,
     /** TH-10: show the phone's own wallpaper behind the resting screen. Off unless the user turns it on. */
     val wallpaper: Boolean = false,
+    /** G-9: a swipe given an app, by the name of the screen it otherwise leads to, to the app's key. */
+    val swipeApps: Map<String, String> = emptyMap(),
 )
 
 interface SettingsStore {
@@ -46,18 +48,22 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 gestureHint = preferences.getBoolean("hint", defaults.gestureHint),
                 hold = named(preferences.getString("hold", null), defaults.hold),
                 wallpaper = preferences.getBoolean("wallpaper", defaults.wallpaper),
+                swipeApps = preferences.all.mapNotNull { (key, value) ->
+                    if (key.startsWith("swipe.") && value is String) key.removePrefix("swipe.") to value else null
+                }.toMap(),
             )
         }
     }
 
     override fun set(settings: Settings) {
         this.settings.value = settings
-        preferences.edit()
+        preferences.edit().apply { preferences.all.keys.filter { it.startsWith("swipe.") }.forEach(::remove) }
             .putString("theme", settings.theme.name)
             .putString("tone", settings.toneLock.name)
             .putBoolean("hint", settings.gestureHint)
             .putString("hold", settings.hold.name)
             .putBoolean("wallpaper", settings.wallpaper)
+            .apply { settings.swipeApps.forEach { (screen, app) -> putString("swipe.$screen", app) } }
             .apply()
     }
 

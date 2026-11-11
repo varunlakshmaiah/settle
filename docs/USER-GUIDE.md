@@ -303,6 +303,12 @@ Choose a tone to stay on it, or "Follow the time of day" to go back.
 
 "Show the hint" or "Hide the hint" on the resting screen.
 
+### Swipes
+
+Each of the four swipes opens its own screen: up for Type, right for People, down for Waiting, left for the camera. Under **Swipes**, tap a swipe to give it an app instead, for example the clock or a music app. The list shows "(built in)" for the swipe's own screen; choose that to set it back. The gesture hint then names the app, and the swipe opens it the moment it is made, as the left swipe opens the camera.
+
+Opening a person from Type, Waiting or the resting card still goes to People, even if the right swipe has an app. If an app given to a swipe is removed from the phone, the swipe goes back to its own screen.
+
 ### Wallpaper
 
 "Plain background" or "Show the phone's wallpaper". With it on, your phone's wallpaper shows behind the resting screen only, under a veil of the theme's colour so the clock stays readable. A busy picture can still make the words harder to read. "Choose a wallpaper" opens Android's own chooser. OneOS never reads or keeps the picture.

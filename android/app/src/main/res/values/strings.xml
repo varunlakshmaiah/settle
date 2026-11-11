@@ -190,6 +190,14 @@
     <string name="hold_more">Show more actions</string>
     <string name="hold_close">Close the menu</string>
     <string name="menu_open">Open</string>
+    <string name="open_app">Open %1$s</string>
+    <string name="swipe_up">Swipe up</string>
+    <string name="swipe_down">Swipe down</string>
+    <string name="swipe_left">Swipe left</string>
+    <string name="swipe_right">Swipe right</string>
+    <string name="settings_swipes">Swipes</string>
+    <string name="settings_swipes_how">Each swipe opens its own screen, or an app you choose here. Opening a person still goes to People. Holding the resting screen always leads back to these settings.</string>
+    <string name="swipe_own_screen">%1$s (built in)</string>
     <string name="menu_copy_text">Copy text</string>
     <string name="menu_your_text">Your text</string>
     <string name="menu_their_text">Their text</string>

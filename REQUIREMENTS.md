@@ -95,6 +95,7 @@ All start on the resting screen, away from the screen edges that Android reserve
 | G-5 | The reverse swipe, Back or Home returns to rest from any destination. | | P0 |
 | G-7 | A short touch-feedback tick when a swipe commits to a destination, if the phone has touch feedback on. | | P2 |
 | G-8 | A hold on a person, an app, a notification, a message or the resting screen opens a floating menu that names the thing and lists what can be done with it. The hold itself does nothing else: a call, a send or a dismissal happens only from a tap on a row of the menu (rule 2). Added 2026-11-11 at the owner's request. | | P1 |
+| G-9 | In settings, each of the four swipes can be given an app to open instead of its own screen, as the left swipe opens the camera app. Default: each swipe's own screen. The gesture hint names the app. Opening a person from anywhere still shows People, and a key typed on rest still opens Type. Holding the resting screen still leads to settings (L-5), so a swipe can always be set back. Added 2026-11-11 at the owner's request. | | P1 |
 | G-6 | Transitions follow the finger and complete in about 200 ms. They respect the system "remove animations" setting. | | P1 |
 
 Press and hold is reserved for voice (section 10) and does nothing in this prototype.
@@ -201,7 +202,7 @@ Ringing, snoozing and stopping are handled by the clock app. Its running timers 
 
 ### 5.10 Settings
 
-One screen, reached by typing `settings` or from the escape route in L-5: theme, favourite people, gesture hint on or off, default-launcher shortcut, and a list of permissions with their state.
+One screen, reached by typing `settings` or from the escape route in L-5: theme, favourite people, gesture hint on or off, what each swipe opens (G-9), default-launcher shortcut, and a list of permissions with their state.
 
 ### 5.11 Themes
 

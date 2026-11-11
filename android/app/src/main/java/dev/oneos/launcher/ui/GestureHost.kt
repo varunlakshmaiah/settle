@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.people.PeopleScreen
 import dev.oneos.launcher.ui.people.PeopleViewModel
+import dev.oneos.launcher.ui.rest.LocalSwipeApps
 import dev.oneos.launcher.ui.rest.RestScreen
 import dev.oneos.launcher.ui.rest.RestViewModel
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -171,8 +172,18 @@ fun GestureHost(
     settings: Settings,
     onSettingsChange: (Settings) -> Unit,
 ) {
+    // G-9: a swipe given an app opens it, as the left swipe opens the camera. A person, or a key typed
+    // on rest, still reaches the screen itself: that is the one destination [builtIn] lets through.
+    val installed by typeViewModel.installed.collectAsStateWithLifecycle()
+    val swipeApps = remember(settings.swipeApps, installed) {
+        Destination.entries.mapNotNull { d -> settings.swipeApps[d.name]?.let { key -> installed.firstOrNull { it.key == key } }?.let { d to it } }.toMap()
+    }
+    var builtIn by remember { mutableStateOf<Destination?>(null) }
+    fun appFor(destination: Destination) = if (destination == builtIn) null else swipeApps[destination]
+
     val openPerson: (Person) -> Unit = {
         peopleViewModel.open(it)
+        builtIn = Destination.People
         state.destination = Destination.People
     }
     val context = LocalContext.current
@@ -192,9 +203,14 @@ fun GestureHost(
         // Leaving Type clears what was typed. (Arriving at Type must not: T-15 arrives with a letter.)
         if (state.destination != Destination.Type) typeViewModel.query.value = ""
         // People opens on its list each time. Rest is the one place nothing can be on its way to a person from.
-        if (state.destination == Destination.Rest) peopleViewModel.close()
-        // N-3: the camera opens the moment the swipe commits, not after the animation.
-        if (state.destination == Destination.Camera && !systemApps.openCamera()) {
+        if (state.destination == Destination.Rest) {
+            peopleViewModel.close()
+            builtIn = null
+        }
+        // N-3: the camera, or the app a swipe was given, opens the moment the swipe commits, not after the animation.
+        val app = appFor(state.destination)
+        if (app != null) typeViewModel.open(app)
+        else if (state.destination == Destination.Camera && !systemApps.openCamera()) {
             Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
             state.destination = Destination.Rest
         }
@@ -232,6 +248,7 @@ fun GestureHost(
                     event.type == KeyEventType.KeyDown && typed.isLetterOrDigit()
                 ) {
                     typeViewModel.query.value = typed.toString()
+                    builtIn = Destination.Type
                     state.destination = Destination.Type
                     true
                 } else {
@@ -244,11 +261,13 @@ fun GestureHost(
                 onDragStopped = { state.settle(Offset(it.x, it.y)) },
             ),
     ) {
-      CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }, LocalWallpaper provides settings.wallpaper) {
+      CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }, LocalWallpaper provides settings.wallpaper,
+        LocalSwipeApps provides swipeApps,
+      ) {
         // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
         if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
-            SettingsScreen(settings, now, access, systemApps, onSettingsChange, onClose = { state.settingsOpen = false })
+            SettingsScreen(settings, now, access, systemApps, installed, onSettingsChange, onClose = { state.settingsOpen = false })
         } else {
             Box(Modifier.layer(Destination.Rest)) {
                 RestScreen(
@@ -264,7 +283,7 @@ fun GestureHost(
                 )
             }
             if (showType) Box(Modifier.layer(Destination.Type)) {
-                TypeScreen(
+                appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: TypeScreen(
                     typeViewModel,
                     active = state.destination == Destination.Type,
                     onOpenPerson = openPerson,
@@ -273,29 +292,32 @@ fun GestureHost(
                 )
             }
             if (showPeople) Box(Modifier.layer(Destination.People)) {
-                PeopleScreen(peopleViewModel, systemApps)
+                appFor(Destination.People)?.let { HandOff(Glyph.Right, it.name) } ?: PeopleScreen(peopleViewModel, systemApps)
             }
             if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
-                WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
+                appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name) }
+                    ?: WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
             }
-            if (showCamera) Box(Modifier.layer(Destination.Camera)) { CameraAffordance() }
+            if (showCamera) Box(Modifier.layer(Destination.Camera)) {
+                HandOff(Glyph.Camera, appFor(Destination.Camera)?.name ?: stringResource(R.string.destination_camera))
+            }
         }
         state.menu?.let { menu -> HoldMenuCard(menu) { state.menu = null } }
       }
     }
 }
 
-/** What slides in under the finger on the left swipe. The camera app itself replaces it. */
+/** What slides in under the finger on a swipe that opens an app. The app itself replaces it. */
 @Composable
-private fun CameraAffordance() {
+private fun HandOff(glyph: Glyph, name: String) {
     val theme = OneTheme.current
     Column(
         Modifier.fillMaxSize().background(theme.colors.ground),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Glyph(Glyph.Camera, theme.colors.ink, size = 48.dp)
-        Text(stringResource(R.string.destination_camera), style = theme.type.headline)
+        Glyph(glyph, theme.colors.ink, size = 48.dp)
+        Text(name, style = theme.type.headline)
     }
 }
 
