@@ -1,5 +1,16 @@
 package dev.oneos.launcher.ui.people
 
+import kotlinx.coroutines.awaitCancellation
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.text.BasicTextField
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.themedSurface
 import dev.oneos.launcher.ui.Glyph
@@ -50,7 +61,7 @@ import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
 /** P-8: call a number that is not a contact. */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
     val theme = OneTheme.current
@@ -85,19 +96,47 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
         }
     }
     if (matches.isNotEmpty()) Rule()
-    // The number, with the key that takes a digit back beside it. Holding that key clears the lot.
+    // The number is a real text field: it has a cursor, and a hold on it offers Android's own copy and
+    // paste. The keys below type into it at the cursor. The phone's keyboard is kept away, since the
+    // keys are the keyboard here.
+    var field by remember { mutableStateOf(TextFieldValue(number, TextRange(number.length))) }
+    if (field.text != number) field = TextFieldValue(number, TextRange(number.length))
+    fun set(text: String, cursor: Int) {
+        field = TextFieldValue(text, TextRange(cursor))
+        viewModel.dialled.value = text
+    }
+    fun type(key: String) {
+        val at = field.selection
+        set(field.text.replaceRange(at.min, at.max, key), at.min + key.length)
+    }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            number.ifEmpty { stringResource(R.string.dial_pad_hint) },
-            Modifier.weight(1f),
-            style = (if (number.isEmpty()) theme.type.body else theme.type.name)
-                .copy(color = if (number.isEmpty()) theme.colors.muted else theme.colors.ink),
-            maxLines = 1,
-            softWrap = false,
-            // A long number shrinks to fit, so its last digits are never cut off.
-            autoSize = if (number.isEmpty()) null
-            else TextAutoSize.StepBased(minFontSize = theme.type.label.fontSize, maxFontSize = theme.type.name.fontSize),
-        )
+        InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
+            BasicTextField(
+                value = field,
+                onValueChange = { changed ->
+                    // Whatever is pasted, only what can be dialled is kept: "+91 98765-43210" becomes "+919876543210".
+                    val kept = changed.text.filter { it.isDigit() || it in "+*#" }
+                    if (kept == changed.text) {
+                        field = changed
+                        viewModel.dialled.value = kept
+                    } else {
+                        set(kept, kept.length)
+                    }
+                },
+                modifier = Modifier.weight(1f).focusRequester(focus),
+                textStyle = theme.type.name.copy(color = theme.colors.ink),
+                singleLine = true,
+                cursorBrush = SolidColor(theme.colors.accent),
+                decorationBox = { inner ->
+                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                        if (number.isEmpty()) Text(stringResource(R.string.dial_pad_hint), color = theme.colors.muted, maxLines = 1)
+                        inner()
+                    }
+                },
+            )
+        }
         if (number.isNotEmpty()) {
             val delete = stringResource(R.string.dial_pad_delete)
             Box(
@@ -106,8 +145,13 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
                     .combinedClickable(
                         role = Role.Button,
                         onLongClickLabel = stringResource(R.string.dial_pad_clear),
-                        onLongClick = { viewModel.dialled.value = "" },
-                        onClick = { viewModel.dialled.value = number.dropLast(1) },
+                        onLongClick = { set("", 0) },
+                        onClick = {
+                            // What is selected goes, or else the digit before the cursor.
+                            val at = field.selection
+                            if (!at.collapsed) set(field.text.removeRange(at.min, at.max), at.min)
+                            else if (at.min > 0) set(field.text.removeRange(at.min - 1, at.min), at.min - 1)
+                        },
                     )
                     .semantics { contentDescription = delete },
                 contentAlignment = Alignment.Center,
@@ -130,10 +174,10 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
                                 role = Role.Button,
                                 // Holding 0 gives the plus sign that starts an international number.
                                 onLongClickLabel = if (key == "0") stringResource(R.string.dial_pad_plus) else null,
-                                onLongClick = if (key == "0") ({ viewModel.dialled.value = "$number+" }) else null,
+                                onLongClick = if (key == "0") ({ type("+") }) else null,
                                 onClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.KeyboardTap)
-                                    viewModel.dialled.value = number + key
+                                    type(key)
                                 },
                             )
                             .heightIn(min = 68.dp)

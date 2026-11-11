@@ -53,7 +53,9 @@ Install first: `cd android && ./gradlew installDebug`.
 ## Dial pad and wallpaper (P-8, TH-10)
 
 - [ ] The dial pad's keys look raised and give a light tick. The delete key removes one digit; holding it clears the number.
-- [ ] A long number shrinks to fit and its last digits stay visible.
+- [ ] Copy a number somewhere else, hold on the dial pad's field and paste it. Spaces and dashes are dropped.
+- [ ] Tap in the middle of the number: the next key goes in there, and delete removes the digit before the cursor.
+- [ ] The phone's keyboard never comes up on the dial pad.
 - [ ] The call button shows the number and calls only when tapped.
 - [ ] Settings, Wallpaper: "Show the phone's wallpaper" shows it on the resting screen only. The clock and hint are still readable over your picture, in your theme.
 - [ ] "Choose a wallpaper" opens Android's chooser. "Plain background" hides the wallpaper again.
