@@ -131,7 +131,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-5 | Sends an SMS from the reply field. Long messages are split correctly. Delivery failure is shown. | P0 |
 | P-6 | New incoming SMS appear in an open thread without refreshing. | P1 |
 | P-7 | "Recents" lists recent calls and conversations across everyone, newest first. | P0 |
-| P-8 | A dial pad for calling a number that is not a contact. | P0 |
+| P-8 | A dial pad for calling a number that is not a contact. Twelve raised keys with their letters, a delete key beside the number (a hold clears it), and one full-width call button that shows the number. | P0 |
 | P-9 | A search field finds any contact. | P0 |
 | P-10 | Shows contact photos when they exist, initials otherwise. | P1 |
 | P-11 | On dual-SIM phones, calls and texts use the system default SIM. Choosing a SIM per person. | P2 |
@@ -224,6 +224,7 @@ Seven themes, each a complete look. Gestures, screens, wording and behaviour are
 | TH-4 | The Serif theme changes tone with the time of day. Settings can lock it to one tone. | P1 |
 | TH-5 | Every theme meets the contrast and touch-target rules in N-5, in every tone. | P0 |
 | TH-6 | All fonts are bundled in the app. Check each font's licence allows bundling before adding it. | P0 |
+| TH-10 | A setting shows the phone's own wallpaper behind the resting screen, off by default. The picture is chosen in Android's wallpaper chooser; OneOS never reads or stores it. A veil of the theme's ground colour sits over it. With it on, TH-5's contrast promise cannot be kept for every picture, and the setting says so. Every other screen stays opaque. Added 2026-11-11 at the owner's request. | P2 |
 | TH-9 | What can be pressed looks pressable, in every theme. Buttons and cards stand off the ground; a text action is underlined; a row that opens something ends in a small arrow; a field is not raised. A theme shows this its own way: a soft shadow where it has shadows, a heavier outline in ink where it has none (Mono, Ink). Layouts do not change. Added 2026-11-11 at the owner's request. | P1 |
 | TH-8 | At least one theme stays readable in direct sunlight at arm's length: a light ground, text contrast well above the minimum, and body text larger than the dark themes use. Ticket and Plain are built for this. | P1 |
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |

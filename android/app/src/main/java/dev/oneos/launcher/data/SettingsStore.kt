@@ -19,6 +19,8 @@ data class Settings(
     val gestureHint: Boolean = true,
     /** W-10. Off unless the user turns it on. */
     val hold: HoldMode = HoldMode.Off,
+    /** TH-10: show the phone's own wallpaper behind the resting screen. Off unless the user turns it on. */
+    val wallpaper: Boolean = false,
 )
 
 interface SettingsStore {
@@ -43,6 +45,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 toneLock = named(preferences.getString("tone", null), defaults.toneLock),
                 gestureHint = preferences.getBoolean("hint", defaults.gestureHint),
                 hold = named(preferences.getString("hold", null), defaults.hold),
+                wallpaper = preferences.getBoolean("wallpaper", defaults.wallpaper),
             )
         }
     }
@@ -54,6 +57,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("tone", settings.toneLock.name)
             .putBoolean("hint", settings.gestureHint)
             .putString("hold", settings.hold.name)
+            .putBoolean("wallpaper", settings.wallpaper)
             .apply()
     }
 

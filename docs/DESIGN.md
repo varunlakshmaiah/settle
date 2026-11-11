@@ -264,6 +264,10 @@ Added on 2026-11-11, after the owner found the screens flat and the actions hard
 
 Fields keep the ordinary outline or fill, so in the outlined themes a button and a field no longer look the same.
 
+## Wallpaper (TH-10)
+
+Off by default. When on, Android draws the phone's wallpaper behind the window and the resting screen covers it with the theme's `ground` at 60 per cent, so the theme still tints it. No other screen lets it through. The clock, card and hint are drawn as before; nothing is restyled for a picture. Contrast over an arbitrary picture cannot be promised, and the setting says so.
+
 ## Shared rules
 
 - **Layout:** screen side padding 16 to 32 depending on theme. Touch targets at least 48 high. Primary controls sit in the lower half of the screen.

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.ui.LocalWallpaper
 import androidx.compose.ui.graphics.RectangleShape
 import dev.oneos.launcher.ui.raised
 import androidx.compose.animation.AnimatedContent
@@ -67,7 +68,8 @@ private fun RestFrame(
     Column(
         Modifier
             .fillMaxSize()
-            .background(OneTheme.current.colors.ground)
+            // Over a wallpaper, a veil of the ground colour keeps the clock and the card readable (TH-10).
+            .background(OneTheme.current.colors.ground.copy(alpha = if (LocalWallpaper.current) 0.6f else 1f))
             .safeDrawingPadding()
             .padding(start = horizontal.dp, top = top.dp, end = horizontal.dp, bottom = bottom.dp),
         content = content,

@@ -50,6 +50,14 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] Holding does not get in the way of swiping between screens or scrolling a list.
 - [ ] The menu is readable in every theme, Mono and Ink included.
 
+## Dial pad and wallpaper (P-8, TH-10)
+
+- [ ] The dial pad's keys look raised and give a light tick. The delete key removes one digit; holding it clears the number.
+- [ ] A long number shrinks to fit and its last digits stay visible.
+- [ ] The call button shows the number and calls only when tapped.
+- [ ] Settings, Wallpaper: "Show the phone's wallpaper" shows it on the resting screen only. The clock and hint are still readable over your picture, in your theme.
+- [ ] "Choose a wallpaper" opens Android's chooser. "Plain background" hides the wallpaper again.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

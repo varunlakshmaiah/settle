@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Left, Up, Down, Right, Cross, Camera }
+enum class Glyph { Left, Up, Down, Right, Cross, Camera, Backspace }
 
 /** A small line drawing on a 24 unit grid, matching the mockups. Decorative: label it at the call site. */
 @Composable
@@ -38,6 +38,11 @@ fun Glyph(glyph: Glyph, color: Color, modifier: Modifier = Modifier, size: Dp = 
             Glyph.Cross -> {
                 line(6 to 6, 18 to 18)
                 line(18 to 6, 6 to 18)
+            }
+            Glyph.Backspace -> {
+                line(9 to 6, 21 to 6, 21 to 18, 9 to 18, 3 to 12, 9 to 6)
+                line(12 to 9, 18 to 15)
+                line(18 to 9, 12 to 15)
             }
             Glyph.Camera -> {
                 drawRoundRect(color, Offset(3 * u, 7 * u), Size(18 * u, 13 * u), CornerRadius(2 * u), stroke)

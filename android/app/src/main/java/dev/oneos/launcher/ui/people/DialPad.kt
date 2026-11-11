@@ -1,5 +1,15 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.themedSurface
+import dev.oneos.launcher.ui.Glyph
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.platform.LocalContext
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
@@ -72,30 +82,68 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
         }
     }
     if (matches.isNotEmpty()) Rule()
-    Text(
-        number.ifEmpty { stringResource(R.string.dial_pad_hint) },
-        Modifier.padding(vertical = 16.dp),
-        style = if (number.isEmpty()) theme.type.body else theme.type.name,
-        color = if (number.isEmpty()) theme.colors.muted else theme.colors.ink,
-        maxLines = 1,
-    )
-    listOf("123", "456", "789", "*0#").forEach { row ->
-        Row(Modifier.fillMaxWidth()) {
-            row.forEach { key ->
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(64.dp)
-                        .combinedClickable(
-                            role = Role.Button,
-                            // Holding 0 gives the plus sign that starts an international number.
-                            onLongClickLabel = if (key == '0') stringResource(R.string.dial_pad_plus) else null,
-                            onLongClick = if (key == '0') ({ viewModel.dialled.value = "$number+" }) else null,
-                            onClick = { viewModel.dialled.value = number + key },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(key.toString(), style = theme.type.headline)
+    // The number, with the key that takes a digit back beside it. Holding that key clears the lot.
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            number.ifEmpty { stringResource(R.string.dial_pad_hint) },
+            Modifier.weight(1f),
+            style = (if (number.isEmpty()) theme.type.body else theme.type.name)
+                .copy(color = if (number.isEmpty()) theme.colors.muted else theme.colors.ink),
+            maxLines = 1,
+            softWrap = false,
+            // A long number shrinks to fit, so its last digits are never cut off.
+            autoSize = if (number.isEmpty()) null
+            else TextAutoSize.StepBased(minFontSize = theme.type.label.fontSize, maxFontSize = theme.type.name.fontSize),
+        )
+        if (number.isNotEmpty()) {
+            val delete = stringResource(R.string.dial_pad_delete)
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onLongClickLabel = stringResource(R.string.dial_pad_clear),
+                        onLongClick = { viewModel.dialled.value = "" },
+                        onClick = { viewModel.dialled.value = number.dropLast(1) },
+                    )
+                    .semantics { contentDescription = delete },
+                contentAlignment = Alignment.Center,
+            ) {
+                Glyph(Glyph.Backspace, theme.colors.ink, size = 28.dp)
+            }
+        }
+    }
+    // Twelve keys, each one raised (TH-9), with the letters a phone's keys carry.
+    val haptics = LocalHapticFeedback.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        keys.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (key, letters) ->
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .themedSurface(theme.shape.control, raised = true)
+                            .combinedClickable(
+                                role = Role.Button,
+                                // Holding 0 gives the plus sign that starts an international number.
+                                onLongClickLabel = if (key == "0") stringResource(R.string.dial_pad_plus) else null,
+                                onLongClick = if (key == "0") ({ viewModel.dialled.value = "$number+" }) else null,
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+                                    viewModel.dialled.value = number + key
+                                },
+                            )
+                            .heightIn(min = 68.dp)
+                            .padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(key, style = theme.type.headline)
+                        // The letters are for the eye. A screen reader hears the digit alone.
+                        if (letters.isNotEmpty()) {
+                            Text(letters, Modifier.clearAndSetSemantics {}, style = theme.type.label, color = theme.colors.muted)
+                        }
+                    }
                 }
             }
         }
@@ -103,18 +151,19 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     if (askedToCall && !callPermission.granted) {
         PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
     }
-    Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    // Rule 2: the call starts only from this tap, on a control that shows the number being called.
+    PrimaryButton(
+        if (number.isEmpty()) stringResource(R.string.dial_pad_call) else stringResource(R.string.call_person, number),
+        Modifier.fillMaxWidth().padding(top = 16.dp),
+        enabled = number.isNotEmpty(),
     ) {
-        QuietButton(stringResource(R.string.dial_pad_delete)) { viewModel.dialled.value = number.dropLast(1) }
-        // Rule 2: the call starts only from this tap, on a control that shows the number being called.
-        PrimaryButton(
-            if (number.isEmpty()) stringResource(R.string.dial_pad_call) else stringResource(R.string.call_person, number),
-            Modifier.weight(1f),
-            enabled = number.isNotEmpty(),
-        ) {
-            if (callPermission.granted) viewModel.call(number) else askedToCall = true
-        }
+        if (callPermission.granted) viewModel.call(number) else askedToCall = true
     }
 }
+
+private val keys = listOf(
+    "1" to "", "2" to "ABC", "3" to "DEF",
+    "4" to "GHI", "5" to "JKL", "6" to "MNO",
+    "7" to "PQRS", "8" to "TUV", "9" to "WXYZ",
+    "*" to "", "0" to "+", "#" to "",
+)

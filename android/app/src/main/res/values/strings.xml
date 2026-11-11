@@ -69,6 +69,7 @@
     <string name="dial_pad_call">Call</string>
     <string name="dial_pad_delete">Delete</string>
     <string name="dial_pad_plus">Add a plus sign</string>
+    <string name="dial_pad_clear">Clear the number</string>
 
     <string name="type_person_hint">Messages and calls</string>
 
@@ -149,6 +150,11 @@
     <string name="tone_day">Day</string>
     <string name="tone_dusk">Dusk</string>
     <string name="tone_night">Night</string>
+    <string name="settings_wallpaper">Wallpaper</string>
+    <string name="wallpaper_off">Plain background</string>
+    <string name="wallpaper_on">Show the phone\'s wallpaper</string>
+    <string name="wallpaper_how">The wallpaper shows on the resting screen only, under a veil of the theme\'s colour so the clock stays readable. A busy picture can still make the words harder to read. The picture is chosen in Android\'s own chooser.</string>
+    <string name="choose_wallpaper">Choose a wallpaper</string>
     <string name="settings_hint">Gesture hint on the resting screen</string>
     <string name="settings_hint_on">Show the hint</string>
     <string name="settings_hint_off">Hide the hint</string>

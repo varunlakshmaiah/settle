@@ -98,6 +98,9 @@ class SystemApps(private val context: Context) {
     /** The phone's contacts app, where favourites are starred (open decision 2). */
     fun openContacts(): Boolean = start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
 
+    /** TH-10: Android's own wallpaper chooser. OneOS never reads or stores the picture. */
+    fun chooseWallpaper(): Boolean = start(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
+
     /** W-6: Android's own volume panel. */
     fun showVolumePanel() {
         context.getSystemService(AudioManager::class.java)

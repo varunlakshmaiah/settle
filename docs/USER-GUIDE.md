@@ -199,7 +199,7 @@ Back returns to the list.
 
 ### The dial pad
 
-Tap the digits. "Delete" removes the last one. Hold 0 for the plus sign that starts an international number. The call button shows the number it will call.
+Tap the keys. The number builds up above them, and shrinks to fit if it is long. The key beside the number takes the last digit back; hold it to clear the whole number. Hold 0 for the plus sign that starts an international number. The wide button at the bottom shows the number it will call.
 
 Once three digits are in, up to three contacts whose number contains them are listed above. Tap one to open that person.
 
@@ -310,6 +310,10 @@ Choose a tone to stay on it, or "Follow the time of day" to go back.
 
 "Show the hint" or "Hide the hint" on the resting screen.
 
+### Wallpaper
+
+"Plain background" or "Show the phone's wallpaper". With it on, your phone's wallpaper shows behind the resting screen only, under a veil of the theme's colour so the clock stays readable. A busy picture can still make the words harder to read. "Choose a wallpaper" opens Android's own chooser. OneOS never reads or keeps the picture.
+
 ### Hold notifications
 
 "Deliver as they arrive", "Hold, and deliver on the hour", or "Hold, and deliver at 9, 12, 3, 6 and 9". See Waiting above for what is held and what never is. Needs notification access.
@@ -349,7 +353,7 @@ If you refuse one twice, Android stops showing its dialog. The "Allow" button th
 - **Nothing leaves the phone.** OneOS cannot use the internet at all.
 - **Your contacts, messages, call history and notifications are read from Android when a screen needs them and held in memory.** They are not copied, logged or backed up.
 - **OneOS stores four small things on the phone:**
-  - your settings (theme, tone, hint, holding)
+  - your settings (theme, tone, hint, holding, wallpaper on or off)
   - how many times you have opened each app from Type, so the usual one comes first
   - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting
   - a count and a time of recent crashes

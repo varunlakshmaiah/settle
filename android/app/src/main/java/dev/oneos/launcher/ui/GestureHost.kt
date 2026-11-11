@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -62,6 +63,9 @@ import dev.oneos.launcher.ui.waiting.WaitingViewModel
 import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+/** TH-10: true while the phone's wallpaper shows behind the resting screen. */
+val LocalWallpaper = staticCompositionLocalOf { false }
 
 /** Rest is the centre. Each of the others is one swipe away. Camera is a hand-off, not a screen. */
 enum class Destination { Rest, Type, People, Waiting, Camera }
@@ -217,7 +221,8 @@ fun GestureHost(
     Box(
         Modifier
             .fillMaxSize()
-            .background(OneTheme.current.colors.ground)
+            // With the wallpaper on, only the resting screen lets it through. Every other screen is opaque.
+            .then(if (settings.wallpaper) Modifier else Modifier.background(OneTheme.current.colors.ground))
             .onSizeChanged { state.size = it }
             // T-15: with a hardware keyboard, a letter or digit typed on rest starts a search with it.
             // Without this the first key press would land on whichever button happens to hold focus.
@@ -239,7 +244,7 @@ fun GestureHost(
                 onDragStopped = { state.settle(Offset(it.x, it.y)) },
             ),
     ) {
-      CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }) {
+      CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }, LocalWallpaper provides settings.wallpaper) {
         // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
         if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()

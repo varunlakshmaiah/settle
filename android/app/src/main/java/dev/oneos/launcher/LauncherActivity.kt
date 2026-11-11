@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
@@ -71,7 +72,10 @@ class LauncherActivity : ComponentActivity() {
                 }
             }
             // The window's own background, seen behind the keyboard as it slides and under the system bars.
-            SideEffect { window.decorView.setBackgroundColor(theme.colors.ground.toArgb()) }
+            // With the wallpaper on (TH-10), the window lets Android's wallpaper show through instead.
+            SideEffect {
+                window.decorView.setBackgroundColor((if (settings.wallpaper) Color.Transparent else theme.colors.ground).toArgb())
+            }
             val typeViewModel = viewModel {
                 TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps, app.usage)
             }

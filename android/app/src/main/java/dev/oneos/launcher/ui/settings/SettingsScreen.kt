@@ -85,6 +85,20 @@ fun SettingsScreen(
                 }
             }
 
+            // TH-10: the phone's own wallpaper, chosen in Android's own chooser.
+            item { Section(R.string.settings_wallpaper) }
+            item {
+                Choice(stringResource(R.string.wallpaper_off), chosen = !settings.wallpaper) { onChange(settings.copy(wallpaper = false)) }
+            }
+            item {
+                Choice(stringResource(R.string.wallpaper_on), chosen = settings.wallpaper) { onChange(settings.copy(wallpaper = true)) }
+            }
+            item {
+                Explained(R.string.wallpaper_how) {
+                    QuietButton(stringResource(R.string.choose_wallpaper)) { systemApps.chooseWallpaper() }
+                }
+            }
+
             item { Section(R.string.settings_hint) }
             item {
                 Choice(stringResource(R.string.settings_hint_on), chosen = settings.gestureHint) {
