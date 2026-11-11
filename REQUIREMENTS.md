@@ -117,6 +117,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-13 | `search <words>` hands the words to the phone's browser, and `map <place>` hands the place to the phone's maps app. The launcher itself still has no internet permission and sends nothing anywhere. | P1 |
 | T-14 | `<app> <minutes>` (for example `youtube 20`) opens the app and starts a timer for that long in the clock app. Up to 180 minutes. The row is offered only when the whole line is not itself an app's name. | P1 |
 | T-15 | With a hardware keyboard, a letter or digit typed on the resting screen opens Type with it. | P2 |
+| T-16 | `help` (or `?`) lists the typed commands. Choosing one puts it in the field; nothing runs from the list. | P1 |
 
 ### 5.5 People (phone, SMS, contacts)
 

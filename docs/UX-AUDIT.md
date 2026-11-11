@@ -2,6 +2,12 @@
 
 An audit of prototype 1 at commit `ae76e66`. It reports and scores. It fixes nothing.
 
+## Status
+
+Fixed on 2026-11-11 after this audit: findings 1 to 10 and 14. Left open: 11, 12 and 13.
+
+Seen working on the emulator: `help`, wrapping buttons at the largest font (Ticket and Ink), the "Clear all" confirmation, the press fade. Not seen: "Send again" (the emulator would not fail a text), the focus outline, the 600 dp cap on a wide screen. The scores below are from before the fixes.
+
 ## How it was done
 
 - Every screen file under `ui/` was read, with the manifest, the view models and the contrast test.

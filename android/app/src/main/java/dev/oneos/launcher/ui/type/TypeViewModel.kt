@@ -54,9 +54,30 @@ sealed interface TypeResult {
     data class Run(val action: Action) : TypeResult
     data class Happening(val event: CalendarEvent) : TypeResult
     data class Contact(val person: Person) : TypeResult
+
+    /** A row of `help` (T-16): a command to put in the field, and a few words on what it does. */
+    data class Example(val text: String, val about: Int) : TypeResult
     /** [often] marks the few most-opened apps shown first when nothing is typed (T-9). */
     data class Installed(val app: App, val often: Boolean = false) : TypeResult
 }
+
+/** What `help` lists. A name or a place still has to be typed after the ones that end in a space. */
+private val examples = listOf(
+    "timer 10" to R.string.help_timer,
+    "alarm 6:30" to R.string.help_alarm,
+    "alarms" to R.string.help_alarms,
+    "today" to R.string.help_today,
+    "call " to R.string.help_call,
+    "text " to R.string.help_text,
+    "torch" to R.string.help_torch,
+    "photos" to R.string.help_photos,
+    "12*7" to R.string.help_sum,
+    "wifi" to R.string.help_setting,
+    "search " to R.string.help_search,
+    "map " to R.string.help_map,
+    "youtube 20" to R.string.help_session,
+    "settings" to R.string.help_settings,
+).map { (text, about) -> TypeResult.Example(text, about) }
 
 /** A short confirmation or failure to show the user: a string resource and what goes into it. */
 class Message(val text: Int, vararg val args: Any)
@@ -111,6 +132,7 @@ class TypeViewModel(
                 else allApps.filter { (Search.score(command.app, it.name) ?: 9) <= 1 }
                     .sortedByDescending(opens).take(2)
                     .map { TypeResult.Run(Action.OpenFor(it, command.minutes)) }
+            Command.Help -> examples
             null -> emptyList()
         }
         val matchingPeople = if (q.isBlank()) emptyList() else Search.rank(q, people, name = Person::name)

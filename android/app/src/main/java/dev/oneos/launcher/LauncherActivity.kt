@@ -1,5 +1,15 @@
 package dev.oneos.launcher
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import dev.oneos.launcher.ui.PressAndFocus
+import androidx.compose.foundation.LocalIndication
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -72,7 +82,13 @@ class LauncherActivity : ComponentActivity() {
             }
             // TH-1: a new theme, or a new Serif tone, fades in over about 200 ms with no restart.
             Crossfade(theme, animationSpec = tween(200), label = "theme") { shown ->
-                CompositionLocalProvider(LocalOneTheme provides shown) {
+                CompositionLocalProvider(
+                    LocalOneTheme provides shown,
+                    LocalIndication provides remember(shown) { PressAndFocus(shown.colors.ink, shown.colors.ground) },
+                ) {
+                    // On a tablet or an unfolded phone the screens keep a phone's width, in the middle.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = 600.dp).fillMaxHeight().clipToBounds()) {
                     GestureHost(
                         state = host,
                         now = now,
@@ -84,6 +100,8 @@ class LauncherActivity : ComponentActivity() {
                         settings = settings,
                         onSettingsChange = app.settings::set,
                     )
+                    }
+                    }
                 }
             }
         }

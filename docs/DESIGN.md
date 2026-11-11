@@ -49,7 +49,7 @@ The tone follows the time of day (hours in open decision 9). Settings can lock o
 | `line` | `#C3CDD9` | `#CCD3C9` | `#43395A` | `#2A2D31` |
 | `ink` | `#16202B` | `#17201B` | `#F5EEF4` | `#F1EEE8` |
 | `muted` | `#536276` | `#586159` | `#B9ADC4` | `#A09D96` |
-| `accent`, `attention` | `#B5440F` | `#1F6B4A` | `#F4A77F` | `#E8C27A` |
+| `accent`, `attention` | `#A63C0A` | `#1F6B4A` | `#F4A77F` | `#E8C27A` |
 | `onAccent` | `#FFFFFF` | `#FFFFFF` | `#2A150B` | `#1A1408` |
 
 - **Type:** Instrument Serif (regular and italic) for the clock, names, titles and the resting sentence. DM Sans 400, 500, 600 for everything else.

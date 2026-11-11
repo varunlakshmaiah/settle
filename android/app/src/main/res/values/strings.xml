@@ -10,9 +10,24 @@
 
     <string name="camera_not_found">No camera app was found on this phone.</string>
 
-    <string name="type_placeholder">Type an app, a name or a sum</string>
+    <string name="type_placeholder">Type an app, a name or help</string>
     <string name="type_enter_opens">Enter opens</string>
     <string name="type_enter_runs">Enter does this</string>
+    <string name="type_enter_fills">Enter fills this in</string>
+    <string name="help_timer">Starts a timer</string>
+    <string name="help_alarm">Sets an alarm</string>
+    <string name="help_alarms">Opens your alarms</string>
+    <string name="help_today">Today\'s events</string>
+    <string name="help_call">Then a name or number</string>
+    <string name="help_text">Then a name</string>
+    <string name="help_torch">Torch on or off</string>
+    <string name="help_photos">Opens your photos</string>
+    <string name="help_sum">Works out a sum</string>
+    <string name="help_setting">Opens Wi-Fi settings</string>
+    <string name="help_search">Then words for the web</string>
+    <string name="help_map">Then a place</string>
+    <string name="help_session">An app, with a timer</string>
+    <string name="help_settings">OneOS settings</string>
     <string name="type_clear">Clear text</string>
     <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
 
@@ -46,6 +61,7 @@
     <string name="person_empty">No texts or calls with %1$s yet.</string>
     <string name="sms_sending">Sending</string>
     <string name="sms_not_sent">Not sent</string>
+    <string name="send_again_to_person">Send again to %1$s</string>
     <string name="send_failed">That text was not sent. Check the signal and send it again.</string>
 
     <string name="dial_pad">Dial pad</string>
@@ -63,6 +79,7 @@
     <string name="rest_not_this">Not this</string>
 
     <string name="waiting_clear_all">Clear all</string>
+    <string name="waiting_clear_confirm">Yes, clear all %1$d</string>
     <string name="waiting_dismiss">Dismiss</string>
     <string name="waiting_empty">Nothing is waiting. Missed calls, unread texts and notifications show up here.</string>
     <string name="reason_notifications">To show your notifications here, OneOS needs notification access.</string>

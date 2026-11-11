@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.QuietButton
 import android.Manifest
 import android.text.format.DateFormat
 import android.text.format.DateUtils
@@ -123,7 +124,10 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
                 when (event) {
-                    is Event.Text -> Bubble(event)
+                    // Only under the newest thing here, so one failed text cannot be sent twice.
+                    is Event.Text -> Bubble(event, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { index == 0 }) {
+                        if (sendPermission.granted) viewModel.send(number, event.sms.body) else askedToSend = true
+                    }
                     is Event.Rang -> CallLine(event)
                 }
             }
@@ -187,7 +191,7 @@ internal fun BackRow(
 }
 
 @Composable
-private fun Bubble(event: Event.Text) {
+private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     val mine = event.sms.status != SmsStatus.Received
@@ -208,8 +212,11 @@ private fun Bubble(event: Event.Text) {
             Text(event.sms.body, color = if (mine) theme.colors.onAccent else theme.colors.ink)
         }
         when (event.sms.status) {
-            SmsStatus.Failed ->
+            SmsStatus.Failed -> {
                 Text(stringResource(R.string.sms_not_sent), style = theme.type.label, color = theme.colors.attention)
+                // Rule 2: sent only from this tap, on a control that names the send and the person.
+                if (sendAgain != null) QuietButton(sendAgain, onClick = onSendAgain)
+            }
             SmsStatus.Sending ->
                 Text(stringResource(R.string.sms_sending), style = theme.type.label, color = theme.colors.muted)
             else -> Text(

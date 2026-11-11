@@ -34,6 +34,14 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] At 15 per cent or less and not charging, the card says so. It goes when the charger is plugged in.
 - [ ] Changing the phone's time zone updates the clock at once.
 
+## After the audit
+
+- [ ] `help` lists the commands. Tapping "call" leaves the cursor after it, ready for a name.
+- [ ] "Clear all" needs a second tap on "Yes, clear all ...".
+- [ ] Every button dims while pressed, in a dark theme too.
+- [ ] With no signal, a text shows "Not sent" and "Send again to ...", and that button sends it once.
+- [ ] A long contact name on a button wraps to a second line or a new row, and is not cut.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

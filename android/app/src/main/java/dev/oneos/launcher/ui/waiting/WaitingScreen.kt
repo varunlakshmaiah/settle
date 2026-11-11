@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.ButtonRow
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.remember
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -87,8 +90,20 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.destination_waiting), Modifier.weight(1f), style = theme.type.title)
-            if (people.isNotEmpty() || groups.any { group -> group.second.any { it.clearable } }) {
-                QuietButton(stringResource(R.string.waiting_clear_all), onClick = viewModel::clearAll)
+            // Cleared notifications cannot be brought back, so "Clear all" asks once with the number.
+            val clearable = people.size + groups.sumOf { group -> group.second.count { it.clearable } }
+            var confirmClear by remember { mutableStateOf(false) }
+            LaunchedEffect(confirmClear, clearable) {
+                if (confirmClear) { delay(4_000); confirmClear = false }
+            }
+            if (clearable > 0) {
+                QuietButton(
+                    if (confirmClear) stringResource(R.string.waiting_clear_confirm, clearable)
+                    else stringResource(R.string.waiting_clear_all),
+                ) {
+                    if (confirmClear) viewModel.clearAll()
+                    confirmClear = !confirmClear
+                }
             }
         }
         // The list fills in after the screen appears, and new arrivals go on top. Without this the
@@ -120,7 +135,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         Text(playing.app, style = theme.type.label, color = theme.colors.muted)
                         if (playing.title.isNotEmpty()) Text(playing.title, maxLines = 1)
                         if (playing.text.isNotEmpty()) Text(playing.text, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ButtonRow {
                             QuietButton(stringResource(R.string.media_previous)) { viewModel.media(playing, MediaCommand.Previous) }
                             QuietButton(stringResource(if (playing.playing) R.string.media_pause else R.string.media_play)) {
                                 viewModel.media(playing, MediaCommand.PlayPause)
@@ -180,7 +195,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             }
         }
         // W-6: quick controls. Each label says what a tap will do.
-        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ButtonRow(Modifier.padding(top = 12.dp)) {
             QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on)) {
                 viewModel.setTorch(!torchOn)
             }
@@ -266,7 +281,7 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, quiet: Boolean 
         if (quiet) return@Column
         val canReply = onReply != null && note.canReply && note.title.isNotEmpty()
         if (note.code != null || (canReply && !replying)) {
-            Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ButtonRow(Modifier.padding(bottom = 10.dp)) {
                 note.code?.let { code ->
                     QuietButton(stringResource(R.string.copy_code, code)) { copyCode(context, code) }
                 }

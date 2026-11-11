@@ -42,6 +42,8 @@ class ThemeTest {
                 // Accent is also used for small labels straight on the ground.
                 "accent on ground" to contrast(c.accent, c.ground),
                 "attention on ground" to contrast(c.attention, c.ground),
+                "attention on surface" to contrast(c.attention, c.surface),
+                "action on ground" to contrast(c.action, c.ground),
                 "figure on ground" to contrast(c.figure, c.ground),
             ).filter { it.second < 4.5f }.map { "$name: ${it.first} is ${it.second}" } +
                 c.slabs.filter { contrast(it.text, it.fill) < 4.5f }.map { "$name: a slab's text on its fill" }

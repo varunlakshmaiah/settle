@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.ButtonRow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -119,6 +124,7 @@ fun TypeScreen(
         }
         is TypeResult.Happening -> viewModel.open(result.event)
         is TypeResult.Contact -> onOpenPerson(result.person) // T-8
+        is TypeResult.Example -> viewModel.query.value = result.text
         is TypeResult.Installed -> viewModel.open(result.app)
     }
 
@@ -192,9 +198,15 @@ fun TypeScreen(
 
         Rule()
         Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Text put in from outside (a help row, a key typed on rest) leaves the cursor at its end.
+            var field by remember { mutableStateOf(TextFieldValue(query)) }
+            if (field.text != query) field = TextFieldValue(query, TextRange(query.length))
             BasicTextField(
-                value = query,
-                onValueChange = { viewModel.query.value = it },
+                value = field,
+                onValueChange = {
+                    field = it
+                    viewModel.query.value = it.text
+                },
                 modifier = Modifier.weight(1f).focusRequester(focus),
                 textStyle = theme.type.headline.copy(color = theme.colors.ink),
                 singleLine = true,
@@ -213,7 +225,7 @@ fun TypeScreen(
                                 stringResource(R.string.type_placeholder),
                                 style = theme.type.headline,
                                 color = theme.colors.muted,
-                                maxLines = 1,
+                                maxLines = 2,
                             )
                         }
                         field()
@@ -221,13 +233,12 @@ fun TypeScreen(
                 },
             )
             if (query.isNotEmpty()) {
+                val clearLabel = stringResource(R.string.type_clear)
                 Box(
                     Modifier
                         .size(48.dp)
-                        .clickable(
-                            onClickLabel = stringResource(R.string.type_clear),
-                            role = Role.Button,
-                        ) { viewModel.query.value = "" },
+                        .clickable(role = Role.Button) { viewModel.query.value = "" }
+                        .semantics { contentDescription = clearLabel },
                     contentAlignment = Alignment.Center,
                 ) {
                     Glyph(Glyph.Cross, theme.colors.muted, size = 18.dp)
@@ -241,6 +252,7 @@ private fun TypeResult.key(): String = when (this) {
     is TypeResult.Run -> "run:$action"
     is TypeResult.Happening -> "event:${event.id}:${event.begin}"
     is TypeResult.Contact -> "person:" + person.name + person.numbers.first()
+    is TypeResult.Example -> "example:$text"
     is TypeResult.Installed -> (if (often) "often:" else "app:") + app.key
 }
 
@@ -265,6 +277,7 @@ private fun TypeResult.title(): String = when (this) {
     }
     is TypeResult.Happening -> event.title.ifBlank { stringResource(R.string.event_untitled) }
     is TypeResult.Contact -> person.name
+    is TypeResult.Example -> text.trim()
     is TypeResult.Installed -> app.name
 }
 
@@ -288,6 +301,7 @@ private fun TypeResult.detail(): String? = when (this) {
             stringResource(R.string.event_times, time.format(Date(event.begin)), time.format(Date(event.end)))
         }
     is TypeResult.Contact -> stringResource(R.string.type_person_hint)
+    is TypeResult.Example -> stringResource(about)
     is TypeResult.Installed -> null
 }
 
@@ -314,7 +328,7 @@ private fun SectionLabel(text: Int) {
 /** T-10: what a hold on an app's row offers. Both open Android's own screens. Nothing is removed here. */
 @Composable
 private fun AppActions(app: App, viewModel: TypeViewModel) {
-    Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ButtonRow(Modifier.padding(bottom = 10.dp)) {
         QuietButton(stringResource(R.string.app_info)) { viewModel.showInfo(app) }
         QuietButton(stringResource(R.string.uninstall_app, app.name)) { viewModel.uninstall(app) }
     }
@@ -351,7 +365,13 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(if (result is TypeResult.Run) R.string.type_enter_runs else R.string.type_enter_opens),
+                stringResource(
+                    when (result) {
+                        is TypeResult.Run -> R.string.type_enter_runs
+                        is TypeResult.Example -> R.string.type_enter_fills
+                        else -> R.string.type_enter_opens
+                    },
+                ),
                 style = theme.type.label,
                 color = if (fill != null) quiet else theme.colors.caption,
             )

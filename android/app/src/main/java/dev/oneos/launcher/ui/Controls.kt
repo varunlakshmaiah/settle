@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -114,7 +117,7 @@ fun TextAction(
         modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = sidePadding),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = theme.type.button, color = color, maxLines = 1)
+        Text(text, style = theme.type.button, color = color, maxLines = 2)
     }
 }
 
@@ -208,16 +211,28 @@ fun PrimaryButton(
             )
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
-            .padding(horizontal = 22.dp),
+            .padding(horizontal = 22.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
             style = theme.type.button,
             color = if (enabled) label else theme.colors.muted,
-            maxLines = 1,
+            // Two lines before anything is cut: the label names who a call or a text goes to (rule 2).
+            maxLines = 2,
         )
     }
+}
+
+/** Buttons side by side, moving to a new line when they do not fit: long names, large text. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ButtonRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content() }
 }
 
 /** A secondary action, filled with `surface`. */
@@ -229,10 +244,10 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
             .themedSurface(theme.shape.control)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
-            .padding(horizontal = 22.dp),
+            .padding(horizontal = 22.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = theme.type.button, maxLines = 1)
+        Text(text, style = theme.type.button, maxLines = 2)
     }
 }
 

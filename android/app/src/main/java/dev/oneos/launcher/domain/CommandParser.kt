@@ -15,6 +15,9 @@ sealed interface Command {
     data object Photos : Command
     data object Settings : Command
 
+    /** Lists the commands (T-16). */
+    data object Help : Command
+
     /** A sum and its answer, such as "12*7" and "84". */
     data class Calculate(val sum: String, val answer: String) : Command
 
@@ -52,6 +55,9 @@ object CommandParser {
         "today" to Command.Today,
         "photos" to Command.Photos,
         "settings" to Command.Settings,
+        "help" to Command.Help,
+        "?" to Command.Help,
+        "commands" to Command.Help,
         "wifi" to Command.Setting(SettingsPage.Wifi),
         "wi-fi" to Command.Setting(SettingsPage.Wifi),
         "bluetooth" to Command.Setting(SettingsPage.Bluetooth),

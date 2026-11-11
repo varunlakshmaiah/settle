@@ -80,7 +80,7 @@ internal fun GestureHintView(onGo: (Destination) -> Unit) {
         // One line of labels above nothing, under a rule.
         GestureHint.RuledLine -> Column(Modifier.fillMaxWidth()) {
             Rule()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 hintEntries.forEach { InlineHint(it, theme.colors.ink, onGo) }
             }
         }

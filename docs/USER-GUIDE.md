@@ -128,6 +128,7 @@ Type a command in full. It appears at the top as a row that says exactly what it
 | `call priya` | Call Priya Sharma, with the number | Places the call |
 | `text priya` | Text Priya Sharma | Opens the conversation; it sends nothing |
 | `settings` | OneOS settings | Opens OneOS settings |
+| `help` | The list of commands | A tap puts that command in the field |
 | `12*7` | 12*7 = 84 | Copies the answer |
 | `wifi` | Open Wi-Fi settings | Opens that page of Android's settings |
 | `search train times` | Search the web for "train times" | Hands the words to your browser |
@@ -172,6 +173,7 @@ Tap a favourite, a recent row or a search result to open that person.
 
 ### A person
 
+- **A text that was not sent** shows "Not sent" and, while it is the newest thing in the list, a "Send again to ..." button.
 - **Their name**, with the number OneOS will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
 - **Call Priya** places the call. Android's own call screen takes over.
 - **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
@@ -214,6 +216,7 @@ Someone counts as waiting when all of these are true:
 
 Below the people are your current notifications, grouped under each app's name.
 
+- **"Clear all" asks once.** The button changes to "Yes, clear all 7" for a few seconds. A second tap clears. Cleared notifications cannot be brought back.
 - **Tap** one to open it in its app.
 - **Copy a code.** When a notification holds a one-time code, a "Copy 482913" button is under it.
 - **Reply without opening the app.** When the app accepts typed replies, as most chat apps do, "Reply to Priya" is under the notification. It opens a field and "Send to Priya". The reply goes through the app itself, exactly as it would from Android's notification shade.

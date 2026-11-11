@@ -40,6 +40,7 @@ import dev.oneos.launcher.R
 import dev.oneos.launcher.ui.AttentionMark
 import dev.oneos.launcher.ui.Perforation
 import dev.oneos.launcher.ui.Stamp
+import dev.oneos.launcher.ui.ButtonRow
 import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
@@ -115,7 +116,7 @@ private fun CardBody(card: CardText, singleSentence: Boolean = false, onAccent: 
         }
         Text(if (singleSentence) card.sentence else card.headline, style = theme.type.headline, color = text, maxLines = 3)
         if (!singleSentence && card.quote != null) Text(card.quote, color = quiet, maxLines = 2)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        ButtonRow {
             PrimaryButton(card.primary, onAccent = onAccent, onClick = card.onPrimary)
             if (theme.shape.containerStyle == ContainerStyle.Bordered && !onAccent) {
                 QuietButton(stringResource(R.string.rest_not_this), onClick = card.onNotThis)
@@ -304,7 +305,7 @@ private fun Coupon(card: CardText) {
                 Stamp(shown.label, shown.waiting, Modifier.align(Alignment.End))
                 Text(shown.headline, style = theme.type.headline, maxLines = 3)
                 shown.quote?.let { Text(it, color = theme.colors.muted, maxLines = 2) }
-                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ButtonRow(Modifier.padding(top = 4.dp)) {
                     PrimaryButton(shown.primary, onClick = shown.onPrimary)
                     QuietButton(stringResource(R.string.rest_not_this), onClick = shown.onNotThis)
                 }

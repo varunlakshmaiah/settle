@@ -39,7 +39,7 @@ private fun colors(tone: SerifTone): OneColors = when (tone) {
     SerifTone.Dawn -> OneColors(
         ground = Color(0xFFE6ECF2), surface = Color(0xFFD8E0E9), line = Color(0xFFC3CDD9),
         ink = Color(0xFF16202B), muted = Color(0xFF536276),
-        accent = Color(0xFFB5440F), onAccent = Color(0xFFFFFFFF), attention = Color(0xFFB5440F),
+        accent = Color(0xFFA63C0A), onAccent = Color(0xFFFFFFFF), attention = Color(0xFFA63C0A),
     )
     SerifTone.Day -> OneColors(
         ground = Color(0xFFEEF1EC), surface = Color(0xFFE1E6DE), line = Color(0xFFCCD3C9),

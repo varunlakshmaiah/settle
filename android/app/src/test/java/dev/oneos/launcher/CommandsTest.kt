@@ -51,6 +51,12 @@ class CommandsTest {
         assertNull(parse("call  "))
     }
 
+    @Test fun helpListsTheCommands() {
+        assertEquals(Command.Help, parse("help"))
+        assertEquals(Command.Help, parse(" ? "))
+        assertEquals(null, parse("hel"))
+    }
+
     @Test fun oneWordCommandsMustBeWhole() {
         assertEquals(Command.Torch, parse("torch"))
         assertEquals(Command.Alarms, parse("ALARMS"))
