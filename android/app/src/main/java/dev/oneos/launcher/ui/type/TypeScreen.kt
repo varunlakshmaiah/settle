@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import dev.oneos.launcher.ui.ButtonRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,13 +72,12 @@ import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.theme.ContainerStyle
 import dev.oneos.launcher.ui.theme.Emphasis
 import dev.oneos.launcher.ui.themedSurface
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
 /** [active] is true once the swipe up has committed. Only then does the keyboard come up (T-1). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TypeScreen(
     viewModel: TypeViewModel,
@@ -153,7 +154,8 @@ fun TypeScreen(
             .padding(horizontal = theme.shape.screenPadding),
     ) {
         // L-5: the escape route, in sight whenever Type is open.
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        // Wraps to a second line when the text is large, so none of the three is ever off the screen.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             EscapeLink(stringResource(R.string.open_oneos_settings), onOpenSettings)
             EscapeLink(stringResource(R.string.open_home_app_settings), onOpenHomeSettings)
             EscapeLink(stringResource(R.string.open_system_settings), onOpenSystemSettings)

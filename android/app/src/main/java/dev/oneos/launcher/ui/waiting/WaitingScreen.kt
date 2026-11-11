@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.currentMinute
 import dev.oneos.launcher.ui.ButtonRow
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.remember
@@ -11,8 +12,6 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.text.format.DateFormat
 import android.widget.Toast
-import dev.oneos.launcher.domain.Holding
-import dev.oneos.launcher.service.OneNotificationListener
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
@@ -75,6 +74,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val torchOn by viewModel.torchOn.collectAsStateWithLifecycle()
     val held by viewModel.held.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // Moves "Held until ..." on when a delivery time passes with Waiting open.
+    val now = currentMinute()
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -182,7 +183,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             if (held.isNotEmpty()) {
                 item(key = "held") {
                     Text(
-                        stringResource(R.string.waiting_held_until, heldUntil(context)),
+                        stringResource(R.string.waiting_held_until, clockTime(context, viewModel.heldUntil(now))),
                         Modifier.padding(top = 24.dp, bottom = 6.dp).asHeading(),
                         style = theme.type.label,
                         color = theme.colors.muted,
@@ -307,11 +308,9 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, quiet: Boolean 
     }
 }
 
-/** The next time held notifications are let through, as the phone writes times. */
-private fun heldUntil(context: Context): String {
-    val next = Holding.nextDelivery(OneNotificationListener.holdMode, LocalDateTime.now())
-    return DateFormat.getTimeFormat(context).format(Date.from(next.atZone(ZoneId.systemDefault()).toInstant()))
-}
+/** A time of day as the phone writes times. */
+private fun clockTime(context: Context, time: LocalDateTime): String =
+    DateFormat.getTimeFormat(context).format(Date.from(time.atZone(ZoneId.systemDefault()).toInstant()))
 
 /** Copies a one-time code, marked as sensitive so Android does not show it in its clipboard preview. */
 private fun copyCode(context: Context, code: String) {

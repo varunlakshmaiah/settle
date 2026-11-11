@@ -4,7 +4,7 @@ An audit of prototype 1 at commit `ae76e66`. It reports and scores. It fixes not
 
 ## Status
 
-Fixed on 2026-11-11 after this audit: findings 1 to 10 and 14. Left open: 11, 12 and 13.
+Fixed on 2026-11-11 after this audit: findings 1 to 12 and 14. Left as it is: 13. Drawing nothing until the settings are read is deliberate, so the wrong theme never flashes, and the wait has not been measured as a problem. The "Held until" time moving on (11) was not seen on the emulator.
 
 Seen working on the emulator: `help`, wrapping buttons at the largest font (Ticket and Ink), the "Clear all" confirmation, the press fade. Not seen: "Send again" (the emulator would not fail a text), the focus outline, the 600 dp cap on a wide screen. The scores below are from before the fixes.
 

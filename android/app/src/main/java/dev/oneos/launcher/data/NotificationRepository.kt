@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.Holding
+import java.time.LocalDateTime
 import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
@@ -63,6 +65,9 @@ interface NotificationRepository {
     /** Notifications being held until the next delivery time (W-10), newest first. */
     val held: Flow<List<Note>>
 
+    /** When the held ones are next let through, seen from [now]. */
+    fun heldUntil(now: LocalDateTime): LocalDateTime
+
     /**
      * W-9: sends [text] through the notification's own reply action, exactly as replying from
      * Android's shade would. Only ever called from a tap on a control that names the send (rule 2).
@@ -83,6 +88,8 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
 
     override val notes = OneNotificationListener.active.map { active -> active.values.toNotes() }
         .flowOn(Dispatchers.Default)
+
+    override fun heldUntil(now: LocalDateTime): LocalDateTime = Holding.nextDelivery(OneNotificationListener.holdMode, now)
 
     override val held = OneNotificationListener.held.map { it.toNotes() }.flowOn(Dispatchers.Default)
 

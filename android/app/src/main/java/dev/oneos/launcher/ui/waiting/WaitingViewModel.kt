@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import java.time.LocalDateTime
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.oneos.launcher.data.CallLogRepository
@@ -68,6 +69,8 @@ class WaitingViewModel(
         seenStore.markSeen(recent.person.numbers.map(People::phoneKey), recent.last.time)
 
     /** W-4: dismisses every notification that can be dismissed, and every person waiting. */
+    fun heldUntil(now: LocalDateTime): LocalDateTime = notifications.heldUntil(now)
+
     fun clearAll() {
         notifications.dismissAll()
         people.value.forEach(::dismiss)
