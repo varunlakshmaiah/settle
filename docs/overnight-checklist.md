@@ -58,6 +58,12 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] Settings, Wallpaper: "Show the phone's wallpaper" shows it on the resting screen only. The clock and hint are still readable over your picture, in your theme.
 - [ ] "Choose a wallpaper" opens Android's chooser. "Plain background" hides the wallpaper again.
 
+## Escape route after the move (L-5)
+
+- [ ] Type has no links at its top.
+- [ ] A hold on the resting screen offers "OneOS settings", "Home app settings" and "System settings", and each opens the right page.
+- [ ] From "Home app settings" another home app can be chosen, and OneOS can be chosen again.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

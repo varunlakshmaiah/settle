@@ -1,14 +1,11 @@
 package dev.oneos.launcher.ui.type
 
-import androidx.compose.ui.text.style.TextDecoration
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
 import dev.oneos.launcher.ui.HoldMenu
 import dev.oneos.launcher.ui.LocalHoldMenu
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import dev.oneos.launcher.ui.ButtonRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +25,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -84,7 +80,6 @@ import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 
 /** [active] is true once the swipe up has committed. Only then does the keyboard come up (T-1). */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TypeScreen(
     viewModel: TypeViewModel,
@@ -92,8 +87,6 @@ fun TypeScreen(
     onOpenPerson: (Person) -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenHomeSettings: () -> Unit,
-    onOpenSystemSettings: () -> Unit,
 ) {
     val theme = OneTheme.current
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -158,14 +151,6 @@ fun TypeScreen(
             .imePadding()
             .padding(horizontal = theme.shape.screenPadding),
     ) {
-        // L-5: the escape route, in sight whenever Type is open.
-        // Wraps to a second line when the text is large, so none of the three is ever off the screen.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            EscapeLink(stringResource(R.string.open_oneos_settings), onOpenSettings)
-            EscapeLink(stringResource(R.string.open_home_app_settings), onOpenHomeSettings)
-            EscapeLink(stringResource(R.string.open_system_settings), onOpenSystemSettings)
-        }
-
         // Results sit directly above the input, best match first.
         LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.Bottom) {
             if (askedForToday && !calendarPermission.granted) {
@@ -427,18 +412,4 @@ private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int) {
     Box(Modifier.size(sizeDp.dp).themedSurface(theme.shape.iconTile).padding(inset)) {
         icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) }
     }
-}
-
-@Composable
-private fun EscapeLink(label: String, onClick: () -> Unit) {
-    val theme = OneTheme.current
-    Text(
-        label,
-        Modifier
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .wrapContentHeight(),
-        style = theme.type.label.copy(textDecoration = TextDecoration.Underline),
-        color = theme.colors.action,
-    )
 }

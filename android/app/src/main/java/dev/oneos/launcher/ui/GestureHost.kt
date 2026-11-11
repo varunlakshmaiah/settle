@@ -260,6 +260,7 @@ fun GestureHost(
                     onGo = { state.destination = it },
                     onOpenSettings = { state.settingsOpen = true },
                     onOpenHomeSettings = systemApps::openHomeSettings,
+                    onOpenSystemSettings = systemApps::openSystemSettings,
                 )
             }
             if (showType) Box(Modifier.layer(Destination.Type)) {
@@ -269,8 +270,6 @@ fun GestureHost(
                     onOpenPerson = openPerson,
                     onOpenAppSettings = systemApps::openAppSettings,
                     onOpenSettings = { state.settingsOpen = true },
-                    onOpenHomeSettings = systemApps::openHomeSettings,
-                    onOpenSystemSettings = systemApps::openSystemSettings,
                 )
             }
             if (showPeople) Box(Modifier.layer(Destination.People)) {

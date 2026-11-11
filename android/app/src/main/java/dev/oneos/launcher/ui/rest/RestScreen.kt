@@ -65,6 +65,7 @@ fun RestScreen(
     onGo: (Destination) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenHomeSettings: () -> Unit,
+    onOpenSystemSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     val locale = Locale.getDefault()
@@ -128,18 +129,22 @@ fun RestScreen(
 
     val destinations = hintEntries.map { entry -> stringResource(entry.open) to entry.destination }
     val hint: @Composable () -> Unit = { if (showHint) GestureHintView(onGo) }
-    // G-8: a hold on the resting screen itself leads to settings, as on any home screen.
+    // G-8, L-5: a hold on the resting screen itself leads to settings, as on any home screen. This
+    // is the escape route: "Home app settings" is where another home app is chosen.
     val show = LocalHoldMenu.current
     val settingsLabel = stringResource(R.string.open_oneos_settings)
     val homeLabel = stringResource(R.string.open_home_app_settings)
+    val systemLabel = stringResource(R.string.open_system_settings)
     val appName = stringResource(R.string.app_name)
     Box(
         Modifier.fillMaxSize()
-            .holdOnly { show(HoldMenu(appName, listOf(settingsLabel to onOpenSettings, homeLabel to onOpenHomeSettings))) }
+            .holdOnly { show(HoldMenu(appName, listOf(settingsLabel to onOpenSettings, homeLabel to onOpenHomeSettings, systemLabel to onOpenSystemSettings))) }
             .semantics {
                 customActions = destinations.map { (label, destination) ->
                     CustomAccessibilityAction(label) { onGo(destination); true }
-                } + CustomAccessibilityAction(settingsLabel) { onOpenSettings(); true }
+                } + CustomAccessibilityAction(settingsLabel) { onOpenSettings(); true } +
+                    CustomAccessibilityAction(homeLabel) { onOpenHomeSettings(); true } +
+                    CustomAccessibilityAction(systemLabel) { onOpenSystemSettings(); true }
             },
     ) {
         when (OneTheme.current.variants.rest) {

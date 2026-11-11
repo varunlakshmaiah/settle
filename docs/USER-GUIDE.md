@@ -91,7 +91,7 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
 
   | Hold on | The menu offers |
   |---|---|
-  | The resting screen, away from the card | OneOS settings, Home app settings |
+  | The resting screen, away from the card | OneOS settings, Home app settings, System settings |
   | A person, in People, the dial pad or Type | Call, Text, Copy their number, Edit contact |
   | A person in Waiting | The same, and Dismiss |
   | An app in Type | Open, App info, Uninstall |
@@ -161,14 +161,6 @@ Details:
 - **Settings words:** `wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`, `apps`.
 - **`search` and `map`** pass what you typed to another app, which does the looking up. OneOS itself still cannot use the internet.
 - **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; OneOS does not close the app. The row is offered only when what you typed is not itself an app's name.
-
-### The links at the top
-
-Three small links are always at the top of Type:
-
-- **OneOS settings**
-- **Home app settings**: Android's page for choosing your home app.
-- **System settings**: Android's settings.
 
 ## 6. People: calls, texts and contacts
 
@@ -275,7 +267,7 @@ OneOS has no camera of its own and does not ask for the camera permission. If th
 
 ## 9. Settings and themes
 
-Type `settings`, or tap "OneOS settings" at the top of Type. Back or Home closes it.
+Hold on the resting screen and tap "OneOS settings", or type `settings`. Back or Home closes it.
 
 ### Theme
 
@@ -324,7 +316,7 @@ Explains how favourites are chosen and opens your contacts app, where you star t
 
 ### Home app
 
-"Home app settings" and "System settings", the same links as at the top of Type.
+"Home app settings" and "System settings", the same two as in the menu a hold on the resting screen opens.
 
 ### Permissions
 
@@ -366,7 +358,7 @@ If you refuse one twice, Android stops showing its dialog. The "Allow" button th
 
 Any of these opens Android's home-app page, where you choose another one:
 
-- "Home app settings" at the top of Type.
+- Hold on the resting screen, away from the card, and tap "Home app settings".
 - "Home app settings" in OneOS settings.
 - Android's own Settings, under default apps.
 

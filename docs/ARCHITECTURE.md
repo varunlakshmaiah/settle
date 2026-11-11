@@ -71,7 +71,7 @@ As built in M1 (`ui/GestureHost.kt`):
 - Each label in the gesture hint is also a button. That is the non-gesture way to each destination until the hint can be turned off (M5), when accessibility actions must replace it.
 - The camera is launched when the left swipe commits, not when its animation ends (N-3).
 - Destinations other than rest are composed only while on screen, so the keyboard and TalkBack never see a hidden one.
-- The escape route (L-5) is two text buttons at the top of Type: "Home app settings" and "System settings".
+- The escape route (L-5) is in the menu a hold on the resting screen opens: "OneOS settings", "Home app settings" and "System settings". The same two Android pages are buttons in OneOS settings and on the crash screen.
 - First run (L-2): if OneOS does not hold the home role when it is opened, it shows Android's role dialog. No "already asked" flag is stored. The manifest also declares a launcher icon so a fresh install can be opened from the old launcher. OneOS leaves itself out of its own app list.
 
 ## Theming
