@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.raised
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import dev.oneos.launcher.ui.copyText
@@ -217,8 +218,8 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
                 .holdOnly { show(HoldMenu(title, listOf(copyLabel to copy))) }
                 .semantics { customActions = listOf(CustomAccessibilityAction(copyLabel) { copy(); true }) }
                 .then(
-                    if (mine) Modifier.clip(theme.shape.bubbleSent).background(theme.colors.accent)
-                    else Modifier.themedSurface(theme.shape.bubbleReceived),
+                    if (mine) Modifier.raised(theme.shape.bubbleSent).clip(theme.shape.bubbleSent).background(theme.colors.accent)
+                    else Modifier.raised(theme.shape.bubbleReceived).themedSurface(theme.shape.bubbleReceived),
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {

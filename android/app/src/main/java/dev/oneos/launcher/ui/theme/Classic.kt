@@ -57,6 +57,7 @@ val classic = OneTheme(
         containerStyle = ContainerStyle.Bordered,
         attention = AttentionStyle.Ring,
         emphasis = Emphasis.LargeType,
+        lift = 4.dp,
     ),
     variants = OneVariants(
         rest = RestLayout.CentredCard,

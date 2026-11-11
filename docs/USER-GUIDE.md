@@ -98,6 +98,7 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
   | A notification in Waiting | Open, Copy text, Dismiss |
   | A message in a conversation | Copy text |
 
+- **What you can press looks raised.** Buttons and cards stand off the background, a text action is underlined, and a row that opens something ends in a small arrow. Mono and Ink show it with a heavier outline, since they have no shadows.
 - **A short tick in the hand** marks the moment a swipe carries on, if your phone has touch feedback switched on.
 
 Inside a scrolling list, a swipe scrolls the list. To leave the screen by swiping, start the swipe when the list is already at its end: the top of the list in Type, the bottom in Waiting.

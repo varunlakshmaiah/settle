@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
 import dev.oneos.launcher.ui.LocalHoldMenu
@@ -189,6 +190,7 @@ private fun RecentRow(recent: Recent, onHold: () -> Unit, onClick: () -> Unit) {
             }
         }
         Text(timeLabel(context, recent.last.time), style = theme.type.label, color = theme.colors.muted)
+        RowChevron()
     }
 }
 
@@ -196,12 +198,12 @@ private fun RecentRow(recent: Recent, onHold: () -> Unit, onClick: () -> Unit) {
 private fun PersonRow(person: Person, onHold: () -> Unit, onClick: () -> Unit) {
     val theme = OneTheme.current
     Rule()
-    Column(
-        Modifier.fillMaxWidth().holdable(onHold, onClick).heightIn(min = 60.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-    ) {
-        Text(person.name, maxLines = 1)
-        Text(person.numbers.first(), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+    Row(Modifier.fillMaxWidth().holdable(onHold, onClick).heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(person.name, maxLines = 1)
+            Text(person.numbers.first(), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+        }
+        RowChevron()
     }
 }
 

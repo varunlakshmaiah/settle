@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -72,15 +75,35 @@ import dev.oneos.launcher.ui.theme.Text
  * whose containers are bordered (in Mono and Ink the surface is the ground, so the outline is all there is).
  */
 @Composable
-fun Modifier.themedSurface(shape: Shape): Modifier {
+fun Modifier.themedSurface(shape: Shape, raised: Boolean = false): Modifier {
     val theme = OneTheme.current
-    val filled = clip(shape).background(theme.colors.surface)
-    return if (theme.shape.containerStyle == ContainerStyle.Bordered) {
-        filled.border(theme.shape.rule, theme.colors.line, shape)
-    } else {
-        filled
+    val filled = (if (raised) raised(shape) else this).clip(shape).background(theme.colors.surface)
+    val bordered = theme.shape.containerStyle == ContainerStyle.Bordered
+    val dark = theme.colors.ground.luminance() < 0.5f
+    return when {
+        // No shadows in this theme: what can be pressed is outlined more heavily, in ink.
+        raised && bordered && theme.shape.lift == 0.dp -> filled.border(theme.shape.rule * 1.5f, theme.colors.ink, shape)
+        // A shadow does not show on a dark ground, so the edge is lit instead.
+        raised && bordered && dark -> filled.border(theme.shape.rule, theme.colors.muted, shape)
+        bordered -> filled.border(theme.shape.rule, theme.colors.line, shape)
+        raised && dark -> filled.border(1.dp, theme.colors.ink.copy(alpha = 0.16f), shape)
+        else -> filled
     }
 }
+
+/**
+ * TH-9: lifts something that has its own fill off the ground, by the theme's `lift`. Does nothing
+ * in a theme without shadows. Buttons and cards are raised; fields and plain rows are not.
+ */
+@Composable
+fun Modifier.raised(shape: Shape): Modifier {
+    val lift = OneTheme.current.shape.lift
+    return if (lift > 0.dp) shadow(lift, shape) else this
+}
+
+/** Marks a row that opens something when tapped. Decorative: the row itself is the button. */
+@Composable
+fun RowChevron() = Glyph(Glyph.Right, OneTheme.current.colors.muted, size = 16.dp)
 
 /** "Priya" for a contact, the whole number for someone who is not one. Used in button labels. */
 fun Person.shortName(): String = if (name.any(Char::isLetter)) name.substringBefore(' ') else name
@@ -117,7 +140,8 @@ fun TextAction(
         modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = sidePadding),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = theme.type.button, color = color, maxLines = 2)
+        // Underlined, so an action with no box around it still reads as something to tap.
+        Text(text, style = theme.type.button.copy(textDecoration = TextDecoration.Underline), color = color, maxLines = 2)
     }
 }
 
@@ -206,7 +230,7 @@ fun PrimaryButton(
             // A disabled button is faded as well as unfilled. In the outlined themes it would
             // otherwise look like a working secondary button.
             .then(
-                if (enabled) Modifier.clip(theme.shape.control).background(fill)
+                if (enabled) Modifier.raised(theme.shape.control).clip(theme.shape.control).background(fill)
                 else Modifier.alpha(0.5f).themedSurface(theme.shape.control),
             )
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -241,7 +265,7 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
     val theme = OneTheme.current
     Box(
         modifier
-            .themedSurface(theme.shape.control)
+            .themedSurface(theme.shape.control, raised = true)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = 22.dp, vertical = 6.dp),

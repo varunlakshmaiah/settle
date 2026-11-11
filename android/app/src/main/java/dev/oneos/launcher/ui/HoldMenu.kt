@@ -94,7 +94,7 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
                 .widthIn(max = 360.dp)
                 .fillMaxWidth()
                 .shadow(12.dp, theme.shape.container)
-                .themedSurface(theme.shape.container)
+                .themedSurface(theme.shape.container, raised = true)
                 // A tap on the card's own title or edge must not close it.
                 .pointerInput(Unit) { detectTapGestures {} }
                 .padding(vertical = 6.dp),

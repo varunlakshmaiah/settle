@@ -60,6 +60,7 @@ val blocks = OneTheme(
         containerStyle = ContainerStyle.Filled,
         attention = AttentionStyle.Dot,
         emphasis = Emphasis.AccentFill,
+        lift = 6.dp,
     ),
     variants = OneVariants(
         rest = RestLayout.Slabs,

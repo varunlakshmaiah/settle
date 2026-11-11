@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.ui.graphics.RectangleShape
+import dev.oneos.launcher.ui.raised
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -150,7 +152,7 @@ internal fun CentredCardRest(clock: ClockText, card: CardText?, hint: @Composabl
         }
         Box(Modifier.weight(1f).padding(top = 56.dp)) {
             card?.let {
-                Box(Modifier.fillMaxWidth().themedSurface(theme.shape.container).padding(20.dp)) { CardBody(it) }
+                Box(Modifier.fillMaxWidth().themedSurface(theme.shape.container, raised = true).padding(20.dp)) { CardBody(it) }
             }
         }
         hint()
@@ -245,7 +247,7 @@ internal fun SlabsRest(clock: ClockText, card: CardText?, hint: @Composable () -
         }
         card?.let {
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().clip(theme.shape.container).background(theme.colors.accent).padding(28.dp)) {
+            Box(Modifier.fillMaxWidth().raised(theme.shape.container).clip(theme.shape.container).background(theme.colors.accent).padding(28.dp)) {
                 CardBody(it, onAccent = true)
             }
         }
@@ -287,7 +289,7 @@ internal fun CouponRest(clock: ClockText, card: CardText?, hint: @Composable () 
 private fun Coupon(card: CardText) {
     val theme = OneTheme.current
     val tearOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).border(theme.shape.rule, theme.colors.line)) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).raised(RectangleShape).background(theme.colors.surface).border(theme.shape.rule, theme.colors.line)) {
         Spacer(Modifier.width(14.dp))
         Perforation(Modifier.fillMaxHeight())
         AnimatedContent(

@@ -224,6 +224,7 @@ Seven themes, each a complete look. Gestures, screens, wording and behaviour are
 | TH-4 | The Serif theme changes tone with the time of day. Settings can lock it to one tone. | P1 |
 | TH-5 | Every theme meets the contrast and touch-target rules in N-5, in every tone. | P0 |
 | TH-6 | All fonts are bundled in the app. Check each font's licence allows bundling before adding it. | P0 |
+| TH-9 | What can be pressed looks pressable, in every theme. Buttons and cards stand off the ground; a text action is underlined; a row that opens something ends in a small arrow; a field is not raised. A theme shows this its own way: a soft shadow where it has shadows, a heavier outline in ink where it has none (Mono, Ink). Layouts do not change. Added 2026-11-11 at the owner's request. | P1 |
 | TH-8 | At least one theme stays readable in direct sunlight at arm's length: a light ground, text contrast well above the minimum, and body text larger than the dark themes use. Ticket and Plain are built for this. | P1 |
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |
 

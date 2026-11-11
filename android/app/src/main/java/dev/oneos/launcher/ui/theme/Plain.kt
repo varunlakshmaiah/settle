@@ -51,6 +51,7 @@ val plain = OneTheme(
         containerStyle = ContainerStyle.Filled,
         attention = AttentionStyle.Dot,
         emphasis = Emphasis.LargeType,
+        lift = 3.dp,
     ),
     variants = OneVariants(
         rest = RestLayout.Plain,

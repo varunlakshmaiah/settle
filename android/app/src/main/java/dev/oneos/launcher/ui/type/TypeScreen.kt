@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.ui.text.style.TextDecoration
+import dev.oneos.launcher.ui.RowChevron
+import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
 import dev.oneos.launcher.ui.HoldMenu
@@ -370,7 +373,7 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
         Modifier
             .fillMaxWidth()
             .padding(bottom = 20.dp)
-            .then(if (fill != null) Modifier.clip(theme.shape.container).background(fill).padding(16.dp) else Modifier)
+            .then(if (fill != null) Modifier.raised(theme.shape.container).clip(theme.shape.container).background(fill).padding(16.dp) else Modifier)
             .holdable(onHold, onClick),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -408,6 +411,7 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
         if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 36)
         Text(result.title(), Modifier.weight(1f), style = theme.type.item, maxLines = 1)
         result.detail()?.let { Text(it, style = theme.type.label, color = theme.colors.muted, maxLines = 1) }
+        RowChevron()
     }
 }
 
@@ -434,7 +438,7 @@ private fun EscapeLink(label: String, onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .wrapContentHeight(),
-        style = theme.type.label,
+        style = theme.type.label.copy(textDecoration = TextDecoration.Underline),
         color = theme.colors.action,
     )
 }

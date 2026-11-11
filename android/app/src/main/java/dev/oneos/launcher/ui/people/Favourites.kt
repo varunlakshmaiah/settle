@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.graphics.RectangleShape
+import dev.oneos.launcher.ui.RowChevron
+import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -116,6 +119,7 @@ internal fun Favourites(
                         Text(what, style = theme.type.label, color = theme.colors.attention)
                         AttentionMark(Modifier.size(8.dp))
                     }
+                    RowChevron()
                 }
             }
             Rule()
@@ -130,7 +134,7 @@ internal fun Favourites(
                 tile.height(128.dp)
                     .then(
                         if (what != null) Modifier.clip(theme.shape.container).background(theme.colors.ink)
-                        else Modifier.themedSurface(theme.shape.container),
+                        else Modifier.themedSurface(theme.shape.container, raised = true),
                     )
                     .holdable({ onHold(person) }) { onOpen(person) },
             ) {
@@ -151,7 +155,7 @@ internal fun Favourites(
         FavouritesLayout.Stubs -> TileGrid(people, modifier) { _, person, tile ->
             val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
             Row(
-                tile.height(IntrinsicSize.Min).heightIn(min = 76.dp).border(theme.shape.rule, theme.colors.line)
+                tile.height(IntrinsicSize.Min).heightIn(min = 76.dp).raised(RectangleShape).background(theme.colors.surface).border(theme.shape.rule, theme.colors.line)
                     .holdable({ onHold(person) }) { onOpen(person) },
             ) {
                 Spacer(Modifier.width(10.dp))
@@ -193,7 +197,7 @@ internal fun Favourites(
                 else -> listOf(2, 1).getOrNull(index)?.let { theme.colors.slabs.getOrNull(it) }
             } ?: plain
             Box(
-                tile.height(148.dp).clip(theme.shape.container).background(slab.fill)
+                tile.height(148.dp).raised(theme.shape.container).clip(theme.shape.container).background(slab.fill)
                     .holdable({ onHold(person) }) { onOpen(person) },
             ) {
                 if (event != null) {
@@ -271,8 +275,8 @@ private fun Face(
                         when (style) {
                             AttentionStyle.Inverted -> Modifier.clip(theme.shape.face).background(theme.colors.ink)
                             AttentionStyle.Ring ->
-                                Modifier.themedSurface(theme.shape.face).border(3.dp, theme.colors.attention, theme.shape.face)
-                            else -> Modifier.themedSurface(theme.shape.face)
+                                Modifier.themedSurface(theme.shape.face, raised = true).border(3.dp, theme.colors.attention, theme.shape.face)
+                            else -> Modifier.themedSurface(theme.shape.face, raised = true)
                         },
                     ),
                 Alignment.Center,

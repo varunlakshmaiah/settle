@@ -87,6 +87,7 @@ fun serif(tone: SerifTone) = OneTheme(
         containerStyle = ContainerStyle.Bare,
         attention = AttentionStyle.Dot,
         emphasis = Emphasis.LargeType,
+        lift = 3.dp,
     ),
     variants = OneVariants(
         rest = RestLayout.Stacked,

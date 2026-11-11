@@ -237,6 +237,33 @@ Ticket and Plain are not drawn for these screens either: Ticket uses outlined sq
 
 Review these three themes on a real phone once built, since they have not been drawn in full.
 
+## Depth and affordance (TH-9)
+
+Added on 2026-11-11, after the owner found the screens flat and the actions hard to tell from text. It changes no layout. It is one rule applied through the shared controls, and each theme answers it in its own material.
+
+| What | How it shows |
+|---|---|
+| Primary button | The accent fill, raised by the theme's `lift` |
+| Secondary button | `surface`, raised |
+| Card, tile, face, message, the hold menu | Raised |
+| Text field | Never raised. It is something to fill, not to press |
+| Text action ("Not this", "Edit contact", the links in Type) | Underlined |
+| A row that opens something | A small arrow at its end |
+
+`lift` is one value per theme in `OneShape`, drawn as a soft shadow with an offset.
+
+| Theme | `lift` | What "raised" looks like |
+|---|---|---|
+| Serif | 3 dp | Shadow by day; at dusk and night, where a shadow does not show, a faintly lit edge |
+| Classic | 4 dp | Dark ground: the outline is lit in `muted` |
+| Blocks | 6 dp | Dark ground: a faintly lit edge |
+| Ticket | 4 dp | Shadow under the outlined box, as a ticket lying on a table |
+| Plain | 3 dp | Shadow under the tonal pill |
+| Mono | none | A terminal has no shadows. The outline is half as heavy again, and in `ink` |
+| Ink | none | Paper has no shadows. The same heavier outline |
+
+Fields keep the ordinary outline or fill, so in the outlined themes a button and a field no longer look the same.
+
 ## Shared rules
 
 - **Layout:** screen side padding 16 to 32 depending on theme. Touch targets at least 48 high. Primary controls sit in the lower half of the screen.

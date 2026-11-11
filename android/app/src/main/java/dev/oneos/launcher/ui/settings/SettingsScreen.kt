@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.settings
 
+import dev.oneos.launcher.ui.RowChevron
 import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -246,5 +247,6 @@ private fun StateRow(label: String, allowed: Boolean, onClick: () -> Unit) {
             style = theme.type.label,
             color = if (allowed) theme.colors.muted else theme.colors.attention,
         )
+        RowChevron()
     }
 }

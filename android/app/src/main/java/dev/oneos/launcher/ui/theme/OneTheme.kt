@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.theme
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -82,6 +83,11 @@ data class OneShape(
     val containerStyle: ContainerStyle,
     val attention: AttentionStyle,
     val emphasis: Emphasis,
+    /**
+     * TH-9: how far a button or a card stands off the ground, drawn as a soft shadow. Zero in a theme
+     * that has no shadows (a terminal, paper), where a heavier outline in ink says "press me" instead.
+     */
+    val lift: Dp = 0.dp,
 )
 
 /** How the one thing that matters most on a screen stands out, such as the top result in Type. */

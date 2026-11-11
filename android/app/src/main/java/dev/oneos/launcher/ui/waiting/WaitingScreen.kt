@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.copyText
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
@@ -262,6 +263,7 @@ private fun PersonWaiting(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(recent.person.name, Modifier.weight(1f), maxLines = 1)
                 Text(timeLabel(context, recent.last.time), style = theme.type.label, color = theme.colors.muted)
+                RowChevron()
             }
             when (val last = recent.last) {
                 is Event.Rang ->
@@ -315,6 +317,7 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> U
                 }
             }
             Text(if (quiet) note.app else timeLabel(context, note.time), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+            RowChevron()
         }
         if (quiet) return@Column
         val canReply = onReply != null && note.canReply && note.title.isNotEmpty()

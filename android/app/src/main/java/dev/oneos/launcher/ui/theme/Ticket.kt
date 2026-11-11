@@ -70,6 +70,7 @@ val ticket = OneTheme(
         containerStyle = ContainerStyle.Bordered,
         attention = AttentionStyle.Square,
         emphasis = Emphasis.Inverted,
+        lift = 4.dp,
     ),
     variants = OneVariants(
         rest = RestLayout.Coupon,
