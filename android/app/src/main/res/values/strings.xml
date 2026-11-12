@@ -80,6 +80,7 @@
     <string name="dial_pad_clear">Clear the number</string>
 
     <string name="type_person_hint">Messages and calls</string>
+    <string name="type_recent">Searched before</string>
 
     <string name="rest_waiting">Waiting for you</string>
     <string name="rest_missed_call">%1$s called at %2$s.</string>

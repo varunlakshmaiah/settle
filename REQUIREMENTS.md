@@ -121,7 +121,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-15 | With a hardware keyboard, a letter or digit typed on the resting screen opens Type with it. | P2 |
 | T-16 | `help` (or `?`) lists the typed commands. Choosing one puts it in the field; nothing runs from the list. | P1 |
 
-**T-17 to T-33** were added 2026-11-12 at the owner's request: search that works like a command bar, all of it on the phone and offline.
+**T-17 to T-35** were added 2026-11-12 at the owner's request: search that works like a command bar, all of it on the phone and offline.
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -142,6 +142,8 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-31 | Phone switches: `wifi`, `internet`, `nfc` and `volume` open Android's quick panels; `dnd` switches Do not disturb through notification access; `rotate` and `brightness 30` change system settings once the user allows "Modify system settings" on Android's own page, asked for the first time one is used (L-6). | P1 |
 | T-32 | Media: `play`, `pause`, `next`, `previous` act like headset keys on whatever is playing; `play <words>` asks a music app to find and play them, unless the words name an app. | P1 |
 | T-33 | Clock and calendar: `timer 10 tea` and `alarm 6:30 gym` carry a label; `timers` or `stopwatch` opens the clock app's timers; `event lunch fri 1pm` opens the calendar app's new-event screen filled in, and nothing is saved until the user saves it there. | P1 |
+| T-34 | When a person is the top result, two more rows sit under it: "Call <name>" and "Text <name>". Each acts only when tapped (rule 2); Enter still only opens the person. | P1 |
+| T-35 | With nothing typed, the last five lines that led somewhere show first, as "Searched before". Tapping one fills it in. They are held in memory only and never written to disk, so a restart clears them. | P2 |
 
 ### 5.5 People (phone, SMS, contacts)
 

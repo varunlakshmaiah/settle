@@ -259,6 +259,14 @@ class TypeViewModel(
 
     val query = MutableStateFlow("")
 
+    // T-35: the last few lines that led somewhere. Held in memory only (rule 3), so a restart clears them.
+    private val recent = MutableStateFlow(emptyList<String>())
+
+    fun rememberQuery() {
+        val line = query.value.trim()
+        if (line.isNotEmpty()) recent.value = (listOf(line) + recent.value.filter { it != line }).take(5)
+    }
+
     /** Every launchable app, A to Z, for choosing what a swipe opens (G-9). */
     val installed: StateFlow<List<App>> = apps.apps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val messages = MutableSharedFlow<Message>(extraBufferCapacity = 1)
@@ -290,8 +298,11 @@ class TypeViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val results: StateFlow<List<TypeResult>> = combine(
-        combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, ::Pair),
-    ) { (allApps, counts), people, events, torchOn, (q, extra) -> typeResults(q, allApps, counts, people, events, torchOn, extras = extra) }
+        combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, recent, ::Triple),
+    ) { (allApps, counts), people, events, torchOn, (q, extra, lines) ->
+        val found = typeResults(q, allApps, counts, people, events, torchOn, extras = extra)
+        if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent) } + found else found
+    }
         // T-19: the shortcuts of the best-matching app go straight under it.
         .mapLatest { list ->
             val at = list.indexOfFirst { it is TypeResult.Installed }

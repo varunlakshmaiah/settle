@@ -82,7 +82,10 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] Give the up swipe an app. Hold the resting screen, open OneOS settings, and set "Swipe up" back to "Type (built in)".
 - [ ] TalkBack's actions on rest say "Open <app>" for a swipe given an app.
 
-## Search like a command bar (T-17 to T-33), on the phone
+## Search like a command bar (T-17 to T-35), on the phone
+
+- [ ] Type a favourite's name: "Call <name>" and "Text <name>" show under them. Enter opens the person and does not call.
+- [ ] Open something from Type, come back: the line shows under "Searched before". Restart the phone: it is gone.
 
 - [ ] `yt cats` searches inside YouTube. Try the apps you use for "<app> <words>".
 - [ ] `gmail` shows Gmail's shortcuts under it; tapping one opens it. (Needs OneOS as the home app.)

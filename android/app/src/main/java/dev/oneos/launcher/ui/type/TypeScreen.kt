@@ -112,7 +112,7 @@ fun TypeScreen(
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
 
-    fun open(result: TypeResult) = when (result) {
+    fun go(result: TypeResult) = when (result) {
         is TypeResult.Run -> when (val action = result.action) {
             // Rule 2: the row says "Call <name>" and the call starts only when that row is chosen.
             // Without the permission, the row opens the person in People, where it is asked for.
@@ -138,6 +138,11 @@ fun TypeScreen(
         is TypeResult.Example -> viewModel.query.value = result.text
         is TypeResult.Installed -> viewModel.open(result.app)
         is TypeResult.Shortcut -> viewModel.open(result.shortcut)
+    }
+
+    fun open(result: TypeResult) {
+        if (result !is TypeResult.Example) viewModel.rememberQuery()
+        go(result)
     }
 
     // T-29: with a word typed, holding an app offers to make that word always open it.
@@ -290,6 +295,14 @@ fun TypeScreen(
                 }
                 if (index == 0 && query.isNotBlank()) {
                     TopResult(result, viewModel, onHold) { open(result) }
+                    // T-34: a person on top gets their two actions as rows of their own. Rule 2: each is a
+                    // tap on a row naming the action and the person; Enter still only opens the person.
+                    if (result is TypeResult.Contact) {
+                        listOf(Action.CallPerson(result.person), Action.TextPerson(result.person)).forEach {
+                            val row = TypeResult.Run(it)
+                            ResultRow(row, viewModel, null) { open(row) }
+                        }
+                    }
                     if (shown.size > 1) Rule()
                 } else {
                     ResultRow(result, viewModel, onHold) { open(result) }
