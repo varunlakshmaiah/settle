@@ -143,7 +143,8 @@ private fun StackedHint(
     modifier: Modifier = Modifier,
     glyphFirst: Boolean = true,
 ) {
-    Box(modifier.clickable(role = Role.Button) { onGo(entry.destination) }.heightIn(min = 48.dp), Alignment.Center) {
+    // The side padding keeps a shrunk label off the cell's border and out of a tile's rounded corners.
+    Box(modifier.clickable(role = Role.Button) { onGo(entry.destination) }.heightIn(min = 48.dp).padding(horizontal = 6.dp), Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (glyphFirst) Glyph(entry.glyph, color)
             // Shrinks to fit its cell, so a raised font size never cuts a destination's name short.

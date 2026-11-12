@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -276,7 +277,7 @@ private fun Choice(label: String, chosen: Boolean, preview: (@Composable () -> U
         verticalAlignment = Alignment.CenterVertically,
     ) {
         preview?.invoke()
-        Text(label, Modifier.weight(1f), style = theme.type.item, maxLines = 1)
+        Text(label, Modifier.weight(1f), style = theme.type.item)
         if (chosen) Text(stringResource(R.string.settings_chosen), style = theme.type.label, color = theme.colors.accent)
     }
 }
@@ -286,19 +287,21 @@ private fun Choice(label: String, chosen: Boolean, preview: (@Composable () -> U
 private fun ThemePreview(name: ThemeName, toneLock: ToneLock, now: LocalDateTime) {
     val preview = themeFor(name, toneLock, now)
     val here = OneTheme.current
-    Box(
+    // Grows with the font size, so the sample letters never run into the accent dot.
+    Row(
         Modifier
-            .size(width = 64.dp, height = 44.dp)
+            .widthIn(min = 64.dp)
+            .heightIn(min = 44.dp)
             .clip(preview.shape.iconTile)
             .background(preview.colors.ground)
             .border(here.shape.rule.coerceAtLeast(1.dp), here.colors.line, preview.shape.iconTile)
+            .padding(horizontal = 10.dp)
             .clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Aa", Modifier.align(Alignment.CenterStart).padding(start = 10.dp), style = preview.type.item, color = preview.colors.ink)
-        Box(
-            Modifier.align(Alignment.CenterEnd).padding(end = 10.dp).size(12.dp)
-                .clip(preview.shape.control).background(preview.colors.accent),
-        )
+        Text("Aa", style = preview.type.item, color = preview.colors.ink)
+        Box(Modifier.size(12.dp).clip(preview.shape.control).background(preview.colors.accent))
     }
 }
 

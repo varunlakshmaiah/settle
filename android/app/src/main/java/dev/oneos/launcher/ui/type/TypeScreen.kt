@@ -12,6 +12,7 @@ import dev.oneos.launcher.ui.ButtonRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -486,8 +487,11 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
     ) {
         if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 36)
         if (result is TypeResult.Shortcut) AppIcon(result.shortcut.app, viewModel, 36)
-        Text(result.title(), Modifier.weight(1f), style = theme.type.item, maxLines = 1)
-        result.detail()?.let { Text(it, style = theme.type.label, color = theme.colors.muted, maxLines = 1) }
+        // The title keeps at least two thirds of the row and wraps, so a name on an action row is never cut.
+        Text(result.title(), Modifier.weight(2f), style = theme.type.item, maxLines = 3)
+        result.detail()?.let {
+            Text(it, Modifier.weight(1f), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 1)
+        }
         RowChevron()
     }
 }

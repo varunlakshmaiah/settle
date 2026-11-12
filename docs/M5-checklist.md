@@ -62,8 +62,8 @@ Ticket and Plain were added on 2026-11-11 for bright daylight (TH-8). Seen on th
 |---|---|---|---|---|
 | 19 | The resting screen is up within 1 s of a cold start | N-1 | 173, 339 and 482 ms | By hand |
 | 20 | Search results keep up with typing | N-2 | Unit test: ranking 500 names takes well under 50 ms | By hand |
-| 21 | With the system font size at its largest, the resting screen, Type and People are still usable in every theme | N-5 | Not run | By hand |
-| 22 | TalkBack can reach and name every control on every screen | N-5 | Not run | By hand |
+| 21 | With the system font size at its largest, the resting screen, Type and People are still usable in every theme | N-5 | Pass on 2026-11-12 in all seven themes at 2.0, after fixing cut-off rows in Type and settings, the hint labels in Mono and Blocks, and the theme previews | By hand |
+| 22 | TalkBack can reach and name every control on every screen | N-5 | Every tappable control on rest, Type, People, a person, the dial pad, Waiting and settings has a name (screen dump, 2026-11-12). TalkBack itself not run | By hand |
 | 23 | After two crashes within a minute, OneOS opens as a plain screen that explains itself and offers "Try OneOS again", "Home app settings" and "System settings". All three work | N-6, rule 5 | Pass | Not to be forced on a daily phone without a reason |
 | 24 | A day of use does not drain the battery more than the previous launcher | N-4 | Not run | By hand |
 
