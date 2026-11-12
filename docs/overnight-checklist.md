@@ -82,6 +82,19 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] Give the up swipe an app. Hold the resting screen, open OneOS settings, and set "Swipe up" back to "Type (built in)".
 - [ ] TalkBack's actions on rest say "Open <app>" for a swipe given an app.
 
+## Search like a command bar (T-17 to T-33), on the phone
+
+- [ ] `yt cats` searches inside YouTube. Try the apps you use for "<app> <words>".
+- [ ] `gmail` shows Gmail's shortcuts under it; tapping one opens it. (Needs OneOS as the home app.)
+- [ ] A number: the rows are Copy, Call, Text. Enter copies. "Call" calls only when tapped.
+- [ ] `dnd` switches Do not disturb both ways, with notification access on.
+- [ ] `rotate` and `brightness 30`: the first time, Android's "Modify system settings" page opens; after allowing, they work.
+- [ ] `pause` and `next` with music playing.
+- [ ] `play <a song>` starts it in your music app.
+- [ ] `event lunch fri 1pm` opens the calendar app filled in; nothing is saved until saved there.
+- [ ] `timer 10 tea` names the timer in the clock app.
+- [ ] Settings: add a quick link and a snippet, use each from Type, then remove them.
+
 ## TalkBack (N-5)
 
 - [ ] Section titles are read as headings. The chosen theme is read as selected. The back arrow is read by name.

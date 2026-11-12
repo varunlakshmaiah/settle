@@ -1,12 +1,38 @@
 package dev.oneos.launcher.domain
 
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
+
 /** A page of Android's own settings that a typed word can open. */
-enum class SettingsPage { Wifi, Bluetooth, Battery, Display, Sound, Storage, Location, FlightMode, Apps, DateTime, Accessibility }
+enum class SettingsPage { Wifi, Bluetooth, Battery, Display, Sound, Storage, Location, FlightMode, Apps, DateTime, Accessibility, Internet, Nfc, Volume }
+
+/** T-32: what a media key word asks the playing app to do. */
+enum class MediaKey { Play, Pause, Next, Previous }
 
 /** What a line typed into Type asks for, when it is a command and not a search (T-7, T-11 to T-14). */
 sealed interface Command {
-    data class Timer(val minutes: Int) : Command
-    data class Alarm(val hour: Int, val minute: Int) : Command
+    /** [label] names the timer or alarm in the clock app (T-33). */
+    data class Timer(val minutes: Int, val label: String = "") : Command
+    data class Alarm(val hour: Int, val minute: Int, val label: String = "") : Command
+
+    /** T-33: the clock app's timers, where its stopwatch also is. */
+    data object Timers : Command
+
+    /** T-33: a new event for the calendar app to fill in. No [time] means all day. */
+    data class NewEvent(val title: String, val date: LocalDate, val time: LocalTime?) : Command
+
+    /** T-32 */
+    data class Media(val key: MediaKey) : Command
+    data class PlayFromSearch(val words: String) : Command
+
+    /** T-31 */
+    data object Dnd : Command
+    data object Rotate : Command
+    data class Brightness(val percent: Int) : Command
+
+    /** T-27: emoji whose names start with these words. */
+    data class Emoji(val words: String) : Command
     data class Call(val name: String) : Command
     data class Text(val name: String) : Command
     data object Torch : Command
@@ -42,11 +68,15 @@ sealed interface Command {
  */
 object CommandParser {
 
-    private val timer = Regex("""timer\s+(\d{1,4})\s*(?:m|min|mins|minutes?)?""")
-    private val alarm = Regex("""alarm\s+(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?""")
+    private val timer = Regex("""timer\s+(\d{1,4})\s*(?:m|min|mins|minutes?)?(?:\s+(\S.*))?""")
+    private val alarm = Regex("""alarm\s+(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?(?:\s+(\D.*))?""")
     private val person = Regex("""(call|text)\s+(\S.*)""")
     private val web = Regex("""(?:search|web|google)\s+(\S.*)""")
     private val map = Regex("""(?:map|navigate\s+to|navigate|directions\s+to)\s+(\S.*)""")
+    private val event = Regex("""(?:event|add event|new event|meeting|remind me|reminder)\s+(\S.*)""")
+    private val playSearch = Regex("""play\s+(\S.*)""")
+    private val brightness = Regex("""brightness\s+(\d{1,3})\s*%?""")
+    private val emoji = Regex("""(?::|emoji\s+)(\S.*)""")
     private val session = Regex("""(\S.*?)\s+(\d{1,3})\s*(?:m|min|mins|minutes?)?""")
 
     private val words: kotlin.collections.Map<String, Command> = mapOf(
@@ -74,24 +104,49 @@ object CommandParser {
         "date" to Command.Setting(SettingsPage.DateTime),
         "accessibility" to Command.Setting(SettingsPage.Accessibility),
         "apps" to Command.Setting(SettingsPage.Apps),
+        "internet" to Command.Setting(SettingsPage.Internet),
+        "data" to Command.Setting(SettingsPage.Internet),
+        "mobile data" to Command.Setting(SettingsPage.Internet),
+        "nfc" to Command.Setting(SettingsPage.Nfc),
+        "volume" to Command.Setting(SettingsPage.Volume),
+        "dnd" to Command.Dnd,
+        "do not disturb" to Command.Dnd,
+        "rotate" to Command.Rotate,
+        "rotation" to Command.Rotate,
+        "auto rotate" to Command.Rotate,
+        "timers" to Command.Timers,
+        "stopwatch" to Command.Timers,
+        "play" to Command.Media(MediaKey.Play),
+        "resume" to Command.Media(MediaKey.Play),
+        "pause" to Command.Media(MediaKey.Pause),
+        "stop music" to Command.Media(MediaKey.Pause),
+        "next" to Command.Media(MediaKey.Next),
+        "next song" to Command.Media(MediaKey.Next),
+        "next track" to Command.Media(MediaKey.Next),
+        "skip" to Command.Media(MediaKey.Next),
+        "previous" to Command.Media(MediaKey.Previous),
+        "prev" to Command.Media(MediaKey.Previous),
+        "previous song" to Command.Media(MediaKey.Previous),
     )
 
-    fun parse(text: String): Command? {
-        val line = text.trim().lowercase()
+    fun parse(text: String, now: ZonedDateTime = ZonedDateTime.now()): Command? {
+        val line = text.trim().lowercase().replace(Regex("\\s+"), " ")
         words[line]?.let { return it }
+        emoji.matchEntire(line)?.let { return Command.Emoji(it.groupValues[1]) }
         timer.matchEntire(line)?.let { match ->
             val minutes = match.groupValues[1].toInt()
-            return if (minutes in 1..24 * 60) Command.Timer(minutes) else null
+            return if (minutes in 1..24 * 60) Command.Timer(minutes, label(text, match.groups[2])) else null
         }
         alarm.matchEntire(line)?.let { match ->
             val (hourText, minuteText, half) = match.destructured
+            val label = label(text, match.groups[4])
             val minute = minuteText.ifEmpty { "0" }.toInt()
             var hour = hourText.toInt()
             if (half.isNotEmpty()) {
                 if (hour !in 1..12) return null
                 hour = hour % 12 + if (half == "pm") 12 else 0
             }
-            return if (hour in 0..23 && minute in 0..59) Command.Alarm(hour, minute) else null
+            return if (hour in 0..23 && minute in 0..59) Command.Alarm(hour, minute, label) else null
         }
         person.matchEntire(line)?.let { match ->
             val name = match.groupValues[2].trim()
@@ -99,6 +154,14 @@ object CommandParser {
         }
         web.matchEntire(line)?.let { return Command.WebSearch(it.groupValues[1].trim()) }
         map.matchEntire(line)?.let { return Command.Map(it.groupValues[1].trim()) }
+        brightness.matchEntire(line)?.let { match ->
+            val percent = match.groupValues[1].toInt()
+            return if (percent in 0..100) Command.Brightness(percent) else null
+        }
+        event.matchEntire(line)?.let { match -> return newEvent(label(text, match.groups[1]), now.toLocalDate()) }
+        playSearch.matchEntire(line)?.let { return Command.PlayFromSearch(label(text, it.groups[1])) }
+        // T-22 to T-26 before plain sums, so "2400 + 15%" adds fifteen per cent rather than 0.15.
+        Answers.answer(text, now)?.let { return Command.Calculate(text.trim(), it) }
         Calculator.evaluate(text)?.let { return Command.Calculate(text.trim(), it) }
         session.matchEntire(line)?.let { match ->
             val minutes = match.groupValues[2].toInt()
@@ -106,5 +169,31 @@ object CommandParser {
             return if (minutes in 1..180) Command.Session(match.groupValues[1].trim(), minutes) else null
         }
         return null
+    }
+
+    // The words as typed, not lower-cased: a label or a title keeps its capitals.
+    private fun label(text: String, group: MatchGroup?): String {
+        if (group == null) return ""
+        val typed = text.trim().replace(Regex("\\s+"), " ")
+        return typed.substring(group.range.first, group.range.last + 1).trim()
+    }
+
+    /** "lunch fri 1pm": the time and day come off the end, the rest is the title. */
+    private fun newEvent(words: String, today: LocalDate): Command? {
+        var parts = words.split(' ')
+        fun tryEnd(n: Int, read: (String) -> Boolean): Boolean {
+            if (parts.size <= n) return false
+            if (!read(parts.takeLast(n).joinToString(" "))) return false
+            parts = parts.dropLast(n)
+            return true
+        }
+        var time: LocalTime? = null
+        tryEnd(2) { t -> Dates.time(t)?.also { time = it } != null } || tryEnd(1) { t -> Dates.time(t)?.also { time = it } != null }
+        if (parts.lastOrNull()?.lowercase() == "at") parts = parts.dropLast(1)
+        var date: LocalDate? = null
+        for (n in 3 downTo 1) if (tryEnd(n) { t -> Dates.parse(t, today)?.also { date = it } != null }) break
+        if (parts.lastOrNull()?.lowercase() in setOf("on", "at")) parts = parts.dropLast(1)
+        val title = parts.joinToString(" ").trim()
+        return if (title.isEmpty()) null else Command.NewEvent(title, date ?: today, time)
     }
 }

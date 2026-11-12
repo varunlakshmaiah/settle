@@ -4,6 +4,7 @@ package dev.oneos.launcher.domain
 object Search {
 
     private val wordBreak = Regex("[^\\p{L}\\p{N}]+")
+    private val camelBreak = Regex("(?<=\\p{Ll})(?=\\p{Lu})")
 
     /** How well [query] matches [name]. Lower is better, null is no match. */
     fun score(query: String, name: String): Int? {
@@ -12,6 +13,8 @@ object Search {
         if (q.isEmpty() || n.startsWith(q)) return 0
         val words = n.split(wordBreak).filter { it.isNotEmpty() }
         if (words.any { it.startsWith(q) }) return 1
+        // T-17: initials, "gm" for Google Maps and "yt" for YouTube.
+        if (q.length >= 2 && initials(name).startsWith(q)) return 1
         if (q in n) return 2
         // Short text gets no typo allowance: one edit in three letters matches almost anything.
         val allowedTypos = when {
@@ -35,6 +38,9 @@ object Search {
             .sortedWith(compareBy({ it.first }, { if (weighted) -weight(it.second) else 0 }, { name(it.second).lowercase() }))
             .map { it.second }
     }
+
+    private fun initials(name: String): String =
+        name.split(wordBreak).flatMap { it.split(camelBreak) }.filter { it.isNotEmpty() }.joinToString("") { it.take(1).lowercase() }
 
     private fun isSubsequence(q: String, n: String): Boolean {
         var i = 0

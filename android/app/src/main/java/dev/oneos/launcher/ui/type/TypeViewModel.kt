@@ -13,6 +13,20 @@ import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.data.Torch
 import dev.oneos.launcher.data.Usage
 import dev.oneos.launcher.data.UsageStore
+import dev.oneos.launcher.data.AppShortcut
+import dev.oneos.launcher.data.SettingsStore
+import dev.oneos.launcher.data.SmsRepository
+import dev.oneos.launcher.domain.Emoji
+import dev.oneos.launcher.domain.MediaKey
+import dev.oneos.launcher.domain.People
+import java.net.URLEncoder
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import dev.oneos.launcher.domain.Agenda
 import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Command
@@ -32,8 +46,21 @@ import kotlinx.coroutines.flow.stateIn
 
 /** What a command row will do when chosen. The row's text says exactly this (T-7, rule 2). */
 sealed interface Action {
-    data class StartTimer(val minutes: Int) : Action
-    data class SetAlarm(val hour: Int, val minute: Int) : Action
+    data class StartTimer(val minutes: Int, val label: String = "") : Action
+    data class SetAlarm(val hour: Int, val minute: Int, val label: String = "") : Action
+    data object ShowTimers : Action
+    data class AddEvent(val title: String, val date: LocalDate, val time: LocalTime?) : Action
+    data class Media(val key: MediaKey) : Action
+    data class PlayFromSearch(val words: String) : Action
+    data class SetDnd(val on: Boolean) : Action
+    data class SetRotation(val on: Boolean) : Action
+    data class SetBrightness(val percent: Int) : Action
+    data class CopyEmoji(val emoji: String, val name: String) : Action
+    data class CopySnippet(val name: String, val text: String) : Action
+    data class CopyNumber(val number: String) : Action
+    data class TextNumber(val number: String) : Action
+    data class SearchIn(val app: App, val words: String) : Action
+    data class OpenLink(val word: String, val url: String) : Action
     data object ShowAlarms : Action
     data object OpenPhotos : Action
     data object OpenSettings : Action
@@ -59,7 +86,26 @@ sealed interface TypeResult {
     data class Example(val text: String, val about: Int) : TypeResult
     /** [often] marks the few most-opened apps shown first when nothing is typed (T-9). */
     data class Installed(val app: App, val often: Boolean = false) : TypeResult
+
+    /** T-19: a shortcut the app above it offers. */
+    data class Shortcut(val shortcut: AppShortcut) : TypeResult
 }
+
+/** What Type needs besides the query and the lists of apps, people and events (T-17 to T-33). */
+data class TypeExtras(
+    /** How many recent calls and texts there are with each number, by [People.phoneKey] (T-20). */
+    val contactWeight: Map<String, Int> = emptyMap(),
+    val aliases: Map<String, String> = emptyMap(),
+    val links: Map<String, String> = emptyMap(),
+    val snippets: Map<String, String> = emptyMap(),
+    /** Packages with a search screen (T-18). */
+    val searchable: Set<String> = emptySet(),
+    val dndOn: Boolean = false,
+    val rotationOn: Boolean = false,
+)
+
+// Digits as a phone number is written: "+91 98765-43210", "(020) 7946 0018". At least three digits.
+private val phoneNumber = Regex("""\+?[\d\s\-().]{3,}""")
 
 /** What `help` lists. A name or a place still has to be typed after the ones that end in a space. */
 private val examples = listOf(
@@ -76,6 +122,14 @@ private val examples = listOf(
     "search " to R.string.help_search,
     "map " to R.string.help_map,
     "youtube 20" to R.string.help_session,
+    "5 km in mi" to R.string.help_units,
+    "days until 25 dec" to R.string.help_dates,
+    "time in tokyo" to R.string.help_zones,
+    "15% of 2400" to R.string.help_percent,
+    ":fire" to R.string.help_emoji,
+    "event lunch fri 1pm" to R.string.help_event,
+    "dnd" to R.string.help_dnd,
+    "pause" to R.string.help_media,
     "settings" to R.string.help_settings,
 ).map { (text, about) -> TypeResult.Example(text, about) }
 
@@ -91,12 +145,25 @@ internal fun typeResults(
     events: List<CalendarEvent>,
     torchOn: Boolean,
     now: Long = System.currentTimeMillis(),
+    extras: TypeExtras = TypeExtras(),
 ): List<TypeResult> {
     val opens: (App) -> Int = { counts[it.key] ?: 0 }
     val matchingApps = Search.rank(q, allApps, opens, App::name)
-    val commandRows: List<TypeResult> = when (val command = CommandParser.parse(q)) {
-        is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.minutes)))
-        is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute)))
+    val line = q.trim().lowercase().replace(Regex("\\s+"), " ")
+    val command = CommandParser.parse(q, ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()))
+    val commandRows: List<TypeResult> = when (command) {
+        is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.minutes, command.label)))
+        is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute, command.label)))
+        Command.Timers -> listOf(TypeResult.Run(Action.ShowTimers))
+        is Command.NewEvent -> listOf(TypeResult.Run(Action.AddEvent(command.title, command.date, command.time)))
+        is Command.Media -> listOf(TypeResult.Run(Action.Media(command.key)))
+        // "play store" is an app, not a song to look for.
+        is Command.PlayFromSearch ->
+            if (matchingApps.isNotEmpty()) emptyList() else listOf(TypeResult.Run(Action.PlayFromSearch(command.words)))
+        Command.Dnd -> listOf(TypeResult.Run(Action.SetDnd(!extras.dndOn)))
+        Command.Rotate -> listOf(TypeResult.Run(Action.SetRotation(!extras.rotationOn)))
+        is Command.Brightness -> listOf(TypeResult.Run(Action.SetBrightness(command.percent)))
+        is Command.Emoji -> Emoji.find(command.words).map { (emoji, name) -> TypeResult.Run(Action.CopyEmoji(emoji, name)) }
         Command.Alarms -> listOf(TypeResult.Run(Action.ShowAlarms))
         Command.Photos -> listOf(TypeResult.Run(Action.OpenPhotos))
         Command.Settings -> listOf(TypeResult.Run(Action.OpenSettings))
@@ -124,10 +191,52 @@ internal fun typeResults(
         Command.Help -> examples
         null -> emptyList()
     }
-    val matchingPeople = if (q.isBlank()) emptyList() else Search.rank(q, people, name = Person::name)
-    // With nothing typed: the few apps opened most, then everything from A to Z (T-6, T-9).
-    val often = if (q.isBlank()) Usage.often(allApps, opens).map { TypeResult.Installed(it, often = true) } else emptyList()
-    return commandRows + matchingPeople.map(TypeResult::Contact) + often + matchingApps.map { TypeResult.Installed(it) }
+    if (line.isEmpty()) {
+        // With nothing typed: the few apps opened most, then everything from A to Z (T-6, T-9).
+        return Usage.often(allApps, opens).map { TypeResult.Installed(it, often = true) } + matchingApps.map { TypeResult.Installed(it) }
+    }
+
+    // T-29: a word the user gave an app opens that app before anything else.
+    val alias = extras.aliases[line]?.let { key -> allApps.firstOrNull { it.key == key } }
+
+    // T-28: "gh oneos" with the link "https://github.com/{query}".
+    val first = line.substringBefore(' ')
+    val rest = q.trim().substringAfter(' ', "").trim()
+    val linkRows = extras.links[first]?.let { template ->
+        when {
+            "{query}" in template && rest.isNotEmpty() ->
+                listOf(TypeResult.Run(Action.OpenLink(first, template.replace("{query}", URLEncoder.encode(rest, "UTF-8").replace("+", "%20")))))
+            "{query}" !in template && rest.isEmpty() -> listOf(TypeResult.Run(Action.OpenLink(first, template)))
+            else -> null
+        }
+    }.orEmpty()
+
+    // T-21: a typed number can be copied, called or texted. Copy comes first, so Enter never calls by itself.
+    val numberRows = if (phoneNumber.matches(line) && line.count(Char::isDigit) >= 3) {
+        val number = line.filter { it.isDigit() || it == '+' }
+        listOf(Action.CopyNumber(number), Action.CallNumber(number), Action.TextNumber(number)).map(TypeResult::Run)
+    } else emptyList()
+    // "+91 98765-43210" is a number, not a sum: digits split by a space are never a sum.
+    val calc = if (numberRows.isNotEmpty() && command is Command.Calculate && Regex("""\d\s+\d""").containsMatchIn(line)) emptyList() else commandRows
+
+    // T-18: "yt cats" searches inside YouTube, when the first word names an app with a search screen.
+    val searchRows = if (rest.isNotEmpty() && matchingApps.isEmpty() && (command == null || command is Command.Session)) {
+        val named = extras.aliases[first]?.let { key -> allApps.filter { it.key == key } }
+            ?: allApps.filter { (Search.score(first, it.name) ?: 9) <= 1 }
+        named.filter { it.component.packageName in extras.searchable }.sortedByDescending(opens).take(2)
+            .map { TypeResult.Run(Action.SearchIn(it, rest)) }
+    } else emptyList()
+
+    // T-30
+    val snippetRows = extras.snippets.filterKeys { (Search.score(line, it) ?: 9) <= 2 }
+        .map { (name, text) -> TypeResult.Run(Action.CopySnippet(name, text)) }
+
+    // T-20: among people who match equally well, the ones called and texted most lately come first.
+    val weight: (Person) -> Int = { person -> person.numbers.sumOf { extras.contactWeight[People.phoneKey(it)] ?: 0 } }
+    val matchingPeople = Search.rank(q, people, weight, Person::name)
+    val apps = matchingApps.filter { it != alias }.map { TypeResult.Installed(it) }
+    return listOfNotNull(alias?.let { TypeResult.Installed(it) }) + linkRows + calc + numberRows + searchRows + snippetRows +
+        matchingPeople.map(TypeResult::Contact) + apps
 }
 
 // A few at most: "call a" should not fill the screen with Call buttons.
@@ -141,9 +250,11 @@ class TypeViewModel(
     contacts: ContactsRepository,
     calendar: CalendarRepository,
     private val callLog: CallLogRepository,
+    sms: SmsRepository,
     private val torch: Torch,
     private val systemApps: SystemApps,
     private val usage: UsageStore,
+    private val settings: SettingsStore,
 ) : ViewModel() {
 
     val query = MutableStateFlow("")
@@ -157,9 +268,37 @@ class TypeViewModel(
      * app in alphabetical order and nothing else (T-6). People and events appear only once contacts
      * and the calendar may be read.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val extras = combine(
+        settings.settings,
+        apps.apps.mapLatest { apps.searchable() },
+        combine(callLog.calls, sms.recent) { calls, texts ->
+            (calls.map { it.number } + texts.map { it.address }).groupingBy(People::phoneKey).eachCount()
+        },
+        query, // Do not disturb and rotation are read again as the line changes, so the row offers the switch the right way.
+    ) { stored, searchable, weight, _ ->
+        TypeExtras(
+            contactWeight = weight,
+            aliases = stored?.aliases.orEmpty(),
+            links = stored?.links.orEmpty(),
+            snippets = stored?.snippets.orEmpty(),
+            searchable = searchable,
+            dndOn = systemApps.dndOn(),
+            rotationOn = systemApps.rotationOn(),
+        )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     val results: StateFlow<List<TypeResult>> = combine(
-        combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, query,
-    ) { (allApps, counts), people, events, torchOn, q -> typeResults(q, allApps, counts, people, events, torchOn) }
+        combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, ::Pair),
+    ) { (allApps, counts), people, events, torchOn, (q, extra) -> typeResults(q, allApps, counts, people, events, torchOn, extras = extra) }
+        // T-19: the shortcuts of the best-matching app go straight under it.
+        .mapLatest { list ->
+            val at = list.indexOfFirst { it is TypeResult.Installed }
+            if (query.value.isBlank() || at < 0) return@mapLatest list
+            val shortcuts = apps.shortcuts((list[at] as TypeResult.Installed).app).take(4).map(TypeResult::Shortcut)
+            list.take(at + 1) + shortcuts + list.drop(at + 1)
+        }
         .flowOn(Dispatchers.Default)
         // Eagerly, so the list is ready before the first swipe up and stays current.
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -169,6 +308,18 @@ class TypeViewModel(
     fun open(app: App) {
         usage.opened(app.key)
         apps.launch(app)
+    }
+
+    fun open(shortcut: AppShortcut) {
+        usage.opened(shortcut.app.key)
+        apps.launch(shortcut)
+    }
+
+    /** T-29: from now on, typing [word] puts [app] first. */
+    fun addAlias(word: String, app: App) {
+        val current = settings.settings.value ?: return
+        settings.set(current.copy(aliases = current.aliases + (word.trim().lowercase() to app.key)))
+        messages.tryEmit(Message(R.string.alias_added, word.trim(), app.name))
     }
 
     fun showInfo(app: App) = apps.showInfo(app)
@@ -189,11 +340,34 @@ class TypeViewModel(
     fun run(action: Action) {
         when (action) {
             is Action.StartTimer ->
-                if (systemApps.setTimer(action.minutes)) done(Message(R.string.timer_set, action.minutes))
+                if (systemApps.setTimer(action.minutes, action.label)) done(Message(R.string.timer_set, action.minutes))
                 else messages.tryEmit(Message(R.string.no_clock_app))
             is Action.SetAlarm ->
-                if (systemApps.setAlarm(action.hour, action.minute)) done(Message(R.string.alarm_set, action.hour, action.minute))
+                if (systemApps.setAlarm(action.hour, action.minute, action.label)) done(Message(R.string.alarm_set, action.hour, action.minute))
                 else messages.tryEmit(Message(R.string.no_clock_app))
+            Action.ShowTimers -> if (!systemApps.showTimers()) messages.tryEmit(Message(R.string.no_clock_app))
+            is Action.AddEvent -> {
+                val begin = action.date.atTime(action.time ?: LocalTime.MIDNIGHT).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                if (systemApps.addEvent(action.title, begin, allDay = action.time == null)) query.value = ""
+                else messages.tryEmit(Message(R.string.no_calendar_app))
+            }
+            is Action.Media -> systemApps.mediaKey(action.key)
+            is Action.PlayFromSearch -> if (!systemApps.playFromSearch(action.words)) messages.tryEmit(Message(R.string.no_music_app))
+            is Action.SetDnd ->
+                if (systemApps.setDnd(action.on)) done(Message(if (action.on) R.string.dnd_turned_on else R.string.dnd_turned_off))
+                else {
+                    messages.tryEmit(Message(R.string.dnd_needs_access))
+                    systemApps.openNotificationAccess()
+                }
+            is Action.SetRotation -> changeSystemSetting { systemApps.setRotation(action.on) }
+                ?.let { done(Message(if (action.on) R.string.rotation_turned_on else R.string.rotation_turned_off)) }
+            is Action.SetBrightness -> changeSystemSetting { systemApps.setBrightness(action.percent) }
+                ?.let { done(Message(R.string.brightness_set, action.percent)) }
+            is Action.SearchIn -> {
+                usage.opened(action.app.key)
+                if (!systemApps.searchIn(action.app.component.packageName, action.words)) messages.tryEmit(Message(R.string.no_search_in, action.app.name))
+            }
+            is Action.OpenLink -> if (!systemApps.openLink(action.url)) messages.tryEmit(Message(R.string.no_link_app))
             Action.ShowAlarms -> if (!systemApps.showAlarms()) messages.tryEmit(Message(R.string.no_clock_app))
             Action.OpenPhotos -> if (!systemApps.openPhotos()) messages.tryEmit(Message(R.string.no_photos_app))
             is Action.SetTorch -> if (!torch.set(action.on)) messages.tryEmit(Message(R.string.no_torch))
@@ -206,8 +380,17 @@ class TypeViewModel(
                 if (systemApps.setTimer(action.minutes)) messages.tryEmit(Message(R.string.timer_set, action.minutes))
                 open(action.app)
             }
-            is Action.CallPerson, is Action.TextPerson, is Action.CallNumber, is Action.CopyAnswer, Action.OpenSettings -> Unit
+            is Action.CallPerson, is Action.TextPerson, is Action.CallNumber, is Action.CopyAnswer, Action.OpenSettings,
+            is Action.CopyEmoji, is Action.CopySnippet, is Action.CopyNumber, is Action.TextNumber -> Unit
         }
+    }
+
+    // L-6: "Modify system settings" is asked for the first time it is needed, on Android's own page. Null when not done.
+    private fun changeSystemSetting(change: () -> Boolean): Unit? {
+        if (systemApps.canChangeSystemSettings()) return if (change()) Unit else null
+        messages.tryEmit(Message(R.string.needs_system_settings))
+        systemApps.openChangeSystemSettings()
+        return null
     }
 
     private fun done(message: Message) {

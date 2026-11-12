@@ -18,6 +18,10 @@ import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
+import android.app.NotificationManager
+import android.service.notification.NotificationListenerService
+import android.view.KeyEvent
+import dev.oneos.launcher.domain.MediaKey
 import dev.oneos.launcher.domain.SettingsPage
 import dev.oneos.launcher.service.OneNotificationListener
 
@@ -56,7 +60,23 @@ class SystemApps(private val context: Context) {
         start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)))
 
     /** T-12: one page of Android's settings. */
-    fun openSettingsPage(page: SettingsPage): Boolean = start(
+    fun openSettingsPage(page: SettingsPage): Boolean {
+        // T-31: Android 10 and later have small panels that switch these without leaving for settings.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val panel = when (page) {
+                SettingsPage.Wifi -> Settings.Panel.ACTION_WIFI
+                SettingsPage.Internet -> Settings.Panel.ACTION_INTERNET_CONNECTIVITY
+                SettingsPage.Nfc -> Settings.Panel.ACTION_NFC
+                SettingsPage.Volume -> Settings.Panel.ACTION_VOLUME
+                else -> null
+            }
+            if (panel != null && start(Intent(panel))) return true
+        }
+        if (page == SettingsPage.Volume) return showVolumePanel().let { true }
+        return start(settingsPage(page))
+    }
+
+    private fun settingsPage(page: SettingsPage) =
         Intent(
             when (page) {
                 SettingsPage.Wifi -> Settings.ACTION_WIFI_SETTINGS
@@ -70,8 +90,79 @@ class SystemApps(private val context: Context) {
                 SettingsPage.Apps -> Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS
                 SettingsPage.DateTime -> Settings.ACTION_DATE_SETTINGS
                 SettingsPage.Accessibility -> Settings.ACTION_ACCESSIBILITY_SETTINGS
+                SettingsPage.Internet -> Settings.ACTION_WIRELESS_SETTINGS
+                SettingsPage.Nfc -> Settings.ACTION_NFC_SETTINGS
+                SettingsPage.Volume -> Settings.ACTION_SOUND_SETTINGS
             },
-        ),
+        )
+
+    /** T-18: hands [words] to the search screen of the app [packageName], if it has one. */
+    fun searchIn(packageName: String, words: String): Boolean =
+        start(Intent(Intent.ACTION_SEARCH).setPackage(packageName).putExtra(SearchManager.QUERY, words))
+
+    /** T-28: a quick link, opened by whatever app handles it. Usually the browser. */
+    fun openLink(url: String): Boolean = start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+    /** T-32: the same as pressing a media key on a headset. Whatever is playing answers it. */
+    fun mediaKey(key: MediaKey) {
+        val code = when (key) {
+            MediaKey.Play -> KeyEvent.KEYCODE_MEDIA_PLAY
+            MediaKey.Pause -> KeyEvent.KEYCODE_MEDIA_PAUSE
+            MediaKey.Next -> KeyEvent.KEYCODE_MEDIA_NEXT
+            MediaKey.Previous -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+        }
+        val audio = context.getSystemService(AudioManager::class.java)
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    }
+
+    /** T-32: asks a music app to find and play [words]. */
+    fun playFromSearch(words: String): Boolean = start(
+        Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+            .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+            .putExtra(SearchManager.QUERY, words),
+    )
+
+    /** T-31: whether Do not disturb is on. Reading it needs no permission. */
+    fun dndOn(): Boolean =
+        context.getSystemService(NotificationManager::class.java).currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
+
+    /** T-31: switches Do not disturb through notification access. False without it. */
+    fun setDnd(on: Boolean): Boolean {
+        val listener = OneNotificationListener.connected ?: return false
+        listener.requestInterruptionFilter(
+            if (on) NotificationListenerService.INTERRUPTION_FILTER_PRIORITY else NotificationListenerService.INTERRUPTION_FILTER_ALL,
+        )
+        return true
+    }
+
+    /** T-31: rotation and brightness need "Modify system settings", which the user gives on Android's own page. */
+    fun canChangeSystemSettings(): Boolean = Settings.System.canWrite(context)
+
+    fun openChangeSystemSettings() {
+        start(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+    }
+
+    fun rotationOn(): Boolean = Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
+
+    fun setRotation(on: Boolean): Boolean = canChangeSystemSettings() &&
+        Settings.System.putInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
+
+    /** Turns automatic brightness off, so the level set stays. */
+    fun setBrightness(percent: Int): Boolean = canChangeSystemSettings() &&
+        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL) &&
+        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, (percent * 255 + 50) / 100)
+
+    /** T-33: the clock app's timers. */
+    fun showTimers(): Boolean = start(Intent(AlarmClock.ACTION_SHOW_TIMERS)) || showAlarms()
+
+    /** T-33: the calendar app's new-event screen, filled in. Nothing is saved until the user saves it there. */
+    fun addEvent(title: String, begin: Long, allDay: Boolean): Boolean = start(
+        Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+            .putExtra(CalendarContract.Events.TITLE, title)
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, begin + if (allDay) 86_400_000L else 3_600_000L)
+            .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, allDay),
     )
 
     /**
@@ -108,16 +199,18 @@ class SystemApps(private val context: Context) {
     }
 
     /** K-1: starts a timer in the phone's clock app, without opening it where the clock app allows (K-5). */
-    fun setTimer(minutes: Int): Boolean = start(
+    fun setTimer(minutes: Int, label: String = ""): Boolean = start(
         Intent(AlarmClock.ACTION_SET_TIMER)
             .putExtra(AlarmClock.EXTRA_LENGTH, minutes * 60)
+            .apply { if (label.isNotEmpty()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
     )
 
     /** K-2: sets an alarm in the phone's clock app, without opening it where the clock app allows (K-5). */
-    fun setAlarm(hour: Int, minute: Int): Boolean = start(
+    fun setAlarm(hour: Int, minute: Int, label: String = ""): Boolean = start(
         Intent(AlarmClock.ACTION_SET_ALARM)
             .putExtra(AlarmClock.EXTRA_HOUR, hour)
+            .apply { if (label.isNotEmpty()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
             .putExtra(AlarmClock.EXTRA_MINUTES, minute)
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
     )

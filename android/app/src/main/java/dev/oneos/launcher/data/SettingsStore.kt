@@ -23,6 +23,17 @@ data class Settings(
     val wallpaper: Boolean = false,
     /** G-9: a swipe given an app, by the name of the screen it otherwise leads to, to the app's key. */
     val swipeApps: Map<String, String> = emptyMap(),
+    /** T-29: a word typed in Type, to the key of the app it always opens first. */
+    val aliases: Map<String, String> = emptyMap(),
+    /** T-28: a first word, to the link it opens. "{query}" in the link is replaced by the words after it. */
+    val links: Map<String, String> = emptyMap(),
+    /** T-30: a name, to the text Type copies for it. Written by the user, kept only on the phone. */
+    val snippets: Map<String, String> = emptyMap(),
+)
+
+// Maps are kept one entry to a key, under a prefix, so no separator can clash with what was typed.
+private val maps = listOf<Pair<String, (Settings) -> Map<String, String>>>(
+    "swipe." to Settings::swipeApps, "alias." to Settings::aliases, "link." to Settings::links, "snippet." to Settings::snippets,
 )
 
 interface SettingsStore {
@@ -48,24 +59,29 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 gestureHint = preferences.getBoolean("hint", defaults.gestureHint),
                 hold = named(preferences.getString("hold", null), defaults.hold),
                 wallpaper = preferences.getBoolean("wallpaper", defaults.wallpaper),
-                swipeApps = preferences.all.mapNotNull { (key, value) ->
-                    if (key.startsWith("swipe.") && value is String) key.removePrefix("swipe.") to value else null
-                }.toMap(),
+                swipeApps = stored("swipe."),
+                aliases = stored("alias."),
+                links = stored("link."),
+                snippets = stored("snippet."),
             )
         }
     }
 
     override fun set(settings: Settings) {
         this.settings.value = settings
-        preferences.edit().apply { preferences.all.keys.filter { it.startsWith("swipe.") }.forEach(::remove) }
+        preferences.edit().apply { preferences.all.keys.filter { key -> maps.any { key.startsWith(it.first) } }.forEach(::remove) }
             .putString("theme", settings.theme.name)
             .putString("tone", settings.toneLock.name)
             .putBoolean("hint", settings.gestureHint)
             .putString("hold", settings.hold.name)
             .putBoolean("wallpaper", settings.wallpaper)
-            .apply { settings.swipeApps.forEach { (screen, app) -> putString("swipe.$screen", app) } }
+            .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()
     }
+
+    private fun stored(prefix: String): Map<String, String> = preferences.all.mapNotNull { (key, value) ->
+        if (key.startsWith(prefix) && value is String) key.removePrefix(prefix) to value else null
+    }.toMap()
 
     // A name from an older build that no longer exists falls back to the default.
     private inline fun <reified T : Enum<T>> named(name: String?, fallback: T): T =

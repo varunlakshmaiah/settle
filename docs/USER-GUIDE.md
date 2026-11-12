@@ -162,6 +162,39 @@ Details:
 - **`search` and `map`** pass what you typed to another app, which does the looking up. OneOS itself still cannot use the internet.
 - **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; OneOS does not close the app. The row is offered only when what you typed is not itself an app's name.
 
+### Answers, shortcuts and switches
+
+Everything here works without the internet. Answers appear as a row like a sum: tap it, or press Enter, to copy the answer.
+
+| Type | You get |
+|---|---|
+| `gm`, `yt`, `wa` | Apps by their initials: Google Maps, YouTube, WhatsApp |
+| `yt cats` | Search YouTube for "cats", in YouTube. Works with any app that has a search screen other apps may open |
+| `gmail` | Gmail, and under it the shortcuts Gmail offers, such as "Compose" |
+| `98765 43210` | Copy, Call and Text that number. Copy is on top, so Enter copies; a call starts only from a tap on "Call" |
+| `5 km in mi`, `70 f to c`, `2 cups in ml` | The conversion. Length, weight, volume, speed, area, data size, time and temperature |
+| `days until 25 dec`, `days since 1 jan`, `today + 90 days`, `week 46` | The count of days, the date, or the week's dates. `25/12` is the 25th of December |
+| `time in tokyo`, `london time`, `9pm london in delhi` | The time there |
+| `15% of 2400`, `2400 + 15%`, `tip 18% 1250` | The amount |
+| `255 in hex`, `0xff`, `2026 in roman`, `1234 in words` | The number in that form |
+| `:fire` | Emoji with that name; tap one to copy it |
+| `wifi`, `internet`, `nfc`, `volume` | Android's small panel for that switch |
+| `dnd` | Turns Do not disturb on or off. Needs notification access |
+| `rotate`, `brightness 30` | Turns auto-rotate on or off, or sets the brightness. The first time, Android asks you to allow OneOS to modify system settings |
+| `play`, `pause`, `next`, `previous` | Acts on whatever is playing, like the buttons on headphones |
+| `play blue in green` | Asks your music app to find and play it |
+| `timer 10 tea`, `alarm 6:30 gym` | A timer or alarm with that name, in the clock app |
+| `timers`, `stopwatch` | The clock app's timers. Android has no standard way to open a stopwatch directly |
+| `event lunch fri 1pm` | Your calendar app's new-event screen, filled in. Nothing is saved until you save it there |
+
+When both people and apps match, people take the top half of the screen and apps the bottom half.
+
+**Your own shortcuts**, in OneOS settings:
+
+- **Short words for apps.** Type a word, hold an app in the results, and choose "Make … open …". From then on that word puts the app first. Settings lists them, with a button to remove each.
+- **Quick links.** A word and a link. With `gh` and `https://github.com/{query}`, typing `gh oneos` opens github.com/oneos. A link without `{query}` opens as it is when you type the word alone.
+- **Snippets.** Text you copy often, such as an address, saved under a name. Typing the name offers to copy it. Snippets are kept only on this phone.
+
 ## 6. People: calls, texts and contacts
 
 Swipe right.
@@ -340,7 +373,8 @@ Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to 
 | Send SMS | Sending a text | The first tap on a Send button |
 | Read the calendar | `today`, and the next event on the resting card | Typing `today`, "Allow calendar" |
 | Read SIM details | Which SIM a call or a text uses, on a phone with two SIMs | A person's screen, or settings |
-| Notification access | The notification list in Waiting, replies, held notifications | Waiting, in Android's settings |
+| Notification access | The notification list in Waiting, replies, held notifications, `dnd` | Waiting, in Android's settings |
+| Modify system settings | `rotate` and `brightness` in Type | The first time you use one, on Android's own page |
 
 Setting alarms and timers needs no question from you; Android grants it at install.
 

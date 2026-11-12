@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Never declare android.permission.INTERNET here (REQUIREMENTS.md section 6, rule 1). -->
 
@@ -19,12 +20,18 @@
 
     <!-- T-10: lets "Uninstall" open Android's own confirmation dialog. Granted at install. Nothing is removed without that dialog. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- T-31: rotation and brightness. Given by the user on Android's own page, only when first asked for. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
     <!-- Package visibility for the app list (T-4). Manifest only, no prompt. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- T-18: apps that have a search screen, so "yt cats" can search inside YouTube. -->
+        <intent>
+            <action android:name="android.intent.action.SEARCH" />
         </intent>
     </queries>
 

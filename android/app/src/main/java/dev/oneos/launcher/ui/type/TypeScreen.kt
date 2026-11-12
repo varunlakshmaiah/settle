@@ -57,6 +57,10 @@ import dev.oneos.launcher.R
 import dev.oneos.launcher.data.App
 import android.Manifest
 import android.text.format.DateFormat
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import dev.oneos.launcher.domain.MediaKey
+import dev.oneos.launcher.ui.copyText
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import dev.oneos.launcher.domain.Command
@@ -123,12 +127,24 @@ fun TypeScreen(
                 Toast.makeText(context, context.getString(R.string.copied, action.answer), Toast.LENGTH_SHORT).show()
             }
             Action.OpenSettings -> onOpenSettings()
+            is Action.CopyEmoji -> copyText(context, action.emoji)
+            is Action.CopySnippet -> copyText(context, action.text)
+            is Action.CopyNumber -> copyText(context, action.number)
+            is Action.TextNumber -> onOpenPerson(Person(action.number, listOf(action.number)))
             else -> viewModel.run(action)
         }
         is TypeResult.Happening -> viewModel.open(result.event)
         is TypeResult.Contact -> onOpenPerson(result.person) // T-8
         is TypeResult.Example -> viewModel.query.value = result.text
         is TypeResult.Installed -> viewModel.open(result.app)
+        is TypeResult.Shortcut -> viewModel.open(result.shortcut)
+    }
+
+    // T-29: with a word typed, holding an app offers to make that word always open it.
+    fun aliasRow(app: App): List<Pair<String, () -> Unit>> {
+        val word = query.trim()
+        if (word.isEmpty() || word.contains(' ') || word.length > 20) return emptyList()
+        return listOf(context.getString(R.string.make_alias, word, app.name) to { viewModel.addAlias(word, app) })
     }
 
     // T-10, G-8: a hold on an app or a person shows what else can be done with it.
@@ -143,7 +159,7 @@ fun TypeScreen(
                             context.getString(R.string.menu_open) to { viewModel.open(app) },
                             context.getString(R.string.app_info) to { viewModel.showInfo(app) },
                             context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
-                        ),
+                        ) + aliasRow(app),
                     ),
                 )
             }
@@ -179,8 +195,9 @@ fun TypeScreen(
     }
     // While both people and apps match, people take the top half of the screen and apps the bottom
     // half, each scrolling on its own. Commands stay first, with the people.
-    val split = query.isNotBlank() && results.any { it is TypeResult.Contact } && results.any { it is TypeResult.Installed }
-    val shown = if (split) results.filterNot { it is TypeResult.Installed } else results
+    val split = query.isNotBlank() && results.any { it is TypeResult.Contact } && results.any { it.isApp() }
+    // An app first in the list is one the user gave the typed word (T-29). It stays on top.
+    val shown = if (split) results.filterIndexed { i, it -> i == 0 || !it.isApp() } else results
     val appList = rememberLazyListState()
 
     // A new query puts the best match back in view.
@@ -282,7 +299,7 @@ fun TypeScreen(
         if (split) {
             Rule()
             LazyColumn(Modifier.weight(1f), state = appList) {
-                items(results.filterIsInstance<TypeResult.Installed>(), key = { it.key() }) { result ->
+                items(results.drop(1).filter { it.isApp() }, key = { it.key() }) { result ->
                     ResultRow(result, viewModel, holdFor(result)) { open(result) }
                 }
             }
@@ -296,7 +313,10 @@ private fun TypeResult.key(): String = when (this) {
     is TypeResult.Contact -> "person:" + person.name + person.numbers.first()
     is TypeResult.Example -> "example:$text"
     is TypeResult.Installed -> (if (often) "often:" else "app:") + app.key
+    is TypeResult.Shortcut -> "shortcut:" + shortcut.app.key + shortcut.id
 }
+
+private fun TypeResult.isApp() = this is TypeResult.Installed || this is TypeResult.Shortcut
 
 /** What the row is, or for a command, exactly what choosing it will do (T-7). */
 @Composable
@@ -304,6 +324,26 @@ private fun TypeResult.title(): String = when (this) {
     is TypeResult.Run -> when (action) {
         is Action.StartTimer -> stringResource(R.string.do_start_timer, action.minutes)
         is Action.SetAlarm -> stringResource(R.string.do_set_alarm, action.hour, action.minute)
+        Action.ShowTimers -> stringResource(R.string.open_timers)
+        is Action.AddEvent -> stringResource(R.string.do_add_event, action.title)
+        is Action.Media -> stringResource(
+            when (action.key) {
+                MediaKey.Play -> R.string.do_play
+                MediaKey.Pause -> R.string.do_pause
+                MediaKey.Next -> R.string.do_next
+                MediaKey.Previous -> R.string.do_previous
+            },
+        )
+        is Action.PlayFromSearch -> stringResource(R.string.do_play_search, action.words)
+        is Action.SetDnd -> stringResource(if (action.on) R.string.do_dnd_on else R.string.do_dnd_off)
+        is Action.SetRotation -> stringResource(if (action.on) R.string.do_rotation_on else R.string.do_rotation_off)
+        is Action.SetBrightness -> stringResource(R.string.do_brightness, action.percent)
+        is Action.CopyEmoji -> action.emoji + "  " + action.name
+        is Action.CopySnippet -> stringResource(R.string.do_copy_snippet, action.name)
+        is Action.CopyNumber -> stringResource(R.string.do_copy, action.number)
+        is Action.TextNumber -> stringResource(R.string.text_person, action.number)
+        is Action.SearchIn -> stringResource(R.string.do_search_in, action.app.name, action.words)
+        is Action.OpenLink -> stringResource(R.string.do_open_link, action.word)
         Action.ShowAlarms -> stringResource(R.string.open_alarms)
         Action.OpenPhotos -> stringResource(R.string.do_open_photos)
         Action.OpenSettings -> stringResource(R.string.open_oneos_settings)
@@ -321,13 +361,24 @@ private fun TypeResult.title(): String = when (this) {
     is TypeResult.Contact -> person.name
     is TypeResult.Example -> text.trim()
     is TypeResult.Installed -> app.name
+    is TypeResult.Shortcut -> shortcut.label
 }
 
 /** A second, quieter line, or null. */
 @Composable
 private fun TypeResult.detail(): String? = when (this) {
     is TypeResult.Run -> when (action) {
-        is Action.StartTimer, is Action.SetAlarm -> stringResource(R.string.in_clock_app)
+        is Action.StartTimer -> stringResource(R.string.in_clock_app).let { if (action.label.isEmpty()) it else action.label + " · " + it }
+        is Action.SetAlarm -> stringResource(R.string.in_clock_app).let { if (action.label.isEmpty()) it else action.label + " · " + it }
+        is Action.AddEvent -> {
+            val day = DateTimeFormatter.ofPattern("EEE d MMM").format(action.date)
+            action.time?.let { day + ", " + DateFormat.getTimeFormat(LocalContext.current).format(Date.from(action.date.atTime(it).atZone(ZoneId.systemDefault()).toInstant())) }
+                ?: stringResource(R.string.event_all_day_on, day)
+        }
+        is Action.PlayFromSearch -> stringResource(R.string.in_your_music_app)
+        is Action.CopySnippet -> action.text.lineSequence().first()
+        is Action.SearchIn -> stringResource(R.string.in_app, action.app.name)
+        is Action.OpenLink -> action.url
         is Action.CallPerson -> action.person.numbers.first()
         is Action.TextPerson -> stringResource(R.string.opens_conversation)
         is Action.CopyAnswer -> stringResource(R.string.copies_answer, action.answer)
@@ -345,6 +396,7 @@ private fun TypeResult.detail(): String? = when (this) {
     is TypeResult.Contact -> stringResource(R.string.type_person_hint)
     is TypeResult.Example -> stringResource(about)
     is TypeResult.Installed -> null
+    is TypeResult.Shortcut -> shortcut.app.name
 }
 
 private fun settingName(page: SettingsPage): Int = when (page) {
@@ -359,6 +411,9 @@ private fun settingName(page: SettingsPage): Int = when (page) {
     SettingsPage.Apps -> R.string.setting_apps
     SettingsPage.DateTime -> R.string.setting_date_time
     SettingsPage.Accessibility -> R.string.setting_accessibility
+    SettingsPage.Internet -> R.string.setting_internet
+    SettingsPage.Nfc -> R.string.setting_nfc
+    SettingsPage.Volume -> R.string.setting_volume
 }
 
 @Composable
@@ -417,6 +472,7 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 36)
+        if (result is TypeResult.Shortcut) AppIcon(result.shortcut.app, viewModel, 36)
         Text(result.title(), Modifier.weight(1f), style = theme.type.item, maxLines = 1)
         result.detail()?.let { Text(it, style = theme.type.label, color = theme.colors.muted, maxLines = 1) }
         RowChevron()

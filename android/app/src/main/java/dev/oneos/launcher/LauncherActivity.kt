@@ -81,7 +81,7 @@ class LauncherActivity : ComponentActivity() {
             }
             val sims by app.sims.sims.collectAsStateWithLifecycle(Sims())
             val typeViewModel = viewModel {
-                TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.torch, app.systemApps, app.usage)
+                TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.sms, app.torch, app.systemApps, app.usage, app.settings)
             }
             val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.unanswered) }
             val restViewModel = viewModel { RestViewModel(app.unanswered, app.calendar, app.callLog, app.systemApps) }

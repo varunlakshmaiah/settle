@@ -41,6 +41,9 @@ import dev.oneos.launcher.data.ThemeName
 import dev.oneos.launcher.data.ToneLock
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.ui.QuietButton
+import dev.oneos.launcher.ui.Field
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.people.BackRow
 import dev.oneos.launcher.ui.rememberPermission
@@ -147,6 +150,36 @@ fun SettingsScreen(
                         }
                     }
                 }
+            }
+
+            // T-29: short words, set from Type; here they can only be seen and removed.
+            item { Section(R.string.settings_aliases) }
+            item { Text(stringResource(R.string.settings_aliases_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
+            items(settings.aliases.entries.sortedBy { it.key }, key = { "alias:" + it.key }) { (word, key) ->
+                val name = apps.firstOrNull { it.key == key }?.name ?: key.substringBefore('/')
+                Entry(stringResource(R.string.alias_row, word, name), word) { onChange(settings.copy(aliases = settings.aliases - word)) }
+            }
+
+            // T-28
+            item { Section(R.string.settings_links) }
+            item {
+                PairEditor(R.string.settings_links_how, R.string.link_word, R.string.link_url, KeyboardType.Uri) { word, url ->
+                    onChange(settings.copy(links = settings.links + (word.lowercase() to url)))
+                }
+            }
+            items(settings.links.entries.sortedBy { it.key }, key = { "link:" + it.key }) { (word, url) ->
+                Entry("$word  $url", word) { onChange(settings.copy(links = settings.links - word)) }
+            }
+
+            // T-30
+            item { Section(R.string.settings_snippets) }
+            item {
+                PairEditor(R.string.settings_snippets_how, R.string.snippet_name, R.string.snippet_text, KeyboardType.Text) { name, text ->
+                    onChange(settings.copy(snippets = settings.snippets + (name to text)))
+                }
+            }
+            items(settings.snippets.entries.sortedBy { it.key.lowercase() }, key = { "snippet:" + it.key }) { (name, _) ->
+                Entry(name, name) { onChange(settings.copy(snippets = settings.snippets - name)) }
             }
 
             item { Section(R.string.settings_hold) }
@@ -266,6 +299,36 @@ private fun ThemePreview(name: ThemeName, toneLock: ToneLock, now: LocalDateTime
             Modifier.align(Alignment.CenterEnd).padding(end = 10.dp).size(12.dp)
                 .clip(preview.shape.control).background(preview.colors.accent),
         )
+    }
+}
+
+/** Two fields and Add. Add does nothing until both are filled in; a single word goes in the first. */
+@Composable
+private fun PairEditor(how: Int, firstHint: Int, secondHint: Int, secondType: KeyboardType, onAdd: (String, String) -> Unit) {
+    var first by remember { mutableStateOf("") }
+    var second by remember { mutableStateOf("") }
+    Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(how), color = OneTheme.current.colors.muted)
+        Field(first, { first = it.trimStart() }, stringResource(firstHint), Modifier.fillMaxWidth())
+        Field(second, { second = it }, stringResource(secondHint), Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = secondType))
+        QuietButton(stringResource(R.string.add_entry)) {
+            val key = first.trim()
+            if (key.isNotEmpty() && ' ' !in key && second.isNotBlank()) {
+                onAdd(key, second.trim())
+                first = ""
+                second = ""
+            }
+        }
+    }
+}
+
+/** One saved entry, with a button that removes it. */
+@Composable
+private fun Entry(label: String, name: String, onRemove: () -> Unit) {
+    Rule()
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), maxLines = 2)
+        QuietButton(stringResource(R.string.remove_entry, name), onClick = onRemove)
     }
 }
 

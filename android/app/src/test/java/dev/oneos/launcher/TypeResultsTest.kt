@@ -6,6 +6,7 @@ import android.os.UserHandle
 import dev.oneos.launcher.data.App
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.type.Action
+import dev.oneos.launcher.ui.type.TypeExtras
 import dev.oneos.launcher.ui.type.TypeResult
 import dev.oneos.launcher.ui.type.typeResults
 import org.junit.Assert.assertEquals
@@ -19,7 +20,45 @@ class TypeResultsTest {
     private val apps = listOf(app("Clock"), app("Mi 11"), app("Torchlight"), app("Asha Music"))
     private val people = listOf(Person("Asha Rao", listOf("5550100001")))
 
-    private fun results(q: String) = typeResults(q, apps, emptyMap(), people, emptyList(), torchOn = false, now = 0)
+    private fun results(q: String, extras: TypeExtras = TypeExtras()) =
+        typeResults(q, apps, emptyMap(), people, emptyList(), torchOn = false, now = 0, extras = extras)
+
+    @Test fun aTypedNumberOffersCopyFirstSoEnterNeverCalls() {
+        val rows = results("+91 98765-43210").filterIsInstance<TypeResult.Run>().map { it.action }
+        assertEquals(Action.CopyNumber("+919876543210"), rows.first())
+        assertTrue(Action.CallNumber("+919876543210") in rows)
+        assertTrue(Action.TextNumber("+919876543210") in rows)
+    }
+
+    @Test fun anAliasPutsItsAppFirst() {
+        val clock = apps.first { it.name == "Clock" }
+        val rows = results("t", TypeExtras(aliases = mapOf("t" to clock.key)))
+        assertEquals(clock, (rows.first() as TypeResult.Installed).app)
+        assertEquals(1, rows.count { it is TypeResult.Installed && it.app == clock })
+    }
+
+    @Test fun aQuickLinkFillsInTheWordsAfterIt() {
+        val rows = results("gh one os", TypeExtras(links = mapOf("gh" to "https://github.com/{query}")))
+        assertEquals(Action.OpenLink("gh", "https://github.com/one%20os"), (rows.first() as TypeResult.Run).action)
+    }
+
+    @Test fun anAppNameThenWordsSearchesInsideTheApp() {
+        val clock = apps.first { it.name == "Clock" }
+        val rows = results("clock paris", TypeExtras(searchable = setOf(clock.component.packageName)))
+        assertEquals(Action.SearchIn(clock, "paris"), (rows.first() as TypeResult.Run).action)
+    }
+
+    @Test fun aSnippetIsFoundByName() {
+        val rows = results("addr", TypeExtras(snippets = mapOf("Address" to "1 Main St")))
+        assertEquals(Action.CopySnippet("Address", "1 Main St"), (rows.first() as TypeResult.Run).action)
+    }
+
+    @Test fun peopleCalledMostComeFirstAmongEqualMatches() {
+        val two = listOf(Person("Ana One", listOf("5550100011")), Person("Ana Two", listOf("5550100012")))
+        val rows = typeResults("ana", apps, emptyMap(), two, emptyList(), torchOn = false, now = 0,
+            extras = TypeExtras(contactWeight = mapOf("5550100012" to 3)))
+        assertEquals("Ana Two", (rows.first() as TypeResult.Contact).person.name)
+    }
 
     @Test fun aCommandComesBeforePeopleAndPeopleBeforeApps() {
         val torch = results("torch")

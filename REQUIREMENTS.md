@@ -121,6 +121,28 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-15 | With a hardware keyboard, a letter or digit typed on the resting screen opens Type with it. | P2 |
 | T-16 | `help` (or `?`) lists the typed commands. Choosing one puts it in the field; nothing runs from the list. | P1 |
 
+**T-17 to T-33** were added 2026-11-12 at the owner's request: search that works like a command bar, all of it on the phone and offline.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| T-17 | A name's initials find it: `gm` finds Google Maps, `yt` finds YouTube. | P1 |
+| T-18 | An app's name or short word, then words, offers to search inside that app (`yt cats`), for apps that have a search screen Android lets other apps open. | P1 |
+| T-19 | Under the best-matching app, up to four of the shortcuts it offers the home screen (for example "Compose" in Gmail). Only possible while OneOS is the home app. | P1 |
+| T-20 | Among people who match equally well, those called and texted most in recent history come first. | P1 |
+| T-21 | A typed phone number offers Copy, Call and Text, in that order, so Enter copies and never calls (rule 2). | P1 |
+| T-22 | Units are converted: length, weight, volume, speed, area, data size, time and temperature (`5 km in mi`). | P1 |
+| T-23 | Dates: `days until 25 dec`, `days since 1 jan`, `today + 90 days`, `week`, `week 46`. Day before month in numeric dates. | P1 |
+| T-24 | Time zones: `time in tokyo`, `london time`, `9pm london in delhi`, from Java's own zone data. | P1 |
+| T-25 | Percentages: `15% of 2400`, `2400 + 15%`, `tip 18% 1250`, `30 is what % of 120`. | P1 |
+| T-26 | Number forms: hex, binary, octal, Roman numerals and words (`255 in hex`, `0xff`). | P2 |
+| T-27 | `:fire` lists emoji by name; choosing one copies it. | P2 |
+| T-28 | Quick links: a word and a link, set in settings. `{query}` in the link is replaced by the words typed after the word. The link opens in whatever app handles it. | P1 |
+| T-29 | Short words: with a word typed, holding an app offers "Make <word> open <app>". That app then comes first for that word. Listed and removed in settings. | P1 |
+| T-30 | Snippets: texts the user saves by name in settings; typing the name offers to copy the text. Kept only on the phone, copied as sensitive. | P1 |
+| T-31 | Phone switches: `wifi`, `internet`, `nfc` and `volume` open Android's quick panels; `dnd` switches Do not disturb through notification access; `rotate` and `brightness 30` change system settings once the user allows "Modify system settings" on Android's own page, asked for the first time one is used (L-6). | P1 |
+| T-32 | Media: `play`, `pause`, `next`, `previous` act like headset keys on whatever is playing; `play <words>` asks a music app to find and play them, unless the words name an app. | P1 |
+| T-33 | Clock and calendar: `timer 10 tea` and `alarm 6:30 gym` carry a label; `timers` or `stopwatch` opens the clock app's timers; `event lunch fri 1pm` opens the calendar app's new-event screen filled in, and nothing is saved until the user saves it there. | P1 |
+
 ### 5.5 People (phone, SMS, contacts)
 
 | ID | Requirement | Priority |

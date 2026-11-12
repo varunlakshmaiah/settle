@@ -2,6 +2,7 @@ package dev.oneos.launcher.data
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -25,6 +26,9 @@ data class App(val name: String, val component: ComponentName, val user: UserHan
     val key: String get() = component.flattenToString() + "#" + user.hashCode()
 }
 
+/** T-19: one of the shortcuts an app offers to the home screen, such as a pinned chat. */
+data class AppShortcut(val app: App, val id: String, val label: String)
+
 interface AppsRepository {
     /** Every launchable app, kept current as apps are installed, removed or changed (T-4). */
     val apps: Flow<List<App>>
@@ -35,6 +39,14 @@ interface AppsRepository {
 
     /** Android's own "App info" page for this app, where it can be stopped, cleared or removed (T-10). */
     fun showInfo(app: App)
+
+    /** T-18: the packages that have a search screen another app may open with words. */
+    suspend fun searchable(): Set<String>
+
+    /** T-19: what [app] offers as shortcuts. Empty unless OneOS is the home app. */
+    suspend fun shortcuts(app: App): List<AppShortcut>
+
+    fun launch(shortcut: AppShortcut)
 }
 
 class AndroidAppsRepository(private val context: Context) : AppsRepository {
@@ -78,6 +90,32 @@ class AndroidAppsRepository(private val context: Context) : AppsRepository {
     override fun launch(app: App) {
         // The app may have been removed since the list was read.
         runCatching { launcherApps.startMainActivity(app.component, app.user, null, null) }
+    }
+
+    override suspend fun searchable(): Set<String> = withContext(Dispatchers.IO) {
+        context.packageManager.queryIntentActivities(Intent(Intent.ACTION_SEARCH), 0)
+            .filter { it.activityInfo.exported }
+            .mapTo(mutableSetOf()) { it.activityInfo.packageName }
+    }
+
+    override suspend fun shortcuts(app: App): List<AppShortcut> = withContext(Dispatchers.IO) {
+        val query = LauncherApps.ShortcutQuery()
+            .setPackage(app.component.packageName)
+            .setQueryFlags(
+                LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+                    LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED,
+            )
+        // Only the home app may read shortcuts. Anything else is refused, and then there are none.
+        runCatching { launcherApps.getShortcuts(query, app.user).orEmpty() }.getOrDefault(emptyList())
+            .filter { it.isEnabled }
+            .sortedBy { it.rank }
+            .map { AppShortcut(app, it.id, (it.shortLabel ?: it.longLabel ?: "").toString()) }
+            .filter { it.label.isNotBlank() }
+            .distinctBy { it.label }
+    }
+
+    override fun launch(shortcut: AppShortcut) {
+        runCatching { launcherApps.startShortcut(shortcut.app.component.packageName, shortcut.id, null, null, shortcut.app.user) }
     }
 
     override fun showInfo(app: App) {
