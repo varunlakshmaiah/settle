@@ -124,7 +124,7 @@ Swipe up. The keyboard opens and the cursor is ready.
 
 ### Finding a person
 
-Once you have allowed contacts in People, typing a name shows matching contacts above the apps. Choosing one opens that person in People.
+Once you have allowed contacts in People, typing a name shows matching contacts above the apps. When both match, contacts take the top half of the screen and apps the bottom half; each half scrolls on its own. Choosing one opens that person in People.
 
 ### Commands
 

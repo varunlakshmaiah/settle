@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
@@ -130,6 +131,39 @@ fun TypeScreen(
         is TypeResult.Installed -> viewModel.open(result.app)
     }
 
+    // T-10, G-8: a hold on an app or a person shows what else can be done with it.
+    fun holdFor(result: TypeResult): (() -> Unit)? = when (result) {
+        is TypeResult.Installed -> {
+            {
+                val app = result.app
+                show(
+                    HoldMenu(
+                        app.name,
+                        listOf(
+                            context.getString(R.string.menu_open) to { viewModel.open(app) },
+                            context.getString(R.string.app_info) to { viewModel.showInfo(app) },
+                            context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
+                        ),
+                    ),
+                )
+            }
+        }
+        is TypeResult.Contact -> {
+            {
+                val person = result.person
+                show(
+                    personMenu(
+                        context, person,
+                        onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
+                        onText = { onOpenPerson(person) },
+                        sims = sims,
+                    ),
+                )
+            }
+        }
+        else -> null
+    }
+
     // K-1, K-2: a short confirmation, or what went wrong.
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { Toast.makeText(context, context.getString(it.text, *it.args), Toast.LENGTH_SHORT).show() }
@@ -143,8 +177,17 @@ fun TypeScreen(
             focusManager.clearFocus()
         }
     }
+    // While both people and apps match, people take the top half of the screen and apps the bottom
+    // half, each scrolling on its own. Commands stay first, with the people.
+    val split = query.isNotBlank() && results.any { it is TypeResult.Contact } && results.any { it is TypeResult.Installed }
+    val shown = if (split) results.filterNot { it is TypeResult.Installed } else results
+    val appList = rememberLazyListState()
+
     // A new query puts the best match back in view.
-    LaunchedEffect(query) { list.scrollToItem(0) }
+    LaunchedEffect(query) {
+        list.scrollToItem(0)
+        appList.scrollToItem(0)
+    }
 
     Column(
         Modifier
@@ -220,50 +263,27 @@ fun TypeScreen(
                     )
                 }
             }
-            itemsIndexed(results, key = { _, result -> result.key() }) { index, result ->
-                // T-10, G-8: a hold on an app or a person shows what else can be done with it.
-                val onHold: (() -> Unit)? = when (result) {
-                    is TypeResult.Installed -> {
-                        {
-                            val app = result.app
-                            show(
-                                HoldMenu(
-                                    app.name,
-                                    listOf(
-                                        context.getString(R.string.menu_open) to { viewModel.open(app) },
-                                        context.getString(R.string.app_info) to { viewModel.showInfo(app) },
-                                        context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
-                                    ),
-                                ),
-                            )
-                        }
-                    }
-                    is TypeResult.Contact -> {
-                        {
-                            val person = result.person
-                            show(
-                                personMenu(
-                                    context, person,
-                                    onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
-                                    onText = { onOpenPerson(person) },
-                                    sims = sims,
-                                ),
-                            )
-                        }
-                    }
-                    else -> null
-                }
+            itemsIndexed(shown, key = { _, result -> result.key() }) { index, result ->
+                val onHold = holdFor(result)
                 // T-9: with nothing typed, the few apps opened most come first, under their own label.
                 if (result is TypeResult.Installed && query.isBlank()) {
-                    val previous = results.getOrNull(index - 1) as? TypeResult.Installed
+                    val previous = shown.getOrNull(index - 1) as? TypeResult.Installed
                     if (result.often && previous == null) SectionLabel(R.string.type_often_opened)
                     if (!result.often && previous?.often == true) SectionLabel(R.string.type_all_apps)
                 }
                 if (index == 0 && query.isNotBlank()) {
                     TopResult(result, viewModel, onHold) { open(result) }
-                    if (results.size > 1) Rule()
+                    if (shown.size > 1) Rule()
                 } else {
                     ResultRow(result, viewModel, onHold) { open(result) }
+                }
+            }
+        }
+        if (split) {
+            Rule()
+            LazyColumn(Modifier.weight(1f), state = appList) {
+                items(results.filterIsInstance<TypeResult.Installed>(), key = { it.key() }) { result ->
+                    ResultRow(result, viewModel, holdFor(result)) { open(result) }
                 }
             }
         }
