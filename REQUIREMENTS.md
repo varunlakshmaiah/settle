@@ -96,6 +96,7 @@ All start on the resting screen, away from the screen edges that Android reserve
 | G-7 | A short touch-feedback tick when a swipe commits to a destination, if the phone has touch feedback on. | | P2 |
 | G-8 | A hold on a person, an app, a notification, a message or the resting screen opens a floating menu that names the thing and lists what can be done with it. The hold itself does nothing else: a call, a send or a dismissal happens only from a tap on a row of the menu (rule 2). Added 2026-11-11 at the owner's request. | | P1 |
 | G-9 | In settings, each of the four swipes can be given an app to open instead of its own screen, as the left swipe opens the camera app. Default: each swipe's own screen. The gesture hint names the app. Opening a person from anywhere still shows People, and a key typed on rest still opens Type. Holding the resting screen still leads to settings (L-5), so a swipe can always be set back. Added 2026-11-11 at the owner's request. | | P1 |
+| G-10 | A sideways swipe on a row slides it aside to show buttons: the actions its hold menu (G-8) offers, the first two behind a swipe right and the next two behind a swipe left. Type results, people in People (recents and search results) and notifications in Waiting have them. The swipe only shows the buttons: whatever happens, happens from a tap on a button that names it (rule 2), and a full swipe never acts by itself. A direction with nothing behind it is left to the screen, so in People a swipe left still returns to rest (G-5); there, rows open only to the right. In Waiting, a swipe left dismisses (W-4) and a swipe right shows the buttons. A tap on an open row closes it. TalkBack offers the same actions on the row. Favourite tiles have no swipe, since their layout changes with the theme. Added 2026-11-13 at the owner's request. | | P1 |
 | G-6 | Transitions follow the finger and complete in about 200 ms. They respect the system "remove animations" setting. | | P1 |
 
 Press and hold is reserved for voice (section 10) and does nothing in this prototype.
@@ -188,7 +189,7 @@ The launcher does not request the camera permission and contains no camera code.
 | W-1 | Lists current notifications from all apps, using notification access. | P0 |
 | W-2 | People come first: missed calls with Call back, unread SMS with an inline reply field. | P0 |
 | W-3 | Other notifications are grouped by app. Tapping one opens it in its app. | P0 |
-| W-4 | A notification can be dismissed by swiping it. "Clear all" dismisses everything that can be dismissed. | P0 |
+| W-4 | A notification can be dismissed by swiping it to the left. A swipe to the right shows its other actions (G-10). "Clear all" dismisses everything that can be dismissed. | P0 |
 | W-5 | Media playback shows play, pause and skip controls. | P1 |
 | W-6 | Quick controls at the top: torch, and volume. | P1 |
 | W-7 | Brightness control. | P2 |

@@ -98,6 +98,16 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
   | A notification in Waiting | Open, Copy text, Dismiss |
   | A message in a conversation | Copy text |
 
+- **Swipe a row sideways for its buttons.** In Type, People and Waiting, swiping a row to the right slides it aside to show buttons for what you are likely to do with it: "Call Asha" and "Text Asha" for a person, "App info" and "Uninstall" for an app, "Copy text" for a notification. In Type, a swipe to the left shows the rest of the hold menu, such as "Copy 5550100001". The swipe only shows the buttons. Nothing happens until you tap one, so a swipe can never call or send by itself. Tap the row, or swipe it back, to close it.
+
+  | Swipe on | Right shows | Left |
+  |---|---|---|
+  | A person in Type | Call, Text | Copy their number |
+  | An app in Type | App info, Uninstall | Make the typed word open it |
+  | A person in People | Call, Text | Returns to the resting screen, as always |
+  | A notification in Waiting | Copy text, or Call and Text for a person | Dismisses it |
+
+  Favourites have no swipe, since each theme lays them out differently. Hold them instead.
 - **What you can press looks raised.** Buttons and cards stand off the background, a text action is underlined, and a row that opens something ends in a small arrow. Mono and Ink show it with a heavier outline, since they have no shadows.
 - **A short tick in the hand** marks the moment a swipe carries on, if your phone has touch feedback switched on.
 
@@ -261,7 +271,7 @@ Below the people are your current notifications, grouped under each app's name.
 - **Tap** one to open it in its app.
 - **Copy a code.** When a notification holds a one-time code, a "Copy 482913" button is under it.
 - **Reply without opening the app.** When the app accepts typed replies, as most chat apps do, "Reply to Priya" is under the notification. It opens a field and "Send to Priya". The reply goes through the app itself, exactly as it would from Android's notification shade.
-- **Swipe it sideways** to dismiss it. It is dismissed in Android too. A notification an app marks as ongoing cannot be swiped.
+- **Swipe it left** to dismiss it. Swipe it right for its buttons, such as "Copy text". It is dismissed in Android too. A notification an app marks as ongoing cannot be swiped.
 - **Clear all**, at the top right, dismisses everything that can be dismissed, and everyone waiting.
 
 Swiping a person away removes them from Waiting and from the resting card. Their messages and calls are untouched in your phone's own apps.

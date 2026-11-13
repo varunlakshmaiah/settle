@@ -65,7 +65,7 @@ import dev.oneos.launcher.ui.ReplyBox
 import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
-import dev.oneos.launcher.ui.SwipeToDismiss
+import dev.oneos.launcher.ui.SwipeRow
 import dev.oneos.launcher.ui.people.timeLabel
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.shortName
@@ -98,6 +98,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             (context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(note) }).takeIf { dismissable },
         ),
     )
+    val dismissLabel = stringResource(R.string.waiting_dismiss)
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -141,24 +142,22 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
         LaunchedEffect(newest, access) { list.scrollToItem(0) }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp), state = list) {
             items(people, key = { "person:" + it.person.numbers.first() }) { recent ->
-                SwipeToDismiss(stringResource(R.string.waiting_dismiss), onDismiss = { viewModel.dismiss(recent) }) {
+                val menu = personMenu(
+                    context, recent.person,
+                    onCall = {
+                        if (callPermission.granted) viewModel.call(recent.person.numbers.first())
+                        else onOpenPerson(recent.person)
+                    },
+                    onText = { onOpenPerson(recent.person) },
+                    extra = listOf(context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
+                    sims = sims,
+                )
+                // G-10: a swipe right shows "Call" and "Text", a swipe left dismisses (W-4).
+                SwipeRow(swipeRight = menu.actions.take(2), dismiss = menu.actions.last()) {
                     PersonWaiting(
                         recent,
                         onOpen = { onOpenPerson(recent.person) },
-                        onHold = {
-                            show(
-                                personMenu(
-                                    context, recent.person,
-                                    onCall = {
-                                        if (callPermission.granted) viewModel.call(recent.person.numbers.first())
-                                        else onOpenPerson(recent.person)
-                                    },
-                                    onText = { onOpenPerson(recent.person) },
-                                    extra = listOf(context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
-                                    sims = sims,
-                                ),
-                            )
-                        },
+                        onHold = { show(menu) },
                         onCall = { number ->
                             if (callPermission.granted) viewModel.call(number) else onOpenPerson(recent.person)
                         },
@@ -211,12 +210,13 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                             if (!sent) Toast.makeText(context, R.string.reply_failed, Toast.LENGTH_LONG).show()
                         }
                     }
-                    if (note.clearable) {
-                        SwipeToDismiss(stringResource(R.string.waiting_dismiss), onDismiss = { viewModel.dismiss(note) }) {
-                            NoteRow(note, onReply, { show(noteMenu(note, true)) }) { viewModel.open(note) }
-                        }
-                    } else {
-                        NoteRow(note, onReply, { show(noteMenu(note, false)) }) { viewModel.open(note) }
+                    val menu = noteMenu(note, note.clearable)
+                    // G-10: a swipe right shows what the hold menu offers besides opening it and dismissing it.
+                    SwipeRow(
+                        swipeRight = menu.actions.drop(1).filter { it.first != dismissLabel },
+                        dismiss = (dismissLabel to { viewModel.dismiss(note) }).takeIf { note.clearable },
+                    ) {
+                        NoteRow(note, onReply, { show(menu) }) { viewModel.open(note) }
                     }
                 }
             }
@@ -230,7 +230,12 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         color = theme.colors.muted,
                     )
                 }
-                items(held, key = { "held:" + it.key }) { note -> NoteRow(note, onReply = null, onHold = { show(noteMenu(note, false)) }, quiet = true) { viewModel.open(note) } }
+                items(held, key = { "held:" + it.key }) { note ->
+                    val menu = noteMenu(note, false)
+                    SwipeRow(swipeRight = menu.actions.drop(1)) {
+                        NoteRow(note, onReply = null, onHold = { show(menu) }, quiet = true) { viewModel.open(note) }
+                    }
+                }
             }
             if (access && people.isEmpty() && groups.isEmpty() && media == null && held.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)

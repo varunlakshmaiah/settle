@@ -11,10 +11,22 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
@@ -146,33 +158,121 @@ fun TextAction(
 }
 
 /**
- * Lets [content] be swiped away sideways (W-4). Past a third of its width, or flicked, it goes.
- * TalkBack offers the same thing as an action named [label] (N-5).
+ * A row that a sideways swipe slides aside to show buttons (G-10): [swipeRight] behind a swipe to the
+ * right, [swipeLeft] behind a swipe to the left. The swipe only shows them. A call, a send or anything
+ * else happens only from a tap on a button that names it (rule 2). Where [dismiss] is given, a swipe to
+ * the left takes the row away instead, past a third of its width or flicked (W-4). A direction with
+ * nothing behind it is left to the screen, so the swipe back out of People still works. TalkBack offers
+ * every button and the dismissal as actions on the row (N-5).
  */
 @Composable
-fun SwipeToDismiss(label: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+fun SwipeRow(
+    swipeRight: List<Pair<String, () -> Unit>> = emptyList(),
+    swipeLeft: List<Pair<String, () -> Unit>> = emptyList(),
+    dismiss: Pair<String, () -> Unit>? = null,
+    content: @Composable () -> Unit,
+) {
     var offset by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(1) }
-    val flick = with(LocalDensity.current) { 125.dp.toPx() }
+    var rightSide by remember { mutableIntStateOf(0) }
+    var leftSide by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val flick = with(density) { 125.dp.toPx() }
+    val scope = rememberCoroutineScope()
+    val right by rememberUpdatedState(swipeRight)
+    val left by rememberUpdatedState(swipeLeft)
+    val away by rememberUpdatedState(dismiss)
+
+    fun slide(to: Float, then: () -> Unit = {}) = scope.launch {
+        animate(offset, to, animationSpec = tween(150)) { value, _ -> offset = value }
+        then()
+    }
+    fun moveBy(delta: Float) {
+        val most = if (right.isEmpty()) 0f else rightSide.toFloat()
+        val least = if (away != null) -width.toFloat() else if (left.isEmpty()) 0f else -leftSide.toFloat()
+        offset = (offset + delta).coerceIn(least, most)
+    }
+    fun settle(velocity: Float) {
+        val gone = away
+        if (gone != null && offset < 0) {
+            val out = -offset > width / 3f || velocity < -flick
+            slide(if (out) -width.toFloat() else 0f) { if (out) gone.second() }
+            return
+        }
+        val open = if (offset > 0) rightSide.toFloat() else -leftSide.toFloat()
+        val stay = if (abs(velocity) > flick) velocity * offset > 0 else abs(offset) > abs(open) / 2
+        slide(if (stay) open else 0f)
+    }
+    val tap: (() -> Unit) -> Unit = { action -> slide(0f); action() }
+
     Box(
         Modifier
             .onSizeChanged { width = it.width }
             .semantics {
-                customActions = listOf(CustomAccessibilityAction(label) { onDismiss(); true })
+                customActions = (swipeRight + swipeLeft + listOfNotNull(dismiss)).map { (label, action) ->
+                    CustomAccessibilityAction(label) { action(); true }
+                }
             }
-            .draggable(
-                orientation = Orientation.Horizontal,
-                state = rememberDraggableState { delta -> offset += delta },
-                onDragStopped = { velocity ->
-                    val away = abs(offset) > width / 3f || abs(velocity) > flick && velocity * offset > 0
-                    val end = if (!away) 0f else if (offset > 0) width.toFloat() else -width.toFloat()
-                    animate(offset, end, animationSpec = tween(150)) { value, _ -> offset = value }
-                    if (away) onDismiss()
-                },
-            )
-            .offset { IntOffset(offset.roundToInt(), 0) },
+            .pointerInput(Unit) {
+                val tracker = VelocityTracker()
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    tracker.resetTracking()
+                    tracker.addPointerInputChange(down)
+                    val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
+                        val before = offset
+                        moveBy(over)
+                        // Unconsumed, the swipe goes on to the screen: nothing is behind this side.
+                        if (offset != before) change.consume()
+                    } ?: return@awaitEachGesture
+                    horizontalDrag(drag.id) { change ->
+                        tracker.addPointerInputChange(change)
+                        moveBy(change.positionChange().x)
+                        change.consume()
+                    }
+                    settle(tracker.calculateVelocity().x)
+                }
+            },
     ) {
-        content()
+        val side = with(density) { (width * 0.8f).toDp() }
+        Box(
+            Modifier
+                .matchParentSize()
+                // Only the strip the row has moved off is drawn, so the buttons never show through the row.
+                .drawWithContent {
+                    if (offset > 0) clipRect(right = offset) { this@drawWithContent.drawContent() }
+                    if (offset < 0) clipRect(left = size.width + offset) { this@drawWithContent.drawContent() }
+                }
+                .clearAndSetSemantics {},
+        ) {
+            // Only the side being opened is there, so the other side's buttons can neither show nor be pressed.
+            // Both are there at rest, hidden under the row, to be measured.
+            if (offset >= 0) SwipeButtons(swipeRight, Modifier.align(Alignment.CenterStart).widthIn(max = side).onSizeChanged { rightSide = it.width }, tap)
+            if (offset <= 0) SwipeButtons(swipeLeft, Modifier.align(Alignment.CenterEnd).widthIn(max = side).onSizeChanged { leftSide = it.width }, tap)
+        }
+        Box(
+            Modifier
+                .offset { IntOffset(offset.roundToInt(), 0) }
+                // Takes the touches the row itself leaves, so a hidden button is never pressed through it.
+                .pointerInput(Unit) {},
+        ) {
+            content()
+            // An open row closes on a tap, instead of doing what a tap on it would.
+            if (offset != 0f) {
+                Box(Modifier.matchParentSize().clearAndSetSemantics {}.pointerInput(Unit) { detectTapGestures { slide(0f) } })
+            }
+        }
+    }
+}
+
+/** The buttons a [SwipeRow] shows. The first is filled, as the likeliest one. */
+@Composable
+private fun SwipeButtons(actions: List<Pair<String, () -> Unit>>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
+    Row(modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        actions.forEachIndexed { index, (label, action) ->
+            if (index == 0) PrimaryButton(label, Modifier.weight(1f, fill = false)) { onTap(action) }
+            else QuietButton(label, Modifier.weight(1f, fill = false)) { onTap(action) }
+        }
     }
 }
 

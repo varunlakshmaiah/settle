@@ -3,6 +3,7 @@ package dev.oneos.launcher.ui.type
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
+import dev.oneos.launcher.ui.SwipeRow
 import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
@@ -154,36 +155,37 @@ fun TypeScreen(
     }
 
     // T-10, G-8: a hold on an app or a person shows what else can be done with it.
-    fun holdFor(result: TypeResult): (() -> Unit)? = when (result) {
+    fun menuFor(result: TypeResult): HoldMenu? = when (result) {
         is TypeResult.Installed -> {
-            {
-                val app = result.app
-                show(
-                    HoldMenu(
-                        app.name,
-                        listOf(
-                            context.getString(R.string.menu_open) to { viewModel.open(app) },
-                            context.getString(R.string.app_info) to { viewModel.showInfo(app) },
-                            context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
-                        ) + aliasRow(app),
-                    ),
-                )
-            }
+            val app = result.app
+            HoldMenu(
+                app.name,
+                listOf(
+                    context.getString(R.string.menu_open) to { viewModel.open(app) },
+                    context.getString(R.string.app_info) to { viewModel.showInfo(app) },
+                    context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
+                ) + aliasRow(app),
+            )
         }
         is TypeResult.Contact -> {
-            {
-                val person = result.person
-                show(
-                    personMenu(
-                        context, person,
-                        onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
-                        onText = { onOpenPerson(person) },
-                        sims = sims,
-                    ),
-                )
-            }
+            val person = result.person
+            personMenu(
+                context, person,
+                onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
+                onText = { onOpenPerson(person) },
+                sims = sims,
+            )
         }
         else -> null
+    }
+
+    // G-10: a swipe shows the same actions as the hold menu: the first two to the right, the rest to the
+    // left. An app's "Open" is left out, since a tap does that.
+    @Composable
+    fun Swipe(result: TypeResult, row: @Composable (onHold: (() -> Unit)?) -> Unit) {
+        val menu = menuFor(result)
+        val actions = menu?.actions?.let { if (result is TypeResult.Installed) it.drop(1) else it }.orEmpty()
+        SwipeRow(swipeRight = actions.take(2), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }
     }
 
     // K-1, K-2: a short confirmation, or what went wrong.
@@ -287,7 +289,6 @@ fun TypeScreen(
                 }
             }
             itemsIndexed(shown, key = { _, result -> result.key() }) { index, result ->
-                val onHold = holdFor(result)
                 // T-9: with nothing typed, the few apps opened most come first, under their own label.
                 if (result is TypeResult.Installed && query.isBlank()) {
                     val previous = shown.getOrNull(index - 1) as? TypeResult.Installed
@@ -295,7 +296,7 @@ fun TypeScreen(
                     if (!result.often && previous?.often == true) SectionLabel(R.string.type_all_apps)
                 }
                 if (index == 0 && query.isNotBlank()) {
-                    TopResult(result, viewModel, onHold) { open(result) }
+                    Swipe(result) { onHold -> TopResult(result, viewModel, onHold) { open(result) } }
                     // T-34: a person on top gets their two actions as rows of their own. Rule 2: each is a
                     // tap on a row naming the action and the person; Enter still only opens the person.
                     if (result is TypeResult.Contact) {
@@ -306,7 +307,7 @@ fun TypeScreen(
                     }
                     if (shown.size > 1) Rule()
                 } else {
-                    ResultRow(result, viewModel, onHold) { open(result) }
+                    Swipe(result) { onHold -> ResultRow(result, viewModel, onHold) { open(result) } }
                 }
             }
         }
@@ -314,7 +315,7 @@ fun TypeScreen(
             Rule()
             LazyColumn(Modifier.weight(1f), state = appList) {
                 items(results.drop(1).filter { it.isApp() }, key = { it.key() }) { result ->
-                    ResultRow(result, viewModel, holdFor(result)) { open(result) }
+                    Swipe(result) { onHold -> ResultRow(result, viewModel, onHold) { open(result) } }
                 }
             }
         }

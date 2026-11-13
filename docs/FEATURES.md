@@ -34,6 +34,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | G-7 | A short tick when a swipe commits |
 | G-8 | Hold menus on rest, people, apps, notifications and messages; a hold never calls, sends or dismisses by itself |
 | G-9 | Any of the four swipes can open an app of your choice instead |
+| G-10 | Swipe a row sideways for its buttons (Call, Text, App info, Copy …); the swipe never acts by itself |
 
 ## Type: search
 
@@ -99,7 +100,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 |---|---|
 | W-1, W-3 | Notifications from all apps, grouped by app; tap to open |
 | W-2 | People first: missed calls with Call back, unread texts with an inline reply |
-| W-4 | Swipe to dismiss, "Clear all" with a confirmation |
+| W-4 | Swipe left to dismiss, "Clear all" with a confirmation |
 | W-5 | What is playing, with Previous, Pause or Play, Next |
 | W-6 | Torch and volume |
 | W-8 | One-time codes get a "Copy" button |
