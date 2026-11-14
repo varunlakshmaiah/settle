@@ -13,7 +13,7 @@ import dev.oneos.launcher.ui.LocalHoldMenu
 import dev.oneos.launcher.ui.QuietButton
 import android.Manifest
 import android.text.format.DateFormat
-import android.text.format.DateUtils
+import dev.oneos.launcher.domain.CallType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +63,8 @@ import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 import java.util.Date
 
@@ -140,6 +142,13 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         sidePadding = 0.dp,
     ) { if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number) }
 
+    // The SIM is named on each line only when this person's calls and texts use more than one (P-15).
+    val showSim = timeline.mapNotNull {
+        when (it) {
+            is Event.Text -> sims.ofText(it.sms.subscription)
+            is Event.Rang -> sims.ofCall(it.call.account)
+        }
+    }.distinct().size > 1
     // Newest at the bottom, and the list opens there.
     LazyColumn(
         Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
@@ -156,10 +165,10 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
                 if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
                 when (event) {
                     // Only under the newest thing here, so one failed text cannot be sent twice.
-                    is Event.Text -> Bubble(event, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { index == 0 }) {
+                    is Event.Text -> Bubble(event, showSim, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { index == 0 }) {
                         if (sendPermission.granted) viewModel.send(number, event.sms.body) else askedToSend = true
                     }
-                    is Event.Rang -> CallLine(event)
+                    is Event.Rang -> CallLine(event, showSim)
                 }
             }
         }
@@ -184,11 +193,11 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         singleLine = false,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
     )
-    // Rule 2: a text is sent only from this tap, on a control that names the send.
-    PrimaryButton(
+    // Rule 2: a text is sent only from this tap, on a control that names the send. It is there only
+    // once something is typed: an empty field has nothing to send.
+    if (reply.isNotBlank()) PrimaryButton(
         stringResource(R.string.send_to_person, shortName),
         Modifier.align(Alignment.End).padding(top = 8.dp),
-        enabled = reply.isNotBlank(),
     ) {
         if (sendPermission.granted) {
             viewModel.send(number, reply.trim())
@@ -222,7 +231,7 @@ internal fun BackRow(
 }
 
 @Composable
-private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Unit) {
+private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSendAgain: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     val mine = event.sms.status != SmsStatus.Received
@@ -258,7 +267,7 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
             SmsStatus.Sending ->
                 Text(stringResource(R.string.sms_sending), style = theme.type.label, color = theme.colors.muted)
             else -> Text(
-                withSim(context, DateFormat.getTimeFormat(context).format(Date(event.time)), LocalSims.current.ofText(event.sms.subscription)),
+                withSim(context, DateFormat.getTimeFormat(context).format(Date(event.time)), LocalSims.current.ofText(event.sms.subscription).takeIf { showSim }),
                 style = theme.type.label,
                 color = theme.colors.muted,
             )
@@ -266,33 +275,50 @@ private fun Bubble(event: Event.Text, sendAgain: String?, onSendAgain: () -> Uni
     }
 }
 
+/** A call as one quiet line: which way it went and how long, with the time at the end. */
 @Composable
-private fun CallLine(event: Event.Rang) {
+private fun CallLine(event: Event.Rang, showSim: Boolean) {
     val theme = OneTheme.current
     val context = LocalContext.current
-    val sim = LocalSims.current.ofCall(event.call.account)
-    val time = DateFormat.getTimeFormat(context).format(Date(event.time))
+    val sim = LocalSims.current.ofCall(event.call.account).takeIf { showSim }
     val minutes = (event.call.seconds / 60).toInt()
-    Text(
-        // The length is shown once a call reaches a minute.
-        withSim(
-            context,
-            if (minutes == 0) stringResource(R.string.call_line, stringResource(callLabel(event.call.type)), time)
-            else stringResource(R.string.call_line_with_length, stringResource(callLabel(event.call.type)), minutes, time),
-            sim,
-        ),
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).wrapContentWidth(),
-        style = theme.type.label,
-        color = theme.colors.muted,
-    )
+    val missed = event.call.type == CallType.Missed
+    val color = if (missed) theme.colors.attention else theme.colors.muted
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Glyph(if (event.call.type == CallType.Outgoing) Glyph.CallOut else Glyph.CallIn, color, size = 16.dp)
+        Text(
+            // The length is shown once a call reaches a minute.
+            if (minutes == 0) stringResource(callLabel(event.call.type))
+            else stringResource(R.string.call_with_length, stringResource(callLabel(event.call.type)), minutes),
+            Modifier.weight(1f),
+            style = theme.type.label,
+            color = color,
+        )
+        Text(
+            withSim(context, DateFormat.getTimeFormat(context).format(Date(event.time)), sim),
+            style = theme.type.label,
+            color = theme.colors.muted,
+        )
+    }
 }
 
+/** Today, Yesterday, or the date itself: "Tue 10 Nov", with the year once it is not this one. */
 @Composable
 private fun DayLabel(time: Long) {
     val theme = OneTheme.current
+    val day = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate()
+    val today = LocalDate.now()
     Text(
-        DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS).toString(),
-        Modifier.fillMaxWidth().padding(top = 8.dp).wrapContentWidth(),
+        when (day) {
+            today -> stringResource(R.string.day_today)
+            today.minusDays(1) -> stringResource(R.string.day_yesterday)
+            else -> DateTimeFormatter.ofPattern(if (day.year == today.year) "EEE d MMM" else "EEE d MMM yyyy").format(day)
+        },
+        Modifier.fillMaxWidth().padding(top = 8.dp).wrapContentWidth().asHeading(),
         style = theme.type.label,
         color = theme.colors.muted,
     )

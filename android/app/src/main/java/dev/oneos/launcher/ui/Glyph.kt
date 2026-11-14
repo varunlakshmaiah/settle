@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Left, Up, Down, Right, Cross, Camera, Backspace, Phone, Message, Copy, Info, Bin, Tag }
+enum class Glyph { Left, Up, Down, Right, Cross, Camera, Backspace, Phone, Message, Copy, Info, Bin, Tag, CallIn, CallOut }
 
 /** A small line drawing on a 24 unit grid, matching the mockups. Decorative: label it at the call site. */
 @Composable
@@ -77,6 +77,14 @@ fun Glyph(glyph: Glyph, color: Color, modifier: Modifier = Modifier, size: Dp = 
                 line(6 to 6, 7 to 21, 17 to 21, 18 to 6)
                 line(10 to 10, 10 to 17)
                 line(14 to 10, 14 to 17)
+            }
+            Glyph.CallIn -> {
+                line(18 to 6, 6 to 18)
+                line(6 to 10, 6 to 18, 14 to 18)
+            }
+            Glyph.CallOut -> {
+                line(6 to 18, 18 to 6)
+                line(10 to 6, 18 to 6, 18 to 14)
             }
             Glyph.Tag -> {
                 line(3 to 3, 12 to 3, 21 to 12, 12 to 21, 3 to 12, 3 to 3)

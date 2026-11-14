@@ -82,6 +82,13 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] Give the up swipe an app. Hold the resting screen, open OneOS settings, and set "Swipe up" back to "Type (built in)".
 - [ ] TalkBack's actions on rest say "Open <app>" for a swipe given an app.
 
+## A person's timeline (P-4), on the phone
+
+- [ ] Days older than yesterday show their date ("Tue 10 Nov"), not "3 days ago".
+- [ ] Calls are single lines with an arrow and the time at the right; missed ones in the attention colour.
+- [ ] With one SIM used for this person, no "SIM 1" on any line. With both used, each line names its SIM.
+- [ ] "Send to <name>" appears only once something is typed.
+
 ## Swipe rows (G-10), on the phone
 
 - [ ] Type a name, swipe the top result right: a phone icon and a message icon show, beside the name. The swipe alone never calls. Tap the message icon: the person opens. Tap the phone icon only when asked to try a call.
