@@ -98,9 +98,9 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
   | A notification in Waiting | Open, Copy text, Dismiss |
   | A message in a conversation | Copy text |
 
-- **Swipe a row sideways for its buttons.** In Type, People and Waiting, swiping a row to the right slides it aside to show buttons for what you are likely to do with it: "Call Asha" and "Text Asha" for a person, "App info" and "Uninstall" for an app, "Copy text" for a notification. In Type, a swipe to the left shows the rest of the hold menu, such as "Copy 5550100001". The swipe only shows the buttons. Nothing happens until you tap one, so a swipe can never call or send by itself. Tap the row, or swipe it back, to close it.
+- **Swipe a row sideways for its buttons.** In Type, People and Waiting, swiping a row to the right slides it aside to show icon buttons for what you are likely to do with it: a phone and a message bubble for a person, an "i" for app info and a bin for uninstall on an app, two sheets for copying a notification's text. The row's name stays beside them, so you can see who a call goes to. In Type, a swipe to the left shows the rest of the hold menu, such as "Copy 5550100001". The swipe only shows the buttons. Nothing happens until you tap one, so a swipe can never call or send by itself. Tap the row, or swipe it back, to close it.
 
-  | Swipe on | Right shows | Left |
+  | Swipe on | Right shows (as icons) | Left |
   |---|---|---|
   | A person in Type | Call, Text | Copy their number |
   | An app in Type | App info, Uninstall | Make the typed word open it |

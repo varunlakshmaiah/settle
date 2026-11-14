@@ -66,6 +66,8 @@ import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.SwipeRow
+import dev.oneos.launcher.ui.drawnAs
+import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.people.timeLabel
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.shortName
@@ -153,7 +155,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     sims = sims,
                 )
                 // G-10: a swipe right shows "Call" and "Text", a swipe left dismisses (W-4).
-                SwipeRow(swipeRight = menu.actions.take(2), dismiss = menu.actions.last()) {
+                SwipeRow(swipeRight = menu.actions.drawnAs(Glyph.Phone, Glyph.Message), dismiss = menu.actions.last()) {
                     PersonWaiting(
                         recent,
                         onOpen = { onOpenPerson(recent.person) },
@@ -213,7 +215,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     val menu = noteMenu(note, note.clearable)
                     // G-10: a swipe right shows what the hold menu offers besides opening it and dismissing it.
                     SwipeRow(
-                        swipeRight = menu.actions.drop(1).filter { it.first != dismissLabel },
+                        swipeRight = menu.actions.drop(1).filter { it.first != dismissLabel }.drawnAs(Glyph.Copy),
                         dismiss = (dismissLabel to { viewModel.dismiss(note) }).takeIf { note.clearable },
                     ) {
                         NoteRow(note, onReply, { show(menu) }) { viewModel.open(note) }
@@ -232,7 +234,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 }
                 items(held, key = { "held:" + it.key }) { note ->
                     val menu = noteMenu(note, false)
-                    SwipeRow(swipeRight = menu.actions.drop(1)) {
+                    SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
                         NoteRow(note, onReply = null, onHold = { show(menu) }, quiet = true) { viewModel.open(note) }
                     }
                 }

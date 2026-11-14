@@ -4,6 +4,7 @@ import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.SwipeRow
+import dev.oneos.launcher.ui.drawnAs
 import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
@@ -185,7 +186,8 @@ fun TypeScreen(
     fun Swipe(result: TypeResult, row: @Composable (onHold: (() -> Unit)?) -> Unit) {
         val menu = menuFor(result)
         val actions = menu?.actions?.let { if (result is TypeResult.Installed) it.drop(1) else it }.orEmpty()
-        SwipeRow(swipeRight = actions.take(2), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }
+        val glyphs = if (result is TypeResult.Installed) arrayOf(Glyph.Info, Glyph.Bin) else arrayOf(Glyph.Phone, Glyph.Message)
+        SwipeRow(swipeRight = actions.take(2).drawnAs(*glyphs), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }
     }
 
     // K-1, K-2: a short confirmation, or what went wrong.

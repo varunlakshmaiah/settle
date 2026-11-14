@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Left, Up, Down, Right, Cross, Camera, Backspace }
+enum class Glyph { Left, Up, Down, Right, Cross, Camera, Backspace, Phone, Message, Copy, Info, Bin, Tag }
 
 /** A small line drawing on a 24 unit grid, matching the mockups. Decorative: label it at the call site. */
 @Composable
@@ -48,6 +48,39 @@ fun Glyph(glyph: Glyph, color: Color, modifier: Modifier = Modifier, size: Dp = 
                 drawRoundRect(color, Offset(3 * u, 7 * u), Size(18 * u, 13 * u), CornerRadius(2 * u), stroke)
                 drawCircle(color, 3.5f * u, Offset(12 * u, 13.5f * u), style = stroke)
                 line(9 to 7, 10 to 4, 14 to 4, 15 to 7)
+            }
+            Glyph.Phone -> drawPath(
+                Path().apply {
+                    moveTo(5 * u, 3 * u)
+                    listOf(9 to 3, 11 to 8, 8 to 10, 14 to 16, 16 to 13, 21 to 15, 21 to 19, 19 to 21).forEach { lineTo(it.first * u, it.second * u) }
+                    quadraticTo(5 * u, 19 * u, 3 * u, 5 * u)
+                    close()
+                },
+                color, style = stroke,
+            )
+            Glyph.Message -> {
+                drawRoundRect(color, Offset(3 * u, 4 * u), Size(18 * u, 13 * u), CornerRadius(3 * u), stroke)
+                line(8 to 17, 7 to 21, 12 to 17)
+            }
+            Glyph.Copy -> {
+                drawRoundRect(color, Offset(9 * u, 9 * u), Size(12 * u, 12 * u), CornerRadius(2 * u), stroke)
+                line(9 to 15, 4 to 15, 4 to 4, 15 to 4, 15 to 9)
+            }
+            Glyph.Info -> {
+                drawCircle(color, 9 * u, Offset(12 * u, 12 * u), style = stroke)
+                line(12 to 11, 12 to 17)
+                drawCircle(color, 1.4f * u, Offset(12 * u, 7.5f * u))
+            }
+            Glyph.Bin -> {
+                line(4 to 6, 20 to 6)
+                line(9 to 6, 9 to 3, 15 to 3, 15 to 6)
+                line(6 to 6, 7 to 21, 17 to 21, 18 to 6)
+                line(10 to 10, 10 to 17)
+                line(14 to 10, 14 to 17)
+            }
+            Glyph.Tag -> {
+                line(3 to 3, 12 to 3, 21 to 12, 12 to 21, 3 to 12, 3 to 3)
+                drawCircle(color, 1.6f * u, Offset(8 * u, 8 * u))
             }
         }
     }

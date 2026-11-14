@@ -44,6 +44,8 @@ import dev.oneos.launcher.ui.Field
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.SwipeRow
+import dev.oneos.launcher.ui.drawnAs
+import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.asHeading
@@ -98,7 +100,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val hold: (Person) -> Unit = { show(menu(it)) }
     // G-10: a swipe right on a row shows "Call" and "Text". A swipe left still leaves People (G-5).
     @Composable
-    fun Swipe(person: Person, row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person).actions.take(2), content = row)
+    fun Swipe(person: Person, row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person).actions.drawnAs(Glyph.Phone, Glyph.Message), content = row)
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()

@@ -84,8 +84,8 @@ Install first: `cd android && ./gradlew installDebug`.
 
 ## Swipe rows (G-10), on the phone
 
-- [ ] Type a name, swipe the top result right: "Call <name>" and "Text <name>" show. The swipe alone never calls. Tap "Text": the person opens.
-- [ ] Swipe an app in Type right: "App info" and "Uninstall <app>". Left, with a word typed: "Make … open …".
+- [ ] Type a name, swipe the top result right: a phone icon and a message icon show, beside the name. The swipe alone never calls. Tap the message icon: the person opens. Tap the phone icon only when asked to try a call.
+- [ ] Swipe an app in Type right: an "i" icon (App info) and a bin (Uninstall <app>, which Android confirms). Left, with a word typed: "Make … open …".
 - [ ] People: swipe a recent person right for Call and Text. Swipe left on a closed row: back to rest. Swipe left on an open row: it only closes.
 - [ ] Waiting: swipe a notification left, it is dismissed. Right shows "Copy text".
 - [ ] A tap on an open row closes it and opens nothing. Scrolling a list still works with rows in it.

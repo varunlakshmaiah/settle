@@ -34,7 +34,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | G-7 | A short tick when a swipe commits |
 | G-8 | Hold menus on rest, people, apps, notifications and messages; a hold never calls, sends or dismisses by itself |
 | G-9 | Any of the four swipes can open an app of your choice instead |
-| G-10 | Swipe a row sideways for its buttons (Call, Text, App info, Copy …); the swipe never acts by itself |
+| G-10 | Swipe a row right for icon buttons (call, text, app info, copy …), left for more in words; the swipe never acts by itself |
 
 ## Type: search
 

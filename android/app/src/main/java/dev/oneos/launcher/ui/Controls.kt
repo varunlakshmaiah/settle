@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -159,15 +160,15 @@ fun TextAction(
 
 /**
  * A row that a sideways swipe slides aside to show buttons (G-10): [swipeRight] behind a swipe to the
- * right, [swipeLeft] behind a swipe to the left. The swipe only shows them. A call, a send or anything
- * else happens only from a tap on a button that names it (rule 2). Where [dismiss] is given, a swipe to
+ * right, drawn as icons beside the row that says who they act on, and [swipeLeft], in words, behind a
+ * swipe to the left. The swipe only shows them. Anything happens only from a tap on a button (rule 2). Where [dismiss] is given, a swipe to
  * the left takes the row away instead, past a third of its width or flicked (W-4). A direction with
  * nothing behind it is left to the screen, so the swipe back out of People still works. TalkBack offers
  * every button and the dismissal as actions on the row (N-5).
  */
 @Composable
 fun SwipeRow(
-    swipeRight: List<Pair<String, () -> Unit>> = emptyList(),
+    swipeRight: List<SwipeAction> = emptyList(),
     swipeLeft: List<Pair<String, () -> Unit>> = emptyList(),
     dismiss: Pair<String, () -> Unit>? = null,
     content: @Composable () -> Unit,
@@ -209,7 +210,7 @@ fun SwipeRow(
         Modifier
             .onSizeChanged { width = it.width }
             .semantics {
-                customActions = (swipeRight + swipeLeft + listOfNotNull(dismiss)).map { (label, action) ->
+                customActions = (swipeRight.map { it.label to it.run } + swipeLeft + listOfNotNull(dismiss)).map { (label, action) ->
                     CustomAccessibilityAction(label) { action(); true }
                 }
             }
@@ -247,7 +248,7 @@ fun SwipeRow(
         ) {
             // Only the side being opened is there, so the other side's buttons can neither show nor be pressed.
             // Both are there at rest, hidden under the row, to be measured.
-            if (offset >= 0) SwipeButtons(swipeRight, Modifier.align(Alignment.CenterStart).widthIn(max = side).onSizeChanged { rightSide = it.width }, tap)
+            if (offset >= 0) SwipeIcons(swipeRight, Modifier.align(Alignment.CenterStart).widthIn(max = side).onSizeChanged { rightSide = it.width }, tap)
             if (offset <= 0) SwipeButtons(swipeLeft, Modifier.align(Alignment.CenterEnd).widthIn(max = side).onSizeChanged { leftSide = it.width }, tap)
         }
         Box(
@@ -265,7 +266,38 @@ fun SwipeRow(
     }
 }
 
-/** The buttons a [SwipeRow] shows. The first is filled, as the likeliest one. */
+/** A button a swipe right shows: drawn as [glyph], and named [label] for TalkBack (N-5). */
+class SwipeAction(val glyph: Glyph, val label: String, val run: () -> Unit)
+
+/** A hold menu's actions as swipe buttons, each drawn as the glyph given for it, in order. */
+fun List<Pair<String, () -> Unit>>.drawnAs(vararg glyphs: Glyph): List<SwipeAction> =
+    zip(glyphs) { (label, run), glyph -> SwipeAction(glyph, label, run) }
+
+/** The icon buttons a swipe right shows. The first is filled, as the likeliest one. */
+@Composable
+private fun SwipeIcons(actions: List<SwipeAction>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
+    val theme = OneTheme.current
+    Row(modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        actions.forEachIndexed { index, action ->
+            val first = index == 0
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .then(
+                        if (first) Modifier.raised(theme.shape.control).clip(theme.shape.control).background(theme.colors.accent)
+                        else Modifier.themedSurface(theme.shape.control, raised = true),
+                    )
+                    .clickable(role = Role.Button, onClickLabel = action.label) { onTap(action.run) }
+                    .semantics { contentDescription = action.label },
+                contentAlignment = Alignment.Center,
+            ) {
+                Glyph(action.glyph, if (first) theme.colors.onAccent else theme.colors.ink, size = 24.dp)
+            }
+        }
+    }
+}
+
+/** The buttons a swipe left shows, in words. The first is filled, as the likeliest one. */
 @Composable
 private fun SwipeButtons(actions: List<Pair<String, () -> Unit>>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
     Row(modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
