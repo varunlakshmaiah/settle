@@ -95,7 +95,7 @@ All start on the resting screen, away from the screen edges that Android reserve
 | G-5 | The reverse swipe, Back or Home returns to rest from any destination. | | P0 |
 | G-7 | A short touch-feedback tick when a swipe commits to a destination, if the phone has touch feedback on. | | P2 |
 | G-8 | A hold on a person, an app, a notification, a message or the resting screen opens a floating menu that names the thing and lists what can be done with it. The hold itself does nothing else: a call, a send or a dismissal happens only from a tap on a row of the menu (rule 2). Added 2026-11-11 at the owner's request. | | P1 |
-| G-9 | In settings, each of the four swipes can be given an app to open instead of its own screen, as the left swipe opens the camera app. Default: each swipe's own screen. The gesture hint names the app. Opening a person from anywhere still shows People, and a key typed on rest still opens Type. Holding the resting screen still leads to settings (L-5), so a swipe can always be set back. Added 2026-11-11 at the owner's request. | | P1 |
+| G-9 | In settings, each of the four swipes can be given an app to open instead of its own screen, as the left swipe opens the camera app. Default: each swipe's own screen. The gesture hint names the app. Opening a person from anywhere still shows People, and a key typed on rest still opens Type. Holding the resting screen still leads to settings (L-5), so a swipe can always be set back. Added 2026-11-11 at the owner's request. Since 2026-11-15 a swipe can also be given the Widgets screen (5.12); the hint then says "Widgets", and the camera is still found by typing `camera`. | | P1 |
 | G-10 | A sideways swipe on a row slides it aside to show buttons: the actions its hold menu (G-8) offers, the first two behind a swipe right, as icons (phone, message, copy, app info, uninstall), and the next two behind a swipe left, in words. Type results, people in People (recents and search results) and notifications in Waiting have them. The swipe only shows the buttons: whatever happens, happens from a tap on a button that names it (rule 2), and a full swipe never acts by itself. A direction with nothing behind it is left to the screen, so in People a swipe left still returns to rest (G-5); there, rows open only to the right. In Waiting, a swipe left dismisses (W-4) and a swipe right shows the buttons. A tap on an open row closes it. TalkBack offers the same actions on the row. Favourite tiles have no swipe, since their layout changes with the theme. Added 2026-11-13 at the owner's request. | | P1 |
 | G-6 | Transitions follow the finger and complete in about 200 ms. They respect the system "remove animations" setting. | | P1 |
 
@@ -251,7 +251,7 @@ Ten themes, each a complete look. Gestures, screens, wording and behaviour are i
 |---|---|---|
 | TH-1 | The theme is chosen in settings from a list showing a small preview of each. The change applies at once, with no restart, and is remembered. | P1 |
 | TH-2 | A theme supplies colours, type, shape, and a variant for three components: the resting layout, the favourites layout in People, and the gesture hint. Every other screen is drawn from the theme's colours, type and shape alone. | P0 |
-| TH-3 | No screen contains a colour, font or corner radius that does not come from the active theme. | P0 |
+| TH-3 | No screen contains a colour, font or corner radius that does not come from the active theme. Widgets on the Widgets screen are drawn by their own apps and are exempt; their frames are not (WG-1). | P0 |
 | TH-4 | The Serif theme changes tone with the time of day. Settings can lock it to one tone. | P1 |
 | TH-5 | Every theme meets the contrast and touch-target rules in N-5, in every tone. | P0 |
 | TH-6 | All fonts are bundled in the app. Check each font's licence allows bundling before adding it. | P0 |
@@ -262,6 +262,19 @@ Ten themes, each a complete look. Gestures, screens, wording and behaviour are i
 | TH-11 | Three themes for people the first seven miss, added on 2026-11-15: Garden for anyone who finds the others cold, Clear for older eyes and low vision (the largest body text and labels of any theme), and Bloom for anyone who wants something cheerful and gentle. | P1 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.
+
+### 5.12 Widgets
+
+Added on 2026-11-15 at the owner's request. Off unless a swipe is given the Widgets screen in settings (G-9). Settle hosts the widgets; it adds no permission, and it stores only each widget's id and height, never what it shows.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| WG-1 | The Widgets screen shows the user's widgets in one column, each the full width of the screen, in the order the user chose. It scrolls when they do not fit. | P1 |
+| WG-2 | "Add a widget" opens Settle's own list of every widget installed apps offer, under each app's name, with Android's preview. Choosing one adds it, after Android's "Create widget" dialog and the widget's own setup screen if it has them. Cancelling either adds nothing and leaves no widget id behind. | P1 |
+| WG-3 | A tap or hold on the named strip under a widget offers Move up, Move down, Taller, Shorter and Remove, each only when it would change something (G-8). Taller and Shorter step 40 dp within the sizes the widget allows. | P1 |
+| WG-4 | With no widgets, the screen says what it is for and shows "Add a widget". | P1 |
+| WG-5 | The column and each height are remembered across restarts. A widget whose app is gone shows "This widget's app was removed" with Remove. | P1 |
+| WG-6 | Back, Home and the reverse swipe return to rest. The side gutters stay empty so the swipe can start there. | P0 |
 
 ## 6. Safety and privacy rules
 

@@ -129,8 +129,12 @@ fun RestScreen(
     }
 
     val swipeApps = LocalSwipeApps.current
+    val swipeWidgets = LocalSwipeWidgets.current
     val destinations = hintEntries.map { entry ->
-        (swipeApps[entry.destination]?.let { stringResource(R.string.open_app, it.name) } ?: stringResource(entry.open)) to entry.destination
+        when {
+            entry.destination in swipeWidgets -> stringResource(R.string.open_widgets)
+            else -> swipeApps[entry.destination]?.let { stringResource(R.string.open_app, it.name) } ?: stringResource(entry.open)
+        } to entry.destination
     }
     val hint: @Composable () -> Unit = { if (showHint) GestureHintView(onGo) }
     // G-8, L-5: a hold on the resting screen itself leads to settings, as on any home screen. This

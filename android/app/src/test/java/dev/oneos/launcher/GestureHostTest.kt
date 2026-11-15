@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.IntSize
 import dev.oneos.launcher.ui.Destination
 import dev.oneos.launcher.ui.GestureHostState
 import dev.oneos.launcher.ui.HoldMenu
+import dev.oneos.launcher.ui.widgetSwipes
+import dev.oneos.launcher.domain.WidgetColumn
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -47,5 +49,10 @@ class GestureHostTest {
         assertEquals(Offset.Zero, settings.dragBy(Offset(0f, -700f)))
         val menu = host().apply { menu = HoldMenu("Made up", emptyList()) }
         assertEquals(Offset.Zero, menu.dragBy(Offset(0f, -700f)))
+    }
+
+    @Test fun aSwipeGivenWidgetsIsNotAnApp() {
+        val swipes = mapOf("Camera" to WidgetColumn.SWIPE_VALUE, "Type" to "com.example/.Main")
+        assertEquals(setOf(Destination.Camera), widgetSwipes(swipes))
     }
 }

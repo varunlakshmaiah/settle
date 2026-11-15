@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Widgets page (WG-1 to WG-6): give any swipe "Widgets" in settings (G-9) to get a page of widgets from your other apps, added from Settle's own list and arranged from the strip under each. Tried on the emulator only.
+- Type: a letter strip beside the A to Z list jumps to a letter (T-36). Tried on the emulator only.
+
 ## 0.2.0 (2026-11-15)
 
 - Three new themes, for people the first seven miss (TH-11): Garden (warm cream, sage and terracotta, a soft serif), Clear (the largest text of any theme, for older eyes and low vision) and Bloom (soft pastel slabs on blush). Tried on the emulator only. See `docs/themes-checklist.md`.

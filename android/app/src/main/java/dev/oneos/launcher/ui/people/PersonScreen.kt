@@ -214,6 +214,7 @@ internal fun BackRow(
     heading: String,
     backLabel: String = stringResource(R.string.back_to_people),
     onBack: () -> Unit,
+    maxLines: Int = 1,
 ) {
     val theme = OneTheme.current
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -226,7 +227,7 @@ internal fun BackRow(
         ) {
             Glyph(Glyph.Left, theme.colors.muted, size = 22.dp)
         }
-        Text(heading, Modifier.weight(1f).asHeading(), style = theme.type.name, maxLines = 1)
+        Text(heading, Modifier.weight(1f).asHeading(), style = theme.type.name, maxLines = maxLines)
     }
 }
 

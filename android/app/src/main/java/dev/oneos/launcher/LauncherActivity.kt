@@ -161,6 +161,8 @@ class LauncherActivity : ComponentActivity() {
                         systemApps = systemApps,
                         settings = settings,
                         onSettingsChange = app.settings::set,
+                        widgets = app.widgets,
+                        onAddWidget = ::addWidget,
                     )
                     }
                     }

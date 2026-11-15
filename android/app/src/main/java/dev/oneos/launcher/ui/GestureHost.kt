@@ -53,6 +53,11 @@ import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.ui.people.PeopleScreen
 import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.rest.LocalSwipeApps
+import dev.oneos.launcher.ui.rest.LocalSwipeWidgets
+import dev.oneos.launcher.ui.widgets.WidgetsScreen
+import dev.oneos.launcher.data.WidgetOffer
+import dev.oneos.launcher.data.WidgetsRepository
+import dev.oneos.launcher.domain.WidgetColumn
 import dev.oneos.launcher.ui.rest.RestScreen
 import dev.oneos.launcher.ui.rest.RestViewModel
 import dev.oneos.launcher.ui.theme.OneTheme
@@ -67,6 +72,10 @@ import kotlin.math.roundToInt
 
 /** TH-10: true while the phone's wallpaper shows behind the resting screen. */
 val LocalWallpaper = staticCompositionLocalOf { false }
+
+/** G-9: the swipes the user gave the Widgets screen, out of the map that also holds apps. */
+fun widgetSwipes(swipeApps: Map<String, String>): Set<Destination> =
+    Destination.entries.filter { swipeApps[it.name] == WidgetColumn.SWIPE_VALUE }.toSet()
 
 /** Rest is the centre. Each of the others is one swipe away. Camera is a hand-off, not a screen. */
 enum class Destination { Rest, Type, People, Waiting, Camera }
@@ -171,6 +180,8 @@ fun GestureHost(
     systemApps: SystemApps,
     settings: Settings,
     onSettingsChange: (Settings) -> Unit,
+    widgets: WidgetsRepository,
+    onAddWidget: (WidgetOffer) -> Unit,
 ) {
     // G-9: a swipe given an app opens it, as the left swipe opens the camera. A person, or a key typed
     // on rest, still reaches the screen itself: that is the one destination [builtIn] lets through.
@@ -180,6 +191,8 @@ fun GestureHost(
     }
     var builtIn by remember { mutableStateOf<Destination?>(null) }
     fun appFor(destination: Destination) = if (destination == builtIn) null else swipeApps[destination]
+    val widgetsAt = remember(settings.swipeApps) { widgetSwipes(settings.swipeApps) }
+    fun widgetsFor(destination: Destination) = destination != builtIn && destination in widgetsAt
 
     val openPerson: (Person) -> Unit = {
         peopleViewModel.open(it)
@@ -209,7 +222,8 @@ fun GestureHost(
         }
         // N-3: the camera, or the app a swipe was given, opens the moment the swipe commits, not after the animation.
         val app = appFor(state.destination)
-        if (app != null) typeViewModel.open(app)
+        if (widgetsFor(state.destination)) Unit
+        else if (app != null) typeViewModel.open(app)
         else if (state.destination == Destination.Camera && !systemApps.openCamera()) {
             Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
             state.destination = Destination.Rest
@@ -262,8 +276,10 @@ fun GestureHost(
             ),
     ) {
       CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }, LocalWallpaper provides settings.wallpaper,
-        LocalSwipeApps provides swipeApps,
+        LocalSwipeApps provides swipeApps, LocalSwipeWidgets provides widgetsAt,
       ) {
+        @Composable
+        fun Widgets() = WidgetsScreen(widgets, settings.widgets, { onSettingsChange(settings.copy(widgets = it)) }, onAddWidget)
         // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
         if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
@@ -283,7 +299,7 @@ fun GestureHost(
                 )
             }
             if (showType) Box(Modifier.layer(Destination.Type)) {
-                appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: TypeScreen(
+                if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: TypeScreen(
                     typeViewModel,
                     active = state.destination == Destination.Type,
                     onOpenPerson = openPerson,
@@ -292,14 +308,17 @@ fun GestureHost(
                 )
             }
             if (showPeople) Box(Modifier.layer(Destination.People)) {
-                appFor(Destination.People)?.let { HandOff(Glyph.Right, it.name) } ?: PeopleScreen(peopleViewModel, systemApps)
+                if (widgetsFor(Destination.People)) Widgets()
+                else appFor(Destination.People)?.let { HandOff(Glyph.Right, it.name) } ?: PeopleScreen(peopleViewModel, systemApps)
             }
             if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
-                appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name) }
+                if (widgetsFor(Destination.Waiting)) Widgets()
+                else appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name) }
                     ?: WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
             }
             if (showCamera) Box(Modifier.layer(Destination.Camera)) {
-                HandOff(Glyph.Camera, appFor(Destination.Camera)?.name ?: stringResource(R.string.destination_camera))
+                if (widgetsFor(Destination.Camera)) Widgets()
+                else HandOff(Glyph.Camera, appFor(Destination.Camera)?.name ?: stringResource(R.string.destination_camera))
             }
         }
         state.menu?.let { menu -> HoldMenuCard(menu) { state.menu = null } }

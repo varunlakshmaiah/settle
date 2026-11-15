@@ -62,7 +62,8 @@ internal fun WidgetPicker(widgets: WidgetsRepository, onPick: (WidgetOffer) -> U
             .padding(horizontal = theme.shape.screenPadding)
             .padding(top = 16.dp, bottom = 16.dp),
     ) {
-        BackRow(stringResource(R.string.widgets_pick_title), stringResource(R.string.widgets_back), onBack)
+        // N-5: the title wraps rather than being cut at the largest font size.
+        BackRow(stringResource(R.string.widgets_pick_title), stringResource(R.string.widgets_back), maxLines = 2, onBack = onBack)
         val shown = offers ?: return@Column
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
             if (shown.isEmpty()) item { Text(stringResource(R.string.widgets_none_offered), color = theme.colors.muted) }

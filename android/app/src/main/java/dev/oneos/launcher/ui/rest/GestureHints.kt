@@ -44,8 +44,13 @@ internal class HintEntry(val label: Int, val open: Int, val glyph: Glyph, val de
 /** G-9: the directions the user gave an app, and that app. The hint names the app instead of the screen. */
 val LocalSwipeApps = staticCompositionLocalOf<Map<Destination, App>> { emptyMap() }
 
+/** G-9: the directions the user gave the Widgets screen. The hint names it instead of the screen. */
+val LocalSwipeWidgets = staticCompositionLocalOf<Set<Destination>> { emptySet() }
+
 @Composable
-private fun HintEntry.name(): String = LocalSwipeApps.current[destination]?.name ?: stringResource(label)
+private fun HintEntry.name(): String =
+    if (destination in LocalSwipeWidgets.current) stringResource(R.string.widgets_title)
+    else LocalSwipeApps.current[destination]?.name ?: stringResource(label)
 
 /** In the order they read along the bottom: left, up, down, right. The same in every theme. */
 internal val hintEntries = listOf(

@@ -52,8 +52,15 @@ class AndroidWidgetsRepository(private val context: Context) : WidgetsRepository
             val appName = runCatching {
                 packages.getApplicationLabel(packages.getApplicationInfo(info.provider.packageName, 0)).toString()
             }.getOrDefault(info.provider.packageName)
-            WidgetOffer(info.provider, info.loadLabel(packages), appName, dp(info.minHeight).coerceAtLeast(MIN_HEIGHT_DP))
+            WidgetOffer(info.provider, info.loadLabel(packages), appName, startHeight(info))
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, WidgetOffer::appName).thenBy(String.CASE_INSENSITIVE_ORDER, WidgetOffer::label))
+    }
+
+    // The height a widget asks for on a home screen grid when it says (Android 12 on), else its minimum.
+    // Its minimum alone cuts many widgets short, the Clock app's included.
+    private fun startHeight(info: AppWidgetProviderInfo): Int {
+        val target = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) info.targetCellHeight * CELL_DP else 0
+        return maxOf(dp(info.minHeight), target, MIN_HEIGHT_DP)
     }
 
     override fun preview(offer: WidgetOffer): Drawable? {
@@ -91,7 +98,7 @@ class AndroidWidgetsRepository(private val context: Context) : WidgetsRepository
         val info = info(id) ?: return MIN_HEIGHT_DP..MIN_HEIGHT_DP
         val least = dp(if (info.minResizeHeight > 0) info.minResizeHeight else info.minHeight).coerceAtLeast(MIN_HEIGHT_DP)
         val most = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && info.maxResizeHeight > 0) dp(info.maxResizeHeight) else dp(info.minHeight) * 3
-        return least..maxOf(least, most)
+        return least..maxOf(least, most, startHeight(info))
     }
 
     override fun tellSize(id: Int, widthDp: Int, heightDp: Int) {
@@ -110,5 +117,8 @@ class AndroidWidgetsRepository(private val context: Context) : WidgetsRepository
     private companion object {
         const val HOST_ID = 1
         const val MIN_HEIGHT_DP = 40
+        // shortcut: one home screen cell taken as 100 dp tall, about what stock launchers use on a phone.
+        // Measure it per device if widgets start too short or too tall.
+        const val CELL_DP = 100
     }
 }

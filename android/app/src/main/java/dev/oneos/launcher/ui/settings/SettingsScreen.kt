@@ -36,6 +36,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import dev.oneos.launcher.R
+import dev.oneos.launcher.domain.WidgetColumn
 import dev.oneos.launcher.data.Settings
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.data.ThemeName
@@ -132,15 +133,24 @@ fun SettingsScreen(
             hintEntries.forEach { entry ->
                 val key = entry.destination.name
                 val chosen = settings.swipeApps[key]?.let { app -> apps.firstOrNull { it.key == app } }
+                val widgetsChosen = settings.swipeApps[key] == WidgetColumn.SWIPE_VALUE
                 item(key = "swipe:$key") {
-                    StateRow(stringResource(entry.swipe), chosen?.name ?: stringResource(entry.label), attention = false) {
+                    val shown = if (widgetsChosen) stringResource(R.string.widgets_title) else chosen?.name ?: stringResource(entry.label)
+                    StateRow(stringResource(entry.swipe), shown, attention = false) {
                         choosing = if (choosing == entry) null else entry
                     }
                 }
                 if (choosing == entry) {
                     item(key = "own:$key") {
-                        Choice(stringResource(R.string.swipe_own_screen, stringResource(entry.label)), chosen = chosen == null) {
+                        Choice(stringResource(R.string.swipe_own_screen, stringResource(entry.label)), chosen = chosen == null && !widgetsChosen) {
                             onChange(settings.copy(swipeApps = settings.swipeApps - key))
+                            choosing = null
+                        }
+                    }
+                    // G-9, WG-1: the Widgets screen, built in like the swipe's own screen.
+                    item(key = "widgets:$key") {
+                        Choice(stringResource(R.string.swipe_own_screen, stringResource(R.string.widgets_title)), chosen = widgetsChosen) {
+                            onChange(settings.copy(swipeApps = settings.swipeApps + (key to WidgetColumn.SWIPE_VALUE)))
                             choosing = null
                         }
                     }

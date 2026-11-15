@@ -33,8 +33,17 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | G-5, G-6 | Reverse swipe, Back or Home returns; screens follow the finger and respect "Remove animations" |
 | G-7 | A short tick when a swipe commits |
 | G-8 | Hold menus on rest, people, apps, notifications and messages; a hold never calls, sends or dismisses by itself |
-| G-9 | Any of the four swipes can open an app of your choice instead |
+| G-9 | Any of the four swipes can open an app of your choice, or the Widgets page, instead |
 | G-10 | Swipe a row right for icon buttons (call, text, app info, copy …), left for more in words; the swipe never acts by itself |
+
+## Widgets
+
+| ID | Feature |
+|---|---|
+| WG-1, WG-4 | A page of widgets from other apps, one under another; an empty page says what it is for |
+| WG-2 | Settle's own widget list with previews; cancelling leaves nothing behind |
+| WG-3 | Move up, Move down, Taller, Shorter, Remove from the strip under each widget |
+| WG-5, WG-6 | Remembered across restarts; a removed app's widget says so; Back, Home and the swipe always leave |
 
 ## Type: search
 

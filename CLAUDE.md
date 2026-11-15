@@ -29,6 +29,8 @@ M5 is built: the settings screen, the Classic, Mono, Ink and Blocks themes, the 
 
 On the night of 2026-11-11 the owner asked for unattended feature work. Added, on the emulator only: the Ticket and Plain themes, learned app ranking and "Often opened", app actions on hold, sums, settings words, `search`, `map`, timed sessions, copying codes, replies to chat notifications, held notifications, dial pad suggestions, number choice, the low battery card, and screen-reader headings (`REQUIREMENTS.md` v0.6, `docs/overnight-checklist.md`). On the real phone it is installed and nothing more. The phone has release 0.2.0 (tag `v0.2.0`, installed 2026-11-15).
 
+On 2026-11-15, at the owner's request, three themes (Garden, Clear, Bloom, TH-11), a Widgets page any swipe can open (WG-1 to WG-6) and a letter strip in Type (T-36) were added, on the emulator only.
+
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 
 Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 and then M5 to be built regardless. Those problems are unknown and unfixed. Ask the owner what they were.
