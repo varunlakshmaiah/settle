@@ -24,6 +24,8 @@ import dev.oneos.launcher.data.AndroidTorch
 import dev.oneos.launcher.data.CalendarRepository
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.data.Torch
+import dev.oneos.launcher.data.AndroidWidgetsRepository
+import dev.oneos.launcher.data.WidgetsRepository
 import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Recent
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +54,7 @@ class OneOsApplication : Application() {
     val torch: Torch by lazy { AndroidTorch(this) }
     val sims: SimRepository by lazy { AndroidSimRepository(this, resumes) }
     val systemApps by lazy { SystemApps(this) }
+    val widgets: WidgetsRepository by lazy { AndroidWidgetsRepository(this) }
     private val background = CoroutineScope(SupervisorJob())
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }
     val settings: SettingsStore by lazy { PreferencesSettingsStore(this, background) }

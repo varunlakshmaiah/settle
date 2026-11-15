@@ -40,14 +40,67 @@ import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.rest.RestViewModel
 import dev.oneos.launcher.ui.waiting.WaitingViewModel
 import dev.oneos.launcher.ui.type.TypeViewModel
+import dev.oneos.launcher.data.WidgetOffer
+import dev.oneos.launcher.domain.PlacedWidget
 
 class LauncherActivity : ComponentActivity() {
 
     private val host = GestureHostState()
     private val askForHomeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
+    // WG-2: the widget being added, between Android's bind dialog and the widget's own setup screen.
+    // Kept across the activity being recreated, so a cancelled add never leaves an id behind.
+    private var adding: PlacedWidget? = null
+    private val askToBind = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) afterBind() else cancelAdd()
+    }
+
+    /** Adds [offer] to the Widgets screen, after Android's dialog and the widget's setup screen if it has them. */
+    fun addWidget(offer: WidgetOffer) {
+        val widgets = (application as OneOsApplication).widgets
+        val id = widgets.allocate()
+        adding = PlacedWidget(id, offer.minHeightDp)
+        if (widgets.bindIfAllowed(id, offer.provider)) afterBind() else askToBind.launch(widgets.bindIntent(id, offer.provider))
+    }
+
+    private fun afterBind() {
+        val widget = adding ?: return
+        val widgets = (application as OneOsApplication).widgets
+        if (widgets.needsSetup(widget.id)) widgets.startSetup(this, widget.id, SETUP_REQUEST) else placeWidget()
+    }
+
+    private fun placeWidget() {
+        val widget = adding ?: return
+        adding = null
+        val store = (application as OneOsApplication).settings
+        store.settings.value?.let { store.set(it.copy(widgets = it.widgets + widget)) }
+    }
+
+    private fun cancelAdd() {
+        adding?.let { (application as OneOsApplication).widgets.discard(it.id) }
+        adding = null
+    }
+
+    // The widget's setup screen is started by Android's widget host, which only reports back here.
+    @Deprecated("The widget host starts its setup screen with startIntentSenderForResult.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == SETUP_REQUEST) if (resultCode == RESULT_OK) placeWidget() else cancelAdd()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        adding?.let { outState.putIntArray(ADDING, intArrayOf(it.id, it.heightDp)) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as OneOsApplication).widgets.startListening()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savedInstanceState?.getIntArray(ADDING)?.let { adding = PlacedWidget(it[0], it[1]) }
         enableEdgeToEdge()
         val app = application as OneOsApplication
         val systemApps = app.systemApps
@@ -139,6 +192,12 @@ class LauncherActivity : ComponentActivity() {
     // L-3, C-2: coming back from another app always lands on rest.
     override fun onStop() {
         super.onStop()
+        (application as OneOsApplication).widgets.stopListening()
         host.reset()
+    }
+
+    private companion object {
+        const val SETUP_REQUEST = 1
+        const val ADDING = "adding"
     }
 }
