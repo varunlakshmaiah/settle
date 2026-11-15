@@ -122,6 +122,7 @@ Swipe up. The keyboard opens and the cursor is ready.
 ### Finding an app
 
 - With nothing typed, every app is listed from A to Z with its real icon. Once you have opened a few apps from Type, up to four you open most are shown first under "Often opened".
+- When the list is longer than the screen, letters run down the right edge. Tap a letter, or slide your finger along them, to jump to the apps starting with it. Apps whose names start with a number or another alphabet are under `#`.
 - **Type learns.** When several apps match equally well, the one you open most often comes first. Typing `c` soon puts your usual `c` app on top. Only a count per app is kept, on the phone.
 - Start typing and the list narrows at once. The best match is shown large at the top, labelled "Enter opens".
 - Press Enter to open the top result, or tap any result.

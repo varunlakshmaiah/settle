@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.7 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
+| Status | Draft v0.8 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
@@ -145,6 +145,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-33 | Clock and calendar: `timer 10 tea` and `alarm 6:30 gym` carry a label; `timers` or `stopwatch` opens the clock app's timers; `event lunch fri 1pm` opens the calendar app's new-event screen filled in, and nothing is saved until the user saves it there. | P1 |
 | T-34 | When a person is the top result, two more rows sit under it: "Call <name>" and "Text <name>". Each acts only when tapped (rule 2); Enter still only opens the person. | P1 |
 | T-35 | With nothing typed, the last five lines that led somewhere show first, as "Searched before". Tapping one fills it in. They are held in memory only and never written to disk, so a restart clears them. | P2 |
+| T-36 | With nothing typed and more apps than fit on the screen, a strip of letters runs down the right edge beside the A to Z list. Tapping or dragging over a letter scrolls the first app under it to the top, and the letter shows large while dragging. Only letters that have apps are shown; names starting with anything other than A to Z go under `#`. The strip goes once something is typed. With a screen reader each letter is a button, "Jump to C". | P1 |
 
 ### 5.5 People (phone, SMS, contacts)
 

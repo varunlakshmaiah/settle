@@ -31,6 +31,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import dev.oneos.launcher.domain.Letters
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -273,6 +277,16 @@ fun TypeScreen(
             }
         }
         Rule()
+        // T-36: with nothing typed and more apps than fit, letters down the edge jump through A to Z.
+        val letters = remember(shown, query) {
+            // Only the A to Z section: "Often opened" above it is not in alphabetical order.
+            val section = if (query.isNotBlank()) emptyList() else shown.withIndex().filter { (it.value as? TypeResult.Installed)?.often == false }
+            Letters.index(section.map { (it.value as TypeResult.Installed).app.name }).map { (letter, i) -> letter to section[i].index }
+        }
+        val overflowing by remember { derivedStateOf { list.canScrollForward || list.canScrollBackward } }
+        val showLetters = letters.isNotEmpty() && overflowing
+        val scope = rememberCoroutineScope()
+        Row(Modifier.weight(1f)) {
         // Results sit directly under the input, best match first.
         LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.Top) {
             if (askedForToday && !calendarPermission.granted) {
@@ -312,6 +326,10 @@ fun TypeScreen(
                     Swipe(result) { onHold -> ResultRow(result, viewModel, onHold) { open(result) } }
                 }
             }
+        }
+        if (showLetters) {
+            LetterStrip(letters, onJump = { scope.launch { list.scrollToItem(it) } })
+        }
         }
         if (split) {
             Rule()

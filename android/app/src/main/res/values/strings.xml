@@ -29,6 +29,7 @@
     <string name="help_session">An app, with a timer</string>
     <string name="help_settings">Settle settings</string>
     <string name="type_clear">Clear text</string>
+    <string name="type_jump_to">Jump to %1$s</string>
     <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
 
     <string name="reason_contacts">To show your contacts here, Settle needs to read contacts.</string>

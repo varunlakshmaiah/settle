@@ -54,6 +54,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-29 | Short words: make a word always open an app |
 | T-34 | A person on top gets "Call <name>" and "Text <name>" rows |
 | T-35 | Last five searches when the field is empty, kept in memory only |
+| T-36 | A letter strip beside the A to Z list jumps to a letter |
 
 ## Type: answers and commands
 
