@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-11-15)
 
 - Widgets page (WG-1 to WG-6): give any swipe "Widgets" in settings (G-9) to get a page of widgets from your other apps, added from Settle's own list and arranged from the strip under each. Tried on the emulator only.
 - Type: a letter strip beside the A to Z list jumps to a letter (T-36). Tried on the emulator only.
