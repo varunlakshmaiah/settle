@@ -24,6 +24,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -143,9 +151,9 @@ private fun PlacedWidgetView(
     Column(Modifier.fillMaxWidth().themedSurface(theme.shape.container, raised = true).clip(theme.shape.container)) {
         AndroidView(
             factory = { widgets.createView(it, widget.id) },
-            modifier = Modifier.fillMaxWidth().height(widget.heightDp.dp).onSizeChanged { widthPx = it.width },
+            modifier = Modifier.fillMaxWidth().height(widget.heightDp.dp).onSizeChanged { widthPx = it.width }.holdFirst { show(menu) },
         )
-        // The widget takes its own taps and holds, so the menu lives on this strip under it, named.
+        // The same menu from a tap, for anyone who does not hold, and by name for a screen reader.
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).holdable(onHold = { show(menu) }) { show(menu) }.padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -158,3 +166,33 @@ private fun PlacedWidgetView(
 }
 
 private const val STEP_DP = 40
+
+/**
+ * WG-3: a hold anywhere on a widget opens Settle's menu, as on any home screen. It looks at the touch
+ * before the widget does: a tap or a scroll goes on to the widget untouched, and only a finger held
+ * still for the long-press time is taken, after which the widget is told the touch was cancelled.
+ */
+@Composable
+private fun Modifier.holdFirst(onHold: () -> Unit): Modifier {
+    val haptics = LocalHapticFeedback.current
+    val current by rememberUpdatedState(onHold)
+    return pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val letGo = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+                }
+            }
+            if (letGo != null) return@awaitEachGesture
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            current()
+            // The rest of this touch is Settle's, so the widget does not also act on it.
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+            } while (event.changes.any { it.pressed })
+        }
+    }
+}

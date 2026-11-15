@@ -271,7 +271,7 @@ Added on 2026-11-15 at the owner's request. Off unless a swipe is given the Widg
 |---|---|---|
 | WG-1 | The Widgets screen shows the user's widgets in one column, each the full width of the screen, in the order the user chose. It scrolls when they do not fit. | P1 |
 | WG-2 | "Add a widget" opens Settle's own list of every widget installed apps offer, under each app's name, with Android's preview. Choosing one adds it, after Android's "Create widget" dialog and the widget's own setup screen if it has them. Cancelling either adds nothing and leaves no widget id behind. | P1 |
-| WG-3 | A tap or hold on the named strip under a widget offers Move up, Move down, Taller, Shorter and Remove, each only when it would change something (G-8). Taller and Shorter step 40 dp within the sizes the widget allows. | P1 |
+| WG-3 | A hold anywhere on a widget, as on any home screen, or a tap or hold on the named strip under it, offers Move up, Move down, Taller, Shorter and Remove, each only when it would change something (G-8). Taller and Shorter step 40 dp within the sizes the widget allows. A quick tap or a scroll still goes to the widget. | P1 |
 | WG-4 | With no widgets, the screen says what it is for and shows "Add a widget". | P1 |
 | WG-5 | The column and each height are remembered across restarts. A widget whose app is gone shows "This widget's app was removed" with Remove. | P1 |
 | WG-6 | Back, Home and the reverse swipe return to rest. The side gutters stay empty so the swipe can start there. | P0 |

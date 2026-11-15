@@ -357,7 +357,7 @@ Off by default. When on, Android draws the phone's wallpaper behind the window a
 Built from each theme's parts, like the screens above; there is no mockup.
 
 - **Screen:** the title in `title`, then the widgets one under another with 16 dp between them, then "Add a widget" as the primary button. Side padding is the theme's `screenPadding`, and that gutter stays empty (WG-6).
-- **Each widget:** a card in the theme's `container` shape, `surface` fill or outline and `lift`, clipped to its shape. The widget fills the top at its own height; under it, a 48 dp strip with the widget's name in `label`, `muted`, and a row arrow. The strip carries the hold menu.
+- **Each widget:** a card in the theme's `container` shape, `surface` fill or outline and `lift`, clipped to its shape. The widget fills the top at its own height; under it, a 48 dp strip with the widget's name in `label`, `muted`, and a row arrow. A hold anywhere on the card, or a tap on the strip, opens the hold menu.
 - **Inside the card** the widget draws itself, in its own app's colours and type. This is the one exemption from TH-3.
 - **Picker:** a back row titled "Choose a widget" (it wraps to two lines rather than being cut, N-5), then each app's name as a `label` heading, then a row per widget: Android's preview picture scaled to 88 dp at most, the name in `item`, and an arrow.
 - Looked at in all ten themes on 2026-11-15, and in Clear at font scale 2.0.

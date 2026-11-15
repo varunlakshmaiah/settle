@@ -365,7 +365,7 @@ A swipe can also be given **Widgets (built in)**, the widgets page described nex
 A page for widgets from your other apps, such as a clock, your calendar or what is playing, one under another. It is off until you give a swipe to it under **Swipes**.
 
 - **Add a widget** lists every widget your apps offer, under each app's name, with a picture of each. Tap one. The first time, Android asks "Create widget and allow access?"; tap **Create**. Some widgets then open their own setup screen. If you cancel either, nothing is added.
-- **Arrange them:** under each widget is a strip with its name. Tap or hold it for **Move up**, **Move down**, **Taller**, **Shorter** and **Remove**.
+- **Arrange them:** hold a widget, as on any home screen, for **Move up**, **Move down**, **Taller**, **Shorter** and **Remove**. A quick tap still works the widget itself. The strip with the widget's name under each one opens the same menu with a tap.
 - A widget is drawn by its own app, so it keeps that app's look in every theme. Settle draws only the card around it.
 - If you remove an app, its widget's place says "This widget's app was removed" with **Remove**.
 - Back, Home, or a swipe the other way from the edge of the screen returns to rest.

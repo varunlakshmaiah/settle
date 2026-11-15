@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-11-15)
+
+- Hold a widget to move, resize or remove it, as on any home screen (WG-3). Before, only the small strip under it opened the menu. Tried on the emulator only.
+
 ## 0.3.0 (2026-11-15)
 
 - Widgets page (WG-1 to WG-6): give any swipe "Widgets" in settings (G-9) to get a page of widgets from your other apps, added from Settle's own list and arranged from the strip under each. Tried on the emulator only.
