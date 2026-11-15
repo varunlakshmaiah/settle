@@ -30,6 +30,19 @@
     <string name="help_settings">Settle settings</string>
     <string name="type_clear">Clear text</string>
     <string name="type_jump_to">Jump to %1$s</string>
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_empty">Put widgets from your apps here, one under another.</string>
+    <string name="widgets_add">Add a widget</string>
+    <string name="widgets_removed_app">This widget\'s app was removed</string>
+    <string name="widget_move_up">Move up</string>
+    <string name="widget_move_down">Move down</string>
+    <string name="widget_taller">Taller</string>
+    <string name="widget_shorter">Shorter</string>
+    <string name="widget_remove">Remove</string>
+    <string name="widgets_pick_title">Choose a widget</string>
+    <string name="widgets_back">Back to widgets</string>
+    <string name="widgets_none_offered">None of your apps offer widgets.</string>
+    <string name="open_widgets">Open Widgets</string>
     <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
 
     <string name="reason_contacts">To show your contacts here, Settle needs to read contacts.</string>
