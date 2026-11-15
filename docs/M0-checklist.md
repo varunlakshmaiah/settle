@@ -13,8 +13,8 @@ Runs so far:
 |---|---|---|---|---|
 | 1 | `./gradlew assembleDebug` succeeds | | Pass | |
 | 2 | `./gradlew installDebug` installs the app | | Pass | Pass |
-| 3 | OneOS is listed under Settings > Apps > Default apps > Home app and can be chosen | L-1 | Pass | Pass |
-| 4 | With OneOS as the home app, pressing Home from another app shows the clock and date | L-3, R-1 | Pass | Pass |
+| 3 | Settle is listed under Settings > Apps > Default apps > Home app and can be chosen | L-1 | Pass | Pass |
+| 4 | With Settle as the home app, pressing Home from another app shows the clock and date | L-3, R-1 | Pass | Pass |
 | 5 | The clock changes when the minute changes, and is correct after the screen has been off for a while | R-1 | Minute change only | Pass (screen off for 100 seconds) |
 | 6 | Back on the resting screen does nothing | L-4 | Pass | Pass |
 | 7 | "Home app settings" opens Android's home-app chooser, and the stock launcher can be chosen again | L-5 | Pass | Pass |

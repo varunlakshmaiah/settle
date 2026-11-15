@@ -90,7 +90,7 @@ object People {
      * People whose latest call or text is one they are still waiting on: a missed call or an unread
      * text, with nothing sent back since (W-2, R-2). Newest first.
      *
-     * Left out: anything at or before the time in [seen] for that number (looked at in OneOS),
+     * Left out: anything at or before the time in [seen] for that number (looked at in Settle),
      * anything older than [since], and senders that are not phone numbers, such as banks and shops.
      */
     fun unanswered(

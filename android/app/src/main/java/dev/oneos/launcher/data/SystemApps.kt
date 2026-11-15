@@ -37,12 +37,12 @@ class SystemApps(private val context: Context) {
         start(Intent(Settings.ACTION_SETTINGS))
     }
 
-    /** OneOS's own page in system settings, where a refused permission can still be given (L-6). */
+    /** Settle's own page in system settings, where a refused permission can still be given (L-6). */
     fun openAppSettings() {
         start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
     }
 
-    /** The system page where the user gives OneOS notification access (W-1). */
+    /** The system page where the user gives Settle notification access (W-1). */
     fun openNotificationAccess() {
         val listener = ComponentName(context, OneNotificationListener::class.java).flattenToString()
         val direct = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && start(
@@ -166,7 +166,7 @@ class SystemApps(private val context: Context) {
     )
 
     /**
-     * T-13: hands words to the phone's browser or search app. OneOS itself has no internet
+     * T-13: hands words to the phone's browser or search app. Settle itself has no internet
      * permission; whatever answers this intent does the searching.
      */
     fun searchWeb(words: String): Boolean =
@@ -189,7 +189,7 @@ class SystemApps(private val context: Context) {
     /** The phone's contacts app, where favourites are starred (open decision 2). */
     fun openContacts(): Boolean = start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
 
-    /** TH-10: Android's own wallpaper chooser. OneOS never reads or stores the picture. */
+    /** TH-10: Android's own wallpaper chooser. Settle never reads or stores the picture. */
     fun chooseWallpaper(): Boolean = start(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
 
     /** W-6: Android's own volume panel. */
@@ -246,7 +246,7 @@ class SystemApps(private val context: Context) {
         start(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id)))
 
     /**
-     * The system dialog that offers OneOS as the home app (L-2), or null if it already is.
+     * The system dialog that offers Settle as the home app (L-2), or null if it already is.
      * shortcut: Android 9 has no such dialog, so there the user goes through "Home app settings".
      */
     fun homeRoleRequest(): Intent? {

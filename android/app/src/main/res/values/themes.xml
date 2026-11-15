@@ -3,7 +3,7 @@
     <style name="Theme.OneOS" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <!-- TH-10: Android draws the wallpaper behind this window. OneOS covers it with the theme's ground unless the user asks to see it. -->
+        <!-- TH-10: Android draws the wallpaper behind this window. Settle covers it with the theme's ground unless the user asks to see it. -->
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>

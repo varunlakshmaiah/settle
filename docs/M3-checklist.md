@@ -12,14 +12,14 @@ Every "By hand" check below is still open.
 | # | Check | Requirement | Emulator | Real phone |
 |---|---|---|---|---|
 | 1 | Unit tests pass (`./gradlew test`): who is still waiting, the resting card's order, "Not this" | W-2, R-2, R-3 | | Pass (25 tests in all) |
-| 2 | Without notification access, Waiting explains the two steps and "Open notification access" opens OneOS's own toggle in system settings | W-1, L-6 | Pass | By hand |
-| 3 | "Open OneOS app info" opens the app's page, where "Allow restricted settings" lives | L-6 | Not run | By hand |
+| 2 | Without notification access, Waiting explains the two steps and "Open notification access" opens Settle's own toggle in system settings | W-1, L-6 | Pass | By hand |
+| 3 | "Open Settle app info" opens the app's page, where "Allow restricted settings" lives | L-6 | Not run | By hand |
 | 4 | With access given, Waiting lists current notifications, grouped under each app's name | W-1, W-3 | Pass | By hand |
 | 5 | People come first: a missed call with "Call ...", an unread text with a reply field and "Send to ..." | W-2 | Pass | By hand |
 | 6 | The phone and messaging apps' own notifications about a person listed at the top are not repeated below | W-3 | Pass | By hand |
 | 7 | Tapping a notification opens it in its app | W-3 | Pass (a system notification) | By hand |
 | 8 | Swiping a notification sideways dismisses it in Android too. A short swipe springs back. An ongoing notification cannot be swiped | W-4 | Pass (ongoing not run) | By hand |
-| 9 | Swiping a person away removes them from Waiting and the resting card, and they stay away after OneOS restarts | W-4 | Pass | By hand |
+| 9 | Swiping a person away removes them from Waiting and the resting card, and they stay away after Settle restarts | W-4 | Pass | By hand |
 | 10 | "Clear all" dismisses everything that can be dismissed, and Waiting then says nothing is waiting | W-4 | Pass | By hand |
 | 11 | Sending the inline reply sends the text and the person leaves Waiting | W-2 | Pass | By hand |
 | 12 | "Call ..." in Waiting places the call | W-2 | Pass | By hand |
@@ -35,16 +35,16 @@ Every "By hand" check below is still open.
 
 Notes:
 
-1. While the app was being reinstalled on the emulator, Android crashed OneOS once inside its own start-up code (`ActivityThread.handleBindApplication`, before any OneOS code ran), as it started the notification listener for a package that was mid-replacement. OneOS restarted by itself. It has not been seen outside a reinstall.
+1. While the app was being reinstalled on the emulator, Android crashed Settle once inside its own start-up code (`ActivityThread.handleBindApplication`, before any Settle code ran), as it started the notification listener for a package that was mid-replacement. Settle restarted by itself. It has not been seen outside a reinstall.
 2. Fixed while testing, and worth re-checking by hand in Type and People as well: a drag that scrolls a list no longer carries on into leaving the screen when the list reaches its end. Only a drag that starts with the list already at its end moves the screen (check 18, and M1 check 13).
 
 ## Choices made here that the requirements do not spell out
 
-- **What counts as waiting.** A person is waiting when the latest call or text with them is a missed call or an unread text, the phone's own apps have not marked it read, nothing has been sent back since, it has not been opened or swiped away in OneOS, and it is less than a week old.
+- **What counts as waiting.** A person is waiting when the latest call or text with them is a missed call or an unread text, the phone's own apps have not marked it read, nothing has been sent back since, it has not been opened or swiped away in Settle, and it is less than a week old.
 - **A week.** Older missed calls and unread texts are left out, so years of unread texts do not flood the list.
 - **People only.** Senders that are not phone numbers (bank and shop names, short codes) are not people. Their texts still show as the messaging app's notification.
-- **"Not this" hides, it does not answer.** The item stays in Waiting, and returns to the card if OneOS is restarted.
-- **Opening a person counts as seeing them.** OneOS cannot mark things read for other apps, so it stores, per phone number, the time up to which you have seen things. That is the only data derived from calls and messages that OneOS writes to disk: a number and a time, in its private preferences, not backed up.
+- **"Not this" hides, it does not answer.** The item stays in Waiting, and returns to the card if Settle is restarted.
+- **Opening a person counts as seeing them.** Settle cannot mark things read for other apps, so it stores, per phone number, the time up to which you have seen things. That is the only data derived from calls and messages that Settle writes to disk: a number and a time, in its private preferences, not backed up.
 
 ## Not in M3
 

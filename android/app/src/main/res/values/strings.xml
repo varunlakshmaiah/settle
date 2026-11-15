@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OneOS</string>
+    <string name="app_name">Settle</string>
     <string name="open_home_app_settings">Home app settings</string>
     <string name="open_system_settings">System settings</string>
 
@@ -27,19 +27,19 @@
     <string name="help_search">Then words for the web</string>
     <string name="help_map">Then a place</string>
     <string name="help_session">An app, with a timer</string>
-    <string name="help_settings">OneOS settings</string>
+    <string name="help_settings">Settle settings</string>
     <string name="type_clear">Clear text</string>
     <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
 
-    <string name="reason_contacts">To show your contacts here, OneOS needs to read contacts.</string>
+    <string name="reason_contacts">To show your contacts here, Settle needs to read contacts.</string>
     <string name="allow_contacts">Allow contacts</string>
-    <string name="reason_call_log">To show your calls here, OneOS needs to read call history.</string>
+    <string name="reason_call_log">To show your calls here, Settle needs to read call history.</string>
     <string name="allow_call_log">Allow call history</string>
-    <string name="reason_read_sms">To show your messages here, OneOS needs to read SMS.</string>
+    <string name="reason_read_sms">To show your messages here, Settle needs to read SMS.</string>
     <string name="allow_read_sms">Allow reading SMS</string>
-    <string name="reason_call">To call from here, OneOS needs to make phone calls.</string>
+    <string name="reason_call">To call from here, Settle needs to make phone calls.</string>
     <string name="allow_call">Allow phone calls</string>
-    <string name="reason_send_sms">To text from here, OneOS needs to send SMS.</string>
+    <string name="reason_send_sms">To text from here, Settle needs to send SMS.</string>
     <string name="allow_send_sms">Allow sending SMS</string>
 
     <string name="people_recent">Recent</string>
@@ -93,10 +93,10 @@
     <string name="waiting_clear_confirm">Yes, clear all %1$d</string>
     <string name="waiting_dismiss">Dismiss</string>
     <string name="waiting_empty">Nothing is waiting. Missed calls, unread texts and notifications show up here.</string>
-    <string name="reason_notifications">To show your notifications here, OneOS needs notification access.</string>
+    <string name="reason_notifications">To show your notifications here, Settle needs notification access.</string>
     <string name="open_notification_access">Open notification access</string>
-    <string name="reason_restricted_settings">If Android says the setting is restricted, open OneOS app info, tap the menu at the top right and choose “Allow restricted settings”. Then come back and try again.</string>
-    <string name="open_app_info">Open OneOS app info</string>
+    <string name="reason_restricted_settings">If Android says the setting is restricted, open Settle app info, tap the menu at the top right and choose “Allow restricted settings”. Then come back and try again.</string>
+    <string name="open_app_info">Open Settle app info</string>
 
     <string name="do_start_timer">Start a timer for %1$d min</string>
     <string name="do_set_alarm">Set an alarm for %1$02d:%2$02d</string>
@@ -113,7 +113,7 @@
     <string name="no_calendar_app">No calendar app was found on this phone.</string>
     <string name="no_torch">The torch could not be switched. This phone may not have one, or the camera is in use.</string>
 
-    <string name="reason_calendar">To show your events here, OneOS needs to read the calendar.</string>
+    <string name="reason_calendar">To show your events here, Settle needs to read the calendar.</string>
     <string name="allow_calendar">Allow calendar</string>
     <string name="today_empty">Nothing is in your calendar today.</string>
     <string name="event_untitled">Untitled event</string>
@@ -144,7 +144,7 @@
 
     <string name="settings">Settings</string>
     <string name="settings_back">Close settings</string>
-    <string name="open_oneos_settings">OneOS settings</string>
+    <string name="open_oneos_settings">Settle settings</string>
     <string name="settings_chosen">In use</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_serif">Serif</string>
@@ -172,7 +172,7 @@
     <string name="settings_favourites_how">Your favourites are the contacts you have starred, then the people you call and text most. To change them, star or unstar a contact in the contacts app.</string>
     <string name="open_contacts">Open contacts</string>
     <string name="settings_home_app">Home app</string>
-    <string name="settings_home_app_how">To stop using OneOS as your home screen, choose another home app in Android\'s settings.</string>
+    <string name="settings_home_app_how">To stop using Settle as your home screen, choose another home app in Android\'s settings.</string>
     <string name="settings_permissions">Permissions</string>
     <string name="permission_contacts">Read contacts</string>
     <string name="permission_call_log">Read call history</string>
@@ -184,8 +184,8 @@
     <string name="permission_allowed">Allowed</string>
     <string name="permission_not_allowed">Not allowed</string>
 
-    <string name="crash_explanation">OneOS stopped working twice in a row. This plain screen is here so you still have a home screen. You can try OneOS again, or choose another home app.</string>
-    <string name="crash_try_again">Try OneOS again</string>
+    <string name="crash_explanation">Settle stopped working twice in a row. This plain screen is here so you still have a home screen. You can try Settle again, or choose another home app.</string>
+    <string name="crash_try_again">Try Settle again</string>
 
     <string name="type_often_opened">Often opened</string>
     <string name="type_all_apps">All apps</string>
@@ -264,14 +264,14 @@
     <string name="do_dnd_off">Turn off Do not disturb</string>
     <string name="dnd_turned_on">Do not disturb is on.</string>
     <string name="dnd_turned_off">Do not disturb is off.</string>
-    <string name="dnd_needs_access">To switch Do not disturb, OneOS needs notification access. Turn it on, then try again.</string>
+    <string name="dnd_needs_access">To switch Do not disturb, Settle needs notification access. Turn it on, then try again.</string>
     <string name="do_rotation_on">Turn on auto-rotate</string>
     <string name="do_rotation_off">Turn off auto-rotate</string>
     <string name="rotation_turned_on">Auto-rotate is on.</string>
     <string name="rotation_turned_off">Auto-rotate is off.</string>
     <string name="do_brightness">Set brightness to %1$d%%</string>
     <string name="brightness_set">Brightness is %1$d%%.</string>
-    <string name="needs_system_settings">Allow OneOS to modify system settings, then try again.</string>
+    <string name="needs_system_settings">Allow Settle to modify system settings, then try again.</string>
     <string name="do_copy_snippet">Copy “%1$s”</string>
     <string name="do_copy">Copy %1$s</string>
     <string name="do_search_in">Search %1$s for “%2$s”</string>

@@ -1,6 +1,6 @@
-# OneOS: user guide
+# Settle: user guide
 
-How to use OneOS as it is built today (prototype 1, milestones M0 to M5, plus what was added on the night of 11 November 2026).
+How to use Settle as it is built today (prototype 1, milestones M0 to M5, plus what was added on the night of 11 November 2026).
 
 This guide describes what the app does. Most of it has been tested on an emulator with made-up data, and not yet checked by hand on a real phone. Where a phone's own apps are involved (clock, camera, gallery, calendar, dialer), what you see depends on the phone.
 
@@ -17,12 +17,12 @@ This guide describes what the app does. Most of it has been tested on an emulato
 9. [Settings and themes](#9-settings-and-themes)
 10. [Permissions](#10-permissions)
 11. [Privacy](#11-privacy)
-12. [Leaving OneOS, and when something goes wrong](#12-leaving-oneos-and-when-something-goes-wrong)
+12. [Leaving Settle, and when something goes wrong](#12-leaving-settle-and-when-something-goes-wrong)
 13. [Known limits](#13-known-limits)
 
 ## 1. The idea
 
-OneOS replaces your phone's home screen. The home screen shows a clock and at most one thing that needs you. Everything else is one swipe away:
+Settle replaces your phone's home screen. The home screen shows a clock and at most one thing that needs you. Everything else is one swipe away:
 
 | Swipe | Opens | What it is for |
 |---|---|---|
@@ -33,13 +33,13 @@ OneOS replaces your phone's home screen. The home screen shows a clock and at mo
 
 There is no grid of app icons, no badges and no counts.
 
-Your phone's own Phone, Messages, Camera and Clock apps stay installed and keep working. OneOS sits in front of them.
+Your phone's own Phone, Messages, Camera and Clock apps stay installed and keep working. Settle sits in front of them.
 
 ## 2. Getting started
 
-1. Install the app and open it. Android asks whether OneOS should be your home app. Choose OneOS.
+1. Install the app and open it. Android asks whether Settle should be your home app. Choose Settle.
 2. Press Home. You are on the resting screen.
-3. Swipe right to People. Three lines explain what OneOS needs to read, each with its own "Allow" button. Tap the ones you want.
+3. Swipe right to People. Three lines explain what Settle needs to read, each with its own "Allow" button. Tap the ones you want.
 4. Swipe down to Waiting and follow the two steps there to give notification access.
 
 Nothing asks for a permission until you tap an "Allow" button. Every screen still works, with less on it, if you refuse.
@@ -54,7 +54,7 @@ The resting screen shows:
 
 ### The one item
 
-OneOS picks one thing to show, in this order:
+Settle picks one thing to show, in this order:
 
 1. The newest missed call nobody has returned.
 2. The newest unread text nobody has answered.
@@ -74,7 +74,7 @@ Each item has two controls:
 | Alarm | Open the alarm list | Opens your clock app's alarms |
 | Low battery | Open battery settings | Opens Android's battery page |
 
-**"Not this"** hides the item and shows the next one. It does not answer anything: the item stays in Waiting, and comes back to the card if OneOS restarts.
+**"Not this"** hides the item and shows the next one. It does not answer anything: the item stays in Waiting, and comes back to the card if Settle restarts.
 
 ### The gesture hint
 
@@ -91,7 +91,7 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
 
   | Hold on | The menu offers |
   |---|---|
-  | The resting screen, away from the card | OneOS settings, Home app settings, System settings |
+  | The resting screen, away from the card | Settle settings, Home app settings, System settings |
   | A person, in People, the dial pad or Type | Call, Text, Copy their number, Edit contact |
   | A person in Waiting | The same, and Dismiss |
   | An app in Type | Open, App info, Uninstall |
@@ -152,7 +152,7 @@ Type a command in full. It appears at the top as a row that says exactly what it
 | `torch` | Turn the torch on, or off | Switches the torch |
 | `call priya` | Call Priya Sharma, with the number | Places the call |
 | `text priya` | Text Priya Sharma | Opens the conversation; it sends nothing |
-| `settings` | OneOS settings | Opens OneOS settings |
+| `settings` | Settle settings | Opens Settle settings |
 | `help` | The list of commands | A tap puts that command in the field |
 | `12*7` | 12*7 = 84 | Copies the answer |
 | `wifi` | Open Wi-Fi settings | Opens that page of Android's settings |
@@ -166,13 +166,13 @@ Details:
 - **A command must be complete.** `torch` is the command; `tor` is an ordinary search.
 - **`timer`** takes minutes, from 1 to 1440.
 - **`alarm`** accepts `6:30`, `6.30`, `630`, `7`, and `am` or `pm` (`alarm 6:30pm`). Without `am` or `pm` the time is read as 24-hour, so `alarm 6:30` is in the morning.
-- **Timers and alarms** are set in your phone's clock app, which rings them. OneOS tries to set them without opening the clock app and shows a short confirmation. Some clock apps open anyway, with the values filled in.
-- **`call`** shows up to three matching contacts, each as its own row with the number it will call. If OneOS may not make calls yet, the row opens the person in People.
+- **Timers and alarms** are set in your phone's clock app, which rings them. Settle tries to set them without opening the clock app and shows a short confirmation. Some clock apps open anyway, with the values filled in.
+- **`call`** shows up to three matching contacts, each as its own row with the number it will call. If Settle may not make calls yet, the row opens the person in People.
 - **`today`** asks for the calendar the first time, with an "Allow calendar" button. All-day events come first.
 - **Sums** understand `+`, `-`, `*`, `/`, `^`, brackets and `%` (`240*15%` is 36). A number on its own is not a sum.
 - **Settings words:** `wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`, `apps`.
-- **`search` and `map`** pass what you typed to another app, which does the looking up. OneOS itself still cannot use the internet.
-- **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; OneOS does not close the app. The row is offered only when what you typed is not itself an app's name.
+- **`search` and `map`** pass what you typed to another app, which does the looking up. Settle itself still cannot use the internet.
+- **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; Settle does not close the app. The row is offered only when what you typed is not itself an app's name.
 
 ### Answers, shortcuts and switches
 
@@ -192,7 +192,7 @@ Everything here works without the internet. Answers appear as a row like a sum: 
 | `:fire` | Emoji with that name; tap one to copy it |
 | `wifi`, `internet`, `nfc`, `volume` | Android's small panel for that switch |
 | `dnd` | Turns Do not disturb on or off. Needs notification access |
-| `rotate`, `brightness 30` | Turns auto-rotate on or off, or sets the brightness. The first time, Android asks you to allow OneOS to modify system settings |
+| `rotate`, `brightness 30` | Turns auto-rotate on or off, or sets the brightness. The first time, Android asks you to allow Settle to modify system settings |
 | `play`, `pause`, `next`, `previous` | Acts on whatever is playing, like the buttons on headphones |
 | `play blue in green` | Asks your music app to find and play it |
 | `timer 10 tea`, `alarm 6:30 gym` | A timer or alarm with that name, in the clock app |
@@ -201,7 +201,7 @@ Everything here works without the internet. Answers appear as a row like a sum: 
 
 When both people and apps match, people take the top half of the screen and apps the bottom half.
 
-**Your own shortcuts**, in OneOS settings:
+**Your own shortcuts**, in Settle settings:
 
 - **Short words for apps.** Type a word, hold an app in the results, and choose "Make … open …". From then on that word puts the app first. Settings lists them, with a button to remove each.
 - **Quick links.** A word and a link. With `gh` and `https://github.com/{query}`, typing `gh oneos` opens github.com/oneos. A link without `{query}` opens as it is when you type the word alone.
@@ -224,14 +224,14 @@ Tap a favourite, a recent row or a search result to open that person.
 ### A person
 
 - **A text that was not sent** shows "Not sent" and, while it is the newest thing in the list, a "Send again to ..." button.
-- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. When your calls and texts with this person have used both SIMs, each one in the list ends with the SIM it used; when they all used one, it is left out. OneOS shows the SIM that Android will use; to change it, change the default SIM in Android's settings. The first time, tap "Show which SIM is used" to allow it.
-- **Their name**, with the number OneOS will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
+- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. When your calls and texts with this person have used both SIMs, each one in the list ends with the SIM it used; when they all used one, it is left out. Settle shows the SIM that Android will use; to change it, change the default SIM in Android's settings. The first time, tap "Show which SIM is used" to allow it.
+- **Their name**, with the number Settle will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
 - **Call Priya** places the call. Android's own call screen takes over.
 - **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
 - **The timeline** shows texts and calls with this person in one list, newest at the bottom, under a heading for each day: "Today", "Yesterday", or the date itself, such as "Tue 10 Nov". A call is one quiet line: an arrow for its direction (down-left for incoming and missed, up-right for outgoing), "Missed call" in the theme's attention colour, its length once it reaches a minute, and the time at the end. New texts appear as they arrive.
 - **The reply field** and **Send to Priya** send a text. The button appears once you start typing. If it could not be sent, the message shows "Not sent", or a line above the field says so.
 
-The first time you tap a Call or Send button, OneOS shows why it needs the permission, with an "Allow" button. After you allow it, tap Call or Send again. A call or text never goes out by itself.
+The first time you tap a Call or Send button, Settle shows why it needs the permission, with an "Allow" button. After you allow it, tap Call or Send again. A call or text never goes out by itself.
 
 Back returns to the list.
 
@@ -300,20 +300,20 @@ At the bottom:
 
 Android gives notification access from its own settings, not from a dialog. Waiting has a button for each step:
 
-1. **Open notification access** and switch OneOS on.
-2. If Android says the setting is restricted, tap **Open OneOS app info**, open the menu at the top right, and choose "Allow restricted settings". Then do step 1 again.
+1. **Open notification access** and switch Settle on.
+2. If Android says the setting is restricted, tap **Open Settle app info**, open the menu at the top right, and choose "Allow restricted settings". Then do step 1 again.
 
-Step 2 is only needed when OneOS was installed from a downloaded file. People waiting are shown even without notification access, because they come from your call history and messages.
+Step 2 is only needed when Settle was installed from a downloaded file. People waiting are shown even without notification access, because they come from your call history and messages.
 
 ## 8. Camera
 
 Swipe left. A camera symbol slides in, and your phone's own camera app opens as the swipe completes. Back or Home returns to the resting screen.
 
-OneOS has no camera of its own and does not ask for the camera permission. If the phone has no camera app, a short message says so.
+Settle has no camera of its own and does not ask for the camera permission. If the phone has no camera app, a short message says so.
 
 ## 9. Settings and themes
 
-Hold on the resting screen and tap "OneOS settings", or type `settings`. Back or Home closes it.
+Hold on the resting screen and tap "Settle settings", or type `settings`. Back or Home closes it.
 
 ### Theme
 
@@ -356,7 +356,7 @@ Opening a person from Type, Waiting or the resting card still goes to People, ev
 
 ### Wallpaper
 
-"Plain background" or "Show the phone's wallpaper". With it on, your phone's wallpaper shows behind the resting screen only, under a veil of the theme's colour so the clock stays readable. A busy picture can still make the words harder to read. "Choose a wallpaper" opens Android's own chooser. OneOS never reads or keeps the picture.
+"Plain background" or "Show the phone's wallpaper". With it on, your phone's wallpaper shows behind the resting screen only, under a veil of the theme's colour so the clock stays readable. A busy picture can still make the words harder to read. "Choose a wallpaper" opens Android's own chooser. Settle never reads or keeps the picture.
 
 ### Hold notifications
 
@@ -372,7 +372,7 @@ Explains how favourites are chosen and opens your contacts app, where you star t
 
 ### Permissions
 
-Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to be asked for it. Tap one that is allowed to open OneOS's page in Android's settings, where you can take it away.
+Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to be asked for it. Tap one that is allowed to open Settle's page in Android's settings, where you can take it away.
 
 ## 10. Permissions
 
@@ -390,37 +390,37 @@ Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to 
 
 Setting alarms and timers needs no question from you; Android grants it at install.
 
-OneOS has no internet permission, no camera permission, no microphone permission and no storage permission.
+Settle has no internet permission, no camera permission, no microphone permission and no storage permission.
 
-If you refuse one twice, Android stops showing its dialog. The "Allow" button then opens OneOS's page in Android's settings, where you can still allow it.
+If you refuse one twice, Android stops showing its dialog. The "Allow" button then opens Settle's page in Android's settings, where you can still allow it.
 
 ## 11. Privacy
 
-- **Nothing leaves the phone.** OneOS cannot use the internet at all.
+- **Nothing leaves the phone.** Settle cannot use the internet at all.
 - **Your contacts, messages, call history and notifications are read from Android when a screen needs them and held in memory.** They are not copied, logged or backed up.
-- **OneOS stores four small things on the phone:**
+- **Settle stores four small things on the phone:**
   - your settings (theme, tone, hint, holding, wallpaper on or off)
   - how many times you have opened each app from Type, so the usual one comes first
   - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting
   - a count and a time of recent crashes
 - **A call, a text or a reply only ever goes out from your tap** on a button that names the action and the person.
-- **`search` and `map` hand your words to your browser or maps app.** That app may send them over the internet. OneOS does not.
+- **`search` and `map` hand your words to your browser or maps app.** That app may send them over the internet. Settle does not.
 
-## 12. Leaving OneOS, and when something goes wrong
+## 12. Leaving Settle, and when something goes wrong
 
 ### Switching back to another launcher
 
 Any of these opens Android's home-app page, where you choose another one:
 
 - Hold on the resting screen, away from the card, and tap "Home app settings".
-- "Home app settings" in OneOS settings.
+- "Home app settings" in Settle settings.
 - Android's own Settings, under default apps.
 
-### If OneOS crashes
+### If Settle crashes
 
 - After one crash, Android starts it again and you are on the resting screen.
 - If it crashes twice in a row, Android may take the home role away and ask you to choose a home app. Your other launcher is offered there.
-- If you open OneOS again within a minute of two crashes, it shows a plain screen with three buttons: "Try OneOS again", "Home app settings" and "System settings".
+- If you open Settle again within a minute of two crashes, it shows a plain screen with three buttons: "Try Settle again", "Home app settings" and "System settings".
 
 ### If a screen says something is missing
 
@@ -429,10 +429,10 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 ## 13. Known limits
 
 - **Only SMS is shown.** RCS chats and picture messages kept by your messaging app do not appear in People.
-- **OneOS cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in OneOS.
+- **Settle cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in Settle.
 - **A contact with several numbers:** the person screen uses the number last used with them. The `call` command uses the contact's first number. You cannot yet choose.
 - **Dual SIM:** calls and texts use the phone's default SIM.
-- **Favourites cannot be picked inside OneOS.** Star contacts in your contacts app.
+- **Favourites cannot be picked inside Settle.** Star contacts in your contacts app.
 - **Two numbers that differ only in country code** are treated as one person.
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
 - **Typing with a hardware keyboard on the resting screen** can press the first hint label with the space bar. The on-screen keyboard only appears in Type.

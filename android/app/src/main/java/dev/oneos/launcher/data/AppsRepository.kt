@@ -43,7 +43,7 @@ interface AppsRepository {
     /** T-18: the packages that have a search screen another app may open with words. */
     suspend fun searchable(): Set<String>
 
-    /** T-19: what [app] offers as shortcuts. Empty unless OneOS is the home app. */
+    /** T-19: what [app] offers as shortcuts. Empty unless Settle is the home app. */
     suspend fun shortcuts(app: App): List<AppShortcut>
 
     fun launch(shortcut: AppShortcut)

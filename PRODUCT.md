@@ -20,7 +20,7 @@ The phone is used outdoors as well as indoors. Confirmed situations in bright li
 
 ## Product Purpose
 
-OneOS is a calmer way to use a phone. It replaces the home screen with a clock and at most one thing that needs the user, and puts everything a phone does by default within one or two steps through a fixed set of gestures. Success is using it as the daily launcher without missing the old one.
+Settle is a calmer way to use a phone. It replaces the home screen with a clock and at most one thing that needs the user, and puts everything a phone does by default within one or two steps through a fixed set of gestures. Success is using it as the daily launcher without missing the old one.
 
 ## Positioning
 
@@ -45,7 +45,7 @@ A launcher with no app grid, no badges and no counts, where calls, texts and not
 
 ## Brand Commitments
 
-- The name is OneOS.
+- The name is Settle.
 - Writing is plain, in sentence case, and names the real thing being acted on ("Call Priya", not "Confirm").
 - Seven themes: Serif (the default), Classic, Mono, Ink and Blocks, specified in `docs/DESIGN.md` with mockups in `design/reference/`, plus two added for bright daylight on 2026-11-11.
 

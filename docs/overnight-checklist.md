@@ -63,8 +63,8 @@ Install first: `cd android && ./gradlew installDebug`.
 ## Escape route after the move (L-5)
 
 - [ ] Type has no links at its top.
-- [ ] A hold on the resting screen offers "OneOS settings", "Home app settings" and "System settings", and each opens the right page.
-- [ ] From "Home app settings" another home app can be chosen, and OneOS can be chosen again.
+- [ ] A hold on the resting screen offers "Settle settings", "Home app settings" and "System settings", and each opens the right page.
+- [ ] From "Home app settings" another home app can be chosen, and Settle can be chosen again.
 
 ## SIM details (P-15), on a phone with two SIMs in use
 
@@ -79,7 +79,7 @@ Install first: `cd android && ./gradlew installDebug`.
 
 - [ ] Settings, Swipes: tap "Swipe right", choose an app. The hint on rest names that app, and a right swipe opens it.
 - [ ] With the right swipe on an app, open a person from Type or from the resting card: People opens on that person.
-- [ ] Give the up swipe an app. Hold the resting screen, open OneOS settings, and set "Swipe up" back to "Type (built in)".
+- [ ] Give the up swipe an app. Hold the resting screen, open Settle settings, and set "Swipe up" back to "Type (built in)".
 - [ ] TalkBack's actions on rest say "Open <app>" for a swipe given an app.
 
 ## A person's timeline (P-4), on the phone
@@ -104,7 +104,7 @@ Install first: `cd android && ./gradlew installDebug`.
 - [ ] Open something from Type, come back: the line shows under "Searched before". Restart the phone: it is gone.
 
 - [ ] `yt cats` searches inside YouTube. Try the apps you use for "<app> <words>".
-- [ ] `gmail` shows Gmail's shortcuts under it; tapping one opens it. (Needs OneOS as the home app.)
+- [ ] `gmail` shows Gmail's shortcuts under it; tapping one opens it. (Needs Settle as the home app.)
 - [ ] A number: the rows are Copy, Call, Text. Enter copies. "Call" calls only when tapped.
 - [ ] `dnd` switches Do not disturb both ways, with notification access on.
 - [ ] `rotate` and `brightness 30`: the first time, Android's "Modify system settings" page opens; after allowing, they work.

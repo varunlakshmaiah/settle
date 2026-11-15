@@ -1,4 +1,4 @@
-# OneOS: Requirements
+# Settle: Requirements
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@
 
 ## 1. Vision
 
-OneOS is a calmer way to use a phone. The home screen shows almost nothing. Everything a phone does by default (calls, texts, contacts, camera, clock, calendar, notifications, opening apps) is reachable in one or two steps through a fixed set of gestures, without hunting through apps.
+Settle is a calmer way to use a phone. The home screen shows almost nothing. Everything a phone does by default (calls, texts, contacts, camera, clock, calendar, notifications, opening apps) is reachable in one or two steps through a fixed set of gestures, without hunting through apps.
 
 The long-term direction is one interface for any device, with requests understood by an AI router and tools connected through MCP. That is not part of this prototype.
 
@@ -68,7 +68,7 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | L-2 | On first run it offers to become the default launcher, using the system dialog. | P0 |
 | L-3 | Pressing Home from anywhere returns to the resting screen. | P0 |
 | L-4 | Back from a gesture destination returns to the resting screen. On the resting screen it does nothing. | P0 |
-| L-5 | A way to open Android's home-app settings and system settings exists in every build: a hold on the resting screen offers both, OneOS settings (also reached by typing `settings`) has both as buttons, and the crash screen has both. Until 2026-11-11 they were links at the top of Type; the owner moved them to the hold menu. They are no longer in plain sight. | P0 |
+| L-5 | A way to open Android's home-app settings and system settings exists in every build: a hold on the resting screen offers both, Settle settings (also reached by typing `settings`) has both as buttons, and the crash screen has both. Until 2026-11-11 they were links at the top of Type; the owner moved them to the hold menu. They are no longer in plain sight. | P0 |
 | L-6 | Each permission is requested only when the first screen that needs it opens, with a one-line reason. If refused, the screen says what is missing and offers to ask again. | P0 |
 
 ### 5.2 Resting screen
@@ -128,7 +128,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 |---|---|---|
 | T-17 | A name's initials find it: `gm` finds Google Maps, `yt` finds YouTube. | P1 |
 | T-18 | An app's name or short word, then words, offers to search inside that app (`yt cats`), for apps that have a search screen Android lets other apps open. | P1 |
-| T-19 | Under the best-matching app, up to four of the shortcuts it offers the home screen (for example "Compose" in Gmail). Only possible while OneOS is the home app. | P1 |
+| T-19 | Under the best-matching app, up to four of the shortcuts it offers the home screen (for example "Compose" in Gmail). Only possible while Settle is the home app. | P1 |
 | T-20 | Among people who match equally well, those called and texted most in recent history come first. | P1 |
 | T-21 | A typed phone number offers Copy, Call and Text, in that order, so Enter copies and never calls (rule 2). | P1 |
 | T-22 | Units are converted: length, weight, volume, speed, area, data size, time and temperature (`5 km in mi`). | P1 |
@@ -164,7 +164,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-12 | Adding and editing contacts opens the system contacts editor. | P1 |
 | P-13 | The dial pad suggests up to three contacts whose number contains the digits typed, once three digits are in. Tapping one opens that person. | P1 |
 | P-14 | A person with several numbers shows "Use <number> for calls and texts" for each other number. Until one is picked, the number last used with them is used. | P1 |
-| P-15 | On a phone with two SIMs in use, every control that places a call also says which SIM the call goes out on ("Call Asha · SIM 1"), when Android has a default SIM for calls. The person screen says which SIM calls and texts go out on, or that Android asks each time. Each past call and text in a conversation says which SIM it used. With one SIM, nothing about SIMs is shown. OneOS shows the SIM; it does not choose it. It reads each SIM's slot and name, never its phone number. Needs the permission to read the phone's SIM state, asked for only from the person screen or settings. Added 2026-11-11 at the owner's request. | P1 |
+| P-15 | On a phone with two SIMs in use, every control that places a call also says which SIM the call goes out on ("Call Asha · SIM 1"), when Android has a default SIM for calls. The person screen says which SIM calls and texts go out on, or that Android asks each time. Each past call and text in a conversation says which SIM it used. With one SIM, nothing about SIMs is shown. Settle shows the SIM; it does not choose it. It reads each SIM's slot and name, never its phone number. Needs the permission to read the phone's SIM state, asked for only from the person screen or settings. Added 2026-11-11 at the owner's request. | P1 |
 
 Known limits, accepted for the prototype:
 
@@ -251,7 +251,7 @@ Seven themes, each a complete look. Gestures, screens, wording and behaviour are
 | TH-4 | The Serif theme changes tone with the time of day. Settings can lock it to one tone. | P1 |
 | TH-5 | Every theme meets the contrast and touch-target rules in N-5, in every tone. | P0 |
 | TH-6 | All fonts are bundled in the app. Check each font's licence allows bundling before adding it. | P0 |
-| TH-10 | A setting shows the phone's own wallpaper behind the resting screen, off by default. The picture is chosen in Android's wallpaper chooser; OneOS never reads or stores it. A veil of the theme's ground colour sits over it. With it on, TH-5's contrast promise cannot be kept for every picture, and the setting says so. Every other screen stays opaque. Added 2026-11-11 at the owner's request. | P2 |
+| TH-10 | A setting shows the phone's own wallpaper behind the resting screen, off by default. The picture is chosen in Android's wallpaper chooser; Settle never reads or stores it. A veil of the theme's ground colour sits over it. With it on, TH-5's contrast promise cannot be kept for every picture, and the setting says so. Every other screen stays opaque. Added 2026-11-11 at the owner's request. | P2 |
 | TH-9 | What can be pressed looks pressable, in every theme. Buttons and cards stand off the ground; a text action is underlined; a row that opens something ends in a small arrow; a field is not raised. A theme shows this its own way: a soft shadow where it has shadows, a heavier outline in ink where it has none (Mono, Ink). Layouts do not change. Added 2026-11-11 at the owner's request. | P1 |
 | TH-8 | At least one theme stays readable in direct sunlight at arm's length: a light ground, text contrast well above the minimum, and body text larger than the dark themes use. Ticket and Plain are built for this. | P1 |
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |

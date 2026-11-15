@@ -12,7 +12,7 @@ data class Sims(
     /** Android's default for calls, or anything else when Android asks each time. */
     val callsOn: Int = NONE,
     val textsOn: Int = NONE,
-    /** The phone has room for two SIMs, whether or not OneOS may read them. */
+    /** The phone has room for two SIMs, whether or not Settle may read them. */
     val twoSlots: Boolean = false,
 ) {
     val several: Boolean get() = all.size > 1

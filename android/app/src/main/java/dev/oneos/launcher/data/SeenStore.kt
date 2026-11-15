@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * When each number's calls and texts were last looked at in OneOS. The launcher cannot mark things
+ * When each number's calls and texts were last looked at in Settle. The launcher cannot mark things
  * read for the phone's own apps, so it keeps its own marks (section 5.5, known limits).
  */
 interface SeenStore {
@@ -21,7 +21,7 @@ interface SeenStore {
 
 /**
  * Kept in the app's private preferences, which are not backed up (allowBackup is false). This is
- * the one place OneOS writes something derived from calls and messages to disk: a number and a
+ * the one place Settle writes something derived from calls and messages to disk: a number and a
  * time, never a name or any content.
  */
 class PreferencesSeenStore(context: Context, scope: CoroutineScope) : SeenStore {

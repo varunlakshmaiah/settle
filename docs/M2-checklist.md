@@ -14,7 +14,7 @@ Every "By hand" check below is still open. On the phone, call and text only a nu
 | 1 | Unit tests pass (`./gradlew test`): number matching, timeline, recents, favourites | P-1, P-2, P-7 | | Pass (19 tests in all) |
 | 2 | With nothing allowed, People shows three lines saying what is missing, each with its own "Allow" button, and asks for nothing by itself | L-6 | Pass | By hand |
 | 3 | Allowing contacts and call history fills the screen at once. Refusing SMS leaves its line and button in place, and the rest still works | L-6 | Pass | By hand |
-| 4 | After refusing twice, the "Allow" button opens OneOS's page in system settings | L-6 | Not run | By hand |
+| 4 | After refusing twice, the "Allow" button opens Settle's page in system settings | L-6 | Not run | By hand |
 | 5 | Up to six favourites: starred contacts first, then the people you call and text most | P-1 | Pass (one starred, two others) | By hand |
 | 6 | Recent lists the latest call or text with each person, newest first. A missed call is marked. A number that is not a contact shows as the number | P-7 | Pass | By hand |
 | 7 | Tapping a face or a row opens the person: texts and calls in one list, newest at the bottom | P-2, P-4 | Pass | By hand |
@@ -35,7 +35,7 @@ Every "By hand" check below is still open. On the phone, call and text only a nu
 Notes:
 
 1. Right after the emulator's cold boot, the first launch of this build ignored every swipe and tap for about a minute, with no crash and no "not responding" report. Force-stopping and reopening cured it, and eight further cold starts all responded. The cause was not found. If the launcher ever stops responding on the phone, note what happened just before.
-2. Android's SMS dialog covers reading and sending together. After "Allow reading SMS", the first "Send to ..." still shows OneOS's own line and button, but Android then grants sending with no second dialog.
+2. Android's SMS dialog covers reading and sending together. After "Allow reading SMS", the first "Send to ..." still shows Settle's own line and button, but Android then grants sending with no second dialog.
 
 ## Known differences from the requirements and mockups
 

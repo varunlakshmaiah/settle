@@ -14,8 +14,8 @@ The design document asks for Mono, Ink and Blocks to be reviewed on a real phone
 | # | Check | Requirement | Emulator | Real phone |
 |---|---|---|---|---|
 | 1 | Unit tests pass (`./gradlew test`), including contrast of at least 4.5:1 for every theme, every Serif tone and every Blocks slab, and no literal colour, font, text size or corner shape in any screen | TH-3, TH-5 | | Pass (35 tests in all) |
-| 2 | Typing `settings` shows "OneOS settings". Choosing it, or the "OneOS settings" link at the top of Type, opens the settings screen. Back and Home close it | 5.10 | Pass | By hand |
-| 3 | The theme list shows a small preview of each theme. Tapping one changes the whole launcher at once, with no restart, and it is still chosen after OneOS restarts | TH-1 | Pass (survived a reinstall) | By hand |
+| 2 | Typing `settings` shows "Settle settings". Choosing it, or the "Settle settings" link at the top of Type, opens the settings screen. Back and Home close it | 5.10 | Pass | By hand |
+| 3 | The theme list shows a small preview of each theme. Tapping one changes the whole launcher at once, with no restart, and it is still chosen after Settle restarts | TH-1 | Pass (survived a reinstall) | By hand |
 | 4 | Classic: clock and date centred, one bordered card, the compass hint | TH-2 | Pass (resting screen seen) | By hand |
 | 5 | Mono: date and week, the clock, the day's progress bar, a ruled panel with two side-by-side buttons, the four-cell hint | TH-2 | Pass (resting screen and Type seen) | By hand |
 | 6 | Ink: date between rules, heavy clock, the item as a headline, an outlined "Not this", the ruled hint, no colour anywhere | TH-2 | Pass (resting screen seen) | By hand |
@@ -64,12 +64,12 @@ Ticket and Plain were added on 2026-11-11 for bright daylight (TH-8). Seen on th
 | 20 | Search results keep up with typing | N-2 | Unit test: ranking 500 names takes well under 50 ms | By hand |
 | 21 | With the system font size at its largest, the resting screen, Type and People are still usable in every theme | N-5 | Pass on 2026-11-12 in all seven themes at 2.0, after fixing cut-off rows in Type and settings, the hint labels in Mono and Blocks, and the theme previews | By hand |
 | 22 | TalkBack can reach and name every control on every screen | N-5 | Every tappable control on rest, Type, People, a person, the dial pad, Waiting and settings has a name (screen dump, 2026-11-12). TalkBack itself not run | By hand |
-| 23 | After two crashes within a minute, OneOS opens as a plain screen that explains itself and offers "Try OneOS again", "Home app settings" and "System settings". All three work | N-6, rule 5 | Pass | Not to be forced on a daily phone without a reason |
+| 23 | After two crashes within a minute, Settle opens as a plain screen that explains itself and offers "Try Settle again", "Home app settings" and "System settings". All three work | N-6, rule 5 | Pass | Not to be forced on a daily phone without a reason |
 | 24 | A day of use does not drain the battery more than the previous launcher | N-4 | Not run | By hand |
 
 Notes:
 
-1. **What Android does when a home app crashes.** On the emulator, the first crash dropped back to Android's recent-apps screen. After the second, Android showed "OneOS keeps stopping", took the home role away from OneOS, and asked "Select a Home app" at the next Home press. So Android itself never leaves the phone without a home screen. OneOS's plain screen is the second layer: it appears if OneOS is chosen again within a minute of the two crashes.
+1. **What Android does when a home app crashes.** On the emulator, the first crash dropped back to Android's recent-apps screen. After the second, Android showed "Settle keeps stopping", took the home role away from Settle, and asked "Select a Home app" at the next Home press. So Android itself never leaves the phone without a home screen. Settle's plain screen is the second layer: it appears if Settle is chosen again within a minute of the two crashes.
 2. Twice, straight after the emulator's cold boot and a fresh install, the first swipe was ignored while typed keys still worked. A second swipe a few seconds later worked. Warm restarts have never shown it. The cause is still not known.
 
 ## Differences from the design document
@@ -85,4 +85,4 @@ Notes:
 ## Not built
 
 - TH-7 (typing a theme's name to switch) and W-7 (brightness) are P2.
-- "Favourite people" in settings explains that favourites are your starred contacts and opens the contacts app. Favourites cannot be picked inside OneOS.
+- "Favourite people" in settings explains that favourites are your starred contacts and opens the contacts app. Favourites cannot be picked inside Settle.

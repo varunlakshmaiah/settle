@@ -51,7 +51,7 @@ class LauncherActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = application as OneOsApplication
         val systemApps = app.systemApps
-        // N-6: if OneOS keeps crashing, show a plain screen with the escape route and nothing else.
+        // N-6: if Settle keeps crashing, show a plain screen with the escape route and nothing else.
         if (CrashGuard.keepsCrashing(this)) {
             CrashGuard.showPlainScreen(this, systemApps)
             return

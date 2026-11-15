@@ -1,4 +1,4 @@
-# OneOS
+# Settle
 
 A calm Android launcher. The home screen shows a clock and one card. Four swipes reach everything a phone does by default:
 

@@ -236,7 +236,7 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
             texts
         }
 
-    // OneOS is not the default SMS app, so Android itself records the sent text in the message store.
+    // Settle is not the default SMS app, so Android itself records the sent text in the message store.
     override fun send(number: String, text: String): Boolean = try {
         val manager =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(SmsManager::class.java)

@@ -1,4 +1,4 @@
-# OneOS feature list
+# Settle feature list
 
 Every feature built in prototype 1, one line each, with its requirement ID. `REQUIREMENTS.md` has the exact wording and `docs/USER-GUIDE.md` explains how to use each one.
 
@@ -12,7 +12,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | L-3, L-4 | Home always returns to rest; Back returns from any screen and does nothing on rest |
 | L-5 | Escape route: a hold on rest, settings and the crash screen all open Android's home-app and system settings |
 | L-6 | Each permission asked for only when its screen first needs it, with a reason; every screen still works when refused |
-| N-6 | Crash recovery: after repeated crashes, a plain screen with "Try OneOS again" and the escape links |
+| N-6 | Crash recovery: after repeated crashes, a plain screen with "Try Settle again" and the escape links |
 
 ## Resting screen
 

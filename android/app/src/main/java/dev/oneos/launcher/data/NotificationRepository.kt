@@ -49,7 +49,7 @@ data class Note(
 )
 
 interface NotificationRepository {
-    /** Whether the user has given OneOS notification access in system settings. */
+    /** Whether the user has given Settle notification access in system settings. */
     val access: Flow<Boolean>
 
     /** Current notifications from other apps, newest first. Empty without notification access. */
@@ -193,7 +193,7 @@ class AndroidNotificationRepository(private val context: Context, resumes: Flow<
     private fun controller(notification: Notification): MediaController? =
         mediaSession(notification)?.let { MediaController(context, it) }
 
-    // Apps with no launcher icon are hidden from OneOS by package visibility. Those show their package name.
+    // Apps with no launcher icon are hidden from Settle by package visibility. Those show their package name.
     private val appNames = ConcurrentHashMap<String, String>()
 
     private fun appName(packageName: String): String = appNames.getOrPut(packageName) {

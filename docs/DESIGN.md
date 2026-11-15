@@ -1,6 +1,6 @@
-# OneOS: Design
+# Settle: Design
 
-OneOS has seven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
+Settle has seven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
 
 The mockups are in [`design/reference/`](../design/reference/). Those files are the source markup of design artboards. They do not run on their own, but every colour, size and spacing value in them is exact, so read them when building a screen. Translate the values into the Compose theme; do not embed the HTML.
 
@@ -303,4 +303,4 @@ The same in every theme.
 - Plain, short sentences. Sentence case everywhere.
 - Name the real thing: "Call Priya", not "Confirm".
 - Errors say what went wrong and what the user can do next.
-- Permission requests say why in one line: "To show your messages here, OneOS needs to read SMS."
+- Permission requests say why in one line: "To show your messages here, Settle needs to read SMS."

@@ -1,4 +1,4 @@
-# OneOS: Architecture (prototype 1, Android core)
+# Settle: Architecture (prototype 1, Android core)
 
 How the requirements in [REQUIREMENTS.md](../REQUIREMENTS.md) are met. This is a starting design. Where it turns out wrong during the build, fix this document in the same change.
 
@@ -44,7 +44,7 @@ LauncherActivity
 | `RestCardRanker` | Picks the one item for the resting card from the candidates in R-2. Pure function. |
 | `SettingsStore` | The chosen theme, the Serif tone lock and whether the gesture hint shows, in SharedPreferences. Null until read, and the launcher draws nothing until then, so no wrong theme flashes at start. |
 | `CrashGuard` | Counts crashes. After two within a minute, the next start shows a plain screen with the escape route. |
-| `SeenStore` | When each number's calls and texts were last seen in OneOS. |
+| `SeenStore` | When each number's calls and texts were last seen in Settle. |
 | `OneTheme` | The active theme: colours, type, shape and the three component variants. Provided to the whole Compose tree. |
 
 Rules:
@@ -71,8 +71,8 @@ As built in M1 (`ui/GestureHost.kt`):
 - Each label in the gesture hint is also a button. That is the non-gesture way to each destination until the hint can be turned off (M5), when accessibility actions must replace it.
 - The camera is launched when the left swipe commits, not when its animation ends (N-3).
 - Destinations other than rest are composed only while on screen, so the keyboard and TalkBack never see a hidden one.
-- The escape route (L-5) is in the menu a hold on the resting screen opens: "OneOS settings", "Home app settings" and "System settings". The same two Android pages are buttons in OneOS settings and on the crash screen.
-- First run (L-2): if OneOS does not hold the home role when it is opened, it shows Android's role dialog. No "already asked" flag is stored. The manifest also declares a launcher icon so a fresh install can be opened from the old launcher. OneOS leaves itself out of its own app list.
+- The escape route (L-5) is in the menu a hold on the resting screen opens: "Settle settings", "Home app settings" and "System settings". The same two Android pages are buttons in Settle settings and on the crash screen.
+- First run (L-2): if Settle does not hold the home role when it is opened, it shows Android's role dialog. No "already asked" flag is stored. The manifest also declares a launcher icon so a fresh install can be opened from the old launcher. Settle leaves itself out of its own app list.
 
 ## Theming
 
@@ -125,7 +125,7 @@ Do not use Material theming for colours or type. Material components may be used
 | People | Grid of favourites, then Recents, a dial-pad button and a search field. |
 | Person | A merged timeline of SMS and calls for one contact, with a reply field and a Call button. |
 | Waiting | Sections: people (missed calls, unread SMS), media, everything else grouped by app. |
-| Settings | Reached by typing `settings`, or from the "OneOS settings" link at the top of Type. It replaces the gesture screens while open, and Back or Home closes it. It reads and writes `SettingsStore` directly, with no view model of its own. |
+| Settings | Reached by typing `settings`, or from the "Settle settings" link at the top of Type. It replaces the gesture screens while open, and Back or Home closes it. It reads and writes `SettingsStore` directly, with no view model of its own. |
 
 ## Phone and SMS without the default-app roles
 
@@ -187,7 +187,7 @@ Sensitive notifications such as one-time codes may be redacted for third-party l
 As built in M3 (`service/OneNotificationListener.kt`, `data/NotificationRepository.kt`, `ui/waiting/`):
 
 - The listener keeps the current notifications in a map in memory, updated as each is posted or removed. It does no other work, and the list is turned into rows only while Waiting is on screen.
-- Group summaries and OneOS's own notifications are left out. A notification is opened by sending its own pending intent, with the opt-in that Android 14 and later need.
+- Group summaries and Settle's own notifications are left out. A notification is opened by sending its own pending intent, with the opt-in that Android 14 and later need.
 - Whether access is held is read from the system's list of enabled listeners each time the launcher comes to the front.
 - **People waiting** come from the call log and the message store, not from notifications, so they work without notification access. `People.unanswered` decides who is waiting; `docs/M3-checklist.md` lists the rules. The phone and messaging apps' own notifications about a person already listed are hidden by matching the notification's title or text to that person's name or number.
 - **Seen marks** (`data/SeenStore.kt`): a phone number and a time, in the app's private preferences. This uses the platform's SharedPreferences, read off the main thread, not DataStore: it needed no new dependency. Settings (M5) should use the same unless it needs more.
@@ -211,7 +211,7 @@ The manifest must not declare the internet permission (safety rule 1). It also d
 
 SMS and call-log permissions are restricted on the Play Store. That does not matter for a sideloaded build.
 
-How a permission is asked (`ui/Permission.kt`): the screen shows one line saying why, with an "Allow ..." button. Nothing is requested until that button is tapped. After a grant made from a Call or Send tap, the call or text does not go by itself; the user taps Call or Send again (safety rule 2). If Android no longer shows its dialog, the button opens OneOS's page in system settings.
+How a permission is asked (`ui/Permission.kt`): the screen shows one line saying why, with an "Allow ..." button. Nothing is requested until that button is tapped. After a grant made from a Call or Send tap, the call or text does not go by itself; the user taps Call or Send again (safety rule 2). If Android no longer shows its dialog, the button opens Settle's page in system settings.
 
 Since Android 15, an app installed from a downloaded APK file cannot be given the SMS permission until the user chooses "Allow restricted settings" on the app's page in system settings. A build installed over adb is exempt (seen on the API 37 emulator: the SMS permissions carry the installer-exempt flag). Before handing anyone an APK file, add that step to the People screen's explanation.
 
@@ -252,15 +252,15 @@ Built unattended at the owner's request, on an emulator only. Requirement IDs ar
 
 ## SIM details (P-15)
 
-`AndroidSimRepository` reads the SIMs in use (`SubscriptionManager.getActiveSubscriptionInfoList`, which needs `READ_PHONE_STATE`) and Android's default SIM for calls and for texts, each time the launcher comes to the front. `Sims` in `domain/` is the pure part: it answers "which SIM" only when two or more are in use. The activity collects it and provides it as `LocalSims`; `callLabel()` in `ui/Sims.kt` is the one place a call control's text is built. A past call's SIM comes from `CallLog.Calls.PHONE_ACCOUNT_ID`, which recent Android writes as the subscription id; where a phone writes something else there, the SIM is simply not shown. A past text's SIM comes from `Telephony.Sms.SUBSCRIPTION_ID`. OneOS never passes a SIM to Android when calling or texting: Android uses its default, or asks.
+`AndroidSimRepository` reads the SIMs in use (`SubscriptionManager.getActiveSubscriptionInfoList`, which needs `READ_PHONE_STATE`) and Android's default SIM for calls and for texts, each time the launcher comes to the front. `Sims` in `domain/` is the pure part: it answers "which SIM" only when two or more are in use. The activity collects it and provides it as `LocalSims`; `callLabel()` in `ui/Sims.kt` is the one place a call control's text is built. A past call's SIM comes from `CallLog.Calls.PHONE_ACCOUNT_ID`, which recent Android writes as the subscription id; where a phone writes something else there, the SIM is simply not shown. A past text's SIM comes from `Telephony.Sms.SUBSCRIPTION_ID`. Settle never passes a SIM to Android when calling or texting: Android uses its default, or asks.
 
 ## Crash recovery
 
 How N-6 and safety rule 5 are met:
 
-1. A crash kills the process. Android starts the home app again, and OneOS always starts on rest.
-2. Android has its own protection for a home app that keeps crashing. Seen on the API 37 emulator: after the second crash it shows "OneOS keeps stopping", takes the home role away, and asks "Select a Home app" at the next Home press.
-3. `CrashGuard` is OneOS's own layer. It records a time and a count when the process crashes. If there were two crashes within a minute, the next start shows a plain screen built from Android's own views, with none of OneOS's screens, themes or data, offering "Try OneOS again", "Home app settings" and "System settings".
+1. A crash kills the process. Android starts the home app again, and Settle always starts on rest.
+2. Android has its own protection for a home app that keeps crashing. Seen on the API 37 emulator: after the second crash it shows "Settle keeps stopping", takes the home role away, and asks "Select a Home app" at the next Home press.
+3. `CrashGuard` is Settle's own layer. It records a time and a count when the process crashes. If there were two crashes within a minute, the next start shows a plain screen built from Android's own views, with none of Settle's screens, themes or data, offering "Try Settle again", "Home app settings" and "System settings".
 
 ## Testing
 

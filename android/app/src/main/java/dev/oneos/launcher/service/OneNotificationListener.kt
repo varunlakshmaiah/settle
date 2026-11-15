@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Android binds this once the user gives OneOS notification access. It keeps the current
+ * Android binds this once the user gives Settle notification access. It keeps the current
  * notifications in memory for Waiting (W-1), and when the user has asked for it, holds the ones
  * that can wait until the next delivery time (W-10). Nothing is logged or stored (rule 3).
  */

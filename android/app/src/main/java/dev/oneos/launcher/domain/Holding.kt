@@ -14,7 +14,7 @@ data class Arrival(
     val ongoing: Boolean,
     /** A conversation: the app posted it as messages between people. */
     val conversation: Boolean,
-    /** From the phone app, the SMS app, the clock, Android itself, or OneOS. */
+    /** From the phone app, the SMS app, the clock, Android itself, or Settle. */
     val fromCoreApp: Boolean,
 )
 

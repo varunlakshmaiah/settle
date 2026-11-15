@@ -10,7 +10,7 @@ Runs so far:
 | # | Check | Requirement | Emulator | Real phone |
 |---|---|---|---|---|
 | 1 | Unit tests pass (`./gradlew test`): search, contrast in all four Serif tones, no literal colours or fonts in screens | T-3, TH-3, TH-5 | | Pass (12 tests) |
-| 2 | Opening OneOS while it is not the home app shows Android's "set as default home app" dialog | L-2 | Not run | Dialog appeared and OneOS was chosen in it by hand |
+| 2 | Opening Settle while it is not the home app shows Android's "set as default home app" dialog | L-2 | Not run | Dialog appeared and Settle was chosen in it by hand |
 | 3 | Rest shows the date, the stacked clock and the hint line, in Instrument Serif and DM Sans, with no icons or counts | R-1, R-4, R-5, TH-2 | Pass | Pass |
 | 4 | Swipe up opens Type with the keyboard up and the input focused | G-1, T-1 | Pass | Pass |
 | 5 | With nothing typed, Type lists every app A to Z with its real icon | T-4, T-6 | Pass | Pass (list and icons seen; the full count against the phone's 106 launchable apps was not checked) |
@@ -26,7 +26,7 @@ Runs so far:
 | 15 | Tapping a label in the hint line opens that destination | N-5 | Not run | Pass ("Type" tapped) |
 | 16 | "Home app settings" and "System settings" at the top of Type open Android's pages | L-5 | Not run | Pass |
 | 17 | The screens follow the finger and settle quickly. With "Remove animations" on, they jump | G-6 | Follows the finger | By hand |
-| 18 | Install or remove an app: the list in Type updates without restarting OneOS | T-4 | Not run | By hand |
+| 18 | Install or remove an app: the list in Type updates without restarting Settle | T-4 | Not run | By hand |
 | 19 | A phone with no camera app shows "No camera app was found on this phone." | C-3 | Not run | Cannot be tested on this phone |
 | 20 | Dawn, day and dusk tones look right on the phone | TH-2 | Not run | By hand (only night has been seen) |
 | 21 | Three-button navigation: all four swipes still work | 5.3 | Not run | By hand |

@@ -12,8 +12,8 @@ import dev.oneos.launcher.data.SystemApps
  * Keeps the phone from being left without a usable home screen (N-6, safety rule 5).
  *
  * A crash kills the process and Android starts the launcher again, which lands on rest. That covers
- * a crash in one screen. If OneOS crashes twice within a minute, the next start shows a plain
- * screen instead, built from Android's own views with none of OneOS's screens, themes or data,
+ * a crash in one screen. If Settle crashes twice within a minute, the next start shows a plain
+ * screen instead, built from Android's own views with none of Settle's screens, themes or data,
  * so whatever is crashing cannot take it down. It offers the escape route (L-5) and a way to try again.
  *
  * Only a time and a count are stored. The crash itself is left to Android's normal handling.

@@ -1,4 +1,4 @@
-# OneOS
+# Settle
 
 A calm Android launcher. The home screen shows a clock and one card. Four swipes lead to the core phone functions. Three are built into the launcher: type (search and commands), people (calls, SMS, contacts) and waiting (notifications). The fourth opens the phone's own camera app. Alarms and timers are set in the phone's own clock app through typed commands.
 
@@ -27,7 +27,7 @@ M4 is built: typed commands (`timer`, `alarm`, `alarms`, `photos`, `torch`, `cal
 
 M5 is built: the settings screen, the Classic, Mono, Ink and Blocks themes, the Serif tone lock, the gesture hint switch, contact photos, contact editing, media controls, torch and volume in Waiting, crash recovery, and (added afterwards) the attention mark on favourites. It passed the parts of `docs/M5-checklist.md` that an emulator can show. On the real phone it is installed and nothing more. M5 is not done.
 
-On the night of 2026-11-11 the owner asked for unattended feature work. Added, on the emulator only: the Ticket and Plain themes, learned app ranking and "Often opened", app actions on hold, sums, settings words, `search`, `map`, timed sessions, copying codes, replies to chat notifications, held notifications, dial pad suggestions, number choice, the low battery card, and screen-reader headings (`REQUIREMENTS.md` v0.6, `docs/overnight-checklist.md`). None of it has been on the phone. The phone still has the build from commit `ab417fd`.
+On the night of 2026-11-11 the owner asked for unattended feature work. Added, on the emulator only: the Ticket and Plain themes, learned app ranking and "Often opened", app actions on hold, sums, settings words, `search`, `map`, timed sessions, copying codes, replies to chat notifications, held notifications, dial pad suggestions, number choice, the low battery card, and screen-reader headings (`REQUIREMENTS.md` v0.6, `docs/overnight-checklist.md`). On the real phone it is installed and nothing more. The phone has release 0.1.0 (tag `v0.1.0`, installed 2026-11-15).
 
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 
@@ -64,9 +64,12 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd android && ./gradlew assembleDebug      # build
 cd android && ./gradlew installDebug       # install on the connected phone
 cd android && ./gradlew test               # unit tests
+cd android && ./gradlew assembleRelease    # signed release APK, see below
 ```
 
 The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.
+
+Release builds are signed with the key in `~/.android/settle-release.jks`, whose passwords are in `~/.android/settle-release.properties`. Neither is in the repo; without them a release build is unsigned. Every update to an installed release must be signed with this key. The phone has the release build, so `installDebug` fails there with a signature mismatch: install the release APK with `adb install -r android/app/build/outputs/apk/release/app-release.apk` instead. Bump `versionCode` and `versionName` in `android/app/build.gradle.kts` and add a `CHANGELOG.md` entry for each release.
 
 Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Compose BOM 2026.09.00, compile and target SDK 37, minimum SDK 28.
 
