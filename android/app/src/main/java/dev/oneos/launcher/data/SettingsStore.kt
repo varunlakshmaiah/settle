@@ -2,6 +2,8 @@ package dev.oneos.launcher.data
 
 import android.content.Context
 import dev.oneos.launcher.domain.HoldMode
+import dev.oneos.launcher.domain.PlacedWidget
+import dev.oneos.launcher.domain.WidgetColumn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,8 @@ data class Settings(
     val links: Map<String, String> = emptyMap(),
     /** T-30: a name, to the text Type copies for it. Written by the user, kept only on the phone. */
     val snippets: Map<String, String> = emptyMap(),
+    /** WG-1, WG-5: the Widgets screen, top to bottom. Only ids and heights, never what a widget shows. */
+    val widgets: List<PlacedWidget> = emptyList(),
 )
 
 // Maps are kept one entry to a key, under a prefix, so no separator can clash with what was typed.
@@ -63,6 +67,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 aliases = stored("alias."),
                 links = stored("link."),
                 snippets = stored("snippet."),
+                widgets = WidgetColumn.decode(preferences.getString("widgets", null)),
             )
         }
     }
@@ -75,6 +80,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putBoolean("hint", settings.gestureHint)
             .putString("hold", settings.hold.name)
             .putBoolean("wallpaper", settings.wallpaper)
+            .putString("widgets", WidgetColumn.encode(settings.widgets))
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()
     }
