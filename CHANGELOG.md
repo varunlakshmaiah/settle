@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-11-15)
 
 - Three new themes, for people the first seven miss (TH-11): Garden (warm cream, sage and terracotta, a soft serif), Clear (the largest text of any theme, for older eyes and low vision) and Bloom (soft pastel slabs on blush). Tried on the emulator only. See `docs/themes-checklist.md`.
 
