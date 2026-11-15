@@ -6,7 +6,7 @@ Install first: `cd android && ./gradlew installDebug`.
 
 ## Themes (TH-8)
 
-- [ ] Settings lists seven themes. Ticket and Plain can be chosen and every screen is readable in each, outdoors.
+- [ ] Settings lists the themes (seven when this was written, ten since TH-11). Ticket and Plain can be chosen and every screen is readable in each, outdoors.
 - [ ] Ticket: the clock fits on one line in 12-hour and 24-hour time. "Not this" tears the card off.
 
 ## Type (T-9 to T-15, G-7)

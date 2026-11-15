@@ -6,6 +6,9 @@ import dev.oneos.launcher.data.ThemeName
 import dev.oneos.launcher.data.ToneLock
 import dev.oneos.launcher.ui.theme.SerifTone
 import dev.oneos.launcher.ui.theme.blocks
+import dev.oneos.launcher.ui.theme.bloom
+import dev.oneos.launcher.ui.theme.clear
+import dev.oneos.launcher.ui.theme.garden
 import dev.oneos.launcher.ui.theme.classic
 import dev.oneos.launcher.ui.theme.ink
 import dev.oneos.launcher.ui.theme.mono
@@ -22,7 +25,8 @@ import org.junit.Test
 class ThemeTest {
 
     private val themes = SerifTone.entries.associate { "Serif ${it.name}" to serif(it) } +
-        mapOf("Classic" to classic, "Mono" to mono, "Ink" to ink, "Blocks" to blocks, "Ticket" to ticket, "Plain" to plain)
+        mapOf("Classic" to classic, "Mono" to mono, "Ink" to ink, "Blocks" to blocks, "Ticket" to ticket, "Plain" to plain,
+            "Garden" to garden, "Clear" to clear, "Bloom" to bloom)
 
     private fun contrast(a: Color, b: Color): Float {
         val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()

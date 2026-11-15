@@ -117,7 +117,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 
 | ID | Feature |
 |---|---|
-| TH-1, TH-2 | Seven themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain; switch at once from settings |
+| TH-1, TH-2 | Ten themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom; switch at once from settings |
+| TH-11 | Garden (warm), Clear (largest text, for older eyes) and Bloom (soft pastels) |
 | TH-4 | Serif changes tone with the time of day, or locks to one |
 | TH-5, TH-9 | Contrast at least 4.5:1 everywhere; pressable things look pressable |
 | TH-8 | Ticket and Plain made for direct sunlight |

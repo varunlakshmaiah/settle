@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Three new themes, for people the first seven miss (TH-11): Garden (warm cream, sage and terracotta, a soft serif), Clear (the largest text of any theme, for older eyes and low vision) and Bloom (soft pastel slabs on blush). Tried on the emulator only. See `docs/themes-checklist.md`.
+
 ## 0.1.0 (2026-11-15)
 
 The first release of Settle: all of prototype 1 (milestones M0 to M5 and the work added on 11 November), signed with the release key. `docs/FEATURES.md` lists every feature with its requirement ID.

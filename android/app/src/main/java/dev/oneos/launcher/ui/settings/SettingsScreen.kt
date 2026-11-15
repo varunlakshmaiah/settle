@@ -244,6 +244,9 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Blocks -> R.string.theme_blocks
     ThemeName.Ticket -> R.string.theme_ticket
     ThemeName.Plain -> R.string.theme_plain
+    ThemeName.Garden -> R.string.theme_garden
+    ThemeName.Clear -> R.string.theme_clear
+    ThemeName.Bloom -> R.string.theme_bloom
 }
 
 private fun holdLabel(mode: HoldMode): Int = when (mode) {

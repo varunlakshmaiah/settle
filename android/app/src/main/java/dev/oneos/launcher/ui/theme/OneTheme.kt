@@ -129,4 +129,7 @@ fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime): OneTheme 
     ThemeName.Blocks -> blocks
     ThemeName.Ticket -> ticket
     ThemeName.Plain -> plain
+    ThemeName.Garden -> garden
+    ThemeName.Clear -> clear
+    ThemeName.Bloom -> bloom
 }

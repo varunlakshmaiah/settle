@@ -11,7 +11,7 @@ A calm Android launcher. The home screen shows a clock and one card. Four swipes
 
 People, Waiting and Type are built into the launcher. The camera and the clock stay with the phone's own apps.
 
-Seven themes to choose from: Serif (the default, which shifts tone with the time of day), Classic, Mono, Ink and Blocks, plus Ticket and Plain for bright daylight.
+Ten themes to choose from: Serif (the default, which shifts tone with the time of day), Classic, Mono, Ink and Blocks, Ticket and Plain for bright daylight, Garden for warmth, Clear for the largest text, and Bloom for soft pastels.
 
 No AI, no accounts, no internet permission. Everything stays on the phone.
 
@@ -29,7 +29,7 @@ Every milestone of prototype 1 is now built. M2 to M5 have been tested on an emu
 | [REQUIREMENTS.md](REQUIREMENTS.md) | What to build, priorities, safety rules, milestones, open decisions, what comes later |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, navigation, phone and SMS approach, permissions |
 | [PRODUCT.md](PRODUCT.md) | A short record of product truth, read by the design tooling |
-| [docs/DESIGN.md](docs/DESIGN.md) | The seven themes: colours, type, shape, layouts, and which mockups belong to each |
+| [docs/DESIGN.md](docs/DESIGN.md) | The ten themes: colours, type, shape, layouts, and which mockups belong to each |
 | [design/reference/](design/reference/) | Source markup of the UI mockups |
 | [CLAUDE.md](CLAUDE.md) | Working instructions for Claude Code |
 

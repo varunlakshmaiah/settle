@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.6 (core scope, system-app hand-offs, seven themes, Type learns and does more, chat replies and held notifications moved in from Later) |
+| Status | Draft v0.7 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
@@ -231,7 +231,7 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 ### 5.11 Themes
 
-Seven themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
+Ten themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
 
 | Theme | Look |
 |---|---|
@@ -242,6 +242,9 @@ Seven themes, each a complete look. Gestures, screens, wording and behaviour are
 | Blocks | Deep navy with large rounded slabs in four bright colours |
 | Ticket | For bright daylight. White coupon stock, navy type and rules, the clock in carbon purple, the one item as a stamped coupon |
 | Plain | For bright daylight. Black on white in the phone's own typeface with one blue, to match stock Android |
+| Garden | Warm cream, sage and terracotta, a soft serif and rounded cards |
+| Clear | The easiest to read: the largest type, black on warm white, one deep blue, dark outlines |
+| Bloom | Soft pastel slabs on blush with round friendly letters |
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -255,6 +258,7 @@ Seven themes, each a complete look. Gestures, screens, wording and behaviour are
 | TH-9 | What can be pressed looks pressable, in every theme. Buttons and cards stand off the ground; a text action is underlined; a row that opens something ends in a small arrow; a field is not raised. A theme shows this its own way: a soft shadow where it has shadows, a heavier outline in ink where it has none (Mono, Ink). Layouts do not change. Added 2026-11-11 at the owner's request. | P1 |
 | TH-8 | At least one theme stays readable in direct sunlight at arm's length: a light ground, text contrast well above the minimum, and body text larger than the dark themes use. Ticket and Plain are built for this. | P1 |
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |
+| TH-11 | Three themes for people the first seven miss, added on 2026-11-15: Garden for anyone who finds the others cold, Clear for older eyes and low vision (the largest body text and labels of any theme), and Bloom for anyone who wants something cheerful and gentle. | P1 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.
 

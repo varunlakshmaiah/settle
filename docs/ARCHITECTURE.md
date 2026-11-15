@@ -89,7 +89,7 @@ Five themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M
 - `attention` is a style, not only a colour, because Ink marks attention by inversion. Model it as a small sealed type (dot, ring, square, inverted) so components do not branch on the theme's name.
 - The Serif tone comes from a clock-driven flow that emits only when the tone boundary is crossed, so the tree is not recomposed every minute for it.
 - A lint check or a unit test should fail if a screen file contains a literal colour or font (TH-3).
-- Fonts are bundled as resources. Seven families across the five themes; confirm each licence permits bundling.
+- Fonts are bundled as resources. Eleven font files; confirm each licence permits bundling. A variable font must set its weight axis (`FontVariation.weight`), or it draws at its default weight whatever weight is asked for.
 
 As built in M1:
 
@@ -103,7 +103,7 @@ As built in M1:
 
 As built in M5:
 
-- Seven themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt`, `Blocks.kt`, and the two daylight themes `Ticket.kt` and `Plain.kt`, each building one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
+- Ten themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt`, `Blocks.kt`, the two daylight themes `Ticket.kt` and `Plain.kt`, and `Garden.kt`, `Clear.kt` and `Bloom.kt` (TH-11), which reuse earlier layouts in their own colours, type and shape, each building one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
 - `OneTheme` gained a `name`, an optional slab palette on the colours (Blocks only), a `face` shape, and `emphasis` (large type, inverted, or accent fill), which decides how the top result in Type stands out.
 - Each variant enum has an entry per layout. Ticket has its own resting layout (`Coupon`), favourites (`Stubs`) and hint (`Stubs`). Plain has its own resting layout and favourites (`Avatars`) and shares the plain hint line with Serif. The composables are `ui/rest/RestLayouts.kt`, `ui/rest/GestureHints.kt` and `ui/people/Favourites.kt`. The words of the resting card are worked out once (`CardText` in `RestScreen.kt`) and every layout arranges the same words.
 - `Modifier.themedSurface(shape)` in `ui/Controls.kt` is the fill behind every control and container. It adds an outline in the themes whose containers are bordered (Classic, Mono, Ink). In Mono and Ink the surface is the ground, so the outline is the whole container.

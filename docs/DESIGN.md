@@ -1,6 +1,6 @@
 # Settle: Design
 
-Settle has seven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
+Settle has ten themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
 
 The mockups are in [`design/reference/`](../design/reference/). Those files are the source markup of design artboards. They do not run on their own, but every colour, size and spacing value in them is exact, so read them when building a screen. Translate the values into the Compose theme; do not embed the HTML.
 
@@ -13,7 +13,7 @@ A theme supplies four things:
 3. **Shape:** corner radius for controls and containers, rule thickness, and whether containers are bordered, filled or bare.
 4. **Three component variants:** the resting layout, the favourites layout in People, and the gesture hint.
 
-Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to all seven themes; do not special-case one.
+Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to all ten themes; do not special-case one.
 
 ### Colour roles
 
@@ -220,6 +220,88 @@ Black on white in the phone's own typeface with one blue, to sit alongside stock
 
 Blue means "tap here" in this theme. Because text actions already take the blue, captions that are not actions stay `muted`.
 
+### Garden
+
+Reference: none. Added on 2026-11-15 (TH-11) for people who find the other themes cold.
+
+Warm cream, sage and terracotta, with a soft serif and rounded filled cards.
+
+| Role | Value |
+|---|---|
+| `ground` | `#F4EFE4` |
+| `surface` | `#E9E1CF` |
+| `line` | `#D3C7AE` |
+| `ink` | `#2B2A22` |
+| `muted` | `#5C5646` |
+| `accent` | `#3D6B4F` |
+| `onAccent` | `#FFFFFF` |
+| `attention` | `#A4432A` |
+
+- **Type:** Fraunces throughout: 400 for the clock and text, 500 for titles, names, headlines and list names, 600 for labels and buttons.
+- **Sizes:** clock 104, screen title 44, person name 36, headline 28, names in lists 21, body 17, labels 14, buttons 16.
+- **Shape:** buttons fully rounded. Containers and inputs filled with `surface`, radius 24, with a soft shadow (lift 2). Bubbles radius 20, icon tiles 14, faces round. Hairlines 1 px. Screen side padding 24.
+- **Rest:** Classic's layout: the clock and date centred, then the one item in a filled card.
+- **Favourites:** Classic's grid of equal round faces, three to a row.
+- **Gesture hint:** the line, as in Serif.
+
+### Clear
+
+Reference: none. Added on 2026-11-15 (TH-11) for older eyes, low vision and first-time smartphone users.
+
+The easiest theme to read: the largest type of any theme, black on warm white, one deep blue, and dark outlines.
+
+| Role | Value |
+|---|---|
+| `ground` | `#FFFDF8` |
+| `surface` | `#F1EDE4` |
+| `line` | `#6B6B6B`, 2 px |
+| `ink` | `#000000` |
+| `muted` | `#2E2E2E` |
+| `accent`, `action` | `#0A3D91` |
+| `onAccent` | `#FFFFFF` |
+| `attention` | `#A0001C` |
+
+- **Type:** Atkinson Hyperlegible Next, made by the Braille Institute for legibility: 700 for the clock, titles, names, list names, labels and buttons, 400 for text.
+- **Sizes:** clock 120, screen title 44, person name 38, headline 32, names in lists 26, body 22, labels 18, buttons 22. The largest body text and labels of any theme.
+- **Shape:** buttons and containers radius 16, inputs 12. Containers are outlined with a 2 px `line` border. Faces round. Screen side padding 20.
+- **Rest:** Plain's layout: the date, the clock on one line, then the item.
+- **Favourites:** Classic's grid of equal round faces, three to a row, with the first name below. Its wide cells keep the largest names whole at the largest font size.
+- **Gesture hint:** Ink's ruled line of four labels.
+- **Attention:** a ring around the face, larger than a dot.
+
+Blue means "tap here", as in Plain, so captions that are not actions stay `muted`.
+
+### Bloom
+
+Reference: none. Added on 2026-11-15 (TH-11) for anyone who likes something cheerful and gentle.
+
+Blocks made light: soft pastel slabs on blush, with round friendly letters.
+
+| Role | Value |
+|---|---|
+| `ground` | `#FFF6F1` |
+| `surface` | `#FBE4EA` |
+| `line` | `#EFC9D3` |
+| `ink` | `#3B1F3F` |
+| `muted` | `#6B4870` |
+| `accent`, `attention` | `#9C2F64` |
+| `onAccent` | `#FFFFFF` |
+
+| Slab | Fill | Text |
+|---|---|---|
+| Peach | `#FFC9AE` | `#4A1A06` |
+| Lavender | `#DCCBFF` | `#2B1652` |
+| Mint | `#BEEBD2` | `#0D3B26` |
+| Butter | `#FFE9A3` | `#3E2E00` |
+
+- **Type:** Nunito: 800 for the clock, titles, names and headlines, 700 for list names, labels and buttons, 400 for text.
+- **Sizes:** clock 112, screen title 48, person name 38, headline 30, names in lists 20, body 17, labels 14, buttons 16.
+- **Shape:** slabs radius 32, buttons fully rounded, inputs 28, bubbles 24. No lines. Screen side padding 16.
+- **Rest, favourites and gesture hint:** Blocks' slabs. The item sits on a berry `accent` slab; a missed call takes Peach and a text Butter in favourites, each with its label.
+
+Slab colours carry no meaning on their own, as in Blocks. The label always says what the state is.
+
+
 ## Screens not drawn for every theme
 
 Type, a person and Waiting are drawn only for Serif and partly for Classic. For Mono, Ink and Blocks, build them from the theme's colours, type and shape, following the Serif screens for structure:
@@ -234,6 +316,8 @@ Type, a person and Waiting are drawn only for Serif and partly for Classic. For 
 | Top result in Type | Largest type on screen | Inverted row | Inverted row | Sun slab |
 
 Ticket and Plain are not drawn for these screens either: Ticket uses outlined square containers with a 1.5 px rule as the divider, a solid navy sent bubble and an inverted navy row for the top result, and Plain uses filled rounded containers with a 1 px hairline as the divider, a blue sent bubble and large type for the top result.
+
+Garden, Clear and Bloom are not drawn either. Garden and Bloom follow Classic and Blocks for these screens in their own colours; Clear follows Plain, with outlined containers and 2 px dividers.
 
 Review these three themes on a real phone once built, since they have not been drawn in full.
 
