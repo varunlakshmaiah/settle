@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -11,8 +13,22 @@ android {
         applicationId = "dev.oneos.launcher"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.0"
+        versionCode = 2
+        versionName = "0.1.0"
+    }
+
+    // The release key lives outside the repo. Without its properties file, release builds are unsigned.
+    val releaseKey = File(System.getProperty("user.home"), ".android/settle-release.properties")
+    if (releaseKey.exists()) {
+        val p = Properties()
+        releaseKey.inputStream().use { p.load(it) }
+        signingConfigs.create("release") {
+            storeFile = file(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
 
     buildFeatures {
