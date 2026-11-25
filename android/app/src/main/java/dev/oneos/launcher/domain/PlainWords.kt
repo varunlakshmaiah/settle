@@ -23,13 +23,11 @@ object PlainWords {
         // Alarms
         Form("""(?:wake me(?: up)?|set(?: me)? an alarm|alarm) in (.+)""") { (d) -> duration(d)?.let { "alarm in $it" } },
         Form("""(?:wake me(?: up)?|set(?: me)? an alarm|make an alarm|alarm) (?:at|for|by) (.+)""") { (t) -> alarm(t) },
-        Form("""alarm (\d.*?) (?:in the )?(morning|afternoon|evening)""") { (t, part) -> alarm("$t in the $part") },
-        Form("""alarm (\d.*? (?:at night|tonight))""") { (t) -> alarm(t) },
+        Form("""alarm (\d[\d:.]*) (?:(tomorrow|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*) )?(?:in the )?(morning|afternoon|evening)""") { (t, day, part) -> time("$t in the $part")?.let { "alarm $it $day" } },
+        Form("""alarm (\d[\d:.]* (?:at night|tonight))""") { (t) -> alarm(t) },
         Form("""wake me(?: up)? (.+)""") { (t) -> alarm(t) },
         // Calendar
-        Form("""remind me (in \d{1,3} ?(?:m|mins?|minutes?|h|hrs?|hours?)|at .+?|tomorrow(?: at .+?)?|today(?: at .+?)?|on .+?) (?:to|about|that) (.+)""") { (time, what) ->
-            "event " + if (time.startsWith("in ", ignoreCase = true)) "$what $time" else when0("$what $time")
-        },
+        Form("""remind me ((?:in|at|on|tomorrow|today) .+)""") { (rest) -> reminder(rest) },
         Form("""remind me (?:to|about|that) (.+)""") { (what) -> "event " + when0(what) },
         Form("""(?:add|put|create|schedule|make|book)(?: an?)? (?:event|meeting|appointment|reminder)(?: called| for| about| to)? (.+)""") { (what) -> "event " + when0(what) },
         Form("""(?:add|put|schedule) (.+?) (?:to|in|on) (?:my |the )?calendar(?: (?:for |on )?(.+))?""") { (what, time) -> "event " + when0("$what $time".trim()) },
@@ -175,6 +173,21 @@ object PlainWords {
         "new year's eve" to "31 dec", "halloween" to "31 oct", "valentine's day" to "14 feb", "the weekend" to "saturday")
 
     private fun day0(text: String): String = text.lowercase().removePrefix("the ").let { named[it] ?: named["the $it"] ?: Regex("""(\d{1,2}(?:st|nd|rd|th)?) of ([a-z]+)""").replace(number(it), "$1 $2") }
+
+    private val soon = Regex("""in \d{1,3} ?(?:m|mins?|minutes?|h|hrs?|hours?)""", RegexOption.IGNORE_CASE)
+
+    /** "at 5pm to call mom", "tomorrow to pay": when, then what. Null unless what comes before a "to" is a time or a day. */
+    private fun reminder(rest: String): String? {
+        for (found in Regex(" (?:to|about|that) ").findAll(rest)) {
+            val said = rest.take(found.range.first)
+            val what = rest.drop(found.range.last + 1)
+            if (soon.matches(said)) return "event $what $said"
+            val day = Regex("""(?:on )?(today|tomorrow|[a-z0-9 ]+?)(?: at (.+))?""", RegexOption.IGNORE_CASE).matchEntire(said)?.takeIf { !said.startsWith("at ", ignoreCase = true) }
+            if (day != null && Dates.parse(day.groupValues[1], LEAP) != null && (day.groupValues[2].isEmpty() || time(day.groupValues[2]) != null)) return "event " + when0("$what $said")
+            if (said.startsWith("at ", ignoreCase = true) && time(said.drop(3)) != null) return "event " + when0("$what $said")
+        }
+        return null
+    }
 
     private val at = Regex(" (?:at|by) ", RegexOption.IGNORE_CASE)
     private val sure = Regex("(?:am|pm|a\\.m\\.|p\\.m\\.|o'?clock|noon|midday|midnight|morning|afternoon|evening|night|tonight)$", RegexOption.IGNORE_CASE)

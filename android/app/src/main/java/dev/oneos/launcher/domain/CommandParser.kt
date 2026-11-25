@@ -184,20 +184,23 @@ object CommandParser {
     /** [text] as a typed command, and not in plain words. */
     internal fun exact(text: String, now: ZonedDateTime): Command? = read(whole(text), now)
 
-    private val hoursMinutes = Regex("""(\d{1,2})\s*(?:h|hrs?|hours?)\s+(?:and\s+)?(\d{1,2})(?:\s*(?:m|mins?|minutes?))?\s*$""", RegexOption.IGNORE_CASE)
-    private val minutesSeconds = Regex("""(\d{1,4})\s*(?:m|mins?|minutes?)\s+(?:and\s+)?(\d{1,2})\s*(?:s|secs?|seconds?)\b""", RegexOption.IGNORE_CASE)
+    private const val H = "(?:h|hrs?|hours?)"
+    private const val M = "(?:m|mins?|minutes?)"
+    private const val S = "(?:s|secs?|seconds?)"
+    private const val OF = """\s*(timer|alarm\s+in)\s+"""
+    private const val REST = """(\s+.*)?"""
 
-    /** A timer's or an alarm's words as one: "1 hour and 30 minutes" is "1h30", and "7 p.m." is "7 pm". */
+    // Each from the start, so that a label is left as it was typed.
+    private val hoursMinutes = Regex("""$OF(\d{1,2})\s*$H\s*(?:and\s+)?(\d{1,2})\s*$M(?:\s*(?:and\s+)?(\d{1,2})\s*$S)?$REST""", RegexOption.IGNORE_CASE)
+    private val hoursBare = Regex("""$OF(\d{1,2})\s*$H\s+(?:and\s+)?(\d{1,2})\s*""", RegexOption.IGNORE_CASE)
+    private val minutesSeconds = Regex("""$OF(\d{1,4})\s*$M\s*(?:and\s+)?(\d{1,2})\s*$S$REST""", RegexOption.IGNORE_CASE)
+
+    /** A timer's or an alarm's words as one: "1 hour and 30 minutes" is so many seconds, and "7 p.m." is "7 pm". */
     private fun whole(text: String): String {
-        val line = text.trimStart()
-        return when {
-            line.startsWith("timer ", ignoreCase = true) || line.startsWith("alarm in ", ignoreCase = true) ->
-                minutesSeconds.replace(hoursMinutes.replace(text) { it.groupValues[1] + "h" + it.groupValues[2].padStart(2, '0') }) {
-                    "${it.groupValues[1].toInt() * 60 + it.groupValues[2].toInt()}s"
-                }
-            line.startsWith("alarm ", ignoreCase = true) -> text.replace(Regex("""\b([ap])\.\s?m\.?""", RegexOption.IGNORE_CASE), "$1m")
-            else -> text
-        }
+        hoursMinutes.matchEntire(text)?.let { m -> val (of, h, min, sec, rest) = m.destructured; return "$of ${h.toInt() * 3600 + min.toInt() * 60 + (sec.toIntOrNull() ?: 0)}s$rest" }
+        hoursBare.matchEntire(text)?.let { m -> val (of, h, min) = m.destructured; return "$of ${h.toInt() * 3600 + min.toInt() * 60}s" }
+        minutesSeconds.matchEntire(text)?.let { m -> val (of, min, sec, rest) = m.destructured; return "$of ${min.toInt() * 60 + sec.toInt()}s$rest" }
+        return if (text.trimStart().startsWith("alarm ", ignoreCase = true)) text.replace(Regex("""\b([ap])\.\s?m\.?""", RegexOption.IGNORE_CASE), "$1m") else text
     }
 
     private fun read(text: String, now: ZonedDateTime): Command? {
@@ -225,7 +228,7 @@ object CommandParser {
             }
             if (hour !in 0..23 || minute !in 0..59) return null
             // An alarm has no date: the clock rings it the next time it comes round.
-            if (label.lowercase() == "tomorrow") return if (LocalTime.of(hour, minute) > now.toLocalTime()) null else Command.Alarm(hour, minute, "", days)
+            if (label.substringBefore(' ').lowercase() == "tomorrow") return if (LocalTime.of(hour, minute) > now.toLocalTime()) null else Command.Alarm(hour, minute, label.substringAfter(' ', ""), days)
             return Command.Alarm(hour, minute, label, days)
         }
         person.matchEntire(line)?.let { match ->
@@ -311,15 +314,17 @@ object CommandParser {
             return true
         }
         var time: LocalTime? = null
-        fun timeOff() {
-            tryEnd(2) { t -> Dates.time(t)?.also { time = it } != null } || tryEnd(1) { t -> Dates.time(t)?.also { time = it } != null }
+        fun timeOff(sure: Boolean = false) {
+            // "10.50" beside a day is an amount as often as a time.
+            fun read(t: String) = Dates.time(t)?.takeIf { !sure || ':' in t || t.lowercase().trim().let { w -> w.endsWith("am") || w.endsWith("pm") } }
+            tryEnd(2) { t -> read(t)?.also { time = it } != null } || tryEnd(1) { t -> read(t)?.also { time = it } != null }
             if (parts.lastOrNull()?.lowercase() == "at") parts = parts.dropLast(1)
         }
         timeOff()
         var date: LocalDate? = null
         for (n in 3 downTo 1) if (tryEnd(n) { t -> Dates.parse(t, today)?.also { date = it } != null }) break
         if (parts.lastOrNull()?.lowercase() in setOf("on", "at")) parts = parts.dropLast(1)
-        if (time == null && date != null) timeOff()
+        if (time == null && date != null) timeOff(sure = true)
         val title = parts.joinToString(" ").trim()
         // Nobody asks to be reminded of what has been.
         val day = date ?: if (time?.let { it <= now.toLocalTime() } == true) today.plusDays(1) else today

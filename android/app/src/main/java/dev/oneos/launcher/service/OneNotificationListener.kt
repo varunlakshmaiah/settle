@@ -56,13 +56,13 @@ class OneNotificationListener : NotificationListenerService() {
             return
         }
         active.update { it + (sbn.key to sbn) }
-        if (cameBack) refreshHeld()
+        if (cameBack || held.value.isNotEmpty()) refreshHeld()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
         active.update { it - sbn.key }
         // A snooze takes effect a moment after it is asked for. Its removal is when the held list is right.
-        if (reason == REASON_SNOOZED || sbn.key in away) refreshHeld()
+        if (reason == REASON_SNOOZED || held.value.isNotEmpty()) refreshHeld()
     }
 
     // Holding a group's summary would take its messages away with it.

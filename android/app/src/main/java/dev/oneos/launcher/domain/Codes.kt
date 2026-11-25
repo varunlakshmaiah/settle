@@ -7,13 +7,13 @@ object Codes {
     private val keyword = Regex("""\b$WORD\b""", RegexOption.IGNORE_CASE)
 
     // Four to eight digits, optionally split in two groups by a space or a dash. Not part of a sum, a date or a masked number.
-    private const val DIGITS = """(?<![\d.,*/])(?<!\d-)(?<![A-Za-z])(\d{3,4}[ -]\d{3,4}|\d{4,8})(?![\d*]|[.,]\d|[-/]\d)"""
+    private const val DIGITS = """(?<![\d.,/])(?<!\d[-*])(?<!\*\*)(?:(?<![A-Za-z])|(?<=OTP)|(?<=otp))(\d{3,4}[ -]\d{3,4}|\d{4,8})(?!\d|\*\*|\*\d|[.,]\d|[-/]\d)"""
     private val digits = Regex(DIGITS)
 
-    // "482913 is your OTP", as banks write it: whatever other numbers come after.
-    private val said = Regex("""$DIGITS\s+(?:is|as)\b[^.\d]{0,40}?\b$WORD\b""", RegexOption.IGNORE_CASE)
-    private val money = Regex("""(rs\.?|inr|usd|eur|gbp|₹|\$|€|£)\s*$""", RegexOption.IGNORE_CASE)
-    private val ending = Regex("""\b(?:ending|ends|card|a/c|ac|acct|account)\s*(?:no\.?|number|in|with|is)?\s*$""", RegexOption.IGNORE_CASE)
+    // "482913 is your OTP", as banks write it: whatever other numbers come after, but for one the word itself is followed by.
+    private val said = Regex("""$DIGITS\*?\s+(?:is|as)\s+(?:[\w-]+\s+){0,4}?$WORD\b(?!\s*(?:is|:|-)?\s*\*?\d)""", RegexOption.IGNORE_CASE)
+    private val money = Regex("""(rs\.?|inr|usd|eur|gbp|₹|\$|€|£) ?$""", RegexOption.IGNORE_CASE)
+    private val ending = Regex("""\b(?:end(?:ing|s)(?: (?:in|with))?|(?:card|account) (?:no\.?|number)|a/c(?: no\.?)?|acct(?: no\.?)?) ?$""", RegexOption.IGNORE_CASE)
 
     /**
      * The code in [text] with its spaces and dashes removed, or null. A number counts only when
@@ -22,7 +22,7 @@ object Codes {
      */
     fun find(text: String): String? {
         val word = keyword.find(text) ?: return null
-        fun counts(at: Int) = text.substring(0, at).let { !money.containsMatchIn(it) && !ending.containsMatchIn(it) }
+        fun counts(at: Int) = text.substring(maxOf(0, at - 30), at).let { !money.containsMatchIn(it) && !ending.containsMatchIn(it) }
         said.find(text)?.let { m -> if (counts(m.range.first)) return m.groupValues[1].filter(Char::isDigit) }
         return digits.findAll(text)
             .filter { counts(it.range.first) }

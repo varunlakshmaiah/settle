@@ -62,6 +62,10 @@ data class Note(
     val packageName: String = "",
     /** Settle's own, of something kept nowhere else: never swept away with others (P-26). */
     val onlyCopy: Boolean = false,
+    /** From the phone's own phone or messaging app. */
+    val ofPhone: Boolean = false,
+    /** The conversation it is, which stays while the one who wrote last, and so the title, changes. */
+    val who: String = title,
     /** The app's own buttons that Settle offers (W-14). */
     val buttons: List<String> = emptyList(),
     /** When one the user put off comes back, in milliseconds, if that is known (W-12). */
@@ -146,6 +150,8 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
         held.toNotes().map { it.copy(comesBack = until[it.key]) }
     }.flowOn(Dispatchers.Default)
 
+    private fun conversation(n: Notification): String = n.shortcutId ?: (n.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) ?: n.extras.getCharSequence(Notification.EXTRA_TITLE))?.toString().orEmpty()
+
     private fun onlyCopy(sbn: StatusBarNotification) = sbn.packageName == context.packageName && (sbn.tag == TextNotices.ONLY || sbn.tag == TextNotices.DRAFT)
 
     // Settle's own notices say what People and Waiting already do, but for senders with no number, and for what is nowhere else.
@@ -181,6 +187,8 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                     full = full.ifEmpty { text },
                     packageName = sbn.packageName,
                     onlyCopy = onlyCopy(sbn),
+                    ofPhone = sbn.packageName == smsApp || sbn.packageName == dialer,
+                    who = conversation(sbn.notification),
                     buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer || sbn.packageName == context.packageName) emptyList()
                     else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category, canCall(sbn.packageName)),
                     kind = when {
@@ -256,7 +264,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     override fun reply(note: Note, text: String): Boolean {
         val notification = OneNotificationListener.active.value[note.key]?.notification ?: return false
         // It may be about someone else by now.
-        if (notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty() != note.title) return false
+        if (conversation(notification) != note.who) return false
         val action = replyAction(notification) ?: return false
         val inputs = action.remoteInputs
         val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }

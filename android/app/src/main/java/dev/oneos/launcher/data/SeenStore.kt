@@ -24,6 +24,9 @@ interface SeenStore {
  * the one place Settle writes something derived from calls and messages to disk: a number and a
  * time, never a name or any content.
  */
+// The end of September 2026: a clock before it has not been set yet.
+private const val SANE = 1_790_700_000_000L
+
 class PreferencesSeenStore(context: Context, scope: CoroutineScope) : SeenStore {
 
     private val preferences = context.getSharedPreferences("seen", Context.MODE_PRIVATE)
@@ -34,7 +37,7 @@ class PreferencesSeenStore(context: Context, scope: CoroutineScope) : SeenStore 
         scope.launch(Dispatchers.IO) {
             // Nothing older than a week counts as waiting, so an older mark does nothing and its number is dropped.
             val old = System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000
-            val stored = preferences.all.mapNotNull { (key, value) -> (value as? Long)?.let { key to minOf(it, System.currentTimeMillis()) } }.toMap()
+            val stored = preferences.all.mapNotNull { (key, value) -> (value as? Long)?.let { key to if (System.currentTimeMillis() > SANE) minOf(it, System.currentTimeMillis()) else it } }.toMap()
             seen.update { stored.filterValues { time -> time >= old } + it }
             preferences.edit().apply { stored.filterValues { it < old }.keys.forEach(::remove) }.apply()
         }

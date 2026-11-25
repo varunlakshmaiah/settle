@@ -188,9 +188,12 @@ fun SwipeRow(
     swipeRight: List<HoldAction> = emptyList(),
     swipeLeft: List<HoldAction> = emptyList(),
     dismiss: HoldAction? = null,
+    /** What is in the row. Something newer in the same row starts where a row starts. */
+    item: Any? = null,
     content: @Composable () -> Unit,
 ) {
     var offset by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(item) { offset = 0f }
     var width by remember { mutableIntStateOf(1) }
     var rightSide by remember { mutableIntStateOf(0) }
     var leftSide by remember { mutableIntStateOf(0) }
@@ -214,11 +217,7 @@ fun SwipeRow(
         val gone = away
         if (gone != null && offset < 0) {
             val out = -offset > width / 3f || velocity < -flick
-            slide(if (out) -width.toFloat() else 0f) { if (out) {
-                gone.run()
-                // Something newer may have come into this row meanwhile.
-                offset = 0f
-            } }
+            slide(if (out) -width.toFloat() else 0f) { if (out) gone.run() }
             return
         }
         val open = if (offset > 0) rightSide.toFloat() else -leftSide.toFloat()

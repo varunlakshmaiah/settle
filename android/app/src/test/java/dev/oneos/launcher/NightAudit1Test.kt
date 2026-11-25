@@ -37,6 +37,10 @@ class NightAudit1Test {
         assertEquals(Command.Timer(5400), parse("timer 1 hour and 30 minutes"))
         assertEquals(Command.Timer(90), parse("टाइमर 1 मिनट 30 सेकंड"))
         assertEquals(Command.Timer(630), parse("set a timer for 10 min 30 sec"))
+        assertEquals(Command.Timer(3930), parse("timer 1 hour 5 minutes 30 seconds"))
+        assertEquals(Command.Timer(3930), parse("timer 1h 5m 30s"))
+        assertEquals(Command.Timer(1200, "walk 2 hours 30"), parse("timer 20 walk 2 hours 30"))
+        assertEquals(Command.Alarm(15, 20, "call"), parse("alarm in 1 hour and 5 minutes call"))
         assertEquals(Command.Timer(600, "eggs"), parse("timer 10 eggs"))
     }
 
@@ -50,6 +54,7 @@ class NightAudit1Test {
     }
 
     @Test fun `a number with dashes is copied and not worked out`() {
+        for (n in listOf("50000-12345", "1800-1500")) assertTrue(n, (top(n) as TypeResult.Run).action is Action.CopyAnswer)
         for (n in listOf("080-12345678", "022-2754-1234", "98765-43210", "1800-123-4567")) assertTrue(n, (top(n) as TypeResult.Run).action is Action.CopyNumber)
         assertTrue((top("500-200") as TypeResult.Run).action is Action.CopyAnswer)
     }
@@ -64,6 +69,8 @@ class NightAudit1Test {
         assertEquals(event("meeting", 27, 17), parse("event meeting 5pm tomorrow"))
         assertEquals("already past today", event("call mom", 27, 9), parse("remind me to call mom at 9am"))
         assertEquals(event("gym", 27, 6), parse("event gym 6am"))
+        assertEquals(event("leave", 26, 18, 45), parse("remind me at 6:45pm to leave"))
+        assertEquals("an amount is not a time", "pay 10.50", (parse("event pay 10.50 tomorrow") as Command.NewEvent).title)
         assertEquals("a day that was said is kept", event("gym", 26, 6), parse("event gym today 6am"))
     }
 
@@ -72,6 +79,8 @@ class NightAudit1Test {
         assertEquals(Command.Alarm(19, 0), parse("alarm 7 in the evening"))
         assertEquals(Command.Alarm(19, 0), parse("alarm 7 evening"))
         assertNull("it would ring today", parse("alarm 6 pm tomorrow"))
+        assertNull(parse("alarm 3pm tomorrow gym"))
+        assertEquals(Command.Alarm(19, 0, "", setOf(java.time.DayOfWeek.SATURDAY)), parse("alarm 7 sat evening"))
         assertEquals(Command.Alarm(6, 0), parse("alarm 6 am tomorrow"))
         assertEquals(Command.Alarm(5, 0), parse("wake me at 5 at night"))
         assertEquals(Command.Alarm(5, 0), parse("रात 5 बजे का अलार्म"))

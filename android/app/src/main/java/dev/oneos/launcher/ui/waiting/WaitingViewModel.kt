@@ -117,19 +117,20 @@ class WaitingViewModel(
     }
 
     /** Swiping a person away: it stops waiting here, and stays untouched in the phone's own apps. */
-    fun dismiss(recent: Recent) = undo.dismiss(Leaving(id(recent), recent.person.name) { markSeen(recent) })
+    fun dismiss(recent: Recent) = System.currentTimeMillis().let { at -> undo.dismiss(Leaving(id(recent), recent.person.name) { markSeen(recent, at) }) }
 
-    private fun markSeen(recent: Recent) {
+    private fun markSeen(recent: Recent, at: Long) {
         seenStore.markSeen(recent.person.numbers.map(People::phoneKey), recent.last.time)
-        answered(recent)
+        answered(recent, at)
     }
 
     /** The phone's own notice of what was dismissed or answered here goes too, or it would come up in its place. */
-    fun answered(recent: Recent) {
+    fun answered(recent: Recent, at: Long) {
         val keys = recent.person.numbers.map(People::phoneKey).toSet()
         viewModelScope.launch {
             notifications.notes.first()
-                .filter { it.kind == NoteKind.Message || it.kind == NoteKind.MissedCall }
+                // Only of the phone and messaging apps, and nothing that came after.
+                .filter { it.ofPhone && it.time <= at }
                 .filter { it.title == recent.person.name || it.text == recent.person.name || People.phoneKey(it.title) in keys }
                 .forEach(notifications::dismiss)
         }
@@ -141,7 +142,7 @@ class WaitingViewModel(
     fun clearAll() {
         undo.finish()
         notifications.dismissAll()
-        people.value.forEach(::markSeen)
+        System.currentTimeMillis().let { at -> people.value.forEach { markSeen(it, at) } }
     }
 
     fun media(note: Note, command: MediaCommand) = notifications.media(note.key, command)

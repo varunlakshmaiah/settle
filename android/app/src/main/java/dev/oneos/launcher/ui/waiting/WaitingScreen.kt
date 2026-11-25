@@ -283,7 +283,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     sims = sims,
                 )
                 // G-10: a swipe right shows "Call" and "Text", a swipe left dismisses (W-4).
-                SwipeRow(swipeRight = menu.actions.take(2), dismiss = menu.actions.last()) {
+                SwipeRow(swipeRight = menu.actions.take(2), dismiss = menu.actions.last(), item = recent.last.time) {
                     PersonWaiting(
                         recent,
                         viewModel.drafts,
@@ -294,7 +294,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         },
                         onSend = { number, text ->
                             if (!sendPermission.granted) onOpenPerson(recent.person).let { false }
-                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { if (it) viewModel.answered(recent); failed = if (it) null else People.phoneKey(number) }
+                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { if (it) viewModel.answered(recent, System.currentTimeMillis()); failed = if (it) null else People.phoneKey(number) }
                         },
                         failed = failed == People.phoneKey(recent.number),
                     )
@@ -347,6 +347,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     val menu = noteMenu(note, note.clearable)
                     // G-10: a swipe right shows what the hold menu offers besides opening it and dismissing it.
                     SwipeRow(
+                        item = note.id,
                         swipeRight = menu.actions.drop(1).filter { it.label != dismissLabel }.take(1),
                         dismiss = HoldAction(dismissLabel, Glyph.Cross) { viewModel.dismiss(note) }.takeIf { note.clearable },
                     ) {
@@ -522,7 +523,7 @@ private fun NoteRow(note: Note, drafts: Drafts, onReply: ((String) -> Boolean)?,
     val theme = OneTheme.current
     val context = LocalContext.current
     // One notification can be used for one chat after another: the words are for the one they were written to (rule 2).
-    val draftKey = note.key + "|" + note.title
+    val draftKey = note.key + "|" + note.who
     var replying by rememberSaveable(draftKey) { mutableStateOf(drafts[draftKey].isNotEmpty()) }
     val reply = drafts[draftKey]
     Column(Modifier.fillMaxWidth().background(theme.colors.ground)) {
