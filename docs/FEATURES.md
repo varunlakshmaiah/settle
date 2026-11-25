@@ -22,6 +22,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | R-2, R-3 | One card with the single most relevant item: missed call, unread text, low battery, event within two hours, alarm within twelve hours. One action and "Not this" |
 | R-4 | Gesture hint naming the four swipes, in the theme's style; can be hidden |
 | R-5 | No app icons, badges or counts |
+| R-7 | A contact's birthday today on the card |
+| R-8, D-3 | "Join the meeting" on the card and in event lists; an event's place on the map |
 | R-6 | Low battery (15% or less, not charging) on the card |
 | TH-10 | Optional phone wallpaper behind rest, under a veil of the theme's colour |
 
@@ -67,6 +69,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-38 | Typed digits find the people whose number contains them |
 | T-39 | When nothing matches: search the web or the app store, by tap only |
 | T-42 | "Just installed" apps show first for a day |
+| T-44 | `call` offers each of a person's numbers |
 | T-43 | Hide an app from the list; its name still finds it |
 
 ## Type: answers and commands
@@ -145,6 +148,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | ID | Feature |
 |---|---|
 | TH-1, TH-2 | Ten themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom; switch at once from settings |
+| TH-12 | A second theme while Android's dark theme is on |
+| N-8 | Save settings to a file and read them back |
 | TH-11 | Garden (warm), Clear (largest text, for older eyes) and Bloom (soft pastels) |
 | TH-4 | Serif changes tone with the time of day, or locks to one |
 | TH-5, TH-9 | Contrast at least 4.5:1 everywhere; pressable things look pressable |

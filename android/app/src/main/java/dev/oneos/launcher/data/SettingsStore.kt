@@ -37,10 +37,12 @@ data class Settings(
     val hidden: Set<String> = emptySet(),
     /** W-15: packages whose notifications are never held. */
     val letThrough: Set<String> = emptySet(),
+    /** TH-12: the theme while Android's dark theme is on, or null for the same one. */
+    val darkTheme: ThemeName? = null,
 )
 
 // Maps are kept one entry to a key, under a prefix, so no separator can clash with what was typed.
-private val maps = listOf<Pair<String, (Settings) -> Map<String, String>>>(
+internal val maps = listOf<Pair<String, (Settings) -> Map<String, String>>>(
     "swipe." to Settings::swipeApps, "alias." to Settings::aliases, "link." to Settings::links, "snippet." to Settings::snippets,
 )
 
@@ -74,6 +76,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 widgets = WidgetColumn.decode(preferences.getString("widgets", null)),
                 hidden = preferences.getStringSet("hidden", null).orEmpty().toSet(),
                 letThrough = preferences.getStringSet("letThrough", null).orEmpty().toSet(),
+                darkTheme = ThemeName.entries.firstOrNull { it.name == preferences.getString("darkTheme", null) },
             )
         }
     }
@@ -89,6 +92,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("widgets", WidgetColumn.encode(settings.widgets))
             .putStringSet("hidden", settings.hidden)
             .putStringSet("letThrough", settings.letThrough)
+            .putString("darkTheme", settings.darkTheme?.name)
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()
     }
@@ -96,8 +100,8 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
     private fun stored(prefix: String): Map<String, String> = preferences.all.mapNotNull { (key, value) ->
         if (key.startsWith(prefix) && value is String) key.removePrefix(prefix) to value else null
     }.toMap()
-
-    // A name from an older build that no longer exists falls back to the default.
-    private inline fun <reified T : Enum<T>> named(name: String?, fallback: T): T =
-        enumValues<T>().firstOrNull { it.name == name } ?: fallback
 }
+
+// A name from an older build that no longer exists falls back to the default.
+internal inline fun <reified T : Enum<T>> named(name: String?, fallback: T): T =
+    enumValues<T>().firstOrNull { it.name == name } ?: fallback

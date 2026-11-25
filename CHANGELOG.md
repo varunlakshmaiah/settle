@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0 (2026-11-25)
+
+Fixed, all seen in ten themes at the largest font:
+
+- The clock could shrink to a third of its size after Type was used, until the minute changed (R-1).
+- The Ticket theme lost "Not this" when its button did not fit beside the other (R-3).
+- A quieter line in Type was cut short ("Opens the conv…"), and so could be a number a row would call (T-7).
+- The resting card lagged the clock by up to a minute (R-2).
+
+Added:
+
+- Birthdays on the resting card (R-7).
+- "Join the meeting" on the card and in event lists, and an event's place on the map (R-8, D-3).
+- A second theme while Android's dark theme is on (TH-12).
+- Settings saved to a file and read back (N-8).
+- `call <name>` offers each of the person's numbers (T-44).
+
 ## 0.7.0 (2026-11-25)
 
 Fixed:

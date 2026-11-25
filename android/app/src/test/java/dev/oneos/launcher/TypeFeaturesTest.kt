@@ -76,6 +76,14 @@ class TypeFeaturesTest {
         assertEquals(listOf("Asha Rao"), rows.filterIsInstance<TypeResult.Contact>().map { it.person.name })
     }
 
+    @Test fun `calling someone with several numbers offers each, the one used most first`() {
+        val two = Person("Dana", listOf("5550100021", "5550100022"))
+        fun calls(extras: TypeExtras) = typeResults("call dana", emptyList(), emptyMap(), listOf(two), emptyList(), torchOn = false, now = 0, extras = extras)
+            .filterIsInstance<TypeResult.Run>().map { (it.action as Action.CallPerson).number }
+        assertEquals(listOf("5550100021", "5550100022"), calls(TypeExtras()))
+        assertEquals(listOf("5550100022", "5550100021"), calls(TypeExtras(contactWeight = mapOf("5550100022" to 2))))
+    }
+
     @Test fun `tomorrow and the agenda list the right days`() {
         val events = listOf(
             CalendarEvent(1, "Today", at(25, 15), at(25, 16), false),
@@ -112,5 +120,7 @@ class TypeFeaturesTest {
         assertEquals("Clear Sky", (rows.first() as TypeResult.Installed).app.name)
         assertEquals(Action.SetTheme(ThemeName.Clear), (rows.last() as TypeResult.Run).action)
         assertTrue(results("mon").none { it is TypeResult.Run })
+        // "clear" is in Calendar, letter by letter. A loose match does not go in front of the exact name.
+        assertEquals(Action.SetTheme(ThemeName.Clear), (results("clear", listOf(app("Calendar"))).first() as TypeResult.Run).action)
     }
 }

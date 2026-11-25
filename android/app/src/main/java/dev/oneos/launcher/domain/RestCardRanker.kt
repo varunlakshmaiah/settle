@@ -7,6 +7,8 @@ sealed interface RestCard {
     /** The battery is low and not charging. */
     data class BatteryLow(val percent: Int) : RestCard
     data class NextEvent(val event: CalendarEvent) : RestCard
+    /** It is their birthday today (R-7). */
+    data class Birthday(val person: Person) : RestCard
     data class NextAlarm(val time: Long) : RestCard
 }
 
@@ -15,7 +17,7 @@ object RestCardRanker {
 
     /**
      * Every candidate in priority order: missed calls, unread texts (each newest first), a low
-     * battery, the next calendar event, the next alarm. The caller decides which event and alarm are
+     * battery, the next calendar event, today's birthdays, the next alarm. The caller decides which event and alarm are
      * near enough to count, and when the battery counts as low.
      */
     fun candidates(
@@ -23,6 +25,7 @@ object RestCardRanker {
         nextEvent: CalendarEvent?,
         nextAlarm: Long?,
         lowBattery: Int? = null,
+        birthdays: List<Person> = emptyList(),
     ): List<RestCard> {
         val people = unanswered.sortedByDescending { it.last.time }.map { recent ->
             when (val last = recent.last) {
@@ -35,8 +38,7 @@ object RestCardRanker {
             listOfNotNull(
                 lowBattery?.let(RestCard::BatteryLow),
                 nextEvent?.let(RestCard::NextEvent),
-                nextAlarm?.let(RestCard::NextAlarm),
-            )
+            ) + birthdays.map(RestCard::Birthday) + listOfNotNull(nextAlarm?.let(RestCard::NextAlarm))
     }
 
     /** The first candidate the user has not answered "Not this" to (R-3), or null for no card. */
@@ -46,5 +48,6 @@ object RestCardRanker {
         nextAlarm: Long?,
         notThese: Set<RestCard>,
         lowBattery: Int? = null,
-    ): RestCard? = candidates(unanswered, nextEvent, nextAlarm, lowBattery).firstOrNull { it !in notThese }
+        birthdays: List<Person> = emptyList(),
+    ): RestCard? = candidates(unanswered, nextEvent, nextAlarm, lowBattery, birthdays).firstOrNull { it !in notThese }
 }

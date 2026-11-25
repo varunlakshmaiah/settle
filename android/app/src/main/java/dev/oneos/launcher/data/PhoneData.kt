@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.provider.ContactsContract.CommonDataKinds.Event as Birthday
 import android.provider.ContactsContract.Data
 import android.content.ContentUris
 import kotlinx.coroutines.flow.transform
@@ -58,6 +59,9 @@ interface ContactsRepository {
 
     /** The contact's small photo, or null if they have none (P-10). Kept in memory only. */
     suspend fun photo(person: Person): ImageBitmap?
+
+    /** R-7: each contact's birthdays as stored, by the contact's id. Empty until contacts may be read. */
+    val birthdays: Flow<Map<Long, List<String>>>
 
     /** P-20: the chat apps that know this contact, each with the link that opens the conversation there. */
     suspend fun chats(contactId: Long): List<ChatLink>
@@ -144,6 +148,17 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
             }
             .sortedBy { it.name.lowercase() }
     })
+
+    override val birthdays = front.share(
+        context.observed(Manifest.permission.READ_CONTACTS, Data.CONTENT_URI, front) {
+            val dates = mutableListOf<Pair<Long, String>>()
+            context.contentResolver.query(
+                Data.CONTENT_URI, arrayOf(Birthday.CONTACT_ID, Birthday.START_DATE),
+                "${Data.MIMETYPE} = ? AND ${Birthday.TYPE} = ?", arrayOf(Birthday.CONTENT_ITEM_TYPE, Birthday.TYPE_BIRTHDAY.toString()), null,
+            )?.use { c -> while (c.moveToNext()) dates += c.getLong(0) to (c.getString(1) ?: continue) }
+            dates
+        }.map { dates -> dates.groupBy({ it.first }, { it.second }) },
+    )
 
     override suspend fun chats(contactId: Long): List<ChatLink> = withContext(Dispatchers.IO) {
         val links = mutableListOf<ChatLink>()

@@ -6,7 +6,16 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /** One occurrence of a calendar event. All-day events start and end at midnight UTC, as Android stores them. */
-data class CalendarEvent(val id: Long, val title: String, val begin: Long, val end: Long, val allDay: Boolean)
+data class CalendarEvent(
+    val id: Long,
+    val title: String,
+    val begin: Long,
+    val end: Long,
+    val allDay: Boolean,
+    /** A link to its meeting, if its place or notes hold one (R-8). */
+    val link: String? = null,
+    val place: String = "",
+)
 
 /** Which calendar events matter now. Pure Kotlin. */
 object Agenda {
@@ -24,9 +33,12 @@ object Agenda {
         }.sortedWith(compareBy({ !it.allDay }, { it.begin }))
     }
 
-    /** The next timed event that starts within [within] milliseconds of [now], or null (R-2, D-1). */
+    /**
+     * The next timed event that starts within [within] milliseconds of [now], or one that has just
+     * started and can still be joined, or null (R-2, R-8, D-1).
+     */
     fun next(events: List<CalendarEvent>, now: Long, within: Long): CalendarEvent? =
-        events.filter { !it.allDay && it.begin > now && it.begin - now <= within }.minByOrNull { it.begin }
+        events.filter { !it.allDay && (it.begin > now && it.begin - now <= within || Meetings.joinable(it, now)) }.minByOrNull { it.begin }
 
     private fun CalendarEvent.allDayDates(): ClosedRange<LocalDate> {
         fun date(time: Long) = Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC).toLocalDate()

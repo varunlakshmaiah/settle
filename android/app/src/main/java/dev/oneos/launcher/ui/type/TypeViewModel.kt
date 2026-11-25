@@ -79,7 +79,7 @@ sealed interface Action {
     data class OpenFor(val app: App, val minutes: Int) : Action
     data class CallNumber(val number: String) : Action
     data class SetTorch(val on: Boolean) : Action
-    data class CallPerson(val person: Person) : Action
+    data class CallPerson(val person: Person, val number: String = person.numbers.first()) : Action
     data class TextPerson(val person: Person) : Action
 }
 
@@ -186,7 +186,11 @@ internal fun typeResults(
             if (command.name.all { it.isDigit() || it in "+ -*#" } && command.name.any(Char::isDigit)) {
                 listOf(TypeResult.Run(Action.CallNumber(command.name.filterNot { it == ' ' || it == '-' })))
             } else {
-                matches(command.name, people).map { TypeResult.Run(Action.CallPerson(it)) }
+                // T-44: each of their numbers, the one used most first. Each row shows the number it calls.
+                matches(command.name, people).flatMap { person ->
+                    person.numbers.sortedByDescending { extras.contactWeight[People.phoneKey(it)] ?: 0 }.take(3)
+                        .map { TypeResult.Run(Action.CallPerson(person, it)) }
+                }
             }
         is Command.Text -> matches(command.name, people).map { TypeResult.Run(Action.TextPerson(it)) }
         Command.Today ->
@@ -257,11 +261,13 @@ internal fun typeResults(
     // T-38: digits find the people whose number has them.
     val byNumber = if (numberRows.isEmpty()) emptyList() else People.withNumberContaining(people, line)
     val matchingPeople = (byNumber + Search.rank(q, people, weight, Person::name)).distinct()
-    // TH-7: last, so a theme's name never gets in front of an app or a person of the same name.
+    // TH-7: last when an app or a person has that name, and otherwise first: a loose match does not count.
     val themeRows = ThemeName.entries.filter { it.name.lowercase() == line }.map { TypeResult.Run(Action.SetTheme(it)) }
+    val named = themeRows.isNotEmpty() &&
+        (matchingApps.map(App::name) + matchingPeople.map(Person::name)).any { (Search.score(line, it) ?: 9) <= 1 }
     val apps = matchingApps.filter { it != alias }.map { TypeResult.Installed(it) }
-    return listOfNotNull(alias?.let { TypeResult.Installed(it) }) + linkRows + calc + numberRows + searchRows + snippetRows +
-        matchingPeople.map(TypeResult::Contact) + apps + themeRows
+    return listOfNotNull(alias?.let { TypeResult.Installed(it) }) + (if (named) emptyList() else themeRows) + linkRows + calc + numberRows + searchRows + snippetRows +
+        matchingPeople.map(TypeResult::Contact) + apps + (if (named) themeRows else emptyList())
 }
 
 private const val DAY = 24L * 60 * 60 * 1000
@@ -387,7 +393,10 @@ class TypeViewModel(
         if (!systemApps.openEvent(event.id)) messages.tryEmit(Message(R.string.no_calendar_app))
     }
 
-    fun call(person: Person) = callLog.placeCall(person.numbers.first())
+    /** R-8 */
+    fun join(link: String) {
+        if (!systemApps.openLink(link)) messages.tryEmit(Message(R.string.no_link_app))
+    }
 
     /** Runs a command the user chose. Calling, texting, copying and opening settings are handled by the screen. */
     fun run(action: Action) {
@@ -433,7 +442,10 @@ class TypeViewModel(
                 if (!systemApps.openSettingsPage(action.page)) messages.tryEmit(Message(R.string.no_settings_page))
             is Action.SearchWeb -> if (!systemApps.searchWeb(action.words)) messages.tryEmit(Message(R.string.no_browser))
             is Action.FindApp -> if (!systemApps.findApp(action.words)) messages.tryEmit(Message(R.string.no_app_store))
-            is Action.SetTheme -> settings.settings.value?.let { settings.set(it.copy(theme = action.theme)) }
+            is Action.SetTheme -> settings.settings.value?.let {
+                // TH-12: the theme that is showing is the one that changes.
+                settings.set(if (it.darkTheme != null && systemApps.darkThemeOn()) it.copy(darkTheme = action.theme) else it.copy(theme = action.theme))
+            }
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
                 // The timer first, so it is running by the time the app is in front.

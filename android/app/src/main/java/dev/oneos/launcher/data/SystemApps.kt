@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.content.res.Configuration
 import java.time.DayOfWeek
 import android.app.AlarmManager
 import android.app.SearchManager
@@ -143,6 +144,10 @@ class SystemApps(private val context: Context) {
     fun openChangeSystemSettings() {
         start(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
     }
+
+    /** TH-12: whether Android's dark theme is on. */
+    fun darkThemeOn(): Boolean =
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     fun rotationOn(): Boolean = Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
 

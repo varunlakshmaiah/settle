@@ -64,12 +64,15 @@ fun SettingsScreen(
     systemApps: SystemApps,
     apps: List<App>,
     onChange: (Settings) -> Unit,
+    onSave: () -> Unit,
+    onRead: () -> Unit,
     onClose: () -> Unit,
 ) {
     val theme = OneTheme.current
     BackHandler(onBack = onClose)
     // G-9: the swipe whose choices are open, one at a time.
     var choosing by remember { mutableStateOf<HintEntry?>(null) }
+    var choosingDark by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
@@ -96,6 +99,30 @@ fun SettingsScreen(
                 items(ToneLock.entries) { lock ->
                     Choice(stringResource(toneLabel(lock)), chosen = settings.toneLock == lock) {
                         onChange(settings.copy(toneLock = lock))
+                    }
+                }
+            }
+
+            // TH-12: one row until it is opened, so the list of themes is not there twice.
+            item {
+                val shown = settings.darkTheme?.let { stringResource(themeLabel(it)) } ?: stringResource(R.string.dark_theme_same)
+                StateRow(stringResource(R.string.settings_dark_theme), shown, attention = false) { choosingDark = !choosingDark }
+            }
+            if (choosingDark) {
+                item {
+                    Choice(stringResource(R.string.dark_theme_same), chosen = settings.darkTheme == null) {
+                        onChange(settings.copy(darkTheme = null))
+                        choosingDark = false
+                    }
+                }
+                items(ThemeName.entries, key = { "dark:" + it.name }) { name ->
+                    Choice(
+                        label = stringResource(themeLabel(name)),
+                        chosen = settings.darkTheme == name,
+                        preview = { ThemePreview(name, settings.toneLock, now) },
+                    ) {
+                        onChange(settings.copy(darkTheme = name))
+                        choosingDark = false
                     }
                 }
             }
@@ -225,6 +252,15 @@ fun SettingsScreen(
             item {
                 Explained(R.string.settings_favourites_how) {
                     QuietButton(stringResource(R.string.open_contacts)) { systemApps.openContacts() }
+                }
+            }
+
+            // N-8
+            item { Section(R.string.settings_file) }
+            item {
+                Explained(R.string.settings_file_how) {
+                    QuietButton(stringResource(R.string.settings_save), onClick = onSave)
+                    QuietButton(stringResource(R.string.settings_read_back), onClick = onRead)
                 }
             }
 

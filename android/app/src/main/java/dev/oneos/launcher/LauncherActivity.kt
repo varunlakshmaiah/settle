@@ -1,5 +1,12 @@
 package dev.oneos.launcher
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import dev.oneos.launcher.data.SettingsFile
+import androidx.lifecycle.lifecycleScope
+import androidx.compose.foundation.isSystemInDarkTheme
+import android.net.Uri
 import android.widget.Toast
 import android.content.ActivityNotFoundException
 import androidx.compose.runtime.getValue
@@ -73,6 +80,38 @@ class LauncherActivity : ComponentActivity() {
         if (widgets.needsSetup(widget.id)) widgets.startSetup(this, widget.id, SETUP_REQUEST) else placeWidget()
     }
 
+    // N-8. Here and not in the settings screen, which closes while Android's file chooser is in front.
+    private val saveTo = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri -> uri?.let(::saveSettings) }
+    private val readFrom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(::readSettings) }
+
+    private fun choose(open: () -> Unit) = try {
+        open()
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.no_file_chooser, Toast.LENGTH_LONG).show()
+    }
+
+    private fun saveSettings(uri: Uri) {
+        val current = (application as OneOsApplication).settings.settings.value ?: return
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(SettingsFile.write(current).toByteArray()) } }.isSuccess
+            }
+            Toast.makeText(this@LauncherActivity, if (saved) R.string.settings_saved else R.string.settings_not_saved, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun readSettings(uri: Uri) {
+        val store = (application as OneOsApplication).settings
+        lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching { contentResolver.openInputStream(uri)!!.use { it.reader().readText().take(1_000_000) } }.getOrNull()
+            }
+            val read = text?.let { store.settings.value?.let { now -> SettingsFile.read(it, now) } }
+            read?.let(store::set)
+            Toast.makeText(this@LauncherActivity, if (read != null) R.string.settings_read else R.string.settings_not_read, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun placeWidget() {
         val widget = adding ?: return
         adding = null
@@ -140,7 +179,9 @@ class LauncherActivity : ComponentActivity() {
             // Nothing is drawn for the few milliseconds before the stored settings are read.
             val settings = app.settings.settings.collectAsStateWithLifecycle().value ?: return@setContent
             val now = currentMinute()
-            val current = themeFor(settings.theme, settings.toneLock, now)
+            // TH-12: another theme while Android's dark theme is on, if one was chosen.
+            val name = if (isSystemInDarkTheme()) settings.darkTheme ?: settings.theme else settings.theme
+            val current = themeFor(name, settings.toneLock, now)
             // The same theme object until the theme or tone really changes, so nothing recomposes each minute.
             val theme = remember(current.name, current.colors) { current }
             // Status and navigation bar icons must stay readable on the theme's ground.
@@ -161,7 +202,7 @@ class LauncherActivity : ComponentActivity() {
                 TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.sms, app.torch, app.systemApps, app.usage, app.settings)
             }
             val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.unanswered) }
-            val restViewModel = viewModel { RestViewModel(app.unanswered, app.calendar, app.callLog, app.systemApps) }
+            val restViewModel = viewModel { RestViewModel(app.unanswered, app.contacts, app.calendar, app.callLog, app.systemApps) }
             val waitingViewModel = viewModel {
                 WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch, app.settings)
             }
@@ -187,6 +228,8 @@ class LauncherActivity : ComponentActivity() {
                         onSettingsChange = app.settings::set,
                         widgets = app.widgets,
                         onAddWidget = ::addWidget,
+                        onSaveSettings = { choose { saveTo.launch("settle-settings.txt") } },
+                        onReadSettings = { choose { readFrom.launch(arrayOf("*/*")) } },
                     )
                     }
                     }

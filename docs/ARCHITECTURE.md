@@ -78,7 +78,7 @@ As built in M1 (`ui/GestureHost.kt`):
 
 ## Theming
 
-Five themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M1 with Serif only; add the others in M5. Getting the structure right in M1 is what makes M5 cheap.
+Ten themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M1 with Serif only; add the others in M5. Getting the structure right in M1 is what makes M5 cheap.
 
 - `OneTheme` is an immutable data class holding:
   - `colors`: the eight roles (`ground`, `surface`, `line`, `ink`, `muted`, `accent`, `onAccent`, `attention`), plus an optional slab palette.
@@ -127,7 +127,7 @@ Do not use Material theming for colours or type. Material components may be used
 | People | Grid of favourites, then Recents, a dial-pad button and a search field. |
 | Person | A merged timeline of SMS and calls for one contact, with a reply field and a Call button. |
 | Waiting | Sections: people (missed calls, unread SMS), media, everything else grouped by app. |
-| Settings | Reached by typing `settings`, or from the "Settle settings" link at the top of Type. It replaces the gesture screens while open, and Back or Home closes it. It reads and writes `SettingsStore` directly, with no view model of its own. |
+| Settings | Reached by typing `settings`, or from the menu a hold on rest opens. It replaces the gesture screens while open, and Back or Home closes it. It reads and writes `SettingsStore` directly, with no view model of its own. |
 
 ## Phone and SMS without the default-app roles
 
@@ -181,6 +181,7 @@ As built in M4 (`domain/CommandParser.kt`, `domain/Agenda.kt`, `data/CalendarRep
 - Timer, alarm, alarm list, gallery and calendar event go through `SystemApps`, which is now created once in `OneOsApplication`. A missing app gives a one-line message. The manifest declares the set-alarm permission, which Android grants at install.
 - `today` lists `Agenda.today` over `CalendarRepository.upcoming` (instances from yesterday to the end of tomorrow, visible calendars only). The calendar permission is asked for from the `today` results, nowhere else. The calendar is read again each time the launcher comes to the front, so the day rolls over.
 - The torch is Android's torch switch (`CameraManager.setTorchMode`), which needs no camera permission.
+- Meeting links (R-8) are found by `Meetings.link`, which matches the host whole. Only the link is kept of an event's notes.
 - The resting card gains two candidates after people: the next timed event starting within two hours, and the next alarm if it rings within twelve hours. `RestViewModel` re-ranks once a minute while rest is on screen, since both come into range with time alone.
 
 ## Notifications
@@ -270,6 +271,14 @@ How N-6 and safety rule 5 are met:
 1. A crash kills the process. Android starts the home app again, and Settle always starts on rest.
 2. Android has its own protection for a home app that keeps crashing. Seen on the API 37 emulator: after the second crash it shows "Settle keeps stopping", takes the home role away, and asks "Select a Home app" at the next Home press.
 3. `CrashGuard` is Settle's own layer. It records a time and a count when the process crashes. If there were two crashes within a minute, the next start shows a plain screen built from Android's own views, with none of Settle's screens, themes or data, offering "Try Settle again", "Home app settings" and "System settings".
+
+## Settings file (N-8)
+
+`SettingsFile` writes and reads Java properties, so any key or text survives, and needs no Android. The file chooser is launched from the activity: opening it stops Settle, which closes the settings screen. Reading joins maps and sets and replaces single choices. Widgets are left out because their ids mean nothing on another phone.
+
+## Rest and the keyboard
+
+`RestFrame` pads for the system bars and the cutout, not the keyboard. It once used all of Android's safe insets, so Type's keyboard squeezed the resting screen underneath, and a clock that shrank to fit stayed small until the minute changed.
 
 ## Release builds
 

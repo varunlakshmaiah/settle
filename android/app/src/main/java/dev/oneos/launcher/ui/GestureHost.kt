@@ -185,6 +185,8 @@ fun GestureHost(
     onSettingsChange: (Settings) -> Unit,
     widgets: WidgetsRepository,
     onAddWidget: (WidgetOffer) -> Unit,
+    onSaveSettings: () -> Unit,
+    onReadSettings: () -> Unit,
 ) {
     // G-9: a swipe given an app opens it, as the left swipe opens the camera. A person, or a key typed
     // on rest, still reaches the screen itself: that is the one destination [builtIn] lets through.
@@ -302,7 +304,7 @@ fun GestureHost(
         // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
         if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
-            SettingsScreen(settings, now, access, systemApps, installed, onSettingsChange, onClose = { state.settingsOpen = false })
+            SettingsScreen(settings, now, access, systemApps, installed, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false })
         } else {
             Box(Modifier.layer(Destination.Rest)) {
                 RestScreen(

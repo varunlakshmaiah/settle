@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.rest
 
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.distinctUntilChanged
+import java.time.LocalDate
+import dev.oneos.launcher.domain.Birthdays
+import dev.oneos.launcher.data.ContactsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.oneos.launcher.data.CalendarRepository
@@ -25,6 +30,7 @@ import kotlinx.coroutines.flow.update
 
 class RestViewModel(
     unanswered: Flow<List<Recent>>,
+    contacts: ContactsRepository,
     calendar: CalendarRepository,
     private val callLog: CallLogRepository,
     private val systemApps: SystemApps,
@@ -37,14 +43,20 @@ class RestViewModel(
     private val minutes = flow {
         while (true) {
             emit(System.currentTimeMillis())
-            delay(60_000)
+            delay(60_000 - System.currentTimeMillis() % 60_000) // on the minute, with the clock
         }
     }
 
+    // R-7: worked out again each minute, so it comes and goes with the day.
+    private val birthdays = combine(contacts.contacts, contacts.birthdays, minutes) { people, dates, _ ->
+        val today = LocalDate.now()
+        people.filter { person -> dates[person.contactId].orEmpty().any { Birthdays.isToday(it, today) } }
+    }.distinctUntilChanged().onStart { emit(emptyList()) } // so reading birthdays never holds the card back
+
     /** The one item for the resting card, or null for none (R-2). Runs only while rest is on screen. */
-    val card: StateFlow<RestCard?> = combine(unanswered, calendar.upcoming, minutes, notThese) { waiting, events, now, skip ->
+    val card: StateFlow<RestCard?> = combine(unanswered, calendar.upcoming, minutes, notThese, birthdays) { waiting, events, now, skip, born ->
         val alarm = systemApps.nextAlarm()?.takeIf { it - now in 0..ALARM_WINDOW }
-        RestCardRanker.pick(waiting, Agenda.next(events, now, EVENT_WINDOW), alarm, skip, systemApps.lowBattery())
+        RestCardRanker.pick(waiting, Agenda.next(events, now, EVENT_WINDOW), alarm, skip, systemApps.lowBattery(), born)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** R-3: show the next candidate. */
@@ -53,6 +65,9 @@ class RestViewModel(
     fun call(number: String) = callLog.placeCall(number)
 
     fun open(event: CalendarEvent) = systemApps.openEvent(event.id)
+
+    /** R-8 */
+    fun join(event: CalendarEvent): Boolean = event.link?.let(systemApps::openLink) ?: false
 
     fun openAlarms() = systemApps.showAlarms()
 

@@ -106,6 +106,7 @@ class PeopleTest {
                     is RestCard.UnreadText -> "text " + it.person.name
                     is RestCard.NextEvent -> "event " + it.event.title
                     is RestCard.NextAlarm -> "alarm " + it.time
+                    is RestCard.Birthday -> "birthday " + it.person.name
                     is RestCard.BatteryLow -> "battery " + it.percent
                 }
             },

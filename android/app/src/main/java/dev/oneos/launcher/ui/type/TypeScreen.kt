@@ -126,7 +126,7 @@ fun TypeScreen(
             // Rule 2: the row says "Call <name>" and the call starts only when that row is chosen.
             // Without the permission, the row opens the person in People, where it is asked for.
             is Action.CallPerson ->
-                if (callPermission.granted) viewModel.call(action.person).let {} else onOpenPerson(action.person)
+                if (callPermission.granted) viewModel.call(action.number).let {} else onOpenPerson(action.person)
             is Action.TextPerson -> onOpenPerson(action.person)
             is Action.CallNumber ->
                 if (callPermission.granted) viewModel.call(action.number).let {}
@@ -176,9 +176,23 @@ fun TypeScreen(
             val person = result.person
             personMenu(
                 context, person,
-                onCall = { if (callPermission.granted) viewModel.call(person).let {} else onOpenPerson(person) },
+                onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()).let {} else onOpenPerson(person) },
                 onText = { onOpenPerson(person) },
                 sims = sims,
+            )
+        }
+        // D-3: an event's meeting and its place, when it has them.
+        is TypeResult.Happening -> {
+            val event = result.event
+            HoldMenu(
+                event.title.ifBlank { resources.getString(R.string.event_untitled) },
+                listOfNotNull(
+                    resources.getString(R.string.rest_open_event) to { viewModel.open(event) },
+                    event.link?.let { resources.getString(R.string.rest_join) to { viewModel.join(it) } },
+                    event.place.takeIf { it.isNotBlank() }?.let { place ->
+                        resources.getString(R.string.do_open_map, place) to { viewModel.run(Action.OpenMap(place)) }
+                    },
+                ),
             )
         }
         else -> null
@@ -189,7 +203,11 @@ fun TypeScreen(
     @Composable
     fun Swipe(result: TypeResult, row: @Composable (onHold: (() -> Unit)?) -> Unit) {
         val menu = menuFor(result)
-        val actions = menu?.actions?.let { if (result is TypeResult.Installed) it.drop(1) else it }.orEmpty()
+        val actions = when (result) {
+            is TypeResult.Installed -> menu?.actions.orEmpty().drop(1)
+            is TypeResult.Contact -> menu?.actions.orEmpty()
+            else -> emptyList()
+        }
         val glyphs = if (result is TypeResult.Installed) arrayOf(Glyph.Info, Glyph.Bin) else arrayOf(Glyph.Phone, Glyph.Message)
         SwipeRow(swipeRight = actions.take(2).drawnAs(*glyphs), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }
     }
@@ -429,7 +447,7 @@ private fun TypeResult.detail(): String? = when (this) {
         is Action.CopySnippet -> action.text.lineSequence().first()
         is Action.SearchIn -> stringResource(R.string.in_app, action.app.name)
         is Action.OpenLink -> action.url
-        is Action.CallPerson -> action.person.numbers.first()
+        is Action.CallPerson -> action.number
         is Action.TextPerson -> stringResource(R.string.opens_conversation)
         is Action.CopyAnswer -> stringResource(R.string.copies_answer, action.answer)
         is Action.SearchWeb -> stringResource(R.string.in_your_browser)
@@ -527,7 +545,8 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
         // The title keeps at least two thirds of the row and wraps, so a name on an action row is never cut.
         Text(result.title(), Modifier.weight(2f), style = theme.type.item, maxLines = 3)
         result.detail()?.let {
-            Text(it, Modifier.weight(1f), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 1)
+            // Two lines: a number that a row will call must be read whole.
+            Text(it, Modifier.weight(1f), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 2)
         }
         RowChevron()
     }

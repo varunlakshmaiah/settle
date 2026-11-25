@@ -60,9 +60,10 @@ Settle picks one thing to show, in this order:
 2. The newest unread text nobody has answered.
 3. A low battery: 15 per cent or less, and not charging.
 4. The next calendar event, if it starts within two hours.
-5. The next alarm, if it rings within twelve hours.
+5. A birthday today, of a contact with a phone number.
+6. The next alarm, if it rings within twelve hours.
 
-A person waiting on you is labelled "Waiting for you". An event or alarm is labelled "Coming up". A low battery is labelled "Worth knowing".
+A person waiting on you is labelled "Waiting for you". An event or alarm is labelled "Coming up". A low battery or a birthday is labelled "Worth knowing".
 
 Each item has two controls:
 
@@ -71,6 +72,8 @@ Each item has two controls:
 | Missed call | Call Priya | Places the call |
 | Unread text | Reply to Priya | Opens that person in People |
 | Calendar event | Open event | Opens it in your calendar app |
+| An event with a meeting link, from 15 minutes before it starts to 10 minutes after | Join the meeting | Opens the link in whatever app handles it |
+| Birthday | Text Priya | Opens that person in People; it sends nothing |
 | Alarm | Open the alarm list | Opens your clock app's alarms |
 | Low battery | Open battery settings | Opens Android's battery page |
 
@@ -174,7 +177,8 @@ Details:
 - **`timer`** takes minutes unless you write `s` or `h`, up to 24 hours.
 - **`alarm`** accepts `6:30`, `6.30`, `630`, `7`, and `am` or `pm` (`alarm 6:30pm`). Without `am` or `pm` the time is read as 24-hour, so `alarm 6:30` is in the morning.
 - **Timers and alarms** are set in your phone's clock app, which rings them. Settle tries to set them without opening the clock app and shows a short confirmation. Some clock apps open anyway, with the values filled in.
-- **`call`** shows up to three matching contacts, each as its own row with the number it will call. If Settle may not make calls yet, the row opens the person in People.
+- **`call`** shows up to three matching contacts, with a row for each number (up to three), the one you use most first. If Settle may not make calls yet, the row opens the person in People.
+- **An event in a list** opens in your calendar app. Hold it to join its meeting or see its place on the map, when it has them.
 - **`today`** asks for the calendar the first time, with an "Allow calendar" button. All-day events come first.
 - **Sums** understand `+`, `-`, `*`, `/`, `^`, brackets and `%` (`240*15%` is 36). A number on its own is not a sum.
 - **Settings words:** `wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`, `apps`.
@@ -358,6 +362,10 @@ Shown only while Serif is chosen. Serif normally changes through the day:
 
 Choose a tone to stay on it, or "Follow the time of day" to go back.
 
+### While Android's dark theme is on
+
+"Same theme", or another theme to use while Android's dark theme is on. Typing a theme's name changes whichever one is showing.
+
 ### Gesture hint
 
 "Show the hint" or "Hide the hint" on the resting screen.
@@ -387,6 +395,16 @@ A page for widgets from your other apps, such as a clock, your calendar or what 
 ### Hold notifications
 
 "Deliver as they arrive", "Hold, and deliver on the hour", or "Hold, and deliver at 9, 12, 3, 6 and 9". See Waiting above for what is held and what never is. Needs notification access.
+
+Apps you chose never to hold, from Waiting, are listed here with a button to remove each.
+
+### Hidden apps
+
+Shown once you have hidden an app in Type. "Remove" beside one puts it back in the list.
+
+### A copy of these settings
+
+**Save to a file** writes your theme, swipes, holding, short words, links, snippets and hidden apps to a file you name in Android's file chooser. Anyone who has the file can read it, so keep it somewhere private if your snippets are. **Read from a file** adds what such a file holds to what is here: the theme and switches come from the file, and nothing you have is removed. Widgets are not in the file.
 
 ### Favourite people
 
@@ -424,10 +442,10 @@ If you refuse one twice, Android stops showing its dialog. The "Allow" button th
 
 - **Nothing leaves the phone.** Settle cannot use the internet at all.
 - **Your contacts, messages, call history and notifications are read from Android when a screen needs them and held in memory.** They are not copied, logged or backed up.
-- **Settle stores four small things on the phone:**
-  - your settings (theme, tone, hint, holding, wallpaper on or off)
+- **Settle stores four small things on the phone**, and Android does not copy them to a backup or a new phone:
+  - your settings (themes, tone, hint, swipes, holding, wallpaper on or off, short words, links, snippets, hidden apps, apps never held, and each widget's id and height)
   - how many times you have opened each app from Type, so the usual one comes first
-  - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting
+  - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting; dropped after eight days
   - a count and a time of recent crashes
 - **A call, a text or a reply only ever goes out from your tap** on a button that names the action and the person.
 - **`search` and `map` hand your words to your browser or maps app.** That app may send them over the internet. Settle does not.
@@ -456,12 +474,11 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 
 - **Only SMS is shown.** RCS chats and picture messages kept by your messaging app do not appear in People.
 - **Settle cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in Settle.
-- **A contact with several numbers:** the person screen uses the number last used with them. The `call` command uses the contact's first number. You cannot yet choose.
+- **A contact with several numbers:** the person screen uses the number last used with them. The `call` command shows a row for each number. The "Call" rows and menus elsewhere in Type use the first.
 - **Dual SIM:** calls and texts use the phone's default SIM.
 - **Favourites cannot be picked inside Settle.** Star contacts in your contacts app.
 - **Two numbers that differ only in country code** are treated as one person.
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
-- **Typing with a hardware keyboard on the resting screen** can press the first hint label with the space bar. The on-screen keyboard only appears in Type.
 - **Chat messages can be answered from Waiting but do not appear in People.** People shows SMS and calls only.
 - **A timed session does not close the app** when the timer rings.
-- **Not built:** voice, an AI assistant, typing a theme's name to switch, brightness control.
+- **Not built:** voice, an AI assistant, a brightness slider (`brightness 30` sets it).

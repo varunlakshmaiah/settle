@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.WindowInsets
 import dev.oneos.launcher.ui.LocalWallpaper
 import androidx.compose.ui.graphics.RectangleShape
 import dev.oneos.launcher.ui.raised
@@ -70,7 +75,8 @@ private fun RestFrame(
             .fillMaxSize()
             // Over a wallpaper, a veil of the ground colour keeps the clock and the card readable (TH-10).
             .background(OneTheme.current.colors.ground.copy(alpha = if (LocalWallpaper.current) 0.6f else 1f))
-            .safeDrawingPadding()
+            // Not the keyboard: rest has no field, and Type's keyboard would squeeze the clock and leave it small.
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
             .padding(start = horizontal.dp, top = top.dp, end = horizontal.dp, bottom = bottom.dp),
         content = content,
     )
@@ -291,12 +297,12 @@ internal fun CouponRest(clock: ClockText, card: CardText?, hint: @Composable () 
 private fun Coupon(card: CardText) {
     val theme = OneTheme.current
     val tearOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).raised(RectangleShape).background(theme.colors.surface).border(theme.shape.rule, theme.colors.line)) {
-        Spacer(Modifier.width(14.dp))
-        Perforation(Modifier.fillMaxHeight())
+    Box(Modifier.fillMaxWidth().raised(RectangleShape).background(theme.colors.surface).border(theme.shape.rule, theme.colors.line)) {
+        // The perforation takes its height from the words beside it, however many lines their buttons need.
+        Box(Modifier.matchParentSize()) { Perforation(Modifier.padding(start = 14.dp).fillMaxHeight()) }
         AnimatedContent(
             targetState = card,
-            modifier = Modifier.weight(1f).clipToBounds(),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp + theme.shape.rule).clipToBounds(),
             contentKey = { it.sentence },
             transitionSpec = {
                 fadeIn(tween(180, delayMillis = 160, easing = tearOut)) togetherWith

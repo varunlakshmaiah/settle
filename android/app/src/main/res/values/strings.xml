@@ -107,6 +107,8 @@
     <string name="rest_missed_call">%1$s called at %2$s.</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">Reply to %1$s</string>
+    <string name="rest_birthday">Today is %1$s\'s birthday.</string>
+    <string name="rest_join">Join the meeting</string>
     <string name="rest_not_this">Not this</string>
 
     <string name="waiting_clear_all">Clear all</string>
@@ -144,6 +146,17 @@
     <string name="show_app">Show in the list</string>
     <string name="app_hidden">%1$s is hidden from the list. Type its name to open it.</string>
     <string name="app_shown">%1$s is in the list again.</string>
+    <string name="settings_dark_theme">While Android\'s dark theme is on</string>
+    <string name="dark_theme_same">Same theme</string>
+    <string name="settings_file">A copy of these settings</string>
+    <string name="settings_file_how">Save your theme, swipes, short words, links and snippets to a file you name, for a new phone. Anyone who has the file can read it. Reading one back adds to what is here and removes nothing.</string>
+    <string name="settings_save">Save to a file</string>
+    <string name="settings_read_back">Read from a file</string>
+    <string name="settings_saved">Settings saved.</string>
+    <string name="settings_not_saved">The settings could not be saved there.</string>
+    <string name="settings_read">Settings read from the file.</string>
+    <string name="settings_not_read">That is not a Settle settings file. Nothing was changed.</string>
+    <string name="no_file_chooser">No file chooser was found on this phone.</string>
     <string name="settings_hidden">Hidden apps</string>
     <string name="settings_hidden_how">These apps are left out of the list in Type. Typing a name still finds them.</string>
     <string name="open_alarms">Open the alarm list</string>

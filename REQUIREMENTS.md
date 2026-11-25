@@ -76,11 +76,13 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | ID | Requirement | Priority |
 |---|---|---|
 | R-1 | Shows a large clock and the date. | P0 |
-| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, low battery (R-6), next calendar event within two hours, next alarm within twelve hours. | P1 |
+| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, low battery (R-6), next calendar event within two hours, a birthday today (R-7), next alarm within twelve hours. | P1 |
 | R-3 | The card has one primary action (Call back, Reply, Open) and a "Not this" control that shows the next candidate. | P1 |
 | R-4 | Shows a small gesture hint naming the four directions, in the form the active theme defines. It can be turned off in settings. | P0 |
 | R-5 | Shows no app icons, badges or counts. | P0 |
 | R-6 | A battery at or under 15 per cent and not charging is a candidate for the card, after people and before the next event. It is shown rounded down to five per cent so the card does not tick. | P1 |
+| R-7 | A contact with a phone number whose birthday is today is a candidate for the card. Its action opens their conversation; it sends nothing. A birthday on 29 February shows on the 28th in other years. Added 2026-11-25. | P2 |
+| R-8 | The next event's action is "Join" from fifteen minutes before it starts to ten minutes after, when its place or notes hold a link to a meeting (Meet, Zoom, Teams, Webex, Jitsi). The link opens in whatever app handles it. Otherwise the action is "Open event". Added 2026-11-25. | P1 |
 
 ### 5.3 Gestures
 
@@ -147,7 +149,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-35 | With nothing typed, the last five lines that led somewhere show first, as "Searched before". Tapping one fills it in. They are held in memory only and never written to disk, so a restart clears them. | P2 |
 | T-36 | With nothing typed and more apps than fit on the screen, a strip of letters runs down the right edge beside the A to Z list. Tapping or dragging over a letter scrolls the first app under it to the top, and the letter shows large while dragging. Only letters that have apps are shown; names starting with anything other than A to Z go under `#`. The strip goes once something is typed. With a screen reader each letter is a button, "Jump to C". | P1 |
 
-**T-37 to T-43** were added 2026-11-25, at the owner's request for more features.
+**T-37 to T-44** were added 2026-11-25, at the owner's request for more features.
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -157,6 +159,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-40 | `tomorrow` lists tomorrow's events and `agenda` the next seven days', each with its day. | P1 |
 | T-41 | More answers: pressure, energy, power, angle, frequency and fuel use (`30 mpg in kmpl`), and `age 12 mar 1990`. | P2 |
 | T-42 | With nothing typed, up to three apps installed in the last day and not yet opened show first, under "Just installed". | P2 |
+| T-44 | `call <name>` offers a row for each of the person's numbers, up to three, the one used most in recent history first. | P1 |
 | T-43 | Holding an app offers "Hide from the list". A hidden app leaves the lists shown with nothing typed and is still found by typing its name. Settings lists hidden apps and brings them back. | P1 |
 
 ### 5.5 People (phone, SMS, contacts)
@@ -247,10 +250,15 @@ Ringing, snoozing and stopping are handled by the clock app. Its running timers 
 |---|---|---|
 | D-1 | Reads events from the phone's calendars and feeds the next one to the resting card. | P1 |
 | D-2 | Typing `today` shows today's events. Tapping an event opens it in the calendar app. | P1 |
+| D-3 | Holding an event offers to open it, to join its meeting when it has a link (R-8), and to show its place in the maps app when it has one. Added 2026-11-25. | P2 |
 
 ### 5.10 Settings
 
 One screen, reached by typing `settings` or from the escape route in L-5: theme, favourite people, gesture hint on or off, what each swipe opens (G-9), default-launcher shortcut, and a list of permissions with their state.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| N-8 | Settings can be saved to a file the user names in Android's file chooser, and read back from one. Reading one back adds to what is there and removes nothing: themes and switches come from the file, and short words, links, snippets, hidden apps and apps let through are joined. Widgets, counts of opened apps and seen marks are never in the file. Added 2026-11-25. | P2 |
 
 ### 5.11 Themes
 
@@ -281,6 +289,7 @@ Ten themes, each a complete look. Gestures, screens, wording and behaviour are i
 | TH-9 | What can be pressed looks pressable, in every theme. Buttons and cards stand off the ground; a text action is underlined; a row that opens something ends in a small arrow; a field is not raised. A theme shows this its own way: a soft shadow where it has shadows, a heavier outline in ink where it has none (Mono, Ink). Layouts do not change. Added 2026-11-11 at the owner's request. | P1 |
 | TH-8 | At least one theme stays readable in direct sunlight at arm's length: a light ground, text contrast well above the minimum, and body text larger than the dark themes use. Ticket and Plain are built for this. | P1 |
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |
+| TH-12 | A second theme can be chosen for while Android's dark theme is on. Off by default. Added 2026-11-25. | P2 |
 | TH-11 | Three themes for people the first seven miss, added on 2026-11-15: Garden for anyone who finds the others cold, Clear for older eyes and low vision (the largest body text and labels of any theme), and Bloom for anyone who wants something cheerful and gentle. | P1 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.

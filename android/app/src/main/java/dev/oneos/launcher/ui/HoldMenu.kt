@@ -124,7 +124,7 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text(label, maxLines = 2)
+                    Text(label, maxLines = 3)
                 }
             }
         }

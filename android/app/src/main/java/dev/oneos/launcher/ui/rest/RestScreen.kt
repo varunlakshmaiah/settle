@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.rest
 
+import java.time.ZoneId
+import dev.oneos.launcher.domain.Meetings
 import androidx.compose.ui.platform.LocalConfiguration
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.holdOnly
@@ -80,6 +82,8 @@ fun RestScreen(
     val card by viewModel.card.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val cardText = card?.let { card ->
+        // R-8: worked out from the minute shown, so it changes with the clock.
+        val joinable = card is RestCard.NextEvent && Meetings.joinable(card.event, now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
         val waiting = card is RestCard.MissedCall || card is RestCard.UnreadText
         val sentence = when (card) {
             is RestCard.MissedCall ->
@@ -91,13 +95,14 @@ fun RestScreen(
                 timeLabel(context, card.event.begin),
             )
             is RestCard.NextAlarm -> stringResource(R.string.rest_alarm, timeLabel(context, card.time))
+            is RestCard.Birthday -> stringResource(R.string.rest_birthday, card.person.name)
             is RestCard.BatteryLow -> stringResource(R.string.rest_battery, card.percent)
         }
         CardText(
             label = stringResource(
                 when {
                     waiting -> R.string.rest_waiting
-                    card is RestCard.BatteryLow -> R.string.rest_worth_knowing
+                    card is RestCard.BatteryLow || card is RestCard.Birthday -> R.string.rest_worth_knowing
                     else -> R.string.rest_coming_up
                 },
             ),
@@ -108,7 +113,8 @@ fun RestScreen(
             primary = when (card) {
                 is RestCard.MissedCall -> callLabel(card.person.shortName())
                 is RestCard.UnreadText -> stringResource(R.string.rest_reply, card.person.shortName())
-                is RestCard.NextEvent -> stringResource(R.string.rest_open_event)
+                is RestCard.NextEvent -> stringResource(if (joinable) R.string.rest_join else R.string.rest_open_event)
+                is RestCard.Birthday -> stringResource(R.string.text_person, card.person.shortName())
                 is RestCard.NextAlarm -> stringResource(R.string.open_alarms)
                 is RestCard.BatteryLow -> stringResource(R.string.do_open_setting, stringResource(R.string.setting_battery))
             },
@@ -119,7 +125,8 @@ fun RestScreen(
                     is RestCard.MissedCall ->
                         if (callPermission.granted) viewModel.call(card.call.number).let {} else onOpenPerson(card.person)
                     is RestCard.UnreadText -> onOpenPerson(card.person)
-                    is RestCard.NextEvent -> viewModel.open(card.event).let {}
+                    is RestCard.NextEvent -> if (!joinable || !viewModel.join(card.event)) viewModel.open(card.event).let {}
+                    is RestCard.Birthday -> onOpenPerson(card.person)
                     is RestCard.NextAlarm -> viewModel.openAlarms().let {}
                     is RestCard.BatteryLow -> viewModel.openBattery().let {}
                 }

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.Meetings
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
@@ -61,11 +62,20 @@ class AndroidCalendarRepository(private val context: Context, front: Front) : Ca
         val events = mutableListOf<CalendarEvent>()
         context.contentResolver.query(
             uri,
-            arrayOf(Instances.EVENT_ID, Instances.TITLE, Instances.BEGIN, Instances.END, Instances.ALL_DAY),
+            arrayOf(
+                Instances.EVENT_ID, Instances.TITLE, Instances.BEGIN, Instances.END, Instances.ALL_DAY,
+                Instances.EVENT_LOCATION, Instances.DESCRIPTION,
+            ),
             "${Instances.VISIBLE} = 1", null, "${Instances.BEGIN} ASC",
         )?.use { c ->
             while (c.moveToNext()) {
-                events += CalendarEvent(c.getLong(0), c.getString(1).orEmpty(), c.getLong(2), c.getLong(3), c.getInt(4) != 0)
+                val place = c.getString(5).orEmpty()
+                events += CalendarEvent(
+                    c.getLong(0), c.getString(1).orEmpty(), c.getLong(2), c.getLong(3), c.getInt(4) != 0,
+                    // Only the link is kept of the notes.
+                    link = Meetings.link(place, c.getString(6)),
+                    place = place.takeUnless { "://" in it }.orEmpty(),
+                )
             }
         }
         return events
