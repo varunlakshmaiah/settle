@@ -45,8 +45,13 @@ sealed interface Command {
     /** T-27: emoji whose names start with these words. */
     data class Emoji(val words: String) : Command
     data class Call(val name: String) : Command
-    data class Text(val name: String) : Command
+    /** [that]: "tell Priya that I am late" says "I am late". */
+    data class Text(val name: String, val that: Boolean = false) : Command
     data object Torch : Command
+
+    /** T-47: on or off as it was said, whatever it is now. */
+    data class TorchTo(val on: Boolean) : Command
+    data class DndTo(val on: Boolean) : Command
     data object Alarms : Command
     data object Today : Command
 
@@ -91,6 +96,7 @@ object CommandParser {
     private val alarmIn = Regex("alarm\\s+in\\s+$LENGTH")
     private val alarm = Regex("""alarm\s+(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?(?:\s+(\D.*))?""")
     private val person = Regex("""(call|text)\s+(\S.*)""")
+    private val tell = Regex("""tell\s+(\S.* that \S.*)""")
     private val web = Regex("""(?:search|web|google)\s+(\S.*)""")
     private val map = Regex("""(?:map|navigate\s+to|navigate|directions\s+to)\s+(\S.*)""")
     private val event = Regex("""(?:event|add event|new event|meeting|remind me|reminder)\s+(\S.*)""")
@@ -103,6 +109,10 @@ object CommandParser {
 
     private val words: kotlin.collections.Map<String, Command> = mapOf(
         "torch" to Command.Torch,
+        "torch on" to Command.TorchTo(true),
+        "torch off" to Command.TorchTo(false),
+        "dnd on" to Command.DndTo(true),
+        "dnd off" to Command.DndTo(false),
         "alarms" to Command.Alarms,
         "today" to Command.Today,
         "tomorrow" to Command.Tomorrow,
@@ -171,7 +181,8 @@ object CommandParser {
     fun parse(text: String, now: ZonedDateTime = ZonedDateTime.now()): Command? =
         (HindiWords.command(text) ?: PlainWords.command(text))?.let { exact(it, now) } ?: exact(text, now)
 
-    private fun exact(text: String, now: ZonedDateTime): Command? {
+    /** [text] as a typed command, and not in plain words. */
+    internal fun exact(text: String, now: ZonedDateTime): Command? {
         // Letter by letter: "İ" lower-cased as a string becomes two, and then [label] would cut in the wrong place.
         val line = tidy(text).map(Char::lowercaseChar).joinToString("")
         words[line]?.let { return it }
@@ -200,6 +211,7 @@ object CommandParser {
             val name = match.groupValues[2].trim()
             return if (match.groupValues[1] == "call") Command.Call(name) else Command.Text(name)
         }
+        tell.matchEntire(line)?.let { return Command.Text(it.groupValues[1].trim(), that = true) }
         web.matchEntire(line)?.let { return Command.WebSearch(it.groupValues[1].trim()) }
         map.matchEntire(line)?.let { return Command.Map(it.groupValues[1].trim()) }
         brightness.matchEntire(line)?.let { match ->

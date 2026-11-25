@@ -13,8 +13,11 @@ interface Speech {
     /** Whether this phone can listen by itself, without another screen. */
     val onThisPhone: Boolean
 
-    /** Listens once. [onWords] has what was heard so far, and [onEnd] whether anything was. False when it could not start. */
-    fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit): Boolean
+    /**
+     * Listens once. [onWords] has what was heard so far, and [onEnd] whether anything was. [onCannot] is for a phone
+     * that has no recogniser after all, or none for its language. False when it could not start.
+     */
+    fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit, onCannot: () -> Unit): Boolean
 
     fun stop()
 
@@ -30,8 +33,8 @@ class AndroidSpeech(private val context: Context, private val onHandOver: () -> 
     override val onThisPhone: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
 
-    override fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    override fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit, onCannot: () -> Unit): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false.also { onCannot() }
         stop()
         return try {
             val made = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
@@ -45,7 +48,11 @@ class AndroidSpeech(private val context: Context, private val onHandOver: () -> 
                     stop()
                     onEnd(heard.isNotBlank())
                 }
-                override fun onError(error: Int) { stop(); onEnd(false) }
+                override fun onError(error: Int) {
+                    stop()
+                    // The service is there, but the phone's language has no model on it.
+                    if (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) onCannot() else onEnd(false)
+                }
                 override fun onReadyForSpeech(params: Bundle?) = Unit
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(rmsdB: Float) = Unit
@@ -61,6 +68,7 @@ class AndroidSpeech(private val context: Context, private val onHandOver: () -> 
             true
         } catch (e: RuntimeException) {
             stop() // no permission after all, or a recogniser that refuses
+            onCannot()
             false
         }
     }

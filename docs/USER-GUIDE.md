@@ -190,7 +190,7 @@ Details:
 
 ### In plain words
 
-Many requests can be typed or spoken as you would say them. They show the same row as the command, and nothing happens until you choose it. It is done with patterns on the phone: there is no model, and nothing is sent anywhere.
+Many requests can be typed or spoken as you would say them. They show the same row as the command, and nothing happens until you choose it. It is done with patterns on the phone: there is no model, and nothing is sent anywhere. An app whose name you typed stays on top, so "phone pe" opens PhonePe. The words of a message or a note are never changed.
 
 | Say or type | It means |
 |---|---|
@@ -264,7 +264,7 @@ Tap a favourite, a recent row or a search result to open that person.
 ### A person
 
 - **A text that was not sent** shows "Not sent" and, while it is the newest thing in the list, a "Send again to ..." button.
-- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. When your calls and texts with this person have used both SIMs, each one in the list ends with the SIM it used; when they all used one, it is left out. To use one SIM for this person, tap "Use SIM 2 ... for Priya": every call button for them then names it, and their texts go out on it. "Let Android choose" takes it back. If that SIM cannot be used, the call is not placed on another. For everyone else Android's default is used. The first time, tap "Show which SIM is used" to allow it.
+- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. When your calls and texts with this person have used both SIMs, each one in the list ends with the SIM it used; when they all used one, it is left out. To use one SIM for this person, tap "More", then "Use SIM 2 ... for Priya" (Android 11 on): every call button for them then names it, and their texts go out on it. "Let Android choose" takes it back. If that SIM cannot be used, the call is not placed on another. For everyone else Android's default is used. The first time, tap "Show which SIM is used" to allow it.
 - **Their name**, with the number Settle will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
 - **Call Priya** places the call. Android's own call screen takes over.
 - **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
@@ -352,7 +352,7 @@ At the bottom:
 
 - **Turn the torch on** (or off).
 - **Volume** opens Android's volume panel.
-- **Brightness** is a slider above them. The first time there is a "Brightness" button instead, which asks Android to let Settle modify system settings.
+- **Brightness** is a slider above them. Tap it, or drag along it. The first time there is a "Brightness" button instead, which asks Android to let Settle modify system settings.
 
 ### Notification access
 

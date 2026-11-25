@@ -1,5 +1,11 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import android.os.Build
 import android.widget.Toast
 import dev.oneos.launcher.domain.Birthdays
 import dev.oneos.launcher.data.ContactDetails
@@ -80,9 +86,13 @@ import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 import java.util.Date
 
-/** One person: their texts and calls in one timeline, a Call button and a reply field (P-2 to P-5). */
+/**
+ * One person: their texts and calls in one timeline, a Call button and a reply field (P-2 to P-5). What is
+ * above the timeline scrolls when it would leave the reply no place in [room], the height there is over the keyboard.
+ * On a [short] screen, such as a phone on its side, the reply and its button share a line (N-11).
+ */
 @Composable
-internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: PeopleViewModel, systemApps: SystemApps) {
+internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: PeopleViewModel, systemApps: SystemApps, room: Dp, short: Boolean) {
     val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
     val sims = LocalSims.current
@@ -108,85 +118,91 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     val shortName = person.shortName()
 
     BackRow(person.name, onBack = viewModel::close)
-    // The button drops under the number when the two do not fit: the number is read whole.
-    FlowRow(
-        Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
-        // Rule 2: a call starts only from this tap, on a control that names the call.
-        PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName, person), glyph = Glyph.Phone) {
-            if (callPermission.granted) toldIfNot(context, viewModel.call(number, sims.chosenFor(person))) else askedToCall = true
-        }
-    }
-    if (askedToCall && !callPermission.granted) {
-        PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
-    }
-    // P-15: with two SIMs in use, which one a call and a text from here go out on.
-    if (sims.several) {
-        val calls = sims.forCallsTo(person)
-        Text(
-            if (calls != null) stringResource(R.string.sim_calls_on, calls.long(context)) else stringResource(R.string.sim_calls_ask),
-            Modifier.padding(top = 4.dp),
-            style = theme.type.label,
-            color = theme.colors.muted,
-        )
-        sims.forTextsTo(person)?.let {
-            Text(stringResource(R.string.sim_texts_on, it.long(context)), style = theme.type.label, color = theme.colors.muted)
-        }
-        // P-24: for a contact, since it is kept by the contact's id.
-        if (person.contactId != null) {
-            val chosen = sims.chosenFor(person)
-            sims.all.filter { it != chosen }.forEach { sim ->
-                TextAction(stringResource(R.string.sim_use, sim.long(context), shortName), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Sim) { viewModel.setSim(person, sim) }
-            }
-            if (chosen != null) TextAction(stringResource(R.string.sim_any, shortName), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Undo) { viewModel.setSim(person, null) }
-        }
-    } else if (sims.twoSlots && sims.all.isEmpty()) {
-        // Asked for here, by a tap, and only on a phone that can hold two SIMs (L-6).
-        val simPermission = rememberPermission(Manifest.permission.READ_PHONE_STATE, onOpenAppSettings)
-        if (!simPermission.granted) {
-            TextAction(stringResource(R.string.allow_sim), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Sim, onClick = simPermission.request)
-        }
-    }
-    others.forEach { other ->
-        TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Phone) {
-            picked = other
-        }
-    }
-    // P-12: adding and editing happen in the phone's own contacts editor.
-    val contactId = person.contactId
     // P-23: read when the page opens, shown when asked for.
     val details by produceState(ContactDetails(), person) { value = viewModel.details(person) }
     var more by rememberSaveable(person) { mutableStateOf(false) }
     // P-20: a tap opens the conversation in that app. Links that would start a call are never offered.
     val chats by produceState(emptyList<ChatLink>(), person) { value = viewModel.chats(person) }
-    FlowRow(Modifier.align(Alignment.Start), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp, glyph = if (contactId != null) Glyph.EditPerson else Glyph.AddPerson) {
-            if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number)
+    // Below Android 11 a call cannot be given a SIM, so none is offered.
+    val canChooseSim = sims.several && person.contactId != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    // The heading, the reply, its button and a little of the timeline come first.
+    val most = (room - (if (short) 170.dp else 250.dp) * LocalDensity.current.fontScale).coerceAtLeast(0.dp)
+    Column(Modifier.fillMaxWidth().heightIn(max = most).verticalScroll(rememberScrollState())) {
+        // The button drops under the number when the two do not fit: the number is read whole.
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+            // Rule 2: a call starts only from this tap, on a control that names the call.
+            PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName, person), glyph = Glyph.Phone) {
+                if (callPermission.granted) toldIfNot(context, viewModel.call(number, sims.chosenFor(person))) else askedToCall = true
+            }
         }
-        if (details != ContactDetails()) {
-            TextAction(stringResource(if (more) R.string.person_less else R.string.person_more), sidePadding = 0.dp, glyph = if (more) Glyph.Shorter else Glyph.Info) { more = !more }
+        if (askedToCall && !callPermission.granted) {
+            PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
         }
-        chats.forEach { chat -> TextAction(stringResource(R.string.open_in_app, chat.app), sidePadding = 0.dp, glyph = Glyph.Open) { systemApps.openChat(chat) } }
-    }
+        // P-15: with two SIMs in use, which one a call and a text from here go out on.
+        if (sims.several) {
+            val calls = sims.forCallsTo(person)
+            Text(
+                if (calls != null) stringResource(R.string.sim_calls_on, calls.long(context)) else stringResource(R.string.sim_calls_ask),
+                Modifier.padding(top = 4.dp),
+                style = theme.type.label,
+                color = theme.colors.muted,
+            )
+            sims.forTextsTo(person)?.let {
+                Text(stringResource(R.string.sim_texts_on, it.long(context)), style = theme.type.label, color = theme.colors.muted)
+            }
+        } else if (sims.twoSlots && sims.all.isEmpty()) {
+            // Asked for here, by a tap, and only on a phone that can hold two SIMs (L-6).
+            val simPermission = rememberPermission(Manifest.permission.READ_PHONE_STATE, onOpenAppSettings)
+            if (!simPermission.granted) {
+                TextAction(stringResource(R.string.allow_sim), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Sim, onClick = simPermission.request)
+            }
+        }
+        others.forEach { other ->
+            TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Phone) {
+                picked = other
+            }
+        }
+        // P-12: adding and editing happen in the phone's own contacts editor.
+        val contactId = person.contactId
+        FlowRow(Modifier.align(Alignment.Start), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp, glyph = if (contactId != null) Glyph.EditPerson else Glyph.AddPerson) {
+                if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number)
+            }
+            if (details != ContactDetails() || canChooseSim) {
+                TextAction(stringResource(if (more) R.string.person_less else R.string.person_more), sidePadding = 0.dp, glyph = if (more) Glyph.Shorter else Glyph.Info) { more = !more }
+            }
+            chats.forEach { chat -> TextAction(stringResource(R.string.open_in_app, chat.app), sidePadding = 0.dp, glyph = Glyph.Open) { systemApps.openChat(chat) } }
+        }
 
-    if (more) {
-        details.emails.forEach { address ->
-            TextAction(stringResource(R.string.email_to, address), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Mail) {
-                if (!systemApps.email(address)) Toast.makeText(context, R.string.no_mail_app, Toast.LENGTH_LONG).show()
+        if (more) {
+            // P-24: for a contact, since it is kept by the contact's id.
+            if (canChooseSim) {
+                val chosen = sims.chosenFor(person)
+                sims.all.filter { it != chosen }.forEach { sim ->
+                    TextAction(stringResource(R.string.sim_use, sim.long(context), shortName), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Sim) { viewModel.setSim(person, sim) }
+                }
+                if (chosen != null) TextAction(stringResource(R.string.sim_any, shortName), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Undo) { viewModel.setSim(person, null) }
             }
-        }
-        details.addresses.forEach { address ->
-            TextAction(stringResource(R.string.do_open_map, address.replace('\n', ' ')), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Place) {
-                if (!systemApps.openMap(address)) Toast.makeText(context, R.string.no_maps_app, Toast.LENGTH_LONG).show()
+            details.emails.forEach { address ->
+                TextAction(stringResource(R.string.email_to, address), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Mail) {
+                    if (!systemApps.email(address)) Toast.makeText(context, R.string.no_mail_app, Toast.LENGTH_LONG).show()
+                }
             }
-        }
-        details.birthday?.let { Birthdays.day(it) }?.let { day ->
-            Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Glyph(Glyph.Cake, theme.colors.muted, size = iconSize(theme.type.body))
-                Text(stringResource(R.string.person_birthday, DateTimeFormatter.ofPattern("d MMMM").format(day)), color = theme.colors.muted)
+            details.addresses.forEach { address ->
+                TextAction(stringResource(R.string.do_open_map, address.replace('\n', ' ')), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Place) {
+                    if (!systemApps.openMap(address)) Toast.makeText(context, R.string.no_maps_app, Toast.LENGTH_LONG).show()
+                }
+            }
+            details.birthday?.let { Birthdays.day(it) }?.let { day ->
+                Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Glyph(Glyph.Cake, theme.colors.muted, size = iconSize(theme.type.body))
+                    Text(stringResource(R.string.person_birthday, DateTimeFormatter.ofPattern("d MMMM").format(day)), color = theme.colors.muted)
+                }
             }
         }
     }
@@ -245,26 +261,33 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     if (askedToSend && !sendPermission.granted) {
         PermissionNotice(R.string.reason_send_sms, R.string.allow_send_sms, sendPermission)
     }
-    Field(
-        reply,
-        onValueChange = { viewModel.setDraft(person, it) },
-        hint = stringResource(R.string.text_person, shortName),
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = false,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-    )
+    val field: @Composable (Modifier) -> Unit = { modifier ->
+        Field(
+            reply,
+            onValueChange = { viewModel.setDraft(person, it) },
+            hint = stringResource(R.string.text_person, shortName),
+            modifier = modifier,
+            singleLine = false,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        )
+    }
     // Rule 2: a text is sent only from this tap, on a control that names the send. It is there only
     // once something is typed: an empty field has nothing to send.
-    if (reply.isNotBlank()) PrimaryButton(
-        stringResource(R.string.send_to_person, shortName),
-        Modifier.align(Alignment.End).padding(top = 8.dp),
-        glyph = Glyph.Send,
-    ) {
-        if (sendPermission.granted) {
-            if (viewModel.send(number, reply.trim(), sims.chosenFor(person))) viewModel.setDraft(person, "")
-        } else {
-            askedToSend = true
+    val send: @Composable (Modifier) -> Unit = { modifier ->
+        if (reply.isNotBlank()) PrimaryButton(stringResource(R.string.send_to_person, shortName), modifier, glyph = Glyph.Send) {
+            if (sendPermission.granted) {
+                if (viewModel.send(number, reply.trim(), sims.chosenFor(person))) viewModel.setDraft(person, "")
+            } else {
+                askedToSend = true
+            }
         }
+    }
+    if (short) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        field(Modifier.weight(1f))
+        send(Modifier)
+    } else {
+        field(Modifier.fillMaxWidth())
+        send(Modifier.align(Alignment.End).padding(top = 8.dp))
     }
 }
 

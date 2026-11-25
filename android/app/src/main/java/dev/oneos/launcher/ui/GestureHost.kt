@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui
 
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import androidx.compose.foundation.layout.widthIn
 import dev.oneos.launcher.service.LockService
 import dev.oneos.launcher.data.Speech
@@ -102,6 +105,7 @@ class GestureHostState {
     var dragging by mutableStateOf(false)
         private set
     var size = IntSize.Zero
+        private set
     var flingSpeed = 0f
 
     /** The settings screen sits over everything. While it is open, swipes move nothing underneath. */
@@ -114,6 +118,13 @@ class GestureHostState {
     var menu by mutableStateOf<HoldMenu?>(null)
 
     private var horizontal = false
+
+    /** The phone was turned or unfolded: what is on screen stays there (N-11). */
+    fun resized(to: IntSize) {
+        if (to == size) return
+        size = to
+        if (!dragging) offset = position(destination)
+    }
 
     fun position(destination: Destination): Offset = when (destination) {
         Destination.Rest -> Offset.Zero
@@ -246,7 +257,7 @@ fun GestureHost(
         }
         // People opens on its list each time. Rest is the one place nothing can be on its way to a person from.
         if (state.destination == Destination.Rest) {
-            peopleViewModel.close()
+            peopleViewModel.leave()
             builtIn = null
         }
         // N-3: the camera, or the app a swipe was given, opens the moment the swipe commits, not after the animation.
@@ -259,8 +270,11 @@ fun GestureHost(
         }
     }
     // P-22: after the effects above, which clear People whenever rest is reached.
+    // Only while this one is in front: Home can leave a second activity of Settle behind it (see [Front]), which
+    // would otherwise take what was meant for this one.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(shared) {
-        shared.filterNotNull().collect { text ->
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { shared.filterNotNull().collect { text ->
             shared.value = null
             state.settingsOpen = false
             state.pause = null
@@ -268,15 +282,15 @@ fun GestureHost(
             state.destination = Destination.People
             peopleViewModel.close()
             peopleViewModel.sharing.value = text
-        }
+        } }
     }
     LaunchedEffect(spoken) {
-        spoken.filterNotNull().collect { words ->
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { spoken.filterNotNull().collect { words ->
             spoken.value = null
             typeViewModel.query.value = words
             builtIn = Destination.Type
             state.destination = Destination.Type
-        }
+        } }
     }
     LaunchedEffect(typeViewModel) { typeViewModel.pauses.collect { state.pause = it } }
     // G-7: a short tick in the hand when a swipe commits, if the phone has touch feedback switched on.
@@ -303,7 +317,7 @@ fun GestureHost(
             .fillMaxSize()
             // With the wallpaper on, only the resting screen lets it through. Every other screen is opaque.
             .then(if (settings.wallpaper) Modifier else Modifier.background(OneTheme.current.colors.ground))
-            .onSizeChanged { state.size = it }
+            .onSizeChanged(state::resized)
             // T-15: with a hardware keyboard, a letter or digit typed on rest starts a search with it.
             // Without this the first key press would land on whichever button happens to hold focus.
             .onPreviewKeyEvent { event ->

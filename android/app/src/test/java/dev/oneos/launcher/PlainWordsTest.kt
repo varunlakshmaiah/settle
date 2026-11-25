@@ -71,8 +71,8 @@ class PlainWordsTest {
     @Test fun theRest() {
         assertEquals(Command.Call("priya"), parse("phone Priya"))
         assertEquals(Command.Call("priya"), parse("give Priya a ring"))
-        assertEquals(Command.Torch, parse("turn on the flashlight"))
-        assertEquals(Command.Dnd, parse("turn on do not disturb"))
+        assertEquals(Command.TorchTo(true), parse("turn on the flashlight"))
+        assertEquals(Command.DndTo(true), parse("turn on do not disturb"))
         assertEquals(Command.Setting(SettingsPage.Wifi), parse("switch off the Wi-Fi"))
         assertEquals(Command.Brightness(30), parse("set brightness to thirty percent"))
         assertEquals(Command.Media(MediaKey.Pause), parse("stop the music"))

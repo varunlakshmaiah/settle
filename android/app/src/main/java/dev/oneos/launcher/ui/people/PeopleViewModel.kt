@@ -134,6 +134,11 @@ class PeopleViewModel(
         view.value = PeopleView.List
         query.value = ""
         dialled.value = ""
+    }
+
+    /** Away from People altogether: nothing is being shared any more. Back from a person or the dial pad keeps it (P-22). */
+    fun leave() {
+        close()
         sharing.value = null
     }
 

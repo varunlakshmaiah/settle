@@ -180,7 +180,8 @@ class LauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.getIntArray(ADDING)?.let { adding = PlacedWidget(it[0], it[1]) }
-        takeShared(intent)
+        // Not on one made again from what Android kept, which can be handed the same share twice.
+        if (savedInstanceState == null) takeShared(intent)
         enableEdgeToEdge()
         val app = application as OneOsApplication
         val systemApps = app.systemApps
@@ -271,8 +272,7 @@ class LauncherActivity : ComponentActivity() {
     // P-22: any app may send this, so it only ever fills a draft, and not without end.
     private fun takeShared(intent: Intent) {
         if (intent.action != Intent.ACTION_SEND) return
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.take(2_000) ?: return
-        if (text.isNotEmpty()) (application as OneOsApplication).shared.value = text
+        sharedText(intent)?.let { (application as OneOsApplication).shared.value = it }
         // Taken once: the same intent comes back when the activity is made again.
         intent.action = Intent.ACTION_MAIN
     }
@@ -310,4 +310,14 @@ class LauncherActivity : ComponentActivity() {
         const val SETUP_REQUEST = 1
         const val ADDING = "adding"
     }
+}
+
+/**
+ * The words another app sent, plain or styled. Null when there are none. Reading what any app may have put in can
+ * throw, when it holds a kind of thing only that app knows.
+ */
+internal fun sharedText(intent: Intent): String? = try {
+    intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()?.take(2_000)?.ifEmpty { null }
+} catch (e: RuntimeException) {
+    null
 }

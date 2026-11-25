@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.telephony.TelephonyManager
@@ -71,6 +72,9 @@ interface ContactsRepository {
 
     /** R-7: each contact's birthdays as stored, by the contact's id. Empty until contacts may be read. */
     val birthdays: Flow<Map<Long, List<String>>>
+
+    /** W-17: the names of these contacts, read at once. Empty until contacts may be read. */
+    suspend fun names(ids: Set<Long>): Set<String>
 
     /** P-23 */
     suspend fun details(contactId: Long): ContactDetails
@@ -161,6 +165,20 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
             }
             .sortedBy { it.name.lowercase() }
     })
+
+    override suspend fun names(ids: Set<Long>): Set<String> = withContext(Dispatchers.IO) {
+        if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return@withContext emptySet()
+        try {
+            val names = mutableSetOf<String>()
+            context.contentResolver.query(
+                ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY),
+                "${ContactsContract.Contacts._ID} IN (${ids.joinToString(",")})", null, null,
+            )?.use { c -> while (c.moveToNext()) c.getString(0)?.let(names::add) }
+            names
+        } catch (e: RuntimeException) {
+            emptySet()
+        }
+    }
 
     override val birthdays = front.share(
         context.observed(Manifest.permission.READ_CONTACTS, Data.CONTENT_URI, front) {
@@ -278,12 +296,11 @@ class AndroidCallLogRepository(private val context: Context, front: Front) : Cal
         false
     }
 
-    // Android calls a SIM an account here. Before Android 11 the account's id is the SIM's number.
+    // Android calls a SIM an account here. Before Android 11 there is no telling which is which, and it is not offered (P-24).
     private fun account(telecom: TelecomManager, sim: Sim): PhoneAccountHandle? = try {
-        telecom.callCapablePhoneAccounts.firstOrNull { handle ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                context.getSystemService(TelephonyManager::class.java)?.getSubscriptionId(handle) == sim.subscriptionId
-            } else handle.id == sim.subscriptionId.toString()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) null
+        else telecom.callCapablePhoneAccounts.firstOrNull { handle ->
+            context.getSystemService(TelephonyManager::class.java)?.getSubscriptionId(handle) == sim.subscriptionId
         }
     } catch (e: SecurityException) {
         null // the SIMs may no longer be read

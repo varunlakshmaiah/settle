@@ -66,9 +66,22 @@ internal val maps = listOf<Pair<String, (Settings) -> Map<String, String>>>(
     "swipe." to Settings::swipeApps, "alias." to Settings::aliases, "link." to Settings::links, "snippet." to Settings::snippets,
 )
 
+/** N-9: the profile whose hours these are, if any. */
+fun Settings.profileAt(now: LocalDateTime): ProfileName? = ProfileName.entries.firstOrNull { profiles[it]?.active(now) == true }
+
+/** The theme that is showing is the one that changes: the profile's, the one for Android's dark theme, or the main one (TH-12, N-9). */
+fun Settings.withTheme(chosen: ThemeName, now: LocalDateTime, dark: Boolean = false): Settings {
+    val profile = profileAt(now)?.takeIf { profiles[it]?.theme != null }
+    return when {
+        profile != null -> copy(profiles = profiles + (profile to profiles.getValue(profile).copy(theme = chosen.name)))
+        dark && darkTheme != null -> copy(darkTheme = chosen)
+        else -> copy(theme = chosen)
+    }
+}
+
 /** N-9: the settings as they are at [now], with the profile whose hours these are laid over them. */
 fun Settings.at(now: LocalDateTime): Settings {
-    val profile = ProfileName.entries.firstNotNullOfOrNull { name -> profiles[name]?.takeIf { it.active(now) } } ?: return this
+    val profile = profileAt(now)?.let { profiles[it] } ?: return this
     val theme = ThemeName.entries.firstOrNull { it.name == profile.theme }
     return copy(
         theme = theme ?: this.theme,

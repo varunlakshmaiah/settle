@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.setProgress
@@ -342,13 +343,21 @@ fun Slider(percent: Int, label: String, glyph: Glyph, modifier: Modifier = Modif
                         last = now
                     }
                     awaitEachGesture {
-                        // Taken from the first touch, so dragging along it never turns into leaving the screen.
+                        // A tap, or a drag along it. A swipe across it belongs to the screen, and sets nothing (G-5).
                         val down = awaitFirstDown()
-                        down.consume()
-                        at(down.position.x)
-                        horizontalDrag(down.id) { touch ->
-                            at(touch.position.x)
-                            touch.consume()
+                        var along = false
+                        while (true) {
+                            val touch = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            if (touch.isConsumed) break
+                            val moved = touch.position - down.position
+                            // Sooner than the screen would take it, so dragging along it never turns into leaving.
+                            if (!along) along = abs(moved.x) > viewConfiguration.touchSlop / 2 && abs(moved.x) > abs(moved.y)
+                            val up = touch.changedToUp()
+                            if (along || up && moved.getDistance() < viewConfiguration.touchSlop) {
+                                at(touch.position.x)
+                                touch.consume()
+                            }
+                            if (up) break
                         }
                     }
                 },

@@ -13,7 +13,7 @@ import org.junit.Test
 class GestureHostTest {
 
     private fun host() = GestureHostState().apply {
-        size = IntSize(900, 1800)
+        resized(IntSize(900, 1800))
         flingSpeed = 100f
     }
 
@@ -30,6 +30,14 @@ class GestureHostTest {
         assertEquals(Destination.Rest, host().swipe(Offset(150f, 0f)))
         assertEquals(Destination.People, host().swipe(Offset(200f, 0f)))
         assertEquals(Destination.Camera, host().swipe(Offset(-200f, 0f)))
+    }
+
+    @Test fun turningThePhoneKeepsAScreenWhereItIs() {
+        val host = host().apply { swipe(Offset(0f, -1800f)) }
+        host.resized(IntSize(1800, 900))
+        assertEquals(Offset(0f, -900f), host.offset)
+        host.resized(IntSize(900, 1800))
+        assertEquals(Offset(0f, -1800f), host.offset)
     }
 
     @Test fun comingBackNeedsAFifthOfTheWayToo() {

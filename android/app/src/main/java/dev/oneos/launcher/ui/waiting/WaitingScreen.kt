@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.waiting
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.MutableStateFlow
 import dev.oneos.launcher.ui.toldIfNot
 import dev.oneos.launcher.ui.Slider
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -293,7 +297,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 }
             }
             // W-10: what is being held, kept apart and quiet. It can be opened early, not delivered early.
-            val (putOff, waitingTheirTime) = held.partition { it.comesBack != null || !viewModel.holding() }
+            val (putOff, waitingTheirTime) = held.partition { it.comesBack != null || !viewModel.holdingAt(now) }
             if (waitingTheirTime.isNotEmpty()) {
                 item(key = "held") {
                     Heading(stringResource(R.string.waiting_held_until, clockTime(context, viewModel.heldUntil(now))), Glyph.Hourglass)
@@ -354,10 +358,13 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             brightness = if (systemApps.canChangeSystemSettings()) systemApps.brightness() else null
             onPauseOrDispose {}
         }
+        // Written off the main thread, and only the latest: a drag sets dozens of levels.
+        val levels = remember { MutableStateFlow<Int?>(null) }
+        LaunchedEffect(systemApps) { withContext(Dispatchers.IO) { levels.filterNotNull().collect(systemApps::setBrightness) } }
         brightness?.let { percent ->
             Slider(percent, stringResource(R.string.brightness), Glyph.Sun, Modifier.padding(top = 8.dp)) {
                 brightness = it
-                systemApps.setBrightness(it)
+                levels.value = it
             }
         }
         // W-6: quick controls. Each label says what a tap will do.

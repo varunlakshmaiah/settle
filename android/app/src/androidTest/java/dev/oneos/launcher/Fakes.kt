@@ -53,6 +53,7 @@ class Phone {
         override val contacts = MutableStateFlow(listOf(asha, ben, cy))
         override val birthdays: Flow<Map<Long, List<String>>> = flowOf(emptyMap())
         override suspend fun photo(person: Person): ImageBitmap? = null
+        override suspend fun names(ids: Set<Long>) = emptySet<String>()
         override suspend fun details(contactId: Long) = ContactDetails(listOf("asha@example.com"), listOf("1 Main St"), "1990-03-12")
         override suspend fun chats(contactId: Long) = listOf(ChatLink("Madeup Chat", Uri.EMPTY, "made/up"))
     }

@@ -132,7 +132,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     override fun reopen(note: Note): Boolean =
         gone.value.firstOrNull { it.key == note.key && it.postTime == note.time }?.notification?.contentIntent?.let(::send) ?: false
 
-    override fun heldUntil(now: LocalDateTime): LocalDateTime = OneNotificationListener.rule(now).let { Holding.nextDelivery(it.mode, now, it.quiet) }
+    override fun heldUntil(now: LocalDateTime): LocalDateTime = OneNotificationListener.rule(now).let { Holding.nextDelivery(it.mode, now, it.quiet, it.until) }
 
     override val held = combine(OneNotificationListener.held, OneNotificationListener.snoozedUntil) { held, until ->
         held.toNotes().map { it.copy(comesBack = until[it.key]) }

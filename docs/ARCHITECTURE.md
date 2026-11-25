@@ -291,7 +291,7 @@ The manifest keeps the activity upright, and `LauncherActivity` asks for the use
 
 ## Plain words and speech (T-47, T-48)
 
-`PlainWords.command` turns a sentence into the typed command that means the same, and `CommandParser.parse` then reads that. So a sentence can do nothing a command cannot, and its row says the same. A sentence whose command means nothing is an ordinary search. `Speech` puts words in the field and nothing else. `AndroidSpeech` uses only `createOnDeviceSpeechRecognizer`; a phone without it hands over to its own speech screen.
+`PlainWords.command` turns a sentence into the typed command that means the same, and `CommandParser.parse` then reads that. So a sentence can do nothing a command cannot, and its row says the same. A sentence whose command means nothing is an ordinary search. One that only `PlainWords` knows is a guess: `typeResults` puts it under any app whose name was typed, and a guessed call offers only people whose name was. A form that carries the user's own words (`asTyped`) sees the line exactly as typed. `Speech` puts words in the field and nothing else. `AndroidSpeech` uses only `createOnDeviceSpeechRecognizer`; a phone without it hands over to its own speech screen.
 
 ## Turning the screen off (R-10)
 
@@ -303,7 +303,7 @@ The manifest keeps the activity upright, and `LauncherActivity` asks for the use
 
 ## Shared text (P-22)
 
-`LauncherActivity` takes a `SEND` intent of plain text, at most 2,000 characters, and `GestureHost` hands it to People once. Any app can send one, so it can only ever become a draft.
+`LauncherActivity` takes a `SEND` intent of plain text, at most 2,000 characters, and `GestureHost` hands it to People once. Any app can send one, so it can only ever become a draft, and `sharedText` reads it without trusting it. Only the activity in front takes it, since Home can leave a second one behind.
 
 ## By the hour (W-16, N-9)
 

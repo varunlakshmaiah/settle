@@ -1,5 +1,8 @@
 package dev.oneos.launcher
 
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import dev.oneos.launcher.data.profileAt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
@@ -83,7 +86,10 @@ class OneOsApplication : Application() {
         background.launch {
             settings.settings.collect {
                 OneNotificationListener.letThrough = it?.letThrough.orEmpty()
-                OneNotificationListener.rule = { now -> it?.at(now).let { at -> HoldRule(at?.hold ?: HoldMode.Off, at?.quiet) } }
+                OneNotificationListener.rule = { now ->
+                    val at = it?.at(now)
+                    HoldRule(at?.hold ?: HoldMode.Off, at?.quiet, until = it?.profileAt(now)?.let { name -> it.profiles[name]?.hours?.end(now) })
+                }
             }
         }
     }
@@ -92,7 +98,11 @@ class OneOsApplication : Application() {
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun followNames() = background.launch {
         settings.settings.map { it?.peopleThrough.orEmpty() }.distinctUntilChanged().flatMapLatest { ids ->
-            if (ids.isEmpty()) flowOf(emptySet()) else contacts.contacts.map { all -> all.filter { it.contactId in ids }.map { it.name }.toSet() }
+            if (ids.isEmpty()) flowOf(emptySet()) else flow {
+                // At once, without waiting for Settle to be on screen: Android may have started it only to listen.
+                emit(contacts.names(ids))
+                emitAll(contacts.contacts.map { all -> all.filter { it.contactId in ids }.map { it.name }.toSet() })
+            }
         }.collect { OneNotificationListener.letThroughNames = it }
     }
 

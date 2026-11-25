@@ -33,6 +33,7 @@ Built in one go on 2026-11-25 at the owner's request, on the emulator only. Show
 
 | What | How it was shown |
 |---|---|
+| The faults an independent review found (in the changelog) | Unit and device tests that failed first, and by hand: turning on Type and on a person, sharing, the keyboard on its side |
 | Rule 2, on every screen that can call or send | Device tests, and a planted fault they caught |
 | Pause before opening, favourites, dismissed list, quiet hours, profiles, never held, slider, details, SIM choice, sharing, speech, locking, wide layouts | Device tests on made-up data |
 | Clock and date taps, pause, double tap, sharing, plain requests, Hindi, landscape | By hand on the emulator |

@@ -7,7 +7,8 @@ package dev.oneos.launcher.domain
  */
 object PlainWords {
 
-    private class Form(pattern: String, val command: (List<String>) -> String?) {
+    /** [asTyped] for one that carries the user's own words: not a letter of them is changed or taken off the end. */
+    private class Form(pattern: String, val asTyped: Boolean = false, val command: (List<String>) -> String?) {
         val regex = Regex(pattern, RegexOption.IGNORE_CASE)
     }
 
@@ -40,17 +41,19 @@ object PlainWords {
         // People
         Form("""(?:phone|ring|dial) (.+)""") { (who) -> "call $who" },
         Form("""give (.+?) a (?:call|ring)""") { (who) -> "call $who" },
-        Form("""(?:send (?:a )?(?:text|message|sms) to|message|send) (.+?)(?:,? (?:saying|that says|that) (.+))?""") { (who, words) -> "text $who $words" },
-        Form("""(?:text|tell) (.+?),? (?:saying|that says|that) (.+)""") { (who, words) -> "text $who $words" },
+        Form("""(?:send (?:a )?(?:text|message|sms) to|tell) (.+ that .+)""", asTyped = true) { (line) -> "tell $line" },
+        Form("""(?:send (?:a )?(?:text|message|sms) to|message|send) (.+)""", asTyped = true) { (line) -> "text $line" },
         // The phone
-        Form("""(?:turn|switch) (?:on|off) (?:the )?(?:torch|flashlight|flash|light)|(?:flashlight|flash)""") { "torch" },
-        Form("""(?:turn|switch) (?:on|off) (?:the )?(?:do not disturb|dnd|silent mode)|do not disturb(?: on| off)?""") { "dnd" },
+        Form("""(?:turn|switch) (on|off) (?:the )?(?:torch|flashlight|flash|light)""") { (to) -> "torch $to" },
+        Form("""flashlight|flash""") { "torch" },
+        Form("""(?:turn|switch) (on|off) (?:the )?(?:do not disturb|dnd|silent mode)""") { (to) -> "dnd $to" },
+        Form("""do not disturb (on|off)""") { (to) -> "dnd $to" },
         Form("""(?:turn|switch) (?:on|off) (?:the )?(wi-?fi|bluetooth|nfc|location|hotspot|internet|mobile data)""") { (what) -> what.lowercase().replace("-", "") },
         Form("""(?:set|change|turn)(?: the)? brightness (?:to|up to|down to) (.+)""") { (n) -> "brightness " + number(n).removeSuffix("percent").trim() },
         Form("""(?:pause|stop)(?: the)? (?:music|song|playback)""") { "pause" },
         Form("""(?:next|skip)(?: the| this)? (?:song|track)""") { "next" },
         Form("""(?:previous|last)(?: song| track)""") { "previous" },
-        Form("""(?:take|make|write)(?: me)?(?: down)? a note(?: that| saying| to)? (.+)""") { (words) -> "note $words" },
+        Form("""(?:take|make|write)(?: me)?(?: down)? a note(?: that| saying| to)? (.+)""", asTyped = true) { (words) -> "note $words" },
         Form("""(?:take me|directions|navigate|how do i get) to (.+)""") { (place) -> "map $place" },
         Form("""where(?:'s| is) (.+)""") { (place) -> "map $place" },
         Form("""(?:search(?: the web)? for|look up|google) (.+)""") { (words) -> "search $words" },
@@ -60,9 +63,12 @@ object PlainWords {
     )
 
     fun command(text: String): String? {
-        val line = text.trim().replace(Regex("\\s+"), " ").replace('\u2019', '\'').replace(polite, "").replace(ending, "")
+        val typed = text.trim().replace(Regex("\\s+"), " ")
+        val plain = typed.replace('\u2019', '\'')
+        val skip = polite.find(plain)?.value?.length ?: 0
+        val line = plain.drop(skip).replace(ending, "")
         for (form in forms) {
-            val match = form.regex.matchEntire(line) ?: continue
+            val match = form.regex.matchEntire(if (form.asTyped) typed.drop(skip) else line) ?: continue
             // A form whose words do not make sense leaves the line to the next one.
             form.command(match.groupValues.drop(1).map(String::trim))?.let { return it.trim() }
         }
@@ -125,23 +131,27 @@ object PlainWords {
         var t = number(text.lowercase()).trim()
         when (t) { "noon", "midday" -> return "12:00"; "midnight" -> return "0:00" }
         var part = ""
+        var night = false
         half.matchEntire(t)?.let { m ->
             part = if (m.groupValues[2] == "morning") " am" else " pm"
+            night = m.groupValues[3].isNotEmpty()
             t = m.groupValues[1]
         }
+        // At night, twelve is midnight and one to four are the small hours.
+        fun half(hour: Int) = if (night && (hour == 12 || hour in 1..4)) " am" else part
         past.matchEntire(t)?.let { m ->
             val minutes = when (m.groupValues[1]) { "half" -> 30; "quarter", "a quarter" -> 15; else -> m.groupValues[1].toInt() }
             val hour = m.groupValues[3].toInt()
             if (hour !in 1..12 && part.isNotEmpty() || hour > 23 || minutes !in 1..59) return null
             val after = m.groupValues[2] == "past" || m.groupValues[2] == "after"
             val h = if (after) hour else if (hour == 1 && part.isNotEmpty()) 12 else (hour + 23) % 24
-            return "$h:" + (if (after) minutes else 60 - minutes).toString().padStart(2, '0') + part
+            return "$h:" + (if (after) minutes else 60 - minutes).toString().padStart(2, '0') + half(h)
         }
         val m = clock.matchEntire(t) ?: return null
         val minute = m.groupValues[2].ifEmpty { "0" }.toInt()
         if (minute > 59 || m.groupValues[1].toInt() > 23) return null
         val said = m.groupValues[3].replace(".", "")
-        return m.groupValues[1] + ":" + minute.toString().padStart(2, '0') + if (said.isNotEmpty()) " $said" else part
+        return m.groupValues[1] + ":" + minute.toString().padStart(2, '0') + if (said.isNotEmpty()) " $said" else half(m.groupValues[1].toInt())
     }
 
     private val days = Regex("""(.+?) (?:on )?((?:every ?day|daily|every weekday|weekdays|weekends|every weekend|(?:every )?(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:days?)?).*)""")
@@ -159,22 +169,32 @@ object PlainWords {
 
     private fun day0(text: String): String = text.lowercase().removePrefix("the ").let { named[it] ?: named["the $it"] ?: Regex("""(\d{1,2}(?:st|nd|rd|th)?) of ([a-z]+)""").replace(number(it), "$1 $2") }
 
+    private val at = Regex(" (?:at|by) ", RegexOption.IGNORE_CASE)
+    private val sure = Regex("(?:am|pm|a\\.m\\.|p\\.m\\.|o'?clock|noon|midday|midnight|morning|afternoon|evening|night|tonight)$", RegexOption.IGNORE_CASE)
+
     /** What an event line takes: "to call the bank tomorrow at five pm" ends in a day and a time it knows. */
     private fun when0(text: String): String {
-        val m = Regex("""(.+?) (?:at|by) ((?:half|quarter|a quarter|\w+) ?.*)""", RegexOption.IGNORE_CASE).matchEntire(text) ?: return text
-        val rest = m.groupValues[2]
-        // "... at five pm tomorrow" and "... tomorrow at five pm" are the same.
-        for (n in rest.split(' ').size downTo 1) {
-            val parts = rest.split(' ')
-            val at = time(parts.take(n).joinToString(" ")) ?: continue
-            // A bare "at 5" is taken as the afternoon for 1 to 7, and as the morning otherwise.
-            val (h, min) = at.substringBefore(' ').split(':')
-            val half = at.substringAfter(' ', "").ifEmpty { if (h.toInt() in 1..7) "pm" else if (h.toInt() in 8..11) "am" else "" }
-            val day = parts.drop(n).joinToString(" ").removePrefix("on ")
-            return (m.groupValues[1] + " " + day + " " + "$h:$min$half").replace(Regex(" +"), " ")
+        // The last "at" that is about a time. "at two houses" and "at 10 downing street" are not.
+        for (found in at.findAll(text).toList().asReversed()) {
+            val parts = text.drop(found.range.last + 1).split(' ')
+            // "... at five pm tomorrow" and "... tomorrow at five pm" are the same.
+            for (n in parts.size downTo 1) {
+                val said = parts.take(n).joinToString(" ")
+                val time = time(said) ?: continue
+                val day = parts.drop(n).joinToString(" ").removePrefix("on ")
+                // A bare number is a time only when nothing but a day comes after it.
+                if (day.isNotEmpty() && !sure.containsMatchIn(said) && Dates.parse(day, LEAP) == null) continue
+                // A bare "at 5" is taken as the afternoon for 1 to 7, and as the morning otherwise.
+                val (h, min) = time.substringBefore(' ').split(':')
+                val half = time.substringAfter(' ', "").ifEmpty { if (h.toInt() in 1..7) "pm" else if (h.toInt() in 8..11) "am" else "" }
+                return (text.take(found.range.first) + " " + day + " " + "$h:$min$half").replace(Regex(" +"), " ")
+            }
         }
         return text
     }
+
+    // Any day in a leap year: only whether words are a date is asked, and 29 February is one.
+    private val LEAP = java.time.LocalDate.of(2024, 1, 1)
 
     // ---- sums ----
 

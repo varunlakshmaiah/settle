@@ -28,6 +28,8 @@ object SettingsFile {
         p["hint"] = settings.gestureHint.toString()
         p["hold"] = settings.hold.name
         p["wallpaper"] = settings.wallpaper.toString()
+        p["rotate"] = settings.rotate.toString()
+        p["doubleTapLock"] = settings.doubleTapLock.toString()
         maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> p[prefix + key] = value } }
         settings.hidden.forEach { p["hidden.$it"] = "" }
         p["quiet"] = settings.quiet?.toString().orEmpty()
@@ -56,6 +58,8 @@ object SettingsFile {
             gestureHint = p.getProperty("hint")?.toBooleanStrictOrNull() ?: onto.gestureHint,
             hold = named<HoldMode>(p.getProperty("hold"), onto.hold),
             wallpaper = p.getProperty("wallpaper")?.toBooleanStrictOrNull() ?: onto.wallpaper,
+            rotate = p.getProperty("rotate")?.toBooleanStrictOrNull() ?: onto.rotate,
+            doubleTapLock = p.getProperty("doubleTapLock")?.toBooleanStrictOrNull() ?: onto.doubleTapLock,
             swipeApps = onto.swipeApps + under("swipe.").filterKeys { it in swipes },
             // What is here wins, so reading a file never loses anything typed on this phone.
             aliases = under("alias.") + onto.aliases,

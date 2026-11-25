@@ -18,17 +18,27 @@ object HindiWords {
     private val toText = Regex("""(.+) को (?:संदेश|मैसेज)(?: करो| भेजो)?""")
 
     fun command(text: String): String? {
-        // Its own digits first: "१० मिनट" is ten minutes.
-        val line = text.trim().replace(Regex("\\s+"), " ").map { c -> if (c in '०'..'९') '0' + (c - '०') else c }.joinToString("")
-        if (line.none { it in '\u0900'..'\u097F' }) return null
+        val typed = text.trim().replace(Regex("\\s+"), " ")
+        if (typed.none { it in '\u0900'..'\u097F' }) return null
+        val first = words[typed.substringBefore(' ')]
+        // What follows these is the user's own words, which are left alone.
+        if (first in setOf("note", "text", "search", "map")) return (first + " " + typed.substringAfter(' ', "")).trim()
+        // Its own digits: "१० मिनट" is ten minutes.
+        val line = typed.map { c -> if (c in '०'..'९') '0' + (c - '०') else c }.joinToString("")
         timer.matchEntire(line)?.let { m -> return "timer ${m.groupValues[1]}${units.getValue(m.groupValues[2])}" }
         (alarm.matchEntire(line) ?: wake.matchEntire(line))?.let { m ->
-            val half = when (m.groupValues[1]) { "सुबह" -> "am"; "शाम", "रात" -> "pm"; else -> "" }
+            // रात 12 is midnight, and रात 1 to 4 are the small hours.
+            val half = when (m.groupValues[1]) {
+                "सुबह" -> "am"
+                "रात" -> if (m.groupValues[2].toInt().let { it == 12 || it in 1..4 }) "am" else "pm"
+                "शाम" -> "pm"
+                else -> ""
+            }
             return "alarm ${m.groupValues[2]}:${m.groupValues[3].ifEmpty { "00" }}$half"
         }
         toCall.matchEntire(line)?.let { return "call ${it.groupValues[1]}" }
         toText.matchEntire(line)?.let { return "text ${it.groupValues[1]}" }
-        val first = words[line.substringBefore(' ')] ?: return null
+        if (first == null) return null
         val rest = line.substringAfter(' ', "")
         // A timer's unit is said after its number, as in English.
         return (first + " " + units.entries.fold(rest) { r, (hindi, english) -> r.replace(" $hindi", english) }).trim()

@@ -168,7 +168,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-44 | `call <name>` offers a row for each of the person's numbers, up to three, the one used most in recent history first. | P1 |
 | T-45 | An app can be given a pause: opening it from Settle shows its name, how often it was opened today and a five-second wait, then "Open <app>" and "Not now". Set from the app's hold menu, listed in settings. Added 2026-11-25. | P1 |
 | T-46 | More words: settings pages (`hotspot`, `vpn`, `language`, `keyboard`, `sim`, `data usage`, `default apps`, `notifications`, `security`, `developer`, `about`), `sqrt(2)` and `pi` in sums, `coin`, `dice`, `roll 2d6`, `pick tea, coffee`, `password 16` (copied as sensitive, never shown) and `note <words>` for the phone's notes app. Added 2026-11-25. | P2 |
-| T-47 | A request in plain words is understood by local patterns and shown as the same row as its command: "wake me at half past six", "set a timer for ten minutes", "remind me to call the bank tomorrow at 5pm", "how many days until christmas". Nothing runs until its row is chosen. No model and no network. Added 2026-11-25. | P1 |
+| T-47 | A request in plain words is understood by local patterns and shown as the same row as its command: "wake me at half past six", "set a timer for ten minutes", "remind me to call the bank tomorrow at 5pm", "how many days until christmas". Nothing runs until its row is chosen. It stays under an app whose own name was typed, never offers to call someone whose name was not, and never changes the words of a message or a note. No model and no network. Added 2026-11-25. | P1 |
 | T-48 | A microphone beside the field listens once and puts the words in it, as if typed. It uses the phone's own on-device recogniser and the microphone permission, asked for on the first tap; a phone without one hands over to its own speech screen. Nothing runs until a row is chosen, and no sound is kept. Added 2026-11-25. | P1 |
 | T-49 | An app's hold menu says how often it was opened from Settle today. Only a count per app and the day are stored. Added 2026-11-25. | P2 |
 | T-43 | Holding an app offers "Hide from the list". A hidden app leaves the lists shown with nothing typed and is still found by typing its name. Settings lists hidden apps and brings them back. | P1 |
@@ -200,7 +200,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-21 | Favourites can be chosen in Settle: a person's hold menu adds or removes them, or puts them first. Chosen ones come before starred ones. Only contact ids are stored. Added 2026-11-25. | P1 |
 | P-22 | Text shared from another app to Settle asks whom it is for and becomes that person's draft. It is never sent without the tap on Send (rule 2). Added 2026-11-25. | P1 |
 | P-23 | A contact's page shows their email addresses, postal addresses and birthday from their contact, opened in the phone's mail and maps apps. Read when the page opens, never stored. Added 2026-11-25. | P2 |
-| P-24 | On a phone with two SIMs in use, a person's page can set which SIM their calls and texts use. Every call control there names that SIM (P-15). Stored by contact id. Built for P-11 on 2026-11-25. | P1 |
+| P-24 | On a phone with two SIMs in use, a person's page can set which SIM their calls and texts use. Every call control there names that SIM (P-15). Stored by contact id. Offered from Android 11, since before it a call cannot be given a SIM. Built for P-11 on 2026-11-25. | P1 |
 
 Known limits, accepted for the prototype:
 
@@ -228,7 +228,7 @@ The launcher does not request the camera permission and contains no camera code.
 | W-4 | A notification can be dismissed by swiping it to the left. A swipe to the right shows its other actions (G-10). "Clear all" dismisses everything that can be dismissed. | P0 |
 | W-5 | Media playback shows play, pause and skip controls. | P1 |
 | W-6 | Quick controls at the top: torch, and volume. | P1 |
-| W-7 | Brightness control: a slider in Waiting, once the user allows "Modify system settings". | P2 |
+| W-7 | Brightness control: a slider in Waiting, set by a tap or a drag along it and never by a swipe across it, once the user allows "Modify system settings". | P2 |
 | W-8 | A notification whose text holds a one-time code gets a "Copy 482913" button. The code is found on the phone by pattern and copied only on that tap, marked as sensitive. | P1 |
 | W-9 | A notification from an app that accepts typed replies (most chat apps) gets "Reply to <name>". That opens a field and "Send to <name>", which sends through the app's own reply action, exactly as replying from Android's notification shade does. Nothing is sent without the tap on Send. | P1 |
 | W-10 | Held notifications, off by default. When on, a notification that is not from a person and not urgent is held and delivered with the others at the next delivery time: on the hour, or at 9, 12, 3, 6 and 9. Calls, messages, conversations, alarms, reminders, navigation, media and anything in progress are never held. Waiting lists what is being held, and a held notification can be opened early. | P1 |
@@ -276,7 +276,7 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 | ID | Requirement | Priority |
 |---|---|---|
-| N-9 | Two profiles, Work and Evening, off by default. Each keeps a theme, a holding mode and hidden apps, and takes over between its hours, on weekdays or every day. Added 2026-11-25. | P2 |
+| N-9 | Two profiles, Work and Evening, off by default. Each keeps a theme, a holding mode and hidden apps, and takes over between its hours, on weekdays or every day. What one holds comes no later than when it ends. Added 2026-11-25. | P2 |
 | N-10 | Settle speaks the language Android gives it: English and Hindi. The main typed commands work in Hindi too. Added 2026-11-25. | P2 |
 | N-11 | Settle can turn with the phone, off by default, and lays the resting screen out in two halves when it is wider than tall. On a wide screen People shows the list and the person side by side. Added 2026-11-25. | P2 |
 | N-12 | Tests on a device show that no swipe, hold, scroll or Enter places a call or sends a text, and compare the main screens in ten themes with stored pictures. Added 2026-11-25. | P1 |

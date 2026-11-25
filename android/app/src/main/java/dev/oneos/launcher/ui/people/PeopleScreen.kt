@@ -72,6 +72,8 @@ fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
     val view by viewModel.view.collectAsStateWithLifecycle()
     // Back from a person or the dial pad returns to the list first.
     BackHandler(view != PeopleView.List) { viewModel.close() }
+    // The screen's own height, which the keyboard does not change: a field that moved would lose its keyboard.
+    BoxWithConstraints { val short = maxHeight < 480.dp
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
@@ -79,25 +81,27 @@ fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
             .safeDrawingPadding()
             .imePadding()
             .padding(horizontal = theme.shape.screenPadding)
-            .padding(top = 24.dp, bottom = 16.dp),
+            .padding(top = if (short) 8.dp else 24.dp, bottom = if (short) 8.dp else 16.dp),
     ) {
+        val room = maxHeight
         // N-11: room for the list and the person side by side.
         if (maxWidth >= 720.dp) Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(Modifier.weight(0.42f)) { PeopleList(viewModel, systemApps) }
             Column(Modifier.weight(0.58f)) {
                 when (val v = view) {
                     PeopleView.List -> Text(stringResource(R.string.people_choose), Modifier.padding(top = 24.dp), color = theme.colors.muted)
-                    is PeopleView.One -> PersonScreen(v.person, v.at, viewModel, systemApps)
+                    is PeopleView.One -> PersonScreen(v.person, v.at, viewModel, systemApps, room, short)
                     PeopleView.DialPad -> DialPad(viewModel, onOpenAppSettings)
                 }
             }
         } else Column(Modifier.fillMaxSize()) {
             when (val v = view) {
                 PeopleView.List -> PeopleList(viewModel, systemApps)
-                is PeopleView.One -> PersonScreen(v.person, v.at, viewModel, systemApps)
+                is PeopleView.One -> PersonScreen(v.person, v.at, viewModel, systemApps, room, short)
                 PeopleView.DialPad -> DialPad(viewModel, onOpenAppSettings)
             }
         }
+    }
     }
 }
 

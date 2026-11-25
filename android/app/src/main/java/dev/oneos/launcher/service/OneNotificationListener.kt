@@ -15,8 +15,8 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-/** What holds notifications at one time: a mode, and quiet hours (W-10, W-16). */
-data class HoldRule(val mode: HoldMode, val quiet: Hours?) {
+/** What holds notifications at one time: a mode, quiet hours (W-10, W-16), and when the profile it comes from ends (N-9). */
+data class HoldRule(val mode: HoldMode, val quiet: Hours?, val until: LocalDateTime? = null) {
     val any: Boolean get() = mode != HoldMode.Off || quiet != null
 }
 
@@ -50,7 +50,7 @@ class OneNotificationListener : NotificationListenerService() {
         val rule = rule(now)
         if (!cameBack && rule.any && Holding.shouldHold(arrival(sbn), rule.mode, now, rule.quiet)) {
             // Android keeps it and posts it again, with its sound, when the time is up.
-            val wait = Duration.between(now, Holding.nextDelivery(rule.mode, now, rule.quiet)).toMillis()
+            val wait = Duration.between(now, Holding.nextDelivery(rule.mode, now, rule.quiet, rule.until)).toMillis()
             runCatching { snoozeNotification(sbn.key, wait) }
             refreshHeld()
             return

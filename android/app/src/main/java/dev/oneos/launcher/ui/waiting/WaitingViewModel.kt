@@ -101,6 +101,9 @@ class WaitingViewModel(
     /** Whether holding is on (W-10), and whether this app is never held (W-15). */
     fun holding(): Boolean = settings.settings.value?.at(LocalDateTime.now())?.let { it.hold != HoldMode.Off || it.quiet != null } ?: false
 
+    /** Whether anything that arrives at [now] is held, so whether there is a time it is held until. */
+    fun holdingAt(now: LocalDateTime): Boolean = settings.settings.value?.at(now)?.let { it.hold != HoldMode.Off || it.quiet?.has(now) == true } ?: false
+
     fun neverHeld(note: Note): Boolean = note.packageName in settings.settings.value?.letThrough.orEmpty()
 
     fun setNeverHeld(note: Note, never: Boolean) {

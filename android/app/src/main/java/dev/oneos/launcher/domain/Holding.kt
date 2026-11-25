@@ -43,11 +43,14 @@ object Holding {
         else -> true
     }
 
-    /** When the next batch is let through: the top of the next hour, or the next of 9, 12, 15, 18 and 21. */
-    fun nextDelivery(mode: HoldMode, now: LocalDateTime, quiet: Hours? = null): LocalDateTime {
+    /**
+     * When the next batch is let through: the top of the next hour, or the next of 9, 12, 15, 18 and 21, and no
+     * later than [until], when the profile that holds it ends (N-9).
+     */
+    fun nextDelivery(mode: HoldMode, now: LocalDateTime, quiet: Hours? = null, until: LocalDateTime? = null): LocalDateTime {
         if (quiet?.has(now) == true) return quiet.end(now)
         // A delivery that would fall in the quiet hours waits for them to end.
-        return nextByMode(mode, now).let { if (quiet?.has(it) == true) quiet.end(it) else it }
+        return nextByMode(mode, now).let { if (until != null && until < it) until else it }.let { if (quiet?.has(it) == true) quiet.end(it) else it }
     }
 
     private fun nextByMode(mode: HoldMode, now: LocalDateTime): LocalDateTime {

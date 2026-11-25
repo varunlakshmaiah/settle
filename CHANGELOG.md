@@ -17,6 +17,25 @@ Features:
 
 Settle in Hindi (N-10): its screens, and the main typed commands (`टाइमर 10`, `प्रिया को कॉल करो`). Answers stay in English.
 
+From an independent review of all of the above, before release. Every one was in this branch only:
+
+- Typing "open cam" with two matching apps crashed the home screen (T-47).
+- A request in plain words came before the app whose name was typed, so Enter on "phone pe" could call someone called Pe... (T-47).
+- A draft could lose words or marks that were typed, as in "text Priya that is fine" (T-47). The same for notes and messages in Hindi (N-10).
+- Turning the phone on Type, People or Waiting left the screen empty or torn (N-11).
+- Another app could crash Settle with what it shared, and styled text was dropped (P-22). Shared or spoken words could go to a second Settle behind the one in front.
+- People never held were held after a restart, until Settle was next on screen (W-17).
+- "At night" meant noon and afternoon for twelve to four (T-47), and "two houses" was taken for two o'clock.
+- Asking for the calendar in other words never offered its permission (T-14).
+- A phone with no speech model for its language could never be spoken to (T-48).
+- A timed session's timer started before the pause ended (T-45), and the hold menu kept offering the pause it already had.
+- On a phone on its side, or with "More" open over the keyboard, the reply and Send had no room (N-11).
+- A swipe up that began on the brightness slider changed it (W-7).
+- "Turn off the torch" turned it on when it was off. The same for Do not disturb.
+- A theme chosen while a profile showed its own changed nothing on screen, what a profile held could come after its end (N-9), and two switches were not in the settings file (N-8).
+- Back from the dial pad threw away what was being shared (P-22).
+- Below Android 11 a SIM is no longer offered for a person, since a call there could not use it (P-24).
+
 Quality first, so what follows cannot quietly break calls, texts or layouts:
 
 - Tests on a device (N-12, `android/device-tests.sh`): no swipe, hold, scroll, typing or Enter places a call or sends a text, and the one tap that should does. They run on an emulator only and refuse a phone.

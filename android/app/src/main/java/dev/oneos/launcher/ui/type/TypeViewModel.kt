@@ -1,9 +1,10 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.data.Settings
+import dev.oneos.launcher.data.withTheme
 import dev.oneos.launcher.domain.Days
 import dev.oneos.launcher.domain.Length
 import dev.oneos.launcher.domain.Sim
-import dev.oneos.launcher.domain.ProfileName
 import java.time.LocalDateTime
 import dev.oneos.launcher.data.at
 import dev.oneos.launcher.domain.Chance
@@ -110,7 +111,10 @@ sealed interface TypeResult {
 }
 
 /** The rows for one typed [line]. Enter runs the top one only while that is still the line (rule 2). */
-data class TypeList(val line: String = "", val rows: List<TypeResult> = emptyList())
+data class TypeList(val line: String = "", val rows: List<TypeResult> = emptyList(), val command: Command? = null) {
+    /** However it was said (T-14, T-47, N-10). */
+    val aboutEvents: Boolean get() = command == Command.Today || command == Command.Tomorrow || command == Command.Agenda
+}
 
 /** What Type needs besides the query and the lists of apps, people and events (T-17 to T-33). */
 data class TypeExtras(
@@ -176,7 +180,10 @@ internal fun typeResults(
     val opens: (App) -> Int = { counts[it.key] ?: 0 }
     val matchingApps = Search.rank(q, allApps, opens, App::name)
     val line = q.trim().lowercase().replace(Regex("\\s+"), " ")
-    val command = CommandParser.parse(q, ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()))
+    val zoned = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
+    val command = CommandParser.parse(q, zoned)
+    // T-47: only in plain words, so it is a guess at what was meant.
+    val guessed = command != null && CommandParser.exact(q, zoned) == null
     val today = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
     val commandRows: List<TypeResult> = when (command) {
         is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.seconds, command.label)))
@@ -187,6 +194,7 @@ internal fun typeResults(
         // "play store" is an app, not a song to look for.
         is Command.PlayFromSearch ->
             if (matchingApps.isNotEmpty()) emptyList() else listOf(TypeResult.Run(Action.PlayFromSearch(command.words)))
+        is Command.DndTo -> listOf(TypeResult.Run(Action.SetDnd(command.on)))
         Command.Dnd -> listOf(TypeResult.Run(Action.SetDnd(!extras.dndOn())))
         Command.Rotate -> listOf(TypeResult.Run(Action.SetRotation(!extras.rotationOn())))
         is Command.Brightness -> listOf(TypeResult.Run(Action.SetBrightness(command.percent)))
@@ -194,6 +202,7 @@ internal fun typeResults(
         Command.Alarms -> listOf(TypeResult.Run(Action.ShowAlarms))
         Command.Photos -> listOf(TypeResult.Run(Action.OpenPhotos))
         Command.Settings -> listOf(TypeResult.Run(Action.OpenSettings))
+        is Command.TorchTo -> listOf(TypeResult.Run(Action.SetTorch(command.on)))
         Command.Torch -> listOf(TypeResult.Run(Action.SetTorch(!torchOn)))
         is Command.Call ->
             // "call 98765" dials the digits. "call priya" offers the contacts that match.
@@ -201,12 +210,13 @@ internal fun typeResults(
                 listOf(TypeResult.Run(Action.CallNumber(command.name.filterNot { it == ' ' || it == '-' })))
             } else {
                 // T-44: each of their numbers, the one used most first. Each row shows the number it calls.
-                matches(command.name, people).flatMap { person ->
+                // A guess never offers to call someone whose name was not typed.
+                matches(command.name, people).filter { !guessed || (Search.score(command.name, it.name) ?: 9) <= 2 }.flatMap { person ->
                     person.numbers.sortedByDescending { extras.contactWeight[People.phoneKey(it)] ?: 0 }.take(3)
                         .map { TypeResult.Run(Action.CallPerson(person, it)) }
                 }
             }
-        is Command.Text -> textRows(q, command.name, people)
+        is Command.Text -> textRows(q, command, people)
         is Command.Open -> Search.rank(command.app, allApps, opens, App::name).filter { (Search.score(command.app, it.name) ?: 9) <= 2 }.take(3).map { TypeResult.Installed(it) }
         Command.Today ->
             Agenda.today(events, now, ZoneId.systemDefault()).map { TypeResult.Happening(it) }
@@ -283,22 +293,29 @@ internal fun typeResults(
     val named = themeRows.isNotEmpty() &&
         (matchingApps.map(App::name) + matchingPeople.map(Person::name)).any { (Search.score(line, it) ?: 9) <= 1 }
     val apps = matchingApps.filter { it != alias }.map { TypeResult.Installed(it) }
-    return listOfNotNull(alias?.let { TypeResult.Installed(it) }) + (if (named) emptyList() else themeRows) + linkRows + calc + numberRows + searchRows + snippetRows +
-        matchingPeople.map(TypeResult::Contact) + apps + (if (named) themeRows else emptyList())
+    // Enter runs the top row: a guess, or an app to open, stays under an app whose own name was typed ("phone pe").
+    val late = (guessed || command is Command.Open) && matchingApps.any { (Search.score(line, it.name) ?: 9) <= 3 }
+    val rows = listOfNotNull(alias?.let { TypeResult.Installed(it) }) + (if (named) emptyList() else themeRows) + linkRows + (if (late) emptyList() else calc) +
+        numberRows + searchRows + snippetRows + matchingPeople.map(TypeResult::Contact) + apps + (if (named) themeRows else emptyList()) + (if (late) calc else emptyList())
+    // "open cam" can find one app as a request and as a name. A row is listed once: the list's keys must differ.
+    return rows.distinct()
 }
 
 private const val DAY = 24L * 60 * 60 * 1000
 
 // "text priya": the people who match. "text priya I am late": the longest start of it that is someone, and
 // the rest as the words to send. [typed] keeps the capitals [name] has lost.
-private fun textRows(typed: String, name: String, people: List<Person>): List<TypeResult> {
+private fun textRows(typed: String, command: Command.Text, people: List<Person>): List<TypeResult> {
+    val name = command.name
+    val line = typed.trim().replace(Regex("\\s+"), " ")
     matches(name, people).ifEmpty { null }?.let { found -> return found.map { TypeResult.Run(Action.TextPerson(it)) } }
     val words = name.split(' ')
     for (n in words.size - 1 downTo 1) {
-        val found = Search.rank(words.take(n).joinToString(" "), people, name = Person::name)
-            .filter { (Search.score(words.take(n).joinToString(" "), it.name) ?: 9) <= 1 }.take(3)
-        val rest = words.drop(n).joinToString(" ")
-        val said = typed.trim().let { line -> line.takeLast(rest.length).takeIf { it.equals(rest, ignoreCase = true) } ?: rest }
+        val who = words.take(n).joinToString(" ").trimEnd(',')
+        val found = Search.rank(who, people, name = Person::name).filter { (Search.score(who, it.name) ?: 9) <= 1 }.take(3)
+        // The word that joins a name to a message is not part of the message. Everything else is.
+        val rest = words.drop(n).joinToString(" ").removePrefix("saying ").let { if (command.that) it.removePrefix("that says ").removePrefix("that ") else it }
+        val said = line.takeLast(rest.length).takeIf { it.equals(rest, ignoreCase = true) } ?: rest
         if (found.isNotEmpty()) return found.map { TypeResult.Run(Action.TextPerson(it, said)) }
     }
     return emptyList()
@@ -378,17 +395,18 @@ class TypeViewModel(
         // N-9: a profile can hide more, by the hour.
         val hidden = settings.settings.value?.at(LocalDateTime.now())?.hidden.orEmpty()
         val found = typeResults(q, allApps, counts, people, events, torchOn, extras = extra.copy(hidden = hidden))
-        TypeList(q, if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent, Glyph.History) } + found else found)
+        TypeList(q, if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent, Glyph.History) } + found else found, CommandParser.parse(q))
     }
         // T-19: the shortcuts of the best-matching app go straight under it.
-        .mapLatest { (line, list) ->
+        .mapLatest { listed ->
+            val (line, list) = listed
             val at = list.indexOfFirst { it is TypeResult.Installed }
             if (line.isBlank()) topShortcuts = null
-            if (line.isBlank() || at < 0) return@mapLatest TypeList(line, list)
+            if (line.isBlank() || at < 0) return@mapLatest listed
             val app = (list[at] as TypeResult.Installed).app
             val found = topShortcuts?.takeIf { it.first == app } ?: (app to apps.shortcuts(app)).also { topShortcuts = it }
             val shortcuts = found.second.take(4).map(TypeResult::Shortcut)
-            TypeList(line, list.take(at + 1) + shortcuts + list.drop(at + 1))
+            listed.copy(rows = list.take(at + 1) + shortcuts + list.drop(at + 1))
         }
         .flowOn(Dispatchers.Default)
         // Eagerly, so the list is ready before the first swipe up and stays current.
@@ -409,7 +427,8 @@ class TypeViewModel(
 
     fun openedToday(app: App): Int = usage.openedToday(app.key)
 
-    fun isPaused(app: App): Boolean = app.key in settings.settings.value?.paused.orEmpty()
+    /** What is stored, for what a screen draws from it. */
+    val stored: StateFlow<Settings?> = settings.settings
 
     fun setPaused(app: App, paused: Boolean) {
         val current = settings.settings.value ?: return
@@ -432,8 +451,6 @@ class TypeViewModel(
         settings.set(current.copy(hidden = if (hidden) current.hidden + app.key else current.hidden - app.key))
         messages.tryEmit(Message(if (hidden) R.string.app_hidden else R.string.app_shown, app.name))
     }
-
-    fun isHidden(app: App): Boolean = app.key in settings.settings.value?.hidden.orEmpty()
 
     fun showInfo(app: App) = apps.showInfo(app)
 
@@ -498,15 +515,15 @@ class TypeViewModel(
             is Action.FindApp -> if (!systemApps.findApp(action.words)) messages.tryEmit(Message(R.string.no_app_store))
             is Action.SetTheme -> settings.settings.value?.let {
                 // TH-12, N-9: the theme that is showing is the one that changes.
-                val now = LocalDateTime.now()
-                val profile = ProfileName.entries.firstOrNull { name -> it.profiles[name]?.active(now) == true }?.takeIf { name -> it.profiles[name]?.theme != null }
-                settings.set(if (profile != null) it.copy(profiles = it.profiles + (profile to it.profiles.getValue(profile).copy(theme = action.theme.name))) else if (it.darkTheme != null && systemApps.darkThemeOn()) it.copy(darkTheme = action.theme) else it.copy(theme = action.theme))
+                settings.set(it.withTheme(action.theme, LocalDateTime.now(), dark = systemApps.darkThemeOn()))
             }
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
-                // The timer first, so it is running by the time the app is in front.
-                if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, Length(action.minutes * 60)))
-                open(action.app)
+                // The timer first, so it is running by the time the app is in front. Not before a pause ends (T-45).
+                opening(action.app) {
+                    if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, Length(action.minutes * 60)))
+                    apps.launch(action.app)
+                }
             }
             is Action.CallPerson, is Action.TextPerson, is Action.CallNumber, is Action.CopyAnswer, Action.OpenSettings,
             is Action.CopyEmoji, is Action.CopySnippet, is Action.CopyNumber, is Action.TextNumber, is Action.Leave -> Unit

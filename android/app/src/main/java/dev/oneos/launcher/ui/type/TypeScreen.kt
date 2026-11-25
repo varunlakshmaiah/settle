@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.domain.Command
 import dev.oneos.launcher.ui.roomForIcons
 import dev.oneos.launcher.ui.said
 import dev.oneos.launcher.ui.spokenWords
@@ -130,18 +131,21 @@ fun TypeScreen(
     // Both are asked for where they are first needed: calls in People, the calendar here.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
-    val askedForEvents = query.trim().lowercase() in setOf("today", "tomorrow", "agenda")
+    val askedForEvents = listed.aboutEvents
+    // Read here, so a menu that is already built changes with it.
+    val stored by viewModel.stored.collectAsStateWithLifecycle()
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
     // T-48: asked for on the first tap of the microphone, and only where the phone can listen by itself.
     val micPermission = rememberPermission(Manifest.permission.RECORD_AUDIO, onOpenAppSettings)
     var listening by remember { mutableStateOf(false) }
     DisposableEffect(speech) { onDispose { speech?.stop() } }
+    fun handOver(speech: Speech) { if (!speech.handOver()) Toast.makeText(context, R.string.speech_none, Toast.LENGTH_LONG).show() }
     val listen = {
         when {
             speech == null -> Unit
             listening -> { speech.stop(); listening = false }
-            !speech.onThisPhone -> { if (!speech.handOver()) Toast.makeText(context, R.string.speech_none, Toast.LENGTH_LONG).show() }
+            !speech.onThisPhone -> handOver(speech)
             !micPermission.granted -> micPermission.request()
             else -> {
                 listening = speech.listen(
@@ -150,6 +154,7 @@ fun TypeScreen(
                         listening = false
                         if (!heard) Toast.makeText(context, R.string.speech_nothing, Toast.LENGTH_SHORT).show()
                     },
+                    onCannot = { listening = false; handOver(speech) },
                 )
             }
         }
@@ -208,9 +213,9 @@ fun TypeScreen(
                     HoldAction(resources.getString(R.string.menu_open), Glyph.Open) { viewModel.open(app) },
                     HoldAction(resources.getString(R.string.app_info), Glyph.Info) { viewModel.showInfo(app) },
                     HoldAction(resources.getString(R.string.uninstall_app, app.name), Glyph.Bin) { viewModel.uninstall(app) },
-                    if (viewModel.isHidden(app)) HoldAction(resources.getString(R.string.show_app), Glyph.Show) { viewModel.setHidden(app, false) }
+                    if (app.key in stored?.hidden.orEmpty()) HoldAction(resources.getString(R.string.show_app), Glyph.Show) { viewModel.setHidden(app, false) }
                     else HoldAction(resources.getString(R.string.hide_app), Glyph.Hide) { viewModel.setHidden(app, true) },
-                    if (viewModel.isPaused(app)) HoldAction(resources.getString(R.string.pause_remove), Glyph.Play) { viewModel.setPaused(app, false) }
+                    if (app.key in stored?.paused.orEmpty()) HoldAction(resources.getString(R.string.pause_remove), Glyph.Play) { viewModel.setPaused(app, false) }
                     else HoldAction(resources.getString(R.string.pause_add), Glyph.Hourglass) { viewModel.setPaused(app, true) },
                 ) + aliasRow(app),
             )
@@ -374,9 +379,9 @@ fun TypeScreen(
                 item { PermissionNotice(R.string.reason_calendar, R.string.allow_calendar, calendarPermission) }
             } else if (askedForEvents && results.none { it is TypeResult.Happening }) {
                 item {
-                    val empty = when (query.trim().lowercase()) {
-                        "today" -> R.string.today_empty
-                        "tomorrow" -> R.string.tomorrow_empty
+                    val empty = when (listed.command) {
+                        Command.Today -> R.string.today_empty
+                        Command.Tomorrow -> R.string.tomorrow_empty
                         else -> R.string.agenda_empty
                     }
                     Text(stringResource(empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)

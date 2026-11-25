@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.settings
 
+import dev.oneos.launcher.data.withTheme
+import dev.oneos.launcher.data.profileAt
 import androidx.compose.ui.platform.LocalConfiguration
 import android.os.Build
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -107,9 +109,10 @@ fun SettingsScreen(
             items(ThemeName.entries) { name ->
                 Choice(
                     label = stringResource(themeLabel(name)),
-                    chosen = settings.theme == name,
+                    // A profile that shows its own theme now is the one whose theme is chosen (TH-1, N-9).
+                    chosen = (settings.profileAt(now)?.let { settings.profiles[it]?.theme } ?: settings.theme.name) == name.name,
                     preview = { ThemePreview(name, settings.toneLock, now) },
-                ) { onChange(settings.copy(theme = name)) }
+                ) { onChange(settings.withTheme(name, now)) }
             }
 
             // TH-4: only Serif has tones.

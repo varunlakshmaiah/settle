@@ -1,5 +1,17 @@
 package dev.oneos.launcher
 
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
+import android.text.SpannableString
+import android.os.BadParcelableException
+import android.content.Intent
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextInput
 import dev.oneos.launcher.domain.Sim
@@ -180,13 +192,15 @@ class FeatureTest {
         phone.sims = Sims(listOf(Sim(1, 0, "Home"), Sim(2, 1, "Work")), callsOn = 1, textsOn = 1)
         openBen()
         ui.onNodeWithText("Call Ben · SIM 1").performClick()
+        ui.onNodeWithText("Use SIM 2 (Work) for Ben").assertDoesNotExist()
+        ui.onNodeWithText("More").performClick()
         ui.onNodeWithText("Use SIM 2 (Work) for Ben").performClick()
         ui.onNodeWithText("Call Ben · SIM 2").performClick()
         ui.onNode(hasSetTextAction()).performTextInput("Hi")
         ui.onNodeWithText("Send to Ben").performClick()
         assertEquals(listOf("5550100002", "5550100002@2"), phone.placed)
         assertEquals(listOf("5550100002@2" to "Hi"), phone.sent)
-        ui.onNodeWithText("Let Android choose the SIM for Ben").performClick()
+        ui.onNodeWithText("Let Android choose the SIM for Ben").performScrollTo().performClick()
         ui.onNodeWithText("Call Ben · SIM 1").assertExists()
     }
 
@@ -226,7 +240,8 @@ class FeatureTest {
         var end: (Boolean) -> Unit = {}
         var listening = false
         var handed = 0
-        override fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit): Boolean { words = onWords; end = onEnd; listening = true; return true }
+        var cannot: () -> Unit = {}
+        override fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit, onCannot: () -> Unit): Boolean { words = onWords; end = onEnd; cannot = onCannot; listening = true; return true }
         override fun stop() { listening = false }
         override fun handOver(): Boolean { handed++; return true }
     }
@@ -253,6 +268,92 @@ class FeatureTest {
         ui.onNodeWithContentDescription("Speak").performClick()
         assertEquals(1, speech.handed)
         assertFalse(speech.listening)
+    }
+
+    @Test fun aPhoneWithNoModelForItsLanguageHandsOver() {
+        val speech = FakeSpeech()
+        val type = phone.type
+        ui.setContent { phone.Themed { TypeScreen(type, active = true, onFocus = {}, onOpenPerson = {}, speech = speech, onOpenAppSettings = {}, onOpenSettings = {}) } }
+        ui.onNodeWithContentDescription("Speak").performClick()
+        ui.runOnIdle { speech.cannot() }
+        assertEquals(1, speech.handed)
+        ui.onNodeWithContentDescription("Speak").assertExists()
+    }
+
+    @Test fun aSwipeUpOverTheSliderChangesNothing() {
+        var level by mutableStateOf(60)
+        ui.setContent { phone.Themed { Slider(level, "Brightness", Glyph.Sun) { level = it } } }
+        val slider = ui.onNodeWithContentDescription("Brightness")
+        slider.performTouchInput { swipe(Offset(width * 0.1f, height * 0.9f), Offset(width * 0.1f + 12f, -600f), 200) }
+        assertEquals(60, level)
+        slider.performTouchInput { click(Offset(width * 0.25f, height / 2f)) }
+        assertEquals(25, level)
+    }
+
+    @Test fun backFromTheDialPadKeepsWhatIsBeingShared() {
+        val people = phone.people
+        people.sharing.value = "A link to read"
+        people.view.value = PeopleView.DialPad
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        ui.onNodeWithContentDescription("Back to people").performClick()
+        appears("Who is it for?")
+        assertEquals("A link to read", people.sharing.value)
+        people.leave()
+        assertNull(people.sharing.value)
+    }
+
+    @Test fun theHoldMenuChangesWithThePause() {
+        val type = phone.type.apply { query.value = "madeup" }
+        ui.setContent { phone.Themed { TypeScreen(type, active = false, onFocus = {}, onOpenPerson = {}, onOpenAppSettings = {}, onOpenSettings = {}) } }
+        appears("Madeup Game")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        fun held(): List<String> {
+            ui.onNodeWithText("Madeup Game").performTouchInput { longClick() }
+            ui.waitForIdle()
+            return phone.shown.last().actions.map { it.label }
+        }
+        assertTrue(context.getString(R.string.pause_add) in held())
+        ui.runOnIdle { type.setPaused(phone.app, true) }
+        assertTrue(context.getString(R.string.pause_remove) in held())
+    }
+
+    @Test fun onAShortScreenTheReplyAndSendAreWhole() {
+        phone.sims = Sims(listOf(Sim(1, 0, "Home"), Sim(2, 1, "Work")), callsOn = 1, textsOn = 1)
+        val people = phone.people.apply { view.value = PeopleView.One(phone.ben) }
+        // A phone on its side, with and without the keyboard.
+        var height by mutableStateOf(330.dp)
+        ui.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(860.dp, height))) {
+                phone.Themed { PeopleScreen(people, phone.systemApps) }
+            }
+        }
+        // Set and not typed: the emulator's own keyboard would cover the whole of the forced size.
+        people.setDraft(phone.ben, "Hi")
+        appears("Send to Ben")
+        // The emulator's system bars take about 125 dp of it, since the forced size shrinks everything else.
+        for (h in listOf(330.dp, 260.dp)) {
+            height = h
+            ui.waitForIdle()
+            val send = ui.onNodeWithText("Send to Ben").assertIsDisplayed()
+            send.assertHeightIsAtLeast(40.dp)
+            // What is drawn is all of it.
+            assertEquals("$h", send.getUnclippedBoundsInRoot(), send.getBoundsInRoot())
+        }
+        // Everything above the reply is reached by scrolling.
+        ui.onNodeWithText("Send to Ben").performClick()
+        assertEquals(1, phone.sent.size)
+    }
+
+    @Test fun sharedWordsAreReadWhateverSendsThem() {
+        assertEquals("Styled words", sharedText(Intent().putExtra(Intent.EXTRA_TEXT, SpannableString(" Styled words "))))
+        assertEquals("Plain", sharedText(Intent().putExtra(Intent.EXTRA_TEXT, "Plain")))
+        assertNull(sharedText(Intent()))
+        assertNull(sharedText(Intent().putExtra(Intent.EXTRA_TEXT, "  ")))
+        val broken = object : Intent() {
+            override fun getCharSequenceExtra(name: String?): CharSequence? = throw BadParcelableException("made up")
+            override fun getStringExtra(name: String?): String? = throw BadParcelableException("made up")
+        }
+        assertNull(sharedText(broken))
     }
 
     @Test fun twoTapsLockOnlyWhenAsked() {
