@@ -126,6 +126,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | P-22 | Share text to a person, as a draft |
 | P-23 | A contact's email, address and birthday |
 | P-11, P-24 | Choose the SIM for a person |
+| P-25 to P-31 | Settle as the default SMS app (off until chosen): saves and announces texts, picture messages, read state, deleting, links |
 | P-21 | Choose favourites in Settle |
 | P-20 | "Open in" a chat app that knows the contact |
 | P-11, P-15 | Dual SIM: every call control names the SIM |

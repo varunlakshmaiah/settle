@@ -33,7 +33,7 @@ On 2026-11-15, at the owner's request, three themes (Garden, Clear, Bloom, TH-11
 
 On 2026-11-25, at the owner's request, an audit of 0.3.1 was fixed and features added, as releases 0.4.0 to 0.8.1: wrong answers and timers, lost letters, shared reading of the phone's data, shrunk releases, an app icon, T-37 to T-44, P-16 to P-20, W-11 to W-15, R-7, R-8, D-3, N-8, TH-7 and TH-12. On the emulator only. `docs/november-checklist.md` says what was shown and what is left to do by hand. They were merged into `main` on 2026-11-25. 0.8.1 is tagged (`v0.8.1`, on GitHub's Releases page with its APK). 0.9.0 (icons, TH-13) was on the phone for a few hours and is not tagged.
 
-Later on 2026-11-25 the owner asked for three lists of work in one go: features (A), quality (B) and larger changes (C). They are release 0.10.0: T-45 to T-49, W-7, W-16 to W-18, P-11, P-21 to P-24, R-9, R-10, N-9 to N-12, and the fixes from an independent review of them. It was merged into `main` and tagged `v0.10.0` the same day, at the owner's request and before its hand checks, which are open. On the phone it is installed and nothing more. The owner then asked for Settle as the default SMS app (open decision 3): see section 9 of the requirements before touching it.
+Later on 2026-11-25 the owner asked for three lists of work in one go: features (A), quality (B) and larger changes (C). They are release 0.10.0: T-45 to T-49, W-7, W-16 to W-18, P-11, P-21 to P-24, R-9, R-10, N-9 to N-12, and the fixes from an independent review of them. It was merged into `main` and tagged `v0.10.0` the same day, at the owner's request and before its hand checks, which are open. On the phone it is installed and nothing more. The owner then said yes to Settle as the default SMS app (open decision 3). It is built on the branch `features/sms-app` (P-25 to P-31), on the emulator only, and is not on the phone. Never give Settle the role on the phone in daily use before the checks with a spare phone in `docs/sms-checklist.md`. Never take the SMS role on any attached phone from a script.
 
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 
@@ -76,6 +76,8 @@ cd android && ./device-tests.sh emulator-5554   # rule 2, features and 120 store
 ```
 
 The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.
+
+`TextsTest` takes the SMS role on the emulator while it runs.
 
 Release builds are signed with the key in `~/.android/settle-release.jks`, whose passwords are in `~/.android/settle-release.properties`. Neither is in the repo; without them a release build is unsigned. Every update to an installed release must be signed with this key. The phone has the release build, so `installDebug` fails there with a signature mismatch: install the release APK with `adb install -r android/app/build/outputs/apk/release/app-release.apk` instead. Bump `versionCode` and `versionName` in `android/app/build.gradle.kts` and add a `CHANGELOG.md` entry for each release.
 

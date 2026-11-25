@@ -138,7 +138,7 @@ The launcher is deliberately not the default phone app or default SMS app. That 
 - **Reading SMS:** from the system message provider.
 - **Sending SMS:** through the SMS manager. The system records the sent message in the provider.
 - **Incoming SMS:** received through the SMS broadcast for live updates. The default messaging app still receives and stores it.
-- **Not possible without the role:** deleting messages, marking them read for other apps, multimedia messages, and RCS chats. See open decision 3.
+- **Not possible without the role:** deleting messages and marking them read for other apps. Settle can take the SMS role (next section). RCS chats are not possible at all.
 
 As built in M2 (`data/PhoneData.kt`, `domain/People.kt`, `ui/people/`):
 
@@ -157,6 +157,17 @@ As built in M2 (`data/PhoneData.kt`, `domain/People.kt`, `ui/people/`):
 - **Message search** (P-19) is one `LIKE` query on the message store per pause in typing, with `%` and `_` escaped.
 - **Chat links** (P-20) are the rows chat apps add to a contact. `People.opensConversation` lets through only types that name a profile, contact, message or chat and never one that names a call, because opening a call row places the call at once.
 - **Repositories are created once** in `OneOsApplication` and passed to the view models.
+
+## The SMS role (P-25 to P-31)
+
+Off until the user asks. The four manifest parts that make an app eligible (`TextTo`, `SmsArrived`, `MmsArrived`, `RespondService`) are disabled. `SystemApps.offersSms` enables them just before Android's role dialog, and disables them when the dialog is refused or, at a fresh start, when another app holds the role. Whether Settle holds it is asked of `RoleManager`: `Telephony.Sms.getDefaultSmsPackage` keeps its old answer for a while after the role is given.
+
+- **A process of its own, `:messages`,** holds the receivers, the provider and the service. `OneOsApplication.onCreate` stops at once there, so nothing of the launcher runs in it and a fault in a screen cannot lose a text. Android forgets a text once its receiver returns, so it is saved first (three tries) and announced after. One that cannot be saved is announced in full.
+- **`MessageStore`** is the only code that writes to the phone's message store, which is the one exception to rule 3.
+- **Sending:** Android records a sent text itself unless Settle is the default. Then `AndroidSmsRepository` writes it to the outbox, and `SmsSent` marks it sent or failed when Android reports, which can be after the launcher is gone. One failed part of a long text is a failed text.
+- **Picture messages:** `Mms` reads the operator's bytes (OMA-MMS-ENC over WSP) and gives null for anything that does not read whole. `MmsArrived` keeps the notice as Android's own code would (`m_type` 130), so another SMS app can still fetch it. `Fetch` asks Android's `MmsService`, through `SmsManager.downloadMultimediaMessage`, which uses the operator's own network: no internet permission. `PduProvider` takes the bytes through a pipe into memory. A fetched message replaces its notice only when every part was kept, and a message id is kept once. Then the operator is told (`M-NotifyResp.ind`).
+- **Reading picture messages** needs only `READ_SMS`, so it works without the role. What a message holds is kept in memory by its id, since it never changes. The store cannot be asked for one person's, so the newest 200 are read.
+- **Links** (`smsto:`) and the notifications open `LauncherActivity`, which hands the number and words to People once. They are only ever a draft.
 
 ## Hand-offs to system apps
 
@@ -326,6 +337,8 @@ The eleven fonts are trimmed by `android/trim-fonts.py` to Latin and its signs, 
 `android/device-tests.sh emulator-5554` installs the debug build and runs `androidTest` there. It refuses anything that is not an emulator. Gradle's `connectedAndroidTest` must not be used: it runs on every device attached, and a phone with the release would lose it. `Phone` in `Fakes.kt` is a made-up phone behind the repository interfaces that records anything that would have left it. `SafetyTest` is rule 2. `ScreensTest` compares the six main screens in ten themes at two text sizes with 120 stored pictures; a meant change is stored with `record`, and looked at first. A screen that can call or send gets a test there.
 
 A quick injected swipe (`adb shell input swipe ... 200`) is a poor test of the gestures: the emulator's slow frames drop the end of it and it always reports no speed, so it can stop short of where it was sent.
+
+`TextsTest` takes the SMS role for the length of each test and gives it back. It checks `MessageStore` against the emulator's real store. Two things it cannot do: Android lets nobody else announce an arriving message, so arrival is tried with `adb emu sms send`; and the emulator's SIM does not allow MMS, so fetching was tried once by hand with the `enabledMMS` override and a server on the Mac reached over `adb reverse` (an app may not reach 10.0.2.2 from Android 17 on).
 
 ## Testing
 

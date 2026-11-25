@@ -281,6 +281,26 @@ Back returns to the list.
 
 Share text from another app and choose Settle. People asks "Who is it for?"; whoever you choose gets it as a draft, after anything half-written. It is sent only when you tap Send.
 
+### Settle as the default SMS app
+
+Off unless you choose it, in settings under "Texts". Read what it says first:
+
+- **RCS chats in Google Messages stop** while Settle is the default, because Android gives them to no other app. People who write to you over RCS may take a while to fall back to SMS.
+- Settle then saves and announces your texts. They are kept in the phone's own store, so any SMS app you choose later finds them.
+- Settle sends words to one person at a time. It does not send pictures or group messages.
+
+Tap "Make Settle the default SMS app" and agree in Android's dialog, which also lists the permissions that come with it. If Android says the setting is restricted, the row says what to do. "Choose another SMS app" takes it back at any time.
+
+As the default SMS app:
+
+- **Each text is announced** with the person's name. A tap opens them. If a text could not be saved, its notification says so and has all of it: copy it before you dismiss it.
+- **Opening someone marks their texts read**, for every app.
+- **Hold a text** and choose "Delete this text", then "Delete it for good".
+- **Picture messages** come by themselves. While roaming, or when one could not be fetched, tap "Get it". A message sent to a group says so, and a reply goes to its sender only.
+- **"Reply with message" on an incoming call** does not send at once. A notification says it is not sent yet, and a tap on it opens the person with the words ready.
+
+Pictures and group messages that arrived in another app are shown in People whether or not Settle is the default.
+
 ### The dial pad
 
 Tap the keys. The number builds up above them in a field you can edit: tap in it to move the cursor, and the keys type there. Hold on the field for Android's own Paste, Copy and Select all. A pasted number keeps only what can be dialled, so "+91 98765-43210" becomes "+919876543210". The phone's keyboard does not come up; the keys are the keyboard. The key beside the number takes back the digit before the cursor, or whatever is selected; hold it to clear the whole number. Hold 0 for the plus sign that starts an international number. The wide button at the bottom shows the number it will call.
@@ -490,6 +510,7 @@ Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to 
 | Read SMS | Conversations, unread texts | People, "Allow reading SMS" |
 | Make phone calls | Placing a call | The first tap on a Call button |
 | Send SMS | Sending a text | The first tap on a Send button |
+| Receive SMS, MMS and WAP push; notifications | Only as the default SMS app | Android's own dialog for the default SMS app |
 | Read the calendar | `today`, and the next event on the resting card | Typing `today`, "Allow calendar" |
 | Read SIM details | Which SIM a call or a text uses, on a phone with two SIMs | A person's screen, or settings |
 | Notification access | The notification list in Waiting, replies, held notifications, `dnd` | Waiting, in Android's settings |
@@ -535,7 +556,7 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 
 ## 13. Known limits
 
-- **Only SMS is shown.** RCS chats and picture messages kept by your messaging app do not appear in People.
+- **RCS chats do not appear in People.** Picture messages do. A video, a voice message or a contact card in one is named but not shown.
 - **Settle cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in Settle.
 - **A contact with several numbers:** the person screen uses the number last used with them. The `call` command shows a row for each number. The "Call" rows and menus elsewhere in Type use the first.
 - **Dual SIM:** a SIM can be chosen for a contact, not for a number that is not one.

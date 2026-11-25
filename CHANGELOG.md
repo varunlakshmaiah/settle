@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (branch `features/sms-app`)
+
+Settle can be the phone's default SMS app (P-25 to P-31). It is not until the user asks in settings and agrees in Android's own dialog; before that Settle is not even in Android's list of SMS apps.
+
+- An arriving text is saved in the phone's own store before anything else, in a process of its own, and then announced. One that cannot be saved is shown in full.
+- A sent text is recorded as sending, sent or not sent. Seen texts are marked read. A hold on a text can delete it, after a second tap.
+- Picture messages appear with their words and pictures, also when another app is the default. As the default, the notice is kept before anything is fetched, Android does the fetching, and the data passes through memory. Settle still has no internet permission.
+- A link to text a number opens that person with a draft. "Reply with message" on a call becomes a draft and says it is not sent.
+- Not built: sending pictures, group messages, RCS (Android gives it to no other app).
+- New permissions, used only as the default SMS app: receive SMS, MMS and WAP push, and notifications. Android's dialog also gives Settle the other permissions it declares among contacts, phone, SMS and microphone.
+
+Tried on the emulator only. Not to be given the role on a phone in daily use before `docs/sms-checklist.md`.
+
 ## 0.10.0 (2026-11-25)
 
 Features:
