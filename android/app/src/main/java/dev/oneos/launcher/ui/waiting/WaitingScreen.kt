@@ -193,7 +193,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.destination_waiting), style = theme.type.title, maxLines = 1)
+            Text(stringResource(R.string.destination_waiting), Modifier.asHeading(), style = theme.type.title, maxLines = 1)
             // Cleared notifications cannot be brought back, so "Clear all" asks once with the number.
             val clearable = people.size + groups.sumOf { group -> group.second.count { it.clearable } }
             var confirmClear by remember { mutableStateOf(false) }

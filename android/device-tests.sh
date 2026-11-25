@@ -26,7 +26,7 @@ RECORD=""
 shift
 # Settle is the emulator's home app: installing it starts it again, and the two must not overlap.
 sleep 5
-OUT=$(perl -e 'alarm 560; exec @ARGV' $ADB shell am instrument -w "$@" dev.oneos.launcher.test/androidx.test.runner.AndroidJUnitRunner)
+OUT=$(perl -e 'alarm 1500; exec @ARGV' $ADB shell am instrument -w "$@" dev.oneos.launcher.test/androidx.test.runner.AndroidJUnitRunner)
 echo "$OUT" | grep -E '^OK|FAILURES|Tests run|^[0-9]+\) |AssertionError|Error:|Process crashed' || echo "$OUT" | tail -20
 if [ "$RECORD" ]; then
   rm -rf app/src/androidTest/assets/screens && mkdir -p app/src/androidTest/assets

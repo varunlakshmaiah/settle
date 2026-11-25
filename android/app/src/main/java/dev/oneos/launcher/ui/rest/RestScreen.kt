@@ -68,6 +68,8 @@ class ClockText(
     val onClock: () -> Unit = {},
     val onDate: () -> Unit = {},
     val onHold: () -> Unit = {},
+    /** The same as the gestures, where TalkBack stops (N-5). */
+    val actions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val time get() = "$hours:$minutes"
 }
@@ -170,6 +172,11 @@ fun RestScreen(
     val systemLabel = stringResource(R.string.open_system_settings)
     val appName = stringResource(R.string.app_name)
     val onHold = { show(HoldMenu(appName, listOf(HoldAction(settingsLabel, Glyph.Gear, onOpenSettings), HoldAction(homeLabel, Glyph.Home, onOpenHomeSettings), HoldAction(systemLabel, Glyph.Device, onOpenSystemSettings)))) }
+    val actions = destinations.map { (label, destination) ->
+                    CustomAccessibilityAction(label) { onGo(destination); true }
+                } + CustomAccessibilityAction(settingsLabel) { onOpenSettings(); true } +
+                    CustomAccessibilityAction(homeLabel) { onOpenHomeSettings(); true } +
+                    CustomAccessibilityAction(systemLabel) { onOpenSystemSettings(); true }
     val clock = ClockText(
         hours = now.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH" else "h")),
         minutes = now.format(DateTimeFormatter.ofPattern("mm")),
@@ -178,16 +185,13 @@ fun RestScreen(
         onClock = onAlarms,
         onDate = onToday,
         onHold = onHold,
+        actions = actions,
     )
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .holdOnly(onLock, onHold)
             .semantics {
-                customActions = destinations.map { (label, destination) ->
-                    CustomAccessibilityAction(label) { onGo(destination); true }
-                } + CustomAccessibilityAction(settingsLabel) { onOpenSettings(); true } +
-                    CustomAccessibilityAction(homeLabel) { onOpenHomeSettings(); true } +
-                    CustomAccessibilityAction(systemLabel) { onOpenSystemSettings(); true }
+                customActions = actions
             },
     ) {
         if (maxWidth > maxHeight) WideRest(clock, cardText, hint)

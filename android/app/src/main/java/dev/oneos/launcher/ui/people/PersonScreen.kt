@@ -349,7 +349,7 @@ private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewMod
             Modifier
                 .widthIn(max = 270.dp)
                 .holdOnly { if (actions.isNotEmpty()) show(HoldMenu(title, actions)) }
-                .semantics { customActions = actions.map { CustomAccessibilityAction(it.label) { it.run(); true } } }
+                .semantics(mergeDescendants = true) { customActions = actions.map { CustomAccessibilityAction(it.label) { it.run(); true } } }
                 .then(
                     if (mine) Modifier.raised(theme.shape.bubbleSent).clip(theme.shape.bubbleSent).background(theme.colors.accent)
                     else Modifier.raised(theme.shape.bubbleReceived).themedSurface(theme.shape.bubbleReceived),

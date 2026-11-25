@@ -14,6 +14,8 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - Contacts that share a number are no longer merged, nor is a draft. A short second number no longer hides someone who is waiting. A withheld caller is listed as "Private number" (P-7, P-17, W-2).
 - As the default SMS app, a bank's code is in Waiting and its notice has "Copy" (W-8).
 - Uninstalling a work or cloned app names that one (T-10).
+- With TalkBack, a hold menu is all that is heard while it is open, each screen says its name, and what a swipe shows is on the row, the message and the clock themselves (N-5). Not yet tried by ear.
+- The letter strip never clips a letter, and a tap and a drag at one height mean the same one (T-36).
 
 ## Unreleased (branch `features/sms-app`)
 

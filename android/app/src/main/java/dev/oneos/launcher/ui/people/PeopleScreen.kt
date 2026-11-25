@@ -160,7 +160,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val sms = rememberPermission(Manifest.permission.READ_SMS, onOpenAppSettings)
 
     val sharing by viewModel.sharing.collectAsStateWithLifecycle()
-    Text(stringResource(if (sharing == null) R.string.destination_people else R.string.share_who), style = theme.type.title)
+    Text(stringResource(if (sharing == null) R.string.destination_people else R.string.share_who), Modifier.asHeading(), style = theme.type.title)
     // P-22: choosing anyone below puts this in their draft. Sending it is theirs to tap.
     sharing?.let { text ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

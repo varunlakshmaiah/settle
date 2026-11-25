@@ -1,5 +1,11 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.ui.type.LetterStrip
+import androidx.compose.ui.test.then
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import dev.oneos.launcher.domain.Person
 import androidx.compose.ui.test.assertIsFocused
 import dev.oneos.launcher.ui.HoldAction
@@ -136,6 +142,9 @@ class FeatureTest {
         ui.onNodeWithText("Recently dismissed (1)").performClick()
         // To the very end, past the one still waiting under the same name.
         repeat(3) { ui.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp() } }
+        // The stretch at the end of the list takes the first tap while it springs back.
+        ui.waitForIdle()
+        Thread.sleep(800)
         ui.waitForIdle()
         ui.onAllNodesWithText("Lunch today?").apply { get(fetchSemanticsNodes().lastIndex).performClick() }
         assertEquals(listOf("Priya"), phone.reopened)
@@ -309,6 +318,39 @@ class FeatureTest {
         ui.onNodeWithText("AX-HDFCBK takes no calls or replies.").assertExists()
         ui.onNode(hasText("Call", substring = true)).assertDoesNotExist()
         ui.onNode(hasSetTextAction()).assertDoesNotExist()
+    }
+
+    private fun hasActions() = SemanticsMatcher("has custom actions") { it.config.getOrNull(SemanticsActions.CustomActions)?.isNotEmpty() == true }
+
+    @Test fun whatASwipeShowsIsOnTheRowItself() {
+        val people = phone.people
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Missed call")
+        ui.onAllNodes(hasClickAction() and hasText("Missed call") and hasActions()).onFirst().assertExists()
+        ui.runOnIdle { people.open(phone.ben) }
+        appears("Are we still on for Friday")
+        ui.onNode(hasText("Are we still on for Friday") and hasActions()).assertExists()
+    }
+
+    @Test fun theClockOffersWhatTheGesturesDo() {
+        val rest = phone.rest
+        ui.setContent { phone.Themed { RestScreen(LocalDateTime.of(2026, 11, 11, 12, 0), rest, false, {}, {}, {}, {}, {}, {}) } }
+        ui.onAllNodes(hasClickAction() and hasActions()).onFirst().assertExists()
+    }
+
+    @Test fun everyLetterIsWholeAndWhereItIsTapped() {
+        var jumped = -1
+        ui.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(400.dp, 470.dp)) then DeviceConfigurationOverride.FontScale(2f)) {
+                phone.Themed(ThemeName.Clear) { LetterStrip(('A'..'Z').mapIndexed { i, c -> c to i }, { jumped = it }) }
+            }
+        }
+        for (i in listOf(0, 12, 25)) {
+            val letter = ui.onNodeWithContentDescription("Jump to ${'A' + i}").assertIsDisplayed()
+            assertEquals(letter.getUnclippedBoundsInRoot(), letter.getBoundsInRoot())
+            letter.performClick()
+            assertEquals(i, jumped)
+        }
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

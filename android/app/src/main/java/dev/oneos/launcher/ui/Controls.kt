@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -225,11 +226,6 @@ fun SwipeRow(
     Box(
         Modifier
             .onSizeChanged { width = it.width }
-            .semantics {
-                customActions = (swipeRight + swipeLeft + listOfNotNull(dismiss)).map {
-                    CustomAccessibilityAction(it.label) { it.run(); true }
-                }
-            }
             .pointerInput(Unit) {
                 val tracker = VelocityTracker()
                 awaitEachGesture {
@@ -273,7 +269,7 @@ fun SwipeRow(
                 // Takes the touches the row itself leaves, so a hidden button is never pressed through it.
                 .pointerInput(Unit) {},
         ) {
-            content()
+            CompositionLocalProvider(LocalRowActions provides swipeRight + swipeLeft + listOfNotNull(dismiss), content = content)
             // An open row closes on a tap, instead of doing what a tap on it would.
             if (offset != 0f) {
                 Box(Modifier.matchParentSize().clearAndSetSemantics {}.pointerInput(Unit) { detectTapGestures { slide(0f) } })

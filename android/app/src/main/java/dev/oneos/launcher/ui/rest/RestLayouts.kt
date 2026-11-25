@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.ui.semantics.customActions
 import dev.oneos.launcher.ui.roomForIcons
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -89,7 +90,7 @@ private fun RestFrame(
 /** R-9: a tap, named for TalkBack, that leaves the hold to the resting screen. The touch target reaches 48 dp by itself. */
 @Composable
 private fun Modifier.tapped(label: Int, clock: ClockText, onTap: () -> Unit): Modifier =
-    combinedClickable(onClickLabel = stringResource(label), onLongClick = clock.onHold, onClick = onTap)
+    combinedClickable(onClickLabel = stringResource(label), onLongClick = clock.onHold, onClick = onTap).semantics { customActions = clock.actions }
 
 /**
  * The clock on one line. It shrinks to fit the width it is given, so a wide time, a narrow phone

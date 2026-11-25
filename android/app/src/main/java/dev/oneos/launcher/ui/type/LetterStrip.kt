@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -65,21 +67,28 @@ fun LetterStrip(letters: List<Pair<Char, Int>>, onJump: (Int) -> Unit, modifier:
                         pick(change.position.y)
                     }
                 },
-            verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             letters.forEach { (letter, position) ->
                 val label = stringResource(R.string.type_jump_to, letter.toString())
-                Text(
-                    letter.toString(),
+                // An equal share each, so a tap and a drag at one height mean one letter, and none falls off the end.
+                Box(
                     Modifier
+                        .weight(1f)
                         .clickable(role = Role.Button) { onJump(position) }
                         .semantics { contentDescription = label }
-                        .padding(horizontal = 6.dp, vertical = 1.dp),
-                    style = theme.type.label.copy(textAlign = TextAlign.Center),
-                    color = theme.colors.action,
-                    maxLines = 1,
-                )
+                        .padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val style = theme.type.label
+                    BasicText(
+                        letter.toString(),
+                        style = style.copy(textAlign = TextAlign.Center, color = theme.colors.action),
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.3f, maxFontSize = style.fontSize),
+                    )
+                }
             }
         }
         // The large letter sits to the left of the strip without taking any width, so the list never shifts.

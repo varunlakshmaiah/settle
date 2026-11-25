@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -374,6 +377,8 @@ fun GestureHost(
         ) { Box(Modifier.widthIn(max = 600.dp)) { content() } }
         @Composable
         fun Widgets() = Readable { WidgetsScreen(widgets, settings.widgets, { onSettingsChange(settings.copy(widgets = it)) }, onAddWidget) }
+        // N-5: TalkBack says which screen it has come to. While a menu is open it sees only the menu.
+        fun Modifier.pane(name: String) = semantics { paneTitle = name }
         // A pause (T-45) and settings replace the screens, not cover them, so the keyboard and TalkBack see only them.
         val pausing = state.pause
         if (pausing != null) {
@@ -386,7 +391,7 @@ fun GestureHost(
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
             val names by peopleViewModel.names.collectAsStateWithLifecycle()
             Readable { SettingsScreen(settings, now, access, systemApps, installed, names, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false }, onBecomeSmsApp = onBecomeSmsApp) }
-        } else {
+        } else Box(Modifier.fillMaxSize().then(if (state.menu != null) Modifier.clearAndSetSemantics {} else Modifier)) {
             Box(Modifier.layer(Destination.Rest)) {
                 RestScreen(
                     now,
@@ -409,7 +414,7 @@ fun GestureHost(
                     },
                 )
             }
-            if (showType) Box(Modifier.layer(Destination.Type)) {
+            if (showType) Box(Modifier.layer(Destination.Type).pane(stringResource(R.string.destination_type))) {
                 if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: Readable { TypeScreen(
                     typeViewModel,
                     active = state.destination == Destination.Type,
@@ -424,11 +429,11 @@ fun GestureHost(
                     onOpenSettings = { state.settingsOpen = true },
                 ) }
             }
-            if (showPeople) Box(Modifier.layer(Destination.People)) {
+            if (showPeople) Box(Modifier.layer(Destination.People).pane(stringResource(R.string.destination_people))) {
                 if (widgetsFor(Destination.People)) Widgets()
                 else appFor(Destination.People)?.let { HandOff(Glyph.Right, it.name) } ?: PeopleScreen(peopleViewModel, systemApps)
             }
-            if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
+            if (showWaiting) Box(Modifier.layer(Destination.Waiting).pane(stringResource(R.string.destination_waiting))) {
                 if (widgetsFor(Destination.Waiting)) Widgets()
                 else appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name) }
                     ?: Readable { WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson) }

@@ -1,5 +1,16 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import dev.oneos.launcher.domain.People
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -64,7 +75,14 @@ fun Modifier.holdable(onHold: (() -> Unit)?, onClick: () -> Unit): Modifier = co
     onLongClickLabel = if (onHold != null) stringResource(R.string.hold_more) else null,
     onLongClick = onHold,
     onClick = onClick,
-)
+).let { row ->
+    // N-5: on the row itself, since TalkBack stops there and not on what is around it.
+    val actions = LocalRowActions.current
+    if (actions.isEmpty()) row else row.semantics { customActions = actions.map { CustomAccessibilityAction(it.label) { it.run(); true } } }
+}
+
+/** What a swipe on a row shows (G-10), for the row inside it to offer without a swipe. */
+val LocalRowActions = staticCompositionLocalOf { emptyList<HoldAction>() }
 
 /** A hold on something that a tap does nothing to, such as a message or the resting screen. */
 @Composable
@@ -85,9 +103,14 @@ fun Modifier.holdOnly(onDoubleTap: (() -> Unit)? = null, onHold: () -> Unit): Mo
 fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
     val theme = OneTheme.current
     BackHandler(onBack = onDismiss)
+    // With a keyboard or a switch, the first row is where it starts.
+    val first = remember(menu) { FocusRequester() }
+    val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
+    LaunchedEffect(menu) { if (!touch) runCatching { first.requestFocus() } }
     Box(
         Modifier
             .fillMaxSize()
+            .semantics { paneTitle = menu.title; isTraversalGroup = true }
             .background(theme.colors.ground.copy(alpha = 0.7f))
             .clickable(
                 interactionSource = null,
@@ -118,11 +141,12 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
                 color = theme.colors.muted,
                 maxLines = 1,
             )
-            menu.actions.forEach { action ->
+            menu.actions.forEachIndexed { index, action ->
                 Rule()
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .then(if (index == 0) Modifier.focusRequester(first) else Modifier)
                         .clickable(role = Role.Button) {
                             onDismiss()
                             action.run()
