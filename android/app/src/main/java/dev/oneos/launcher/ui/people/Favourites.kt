@@ -130,20 +130,20 @@ internal fun Favourites(
         FavouritesLayout.Tiles -> TileGrid(people, modifier) { _, person, tile ->
             val what = waiting[person]?.let { stringResource(waitingLabel(it)) }
             val text = if (what != null) theme.colors.ground else theme.colors.ink
-            Box(
-                tile.height(128.dp)
+            Column(
+                tile.heightIn(min = 128.dp)
                     .then(
                         if (what != null) Modifier.clip(theme.shape.container).background(theme.colors.ink)
                         else Modifier.themedSurface(theme.shape.container, raised = true),
                     )
                     .holdable({ onHold(person) }) { onOpen(person) },
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (what != null) {
-                    Text(what, Modifier.align(Alignment.TopStart).padding(14.dp), style = theme.type.label, color = text)
-                }
+                // Empty when nothing waits, so the name keeps its place at the bottom.
+                Text(what.orEmpty(), Modifier.padding(start = 14.dp, top = 14.dp, end = 14.dp), style = theme.type.label, color = text)
                 Text(
                     person.name,
-                    Modifier.align(Alignment.BottomStart).padding(14.dp),
+                    Modifier.padding(start = 14.dp, top = 4.dp, end = 14.dp, bottom = 14.dp),
                     style = theme.type.item,
                     color = text,
                     maxLines = 2,
@@ -196,21 +196,20 @@ internal fun Favourites(
                 event is Event.Text -> theme.colors.slabs.getOrNull(3)
                 else -> listOf(2, 1).getOrNull(index)?.let { theme.colors.slabs.getOrNull(it) }
             } ?: plain
-            Box(
-                tile.height(148.dp).raised(theme.shape.container).clip(theme.shape.container).background(slab.fill)
+            Column(
+                tile.heightIn(min = 148.dp).raised(theme.shape.container).clip(theme.shape.container).background(slab.fill)
                     .holdable({ onHold(person) }) { onOpen(person) },
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (event != null) {
-                    Text(
-                        stringResource(waitingLabel(event)),
-                        Modifier.align(Alignment.TopStart).padding(20.dp),
-                        style = theme.type.label,
-                        color = slab.text,
-                    )
-                }
+                Text(
+                    event?.let { stringResource(waitingLabel(it)) }.orEmpty(),
+                    Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp),
+                    style = theme.type.label,
+                    color = slab.text,
+                )
                 Text(
                     person.name.substringBefore(' '),
-                    Modifier.align(Alignment.BottomStart).padding(20.dp),
+                    Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 20.dp),
                     style = theme.type.headline,
                     color = slab.text,
                     maxLines = 1,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0 (2026-11-25)
+
+Quality first, so what follows cannot quietly break calls, texts or layouts:
+
+- Tests on a device (N-12, `android/device-tests.sh`): no swipe, hold, scroll, typing or Enter places a call or sends a text, and the one tap that should does. They run on an emulator only and refuse a phone.
+- A short swipe goes a fifth of the way, not a third (G-1 to G-5).
+- Reading texts asks the phone's store only for as many as are used (N-4).
+- In Ink, Mono and the slab themes a favourite's "New text" no longer runs into the name in the largest font (N-5).
+
 ## 0.9.0 (2026-11-25)
 
 - Icons (TH-13): a line icon beside the words of every row in Type that is not an app, every hold menu row, and the buttons and headings in People, Waiting, Widgets and settings. Drawn in each theme's own line. Notifications are grouped under their app's own icon. The resting screen has none.

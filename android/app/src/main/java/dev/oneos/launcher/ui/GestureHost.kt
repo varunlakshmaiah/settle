@@ -140,13 +140,15 @@ class GestureHostState {
         return used
     }
 
-    /** The finger lifted: a quick flick decides by its direction, a slow drag by passing a third of the way. */
+    /** The finger lifted: a quick flick decides by its direction, a slow drag by passing a fifth of the way. */
     fun settle(velocity: Offset) {
         if (!dragging) return
         val at = if (horizontal) offset.x else offset.y
         val speed = if (horizontal) velocity.x else velocity.y
         val length = if (horizontal) size.width else size.height
-        val outward = at != 0f && if (abs(speed) > flingSpeed) (speed > 0) == (at > 0) else abs(at) > length / 3f
+        // From rest, a fifth of the way goes there. From a screen, a fifth of the way back leaves it.
+        val far = if (destination == Destination.Rest) 0.2f else 0.8f
+        val outward = at != 0f && if (abs(speed) > flingSpeed) (speed > 0) == (at > 0) else abs(at) > length * far
         destination = when {
             !outward -> Destination.Rest
             horizontal -> if (at > 0) Destination.People else Destination.Camera

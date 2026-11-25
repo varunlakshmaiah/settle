@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.9 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
+| Status | Draft v0.10 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
@@ -18,6 +18,8 @@
 **What changed from v0.5:** on 2026-11-11 the owner handed over the application for a night of unattended work, with the instruction to add features that fit the principles in section 3. Everything added is listed with its own ID: T-9 to T-15, P-13, P-14, W-8 to W-10, R-6, G-7 and N-7. Three items moved in from section 10 in a reduced form: timed sessions (T-14), replies to chat apps from their notifications (W-9), and held notifications (W-10). None of it has been run on a real phone.
 
 **What changed from v0.8:** on 2026-11-25 the owner asked for optimisation and more features. Added, each with its own ID and date: T-37 to T-44, P-16 to P-20, W-11 to W-15, R-7, R-8, D-3, N-8 and TH-12. K-1 takes seconds and hours. Two items moved in from section 10 in a reduced form: opening a contact's conversation in a chat app (P-20), and apps that are never held (W-15). None of it has been run on a real phone.
+
+**What changed from v0.9:** on 2026-11-25 the owner asked for three lists of work, all of them: features (A), quality (B) and larger changes (C). Added: T-45 to T-48, W-16 to W-18, W-7 built, P-21 to P-24, P-11 built, R-9, R-10, TH-13, N-9 to N-12. Moved in from section 10 in a reduced form: voice (T-48, on the phone's own recogniser), plain-language requests (T-47, by local patterns and no model), people who are always let through (W-17). Not built: the default SMS role (open decision 3), because a fault there loses messages and picture messages cannot be tested on an emulator. Rule 1 (no internet) is unchanged.
 
 ## 1. Vision
 
@@ -85,6 +87,8 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | R-6 | A battery at or under 15 per cent and not charging is a candidate for the card, after people and before the next event. It is shown rounded down to five per cent so the card does not tick. | P1 |
 | R-7 | A contact with a phone number whose birthday is today is a candidate for the card. Its action opens their conversation; it sends nothing. A birthday on 29 February shows on the 28th in other years. Added 2026-11-25. | P2 |
 | R-8 | The next event's action is "Join" from fifteen minutes before it starts to ten minutes after, when its place or notes hold a link to a meeting (Meet, Zoom, Teams, Webex, Jitsi). The link opens in whatever app handles it. Otherwise the action is "Open event". Added 2026-11-25. | P1 |
+| R-9 | A tap on the clock opens the clock app's alarms, and a tap on the date lists today's events. Both are named for TalkBack. Added 2026-11-25. | P2 |
+| R-10 | A double tap on the resting screen can turn the screen off, off by default. It needs an Android accessibility service that is set to receive nothing and read nothing, and only presses Android's lock. Settings says so, and that some banking apps object to any such service. Added 2026-11-25. | P2 |
 
 ### 5.3 Gestures
 
@@ -162,6 +166,11 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-41 | More answers: pressure, energy, power, angle, frequency and fuel use (`30 mpg in kmpl`), and `age 12 mar 1990`. | P2 |
 | T-42 | With nothing typed, up to three apps installed in the last day and not yet opened show first, under "Just installed". | P2 |
 | T-44 | `call <name>` offers a row for each of the person's numbers, up to three, the one used most in recent history first. | P1 |
+| T-45 | An app can be given a pause: opening it from Settle shows its name, how often it was opened today and a five-second wait, then "Open <app>" and "Not now". Set from the app's hold menu, listed in settings. Added 2026-11-25. | P1 |
+| T-46 | More words: settings pages (`hotspot`, `vpn`, `language`, `keyboard`, `sim`, `data usage`, `default apps`, `notifications`, `security`, `developer`, `about`), `sqrt(2)` and `pi` in sums, `coin`, `dice`, `roll 2d6`, `pick tea, coffee`, `password 16` (copied as sensitive, never shown) and `note <words>` for the phone's notes app. Added 2026-11-25. | P2 |
+| T-47 | A request in plain words is understood by local patterns and shown as the same row as its command: "wake me at half past six", "set a timer for ten minutes", "remind me to call the bank tomorrow at 5pm", "how many days until christmas". Nothing runs until its row is chosen. No model and no network. Added 2026-11-25. | P1 |
+| T-48 | A microphone beside the field listens once and puts the words in it, as if typed. It uses the phone's own on-device recogniser and the microphone permission, asked for on the first tap; a phone without one hands over to its own speech screen. Nothing runs until a row is chosen, and no sound is kept. Added 2026-11-25. | P1 |
+| T-49 | An app's hold menu says how often it was opened from Settle today. Only a count per app and the day are stored. Added 2026-11-25. | P2 |
 | T-43 | Holding an app offers "Hide from the list". A hidden app leaves the lists shown with nothing typed and is still found by typing its name. Settings lists hidden apps and brings them back. | P1 |
 
 ### 5.5 People (phone, SMS, contacts)
@@ -188,6 +197,10 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-18 | The dial pad also finds people by the letters on its keys (`274` finds Asha), three digits in. Added 2026-11-25. | P2 |
 | P-19 | From three letters, People's search also looks inside texts and lists up to twenty under "In messages". Tapping one opens that conversation at that text. Read from the phone's message store as it is typed, never indexed or stored. Added 2026-11-25. | P1 |
 | P-20 | A contact known to a chat app shows "Open in <app>", which opens that conversation in the app. It uses the link the app itself put on the contact. Only links that open a conversation are offered, never one that starts a call (rule 2). Nothing of the chat is read. Added 2026-11-25. | P1 |
+| P-21 | Favourites can be chosen in Settle: a person's hold menu adds or removes them, or puts them first. Chosen ones come before starred ones. Only contact ids are stored. Added 2026-11-25. | P1 |
+| P-22 | Text shared from another app to Settle asks whom it is for and becomes that person's draft. It is never sent without the tap on Send (rule 2). Added 2026-11-25. | P1 |
+| P-23 | A contact's page shows their email addresses, postal addresses and birthday from their contact, opened in the phone's mail and maps apps. Read when the page opens, never stored. Added 2026-11-25. | P2 |
+| P-24 | On a phone with two SIMs in use, a person's page can set which SIM their calls and texts use. Every call control there names that SIM (P-15). Stored by contact id. Built for P-11 on 2026-11-25. | P1 |
 
 Known limits, accepted for the prototype:
 
@@ -215,7 +228,7 @@ The launcher does not request the camera permission and contains no camera code.
 | W-4 | A notification can be dismissed by swiping it to the left. A swipe to the right shows its other actions (G-10). "Clear all" dismisses everything that can be dismissed. | P0 |
 | W-5 | Media playback shows play, pause and skip controls. | P1 |
 | W-6 | Quick controls at the top: torch, and volume. | P1 |
-| W-7 | Brightness control. | P2 |
+| W-7 | Brightness control: a slider in Waiting, once the user allows "Modify system settings". | P2 |
 | W-8 | A notification whose text holds a one-time code gets a "Copy 482913" button. The code is found on the phone by pattern and copied only on that tap, marked as sensitive. | P1 |
 | W-9 | A notification from an app that accepts typed replies (most chat apps) gets "Reply to <name>". That opens a field and "Send to <name>", which sends through the app's own reply action, exactly as replying from Android's notification shade does. Nothing is sent without the tap on Send. | P1 |
 | W-10 | Held notifications, off by default. When on, a notification that is not from a person and not urgent is held and delivered with the others at the next delivery time: on the hour, or at 9, 12, 3, 6 and 9. Calls, messages, conversations, alarms, reminders, navigation, media and anything in progress are never held. Waiting lists what is being held, and a held notification can be opened early. | P1 |
@@ -224,6 +237,9 @@ The launcher does not request the camera permission and contains no camera code.
 | W-13 | Holding a notification with more text than its row shows offers "Show all of it". Codes (W-8) are looked for in all of it. Added 2026-11-25. | P1 |
 | W-14 | Holding a notification offers up to three of its app's own buttons ("Mark as read", "Archive"). Never one that calls, and none from the phone or messages app (rule 2). From an app that could place a call, only buttons known to be harmless. Added 2026-11-25. | P1 |
 | W-15 | While holding is on (W-10), holding a notification down offers "Never hold <app>". Settings lists those apps and removes them. Added 2026-11-25. | P1 |
+| W-16 | Quiet hours, off by default: what W-10 would hold is held from the chosen evening hour to the chosen morning hour and delivered then, with holding on or off. Added 2026-11-25. | P1 |
+| W-17 | A contact can be chosen as never held: a notification whose title is their name comes through at once. Settings lists them. Only the contact's id is stored. Added 2026-11-25. | P1 |
+| W-18 | The last twenty notifications dismissed in Settle are listed on request at the end of Waiting and can be opened again while their app allows it. In memory only. Added 2026-11-25. | P2 |
 
 Unless holding is turned on (W-10), notifications arrive and sound as Android normally delivers them.
 
@@ -260,6 +276,10 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 | ID | Requirement | Priority |
 |---|---|---|
+| N-9 | Two profiles, Work and Evening, off by default. Each keeps a theme, a holding mode and hidden apps, and takes over between its hours, on weekdays or every day. Added 2026-11-25. | P2 |
+| N-10 | Settle speaks the language Android gives it: English and Hindi. The main typed commands work in Hindi too. Added 2026-11-25. | P2 |
+| N-11 | Settle can turn with the phone, off by default, and lays the resting screen out in two halves when it is wider than tall. On a wide screen People shows the list and the person side by side. Added 2026-11-25. | P2 |
+| N-12 | Tests on a device show that no swipe, hold, scroll or Enter places a call or sends a text, and compare the main screens in ten themes with stored pictures. Added 2026-11-25. | P1 |
 | N-8 | Settings can be saved to a file the user names in Android's file chooser, and read back from one. Reading one back adds to what is there and removes nothing: themes and switches come from the file, and short words, links, snippets, hidden apps and apps let through are joined, what is here winning where both have one. Widgets, counts of opened apps and seen marks are never in the file. Added 2026-11-25. | P2 |
 
 ### 5.11 Themes
@@ -368,8 +388,8 @@ Not part of prototype 1. Listed so the design leaves room for them.
 
 - **Built-in camera:** only if the stock camera hand-off proves too slow or awkward. A built-in camera loses the manufacturer's image processing.
 - **Built-in alarms and timers:** only if silent setting through the clock app proves unreliable on the target phone.
-- **Voice:** press and hold to speak a request.
-- **AI router:** requests in plain language, routed to a tool by a model, with a "Needs your OK" step for anything that sends or changes data.
+- **Voice, further:** press and hold anywhere to speak. Speaking into Type is now T-48.
+- **AI router:** requests routed to a tool by a model (plain requests by local patterns are now T-47), with a "Needs your OK" step for anything that sends or changes data.
 - **MCP gateway:** cloud services reached through MCP servers, with results drawn as panels.
 - **Chat apps:** fuller integration where a service offers an official API. Replies from notifications are now W-9, and opening a contact's conversation in its app is P-20.
 - **Held notifications, further:** choosing people who are always let through. The basic holding is now W-10, and choosing apps is W-15.

@@ -68,7 +68,7 @@ Rules:
 As built in M1 (`ui/GestureHost.kt`):
 
 - `GestureHostState` holds the offset, the destination and the axis lock. The activity owns it, so `onStop` can reset it to rest and `onNewIntent` (Home pressed while in front) can send it to rest.
-- Letting go commits to the destination after a flick in its direction, or a slow drag past a third of the screen. Otherwise it returns.
+- Letting go commits to the destination after a flick in its direction, or a slow drag past a fifth of the screen (a third until 2026-11-25, which half of all short swipes missed), and the same on the way back. Otherwise it returns.
 - A drag that starts on a scrolling list reaches the host through nested scrolling: the host takes only what the list cannot use. So on Type, swiping down returns to rest only when the list is already at its top. A drag that has scrolled the list never moves the host, even after the list reaches its end.
 - Each label in the gesture hint is also a button. That is the non-gesture way to each destination until the hint can be turned off (M5), when accessibility actions must replace it.
 - The camera is launched when the left swipe commits, not when its animation ends (N-3).
@@ -286,6 +286,12 @@ How N-6 and safety rule 5 are met:
 ## Release builds
 
 A release is shrunk by R8 (`isMinifyEnabled`, `isShrinkResources`), with no keep rules of its own. That needs the larger heap in `gradle.properties`: with Gradle's default the build runs out of memory. A debug build is not shrunk, so a release must be looked at once by itself before it goes on a phone.
+
+## Device tests (N-12)
+
+`android/device-tests.sh emulator-5554` installs the debug build and runs `androidTest` there. It refuses anything that is not an emulator. Gradle's `connectedAndroidTest` must not be used: it runs on every device attached, and a phone with the release would lose it. `Phone` in `Fakes.kt` is a made-up phone behind the repository interfaces that records anything that would have left it. `SafetyTest` is rule 2. A screen that can call or send gets a test there.
+
+A quick injected swipe (`adb shell input swipe ... 200`) is a poor test of the gestures: the emulator's slow frames drop the end of it and it always reports no speed, so it can stop short of where it was sent.
 
 ## Testing
 

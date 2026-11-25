@@ -23,12 +23,19 @@ class GestureHostTest {
         return destination
     }
 
-    @Test fun aSlowDragNeedsAThirdOfTheWay() {
-        assertEquals(Destination.Rest, host().swipe(Offset(0f, -500f)))
-        assertEquals(Destination.Type, host().swipe(Offset(0f, -700f)))
-        assertEquals(Destination.Waiting, host().swipe(Offset(0f, 700f)))
-        assertEquals(Destination.People, host().swipe(Offset(400f, 0f)))
-        assertEquals(Destination.Camera, host().swipe(Offset(-400f, 0f)))
+    @Test fun aSlowDragNeedsAFifthOfTheWay() {
+        assertEquals(Destination.Rest, host().swipe(Offset(0f, -300f)))
+        assertEquals(Destination.Type, host().swipe(Offset(0f, -400f)))
+        assertEquals(Destination.Waiting, host().swipe(Offset(0f, 400f)))
+        assertEquals(Destination.Rest, host().swipe(Offset(150f, 0f)))
+        assertEquals(Destination.People, host().swipe(Offset(200f, 0f)))
+        assertEquals(Destination.Camera, host().swipe(Offset(-200f, 0f)))
+    }
+
+    @Test fun comingBackNeedsAFifthOfTheWayToo() {
+        fun inPeople() = host().apply { swipe(Offset(900f, 0f)) }
+        assertEquals(Destination.People, inPeople().swipe(Offset(-150f, 0f)))
+        assertEquals(Destination.Rest, inPeople().swipe(Offset(-200f, 0f)))
     }
 
     @Test fun aFlickDecidesByItsDirection() {

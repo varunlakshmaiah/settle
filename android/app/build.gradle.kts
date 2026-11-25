@@ -15,6 +15,7 @@ android {
         targetSdk = 37
         versionCode = 12
         versionName = "0.9.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // The release key lives outside the repo. Without its properties file, release builds are unsigned.
@@ -57,4 +58,12 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
 
     testImplementation("junit:junit:4.13.2")
+
+    // N-12. Never `connectedAndroidTest`: it runs on every phone attached. See docs/ARCHITECTURE.md.
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    // What Compose asks for is too old for API 37.
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

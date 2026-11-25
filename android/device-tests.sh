@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs the device tests (N-12) on one emulator. Gradle's own connectedAndroidTest would also run them on
+# any phone that is attached, and would replace the release on it.
+#   ./device-tests.sh emulator-5554            all of them
+#   ./device-tests.sh emulator-5554 record     store the screens as they are now
+set -e
+case "$1" in emulator-*) ;; *) echo "Name an emulator, such as emulator-5554. Never a phone." >&2; exit 1 ;; esac
+cd "$(dirname "$0")"
+ADB="$(sed -n 's/^sdk.dir=//p' local.properties)/platform-tools/adb -s $1"
+./gradlew -q assembleDebug assembleDebugAndroidTest
+$ADB install -r -t app/build/outputs/apk/debug/app-debug.apk >/dev/null
+$ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >/dev/null
+$ADB shell input keyevent KEYCODE_WAKEUP
+$ADB shell wm dismiss-keyguard
+for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR; do $ADB shell pm grant dev.oneos.launcher android.permission.$p; done
+[ "$2" = record ] && set -- "$1" -e record true || set -- "$1"
+shift
+OUT=$($ADB shell am instrument -w "$@" dev.oneos.launcher.test/androidx.test.runner.AndroidJUnitRunner)
+echo "$OUT" | grep -E '^OK|FAILURES|Tests run|^[0-9]+\) |AssertionError|Error:|Process crashed' || echo "$OUT" | tail -20
+echo "$OUT" | grep -q '^OK'

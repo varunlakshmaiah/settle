@@ -284,14 +284,19 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
 
     private fun texts(limit: Int, where: String?, args: Array<String>?): List<Sms> {
         val texts = mutableListOf<Sms>()
-        context.contentResolver.query(
+        fun query(order: String) = context.contentResolver.query(
             Telephony.Sms.CONTENT_URI,
             arrayOf(
                 Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE,
                 Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID,
             ),
-            where, args, "${Telephony.Sms.DATE} DESC",
-        )?.use { c ->
+            where, args, order,
+        )
+        val newest = "${Telephony.Sms.DATE} DESC"
+        // Asked for only as many as are used, the store need not sort every text it has. A fifth more, for
+        // the drafts left out below. A store that does not take a limit is asked without one.
+        val cursor = try { query("$newest LIMIT ${limit + limit / 5}") } catch (e: RuntimeException) { query(newest) }
+        cursor?.use { c ->
             while (texts.size < limit && c.moveToNext()) {
                 val status = when (c.getInt(3)) {
                     Telephony.Sms.MESSAGE_TYPE_INBOX -> SmsStatus.Received
