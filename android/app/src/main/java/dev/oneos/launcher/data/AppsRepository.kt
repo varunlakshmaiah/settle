@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.telecom.TelecomManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -131,14 +132,16 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
         runCatching { launcherApps.getShortcuts(query, app.user).orEmpty() }.getOrDefault(emptyList())
             .filter { it.isEnabled }
             .sortedBy { it.rank }
-            .map { AppShortcut(app, it.id, (it.shortLabel ?: it.longLabel ?: "").toString()) }
+            .map { AppShortcut(app, it.id, (it.shortLabel ?: it.longLabel ?: "").toString(), it.isPinned) }
             .filter { it.label.isNotBlank() }
             .distinctBy { it.label }
     }
 
     override suspend fun allShortcuts(apps: List<App>): List<AppShortcut> = withContext(Dispatchers.IO) {
         val flags = LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
-        apps.groupBy { it.user }.flatMap { (user, own) ->
+        // A phone app's shortcut can place a call at once, and its row would name only the person (rule 2).
+        val dialler = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+        apps.filter { it.component.packageName != dialler }.groupBy { it.user }.flatMap { (user, own) ->
             val byPackage = own.associateBy { it.component.packageName }
             runCatching { launcherApps.getShortcuts(LauncherApps.ShortcutQuery().setQueryFlags(flags), user).orEmpty() }.getOrDefault(emptyList())
                 .filter { it.isEnabled }

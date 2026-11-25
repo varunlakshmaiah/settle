@@ -16,6 +16,8 @@ class NightFaultsTest {
 
     @Test fun `only a number can be called`() {
         for (n in listOf("+91 98765-43210", "112", "*#06#", "(022) 1234")) assertTrue(n, People.dialable(n))
+        for (n in listOf("020 7946 0018 x123", "022 2456 7890 ext 5")) assertTrue(n, People.dialable(n))
+        assertEquals("020 7946 0018", People.dialled("020 7946 0018 x123"))
         for (n in listOf("AX-HDFCBK", "VM-123456", "Private number", "")) assertFalse(n, People.dialable(n))
     }
 
@@ -36,8 +38,8 @@ class NightFaultsTest {
 
     @Test fun `a row calls the number it is about, and a person the number last used`() {
         assertEquals("9876500001", Recent(asha, Event.Rang(missed("9876500001", 5))).number)
-        assertEquals("9876500001", People.numberFor(asha, listOf("111", "9876500001", home)))
-        assertEquals(home, People.numberFor(asha, listOf("111")))
+        assertEquals("9876500001", People.numberFor(asha, People.ranks(listOf("111", "9876500001", home))))
+        assertEquals(home, People.numberFor(asha, People.ranks(listOf("111"))))
     }
 
     @Test fun `a number is found however it was written`() {
@@ -47,5 +49,22 @@ class NightFaultsTest {
         for (n in listOf("+91 98765 43210", "098765-43210", "9876543210", "98-76-54-32-10")) assertTrue(n, like.matches(n))
         assertFalse(like.matches("9876543211"))
         assertEquals("ax-hdfcbk", People.loosely("ax-hdfcbk"))
+    }
+
+    @Test fun `what is called is the contact's own number, not one that looks like it`() {
+        val p = Person("Asha", listOf("+91 98765 43210"), contactId = 1)
+        assertEquals("+91 98765 43210", Recent(p, Event.Rang(missed("+1 987 654 3210", 5))).number)
+        assertEquals("+91 98765 43210", People.numberFor(p, People.ranks(listOf("+19876543210"))))
+    }
+
+    @Test fun `a short code is looked for as it is`() = assertEquals("121", People.loosely("121"))
+
+    @Test fun `a draft stays when its number becomes a contact`() {
+        val drafts = Drafts()
+        drafts[Person("98765 43210", listOf("98765 43210"))] = "half"
+        val saved = Person("Asha", listOf("+91 98765 43210"), contactId = 9)
+        assertEquals("half", drafts[saved])
+        drafts[saved] = ""
+        assertEquals("", drafts[saved])
     }
 }

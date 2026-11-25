@@ -205,7 +205,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
         ) {
             Text(stringResource(R.string.destination_waiting), Modifier.asHeading(), style = theme.type.title, maxLines = 1)
             // Cleared notifications cannot be brought back, so "Clear all" asks once with the number.
-            val clearable = people.size + groups.sumOf { group -> group.second.count { it.clearable } }
+            val clearable = people.size + groups.sumOf { group -> group.second.count { it.clearable && !it.onlyCopy } }
             var confirmClear by remember { mutableStateOf(false) }
             var armed by remember { mutableStateOf(false) }
             LaunchedEffect(confirmClear, clearable) {
@@ -322,7 +322,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             groups.forEach { (app, notes) ->
                 item(key = "app:$app") {
                     // W-19: everything from one app, from a hold on its name. They are in "Recently dismissed" afterwards.
-                    val clearable = notes.filter { it.clearable }
+                    val clearable = notes.filter { it.clearable && !it.onlyCopy }
                     val from = notes.first().packageName
                     val menu = HoldMenu(app, listOfNotNull(
                         HoldAction(resources.getString(R.string.clear_from, clearable.size, app), Glyph.Cross) { clearable.forEach(viewModel::dismiss) }.takeIf { clearable.size > 1 },
@@ -481,7 +481,7 @@ private fun PersonWaiting(
                 callLabel(name, recent.person),
                 Modifier.padding(vertical = 12.dp),
                 glyph = Glyph.Phone,
-            ) { onCall(last.call.number) }
+            ) { onCall(recent.number) }
             is Event.Text -> {
                 // P-17: the same draft as in People, so another text from them does not wipe it.
                 val reply = drafts[recent.person]
@@ -492,7 +492,7 @@ private fun PersonWaiting(
                     hint = stringResource(R.string.text_person, name),
                     send = stringResource(R.string.send_to_person, name),
                     modifier = Modifier.padding(top = 12.dp),
-                ) { if (onSend(last.sms.address, reply.trim())) drafts[recent.person] = "" }
+                ) { if (onSend(recent.number, reply.trim())) drafts[recent.person] = "" }
                 if (failed) Text(
                     stringResource(R.string.send_failed),
                     Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },

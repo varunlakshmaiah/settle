@@ -40,6 +40,25 @@ class GestureHostTest {
         assertEquals(Offset(0f, -1800f), host.offset)
     }
 
+    @Test fun theTickComesWhereLettingGoWouldGo() {
+        val host = host()
+        host.dragBy(Offset(0f, -300f))
+        assertEquals(false, host.crossed)
+        host.dragBy(Offset(0f, -100f))
+        assertEquals(true, host.crossed)
+        host.dragBy(Offset(0f, 100f))
+        assertEquals(false, host.crossed)
+    }
+
+    @Test fun backLeansAndNoMore() {
+        val host = host().apply { swipe(Offset(0f, -1800f)) }
+        host.lean(1f)
+        assertEquals(Offset(0f, -1530f), host.offset)
+        val rest = host()
+        rest.lean(1f)
+        assertEquals(Offset.Zero, rest.offset)
+    }
+
     @Test fun comingBackNeedsAFifthOfTheWayToo() {
         fun inPeople() = host().apply { swipe(Offset(900f, 0f)) }
         assertEquals(Destination.People, inPeople().swipe(Offset(-150f, 0f)))

@@ -1,5 +1,11 @@
 package dev.oneos.launcher.ui
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -19,7 +25,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -122,6 +127,14 @@ class GestureHostState {
 
     private var horizontal = false
 
+    /** G-7: dragged far enough from rest that letting go goes there. */
+    var crossed by mutableStateOf(false)
+
+    /** Back is being drawn and not yet let go: the screen leans a little towards rest (Android 14 on). */
+    fun lean(progress: Float) {
+        if (destination != Destination.Rest && !dragging) offset = position(destination) * (1f - 0.15f * progress.coerceIn(0f, 1f))
+    }
+
     /** The phone was turned or unfolded: what is on screen stays there (N-11). */
     fun resized(to: IntSize) {
         if (to == size) return
@@ -160,6 +173,7 @@ class GestureHostState {
         if (used != Offset.Zero) {
             dragging = true
             offset = moved
+            if (destination == Destination.Rest) crossed = if (horizontal) abs(moved.x) > size.width * 0.2f else abs(moved.y) > size.height * 0.2f
         }
         return used
     }
@@ -314,11 +328,23 @@ fun GestureHost(
     LaunchedEffect(typeViewModel) { typeViewModel.pauses.collect { state.pause = it } }
     // G-7: a short tick in the hand when a swipe commits, if the phone has touch feedback switched on.
     val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.crossed) { if (state.crossed && state.dragging) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
     LaunchedEffect(state.destination) {
-        if (state.destination != Destination.Rest) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        // A flick, or a tap on the hint, has had no tick yet.
+        if (state.destination != Destination.Rest && !state.crossed) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+        state.crossed = false
     }
     // L-4: Back returns to rest, and does nothing on rest.
-    BackHandler { state.destination = Destination.Rest }
+    val backScope = rememberCoroutineScope()
+    PredictiveBackHandler { progress ->
+        try {
+            progress.collect { state.lean(it.progress) }
+            state.destination = Destination.Rest
+        } catch (e: CancellationException) {
+            backScope.launch { state.animateToDestination() }
+            throw e
+        }
+    }
 
     val showType by remember { derivedStateOf { state.offset.y < 0f || state.destination == Destination.Type } }
     val showPeople by remember { derivedStateOf { state.offset.x > 0f || state.destination == Destination.People } }
@@ -413,6 +439,11 @@ fun GestureHost(
                         state.destination = Destination.Type
                     },
                 )
+                // G-11: Back does nothing on rest, so a swipe that starts at the very edge, at the height of a thumb, is Settle's.
+                // Android gives up no more than 200 dp of each edge.
+                if (state.destination == Destination.Rest && !state.dragging) for (edge in listOf(Alignment.CenterStart, Alignment.CenterEnd)) {
+                    Box(Modifier.align(edge).size(40.dp, 200.dp).systemGestureExclusion())
+                }
             }
             if (showType) Box(Modifier.layer(Destination.Type).pane(stringResource(R.string.destination_type))) {
                 if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: Readable { TypeScreen(

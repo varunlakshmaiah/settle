@@ -9,7 +9,14 @@ data class Person(
     val contactId: Long? = null,
     /** Where Android keeps the contact's small photo, or null if there is none. */
     val photo: String? = null,
+    /** "Mobile" or "Work", by [People.phoneKey], as the contact has it. */
+    val labels: Map<String, String> = emptyMap(),
 ) {
+    /** [number] as the contact has it. Another country's can end in the same ten digits, and is not theirs (rule 2). */
+    fun own(number: String): String = People.phoneKey(number).let { key -> numbers.firstOrNull { People.phoneKey(it) == key } } ?: number
+
+    fun labelOf(number: String): String? = labels[People.phoneKey(number)]
+
     /** Tells people apart: two contacts can share a number. */
     val key: String get() = contactId?.let { "contact:$it" } ?: People.phoneKey(numbers.first())
 }
@@ -70,16 +77,16 @@ sealed interface Event {
 
 data class Recent(val person: Person, val last: Event) {
     /** The one of their numbers it is about. */
-    val number: String get() = when (last) {
+    val number: String get() = person.own(when (last) {
         is Event.Rang -> last.call.number
         is Event.Text -> last.sms.address
-    }
+    })
 
     /** P-33: a bank, a shop or a short code, and not someone in contacts. */
     val isService: Boolean get() = person.contactId == null && last is Event.Text && (!People.dialable(number) || number.count(Char::isDigit) < 7)
 
     /** P-34: arrived, and not yet looked at here or in the phone's own apps. */
-    fun isNew(seen: Map<String, Long>): Boolean = when (last) {
+    fun isNew(seen: Map<String, Long>, since: Long): Boolean = last.time >= since && when (last) {
         is Event.Rang -> last.call.type == CallType.Missed && last.call.unread
         is Event.Text -> last.sms.status == SmsStatus.Received && last.sms.unread
     } && (seen[People.phoneKey(number)] ?: 0) < last.time
@@ -102,17 +109,25 @@ object People {
         return if (digits.length >= 7) digits.takeLast(10) else number.trim().lowercase()
     }
 
-    /** Whether [number] can be called or texted. Letters would be dialled as the digits of their keys: a stranger (rule 2). */
-    fun dialable(number: String): Boolean = number.any(Char::isDigit) && number.none(Char::isLetter)
+    /**
+     * Whether [number] can be called or texted. A name's letters would be dialled as the digits of their keys: a
+     * stranger (rule 2). An extension after a whole number is not a name.
+     */
+    fun dialable(number: String): Boolean =
+        if (number.none(Char::isLetter)) number.any(Char::isDigit) else dialled(number).count(Char::isDigit) >= 7
+
+    /** The part of [number] that is dialled: without its extension. */
+    fun dialled(number: String): String = number.takeWhile { !it.isLetter() }.trim()
 
     /** A pattern that finds the number of [key] in a store however it was written. The exact match is made by key, afterwards. */
-    fun loosely(key: String): String = if (key.isNotEmpty() && key.all(Char::isDigit)) key.takeLast(7).toList().joinToString("%", "%", "%") else key
+    fun loosely(key: String): String = if (key.length >= 7 && key.all(Char::isDigit)) key.takeLast(7).toList().joinToString("%", "%", "%") else key
 
-    /** The number last used with [person], out of [latest], newest first; or their first. */
-    fun numberFor(person: Person, latest: List<String>): String {
-        val keys = person.numbers.map(::phoneKey).toSet()
-        return latest.firstOrNull { phoneKey(it) in keys } ?: person.numbers.first()
-    }
+    /** How lately each number was used, by its key: 0 is the latest. */
+    fun ranks(latest: List<String>): Map<String, Int> = latest.map(::phoneKey).distinct().withIndex().associate { it.value to it.index }
+
+    /** The number last used with [person], or their first. Always as the contact has it. */
+    fun numberFor(person: Person, ranks: Map<String, Int>): String =
+        person.numbers.filter { phoneKey(it) in ranks }.minByOrNull { ranks.getValue(phoneKey(it)) } ?: person.numbers.first()
 
     /** Texts and calls with one person in one list, newest last (P-2). */
     fun timeline(person: Person, calls: List<Call>, texts: List<Sms>): List<Event> {
@@ -126,7 +141,7 @@ object People {
     fun lastUsed(person: Person, timeline: List<Event>): String {
         val keys = person.numbers.map(::phoneKey).toSet()
         return timeline.map { if (it is Event.Text) it.sms.address else (it as Event.Rang).call.number }
-            .lastOrNull { phoneKey(it) in keys } ?: person.numbers.first()
+            .lastOrNull { phoneKey(it) in keys }?.let(person::own) ?: person.numbers.first()
     }
 
     /** The latest call or text with each person, newest first (P-7). */

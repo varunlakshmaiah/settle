@@ -59,6 +59,8 @@ data class Note(
     /** All of the text, where [text] is the start of it (W-13). */
     val full: String = text,
     val packageName: String = "",
+    /** Settle's own, of something kept nowhere else: never swept away with others (P-26). */
+    val onlyCopy: Boolean = false,
     /** The app's own buttons that Settle offers (W-14). */
     val buttons: List<String> = emptyList(),
     /** When one the user put off comes back, in milliseconds, if that is known (W-12). */
@@ -173,6 +175,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                     canReply = replyAction(sbn.notification) != null,
                     full = full.ifEmpty { text },
                     packageName = sbn.packageName,
+                    onlyCopy = onlyCopy(sbn),
                     buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer || sbn.packageName == context.packageName) emptyList()
                     else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category, canCall(sbn.packageName)),
                     kind = when {
@@ -292,7 +295,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     }
 
     override fun dismissAll() {
-        remember(OneNotificationListener.active.value.values.filter { it.isClearable }.sortedBy { it.postTime })
+        remember(OneNotificationListener.active.value.values.filter { it.isClearable && !onlyCopy(it) }.sortedBy { it.postTime })
         // Settle's own notices of what is kept nowhere else are not swept away with the rest (P-26).
         OneNotificationListener.connected?.let { listener ->
             val keys = OneNotificationListener.active.value.values.filter { it.isClearable && !onlyCopy(it) }.map { it.key }

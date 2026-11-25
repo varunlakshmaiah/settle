@@ -143,7 +143,7 @@ fun RestScreen(
                     // Rule 2: the call starts only from the tap on "Call <name>". The permission is
                     // asked for in People, so without it the button opens the person there.
                     is RestCard.MissedCall ->
-                        if (callPermission.granted) toldIfNot(context, viewModel.call(card.call.number, sims.chosenFor(card.person))) else onOpenPerson(card.person)
+                        if (callPermission.granted) toldIfNot(context, viewModel.call(card.person.own(card.call.number), sims.chosenFor(card.person))) else onOpenPerson(card.person)
                     is RestCard.UnreadText -> onOpenPerson(card.person)
                     is RestCard.NextEvent -> if (!joinable || !viewModel.join(card.event)) viewModel.open(card.event).let {}
                     is RestCard.Birthday -> onOpenPerson(card.person)

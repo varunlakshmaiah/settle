@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.People
 import androidx.compose.runtime.mutableStateMapOf
 import dev.oneos.launcher.domain.Person
 
@@ -10,9 +11,13 @@ class Drafts {
 
     private fun key(person: Person) = person.key
 
-    operator fun get(person: Person): String = get(key(person))
+    // One begun before the number was a contact is theirs now.
+    operator fun get(person: Person): String = get(key(person)).ifEmpty { person.numbers.firstNotNullOfOrNull { texts[People.phoneKey(it)] }.orEmpty() }
 
-    operator fun set(person: Person, text: String) = set(key(person), text)
+    operator fun set(person: Person, text: String) {
+        person.numbers.forEach { texts.remove(People.phoneKey(it)) }
+        set(key(person), text)
+    }
 
     /** By any other key, such as a notification's. */
     operator fun get(key: String): String = texts[key].orEmpty()

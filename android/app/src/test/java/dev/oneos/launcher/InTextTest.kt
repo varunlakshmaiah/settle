@@ -39,7 +39,23 @@ class InTextTest {
 
     @Test fun `unread until it is seen`() {
         val recent = Recent(Person("9876500001", listOf("9876500001")), Event.Text(Sms("9876500001", 8, "Hi", SmsStatus.Received, unread = true)))
-        assertEquals(true, recent.isNew(emptyMap()))
-        assertEquals(false, recent.isNew(mapOf("9876500001" to 8L)))
+        assertEquals(true, recent.isNew(emptyMap(), since = 0))
+        assertEquals("old ones do not come back", false, recent.isNew(emptyMap(), since = 9))
+        assertEquals(false, recent.isNew(mapOf("9876500001" to 8L), since = 0))
+    }
+
+    @Test fun `a number ends where it ends`() {
+        fun numbers(t: String) = InText.find(t).numbers
+        for (t in listOf("Call me on 98765 43210 5:30pm", "98765 43210 10 am", "98765 43210 - 24 hours", "Flat 12 98765 43210")) assertEquals(t, listOf("98765 43210"), numbers(t))
+        assertEquals(listOf("9876543210", "9123456780"), numbers("9876543210/9123456780"))
+    }
+
+    @Test fun `an address cannot pretend`() {
+        assertEquals(listOf("https://x.example.com"), InText.find("HTTPS://x.example.com").links)
+        assertEquals(listOf("https://x.in/abc"), InText.find("https://x.in/abc।").links)
+        assertEquals(emptyList<String>(), InText.find("https://sbi.co.in@evil.example.com/a").links)
+        assertEquals(emptyList<String>(), InText.find("https://evil.example.com/\u202Emoc.knab").links)
+        assertEquals("track.example.com", InText.host("https://track.example.com/a?b"))
+        assertEquals("xn--pypal-4ve.com", InText.host("https://p\u0430ypal.com/a"))
     }
 }

@@ -140,6 +140,7 @@
     <string name="mark_read">Mark as read</string>
     <string name="texts_channel_services">Texts from services</string>
     <string name="texts_channel_offers">Offers</string>
+    <string name="text_parts">%1$d texts</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">Reply to %1$s</string>
     <string name="rest_birthday">Today is %1$s\'s birthday.</string>

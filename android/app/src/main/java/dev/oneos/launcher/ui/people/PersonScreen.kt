@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import android.telephony.SmsMessage
 import dev.oneos.launcher.domain.InText
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.ImageBitmap
@@ -141,7 +142,8 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
             horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+            // Which number it is, where there is more than one.
+        Text(person.labelOf(number)?.takeIf { others.isNotEmpty() }?.let { stringResource(R.string.with_sim, number, it) } ?: number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
             // Rule 2: a call starts only from this tap, on a control that names the call.
             if (dialable) PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName, person), glyph = Glyph.Phone) {
                 if (callPermission.granted) toldIfNot(context, viewModel.call(number, sims.chosenFor(person))) else askedToCall = true
@@ -170,7 +172,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
             }
         }
         others.forEach { other ->
-            TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Phone) {
+            TextAction(stringResource(R.string.use_number, person.labelOf(other)?.let { stringResource(R.string.with_sim, other, it) } ?: other), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Phone) {
                 picked = other
             }
         }
@@ -285,12 +287,17 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     // Rule 2: a text is sent only from this tap, on a control that names the send. It is there only
     // once something is typed: an empty field has nothing to send.
     val send: @Composable (Modifier) -> Unit = { modifier ->
-        if (reply.isNotBlank()) PrimaryButton(stringResource(R.string.send_to_person, shortName), modifier, glyph = Glyph.Send) {
+        // P-42: how many it will be charged as, when that is more than one.
+        val parts = remember(reply) { if (reply.length < 60) 1 else SmsMessage.calculateLength(reply, false)[0] }
+        if (reply.isNotBlank()) Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+          if (parts > 1) Text(stringResource(R.string.text_parts, parts), style = theme.type.label, color = theme.colors.muted)
+          PrimaryButton(stringResource(R.string.send_to_person, shortName), glyph = Glyph.Send) {
             if (sendPermission.granted) {
                 if (viewModel.send(number, reply.trim(), sims.chosenFor(person))) viewModel.setDraft(person, "")
             } else {
                 askedToSend = true
             }
+        }
         }
     }
     // A bank or a shop that sends under a name takes no answer.
@@ -346,7 +353,7 @@ private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewMod
         // P-32: a tap on a text does nothing, so nothing in it is opened by accident. The whole address is shown.
         inText.code?.let { HoldAction(stringResource(R.string.copy_this, it), Glyph.Copy) { copyText(context, it) } },
     ) + inText.links.map { link ->
-        HoldAction(stringResource(R.string.open_address, link), Glyph.Globe) {
+        HoldAction(stringResource(R.string.open_address, InText.host(link)) + "\n" + link, Glyph.Globe) {
             if (!systemApps.openLink(link)) Toast.makeText(context, R.string.no_link_app, Toast.LENGTH_LONG).show()
         }
     } + inText.numbers.map { number ->
@@ -414,12 +421,16 @@ private fun Picture(uri: String, viewModel: PeopleViewModel) {
 private fun CallLine(event: Event.Rang, showSim: Boolean) {
     val theme = OneTheme.current
     val context = LocalContext.current
+    val show = LocalHoldMenu.current
+    val copy = HoldAction(stringResource(R.string.copy_this, event.call.number), Glyph.Copy) { copyText(context, event.call.number) }
     val sim = LocalSims.current.ofCall(event.call.account).takeIf { showSim }
     val minutes = (event.call.seconds / 60).toInt()
     val missed = event.call.type == CallType.Missed
     val color = if (missed) theme.colors.attention else theme.colors.muted
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 2.dp).semantics(mergeDescendants = true) {},
+        // G-8: the number that rang, to copy.
+        Modifier.fillMaxWidth().holdOnly { show(HoldMenu(event.call.number, listOf(copy))) }.padding(vertical = 2.dp)
+            .semantics(mergeDescendants = true) { customActions = listOf(CustomAccessibilityAction(copy.label) { copy.run(); true }) },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

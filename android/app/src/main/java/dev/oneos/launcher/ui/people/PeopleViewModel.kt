@@ -79,10 +79,10 @@ class PeopleViewModel(
         }
             .whileShown()
 
-    /** The numbers of every call and text, newest first. */
-    val latest: StateFlow<List<String>> = combine(callLog.calls, sms.recent) { calls, texts ->
-        (calls.map { it.time to it.number } + texts.map { it.time to it.address }).sortedByDescending { it.first }.map { it.second }.distinct()
-    }.whileShown()
+    /** How lately each number was called or texted. */
+    val latest: StateFlow<Map<String, Int>> = combine(callLog.calls, sms.recent) { calls, texts ->
+        (calls.map { it.time to it.number } + texts.map { it.time to it.address }).sortedByDescending { it.first }.map { it.second }.let(People::ranks)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val recents: StateFlow<List<Recent>> =
         combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.recents(c, calls, texts, limit = Int.MAX_VALUE) }
@@ -101,8 +101,7 @@ class PeopleViewModel(
             val byNumber = if (q.none(Char::isLetter)) People.withNumberContaining(c, q, limit = 20) else emptyList()
             // Senders who are not contacts, and a number that is nobody's yet: its page can call, text and save it (P-35).
             val senders = Search.rank(q, r.map { it.person }.filter { it.contactId == null && it.name.any(Char::isLetter) }, name = Person::name)
-            val typed = q.trim().takeIf { People.dialable(it) && it.count(Char::isDigit) >= 3 }?.let { listOf(Person(it, listOf(it))) }.orEmpty()
-                .filter { t -> byNumber.none { p -> p.numbers.any { People.phoneKey(it) == t.key } } }
+            val typed = q.trim().takeIf { People.dialable(it) && it.count(Char::isDigit) >= 3 }?.let { n -> listOf(c.firstOrNull { p -> p.numbers.any { People.phoneKey(it) == People.phoneKey(n) } } ?: Person(n, listOf(n))) }.orEmpty()
             if (q.isBlank()) emptyList() else (byNumber + Search.rank(q, c, name = Person::name) + senders + typed).distinctBy { it.key }
         }
             .whileShown()

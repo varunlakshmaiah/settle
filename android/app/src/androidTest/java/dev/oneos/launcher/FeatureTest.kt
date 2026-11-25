@@ -378,7 +378,7 @@ class FeatureTest {
         ui.onNodeWithText("Code 482913, https://track.example.com/a").performTouchInput { longClick() }
         ui.waitForIdle()
         val actions = phone.shown.last().actions
-        assertEquals(listOf("Copy 482913", "Open https://track.example.com/a", "Copy text", "Forward this text"), actions.map { it.label })
+        assertEquals(listOf("Copy 482913", "Open track.example.com\nhttps://track.example.com/a", "Copy text", "Forward this text"), actions.map { it.label })
         ui.runOnIdle { actions.last().run() }
         appears("Who is it for?")
         assertTrue(phone.quiet)
@@ -450,6 +450,16 @@ class FeatureTest {
         ui.waitForIdle()
         ui.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.send_failed)).assertExists()
         assertEquals("Hello", phone.drafts[phone.ben])
+    }
+
+    @Test fun aLongTextSaysHowManyItIs() {
+        phone.drafts[phone.ben] = "नमस्ते ".repeat(12)
+        openBen()
+        appears("2 texts")
+        ui.runOnIdle { phone.drafts[phone.ben] = "Short" }
+        ui.waitForIdle()
+        ui.onNodeWithText("2 texts").assertDoesNotExist()
+        ui.onNodeWithText("Send to Ben").assertIsDisplayed()
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

@@ -182,6 +182,8 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val services by viewModel.services.collectAsStateWithLifecycle()
+    // As for Waiting: nothing older than a week is new.
+    val since = remember(recents) { System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000 }
     val seen by viewModel.seenUpTo.collectAsStateWithLifecycle()
     val listed = remember(recents, services) { recents.filter { it.isService == services }.take(100) }
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -250,7 +252,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 }
             }
             items(listed, key = { it.person.key }) {
-                Swipe(it.person, it.number) { RecentRow(it, { holdRecent(it) }, viewModel.draft(it.person), isNew = it.isNew(seen)) { viewModel.open(it.person) } }
+                Swipe(it.person, it.number) { RecentRow(it, { holdRecent(it) }, viewModel.draft(it.person), isNew = it.isNew(seen, since)) { viewModel.open(it.person) } }
             }
             if (favourites.isEmpty() && recents.isEmpty() && contacts.granted && callLog.granted && sms.granted) item {
                 Text(
@@ -260,7 +262,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 )
             }
         } else {
-            items(found, key = { "${it.contactId}:${it.numbers.first()}:${it.name}" }) { Swipe(it) { PersonRow(it, { hold(it) }) { viewModel.open(it) } } }
+            items(found, key = { "${it.contactId}:${it.numbers.first()}:${it.name}" }) { Swipe(it) { PersonRow(it, People.numberFor(it, latest), { hold(it) }) { viewModel.open(it) } } }
             // P-19: what was said, under who it was said with.
             if (foundTexts.isNotEmpty()) item {
                 Text(
@@ -321,13 +323,13 @@ private fun RecentRow(recent: Recent, onHold: () -> Unit, draft: String = "", is
 }
 
 @Composable
-private fun PersonRow(person: Person, onHold: () -> Unit, onClick: () -> Unit) {
+private fun PersonRow(person: Person, number: String, onHold: () -> Unit, onClick: () -> Unit) {
     val theme = OneTheme.current
     Rule()
     Row(Modifier.fillMaxWidth().holdable(onHold, onClick).heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(person.name, maxLines = 1)
-            Text(person.numbers.first(), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+            Text(number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
         }
         RowChevron()
     }

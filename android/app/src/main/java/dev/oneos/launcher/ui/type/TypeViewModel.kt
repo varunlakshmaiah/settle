@@ -424,6 +424,7 @@ class TypeViewModel(
 
     fun unpin(shortcut: AppShortcut) {
         apps.unpin(shortcut)
+        topShortcuts = null
         arrived()
     }
 

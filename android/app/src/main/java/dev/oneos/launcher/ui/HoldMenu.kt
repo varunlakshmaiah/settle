@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.foundation.focusable
 import dev.oneos.launcher.domain.Sim
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -104,7 +105,7 @@ fun Modifier.holdOnly(onDoubleTap: (() -> Unit)? = null, onHold: () -> Unit): Mo
 fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
     val theme = OneTheme.current
     BackHandler(onBack = onDismiss)
-    // With a keyboard or a switch, the first row is where it starts.
+    // With a keyboard the card itself is where it starts. Not a row: the Enter that opened it may still be held, and letting go would run one (rule 2).
     val first = remember(menu) { FocusRequester() }
     val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
     LaunchedEffect(menu) { if (!touch) runCatching { first.requestFocus() } }
@@ -127,6 +128,8 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
             Modifier
                 .widthIn(max = 360.dp)
                 .fillMaxWidth()
+                .focusRequester(first)
+                .focusable()
                 .shadow(12.dp, theme.shape.container)
                 .themedSurface(theme.shape.container, raised = true)
                 // A tap on the card's own title or edge must not close it.
@@ -142,12 +145,11 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
                 color = theme.colors.muted,
                 maxLines = 1,
             )
-            menu.actions.forEachIndexed { index, action ->
+            menu.actions.forEach { action ->
                 Rule()
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .then(if (index == 0) Modifier.focusRequester(first) else Modifier)
                         .clickable(role = Role.Button) {
                             onDismiss()
                             action.run()

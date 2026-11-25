@@ -51,7 +51,7 @@ class ReviewTest {
         assertEquals("5550100002", People.lastUsed(ben, ashas))
         assertEquals("5550100002", People.lastUsed(ben, emptyList()))
         val bens = listOf(Event.Rang(Call("+91 55501 00003", 1, CallType.Incoming, 0)), ashas[0])
-        assertEquals("+91 55501 00003", People.lastUsed(ben, bens))
+        assertEquals("as the contact has it", "5550100003", People.lastUsed(ben, bens))
     }
 
     @Test fun `reading a file keeps the text that is here`() {

@@ -27,6 +27,9 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - The phone's own dialler is offered for emergency numbers and codes (P-37).
 - As the default SMS app: services and offers apart from people, several texts in one notice, Do not disturb knows the person, "Mark as read" (P-41).
 - A reply that could not be sent says so under the reply (P-5). In large text, or over the keyboard, Waiting's controls scroll with the list (N-5).
+- From an independent review of the above: Call uses the contact's own number and not one that ends alike; no menu row has focus when a keyboard opens it; a number in a text ends where it ends; an address in a text cannot hide where it leads; short codes keep their conversation; "New" does not come back after a week; only-copy notices survive clearing one app; and eight smaller ones (rule 2, P-26, P-32 to P-35, T-50).
+- The tick comes where letting go will act (G-7); Back leans the screen before it goes (Android 14 on); edge swipes work on rest (G-11).
+- Numbers say Mobile or Work where a person has several (P-14); a long text says how many it is (P-42); a hold on a call copies its number.
 
 ## Unreleased (branch `features/sms-app`)
 

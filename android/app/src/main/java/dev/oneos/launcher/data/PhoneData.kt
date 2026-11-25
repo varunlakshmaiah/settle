@@ -179,24 +179,24 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
 
     override val contacts = front.share(context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, front) {
         // One row per phone number. Rows for one contact are gathered into one Person.
-        data class Row(val id: Long, val name: String, val number: String, val starred: Boolean, val photo: String?)
+        data class Row(val id: Long, val name: String, val number: String, val starred: Boolean, val photo: String?, val label: String)
         // A changed photo keeps its address, so the kept ones are dropped whenever contacts change.
         photos.clear()
         val rows = mutableListOf<Row>()
         context.contentResolver.query(
             Phone.CONTENT_URI,
-            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED, Phone.PHOTO_THUMBNAIL_URI),
+            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED, Phone.PHOTO_THUMBNAIL_URI, Phone.TYPE, Phone.LABEL),
             // The number the contact is set to use comes first.
             null, null, "${Phone.IS_SUPER_PRIMARY} DESC, ${Phone.IS_PRIMARY} DESC",
         )?.use { c ->
             while (c.moveToNext()) {
                 val number = c.getString(2) ?: continue
-                rows += Row(c.getLong(0), c.getString(1) ?: number, number, c.getInt(3) != 0, c.getString(4))
+                rows += Row(c.getLong(0), c.getString(1) ?: number, number, c.getInt(3) != 0, c.getString(4), Phone.getTypeLabel(context.resources, c.getInt(5), c.getString(6)).toString())
             }
         }
         rows.groupBy { it.id }.values
             .map { r ->
-                Person(r[0].name, r.map { it.number }.distinctBy(People::phoneKey), r[0].starred, r[0].id, r[0].photo)
+                Person(r[0].name, r.map { it.number }.distinctBy(People::phoneKey), r[0].starred, r[0].id, r[0].photo, r.associate { People.phoneKey(it.number) to it.label })
             }
             .sortedBy { it.name.lowercase() }
     })
@@ -324,7 +324,7 @@ class AndroidCallLogRepository(private val context: Context, front: Front) : Cal
         val account = sim?.let { account(telecom, it) }
         if (!People.dialable(number) || sim != null && account == null) false
         else {
-            telecom.placeCall(Uri.fromParts("tel", number, null), account?.let { Bundle().apply { putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) } })
+            telecom.placeCall(Uri.fromParts("tel", People.dialled(number).ifEmpty { number }, null), account?.let { Bundle().apply { putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) } })
             true
         }
     } catch (e: SecurityException) {
@@ -546,7 +546,7 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
     override fun send(number: String, text: String, sim: Sim?): Boolean {
         if (!People.dialable(number)) return false
         // Without its spaces, so that it is found again.
-        val to = PhoneNumberUtils.stripSeparators(number)
+        val to = PhoneNumberUtils.stripSeparators(People.dialled(number))
         if (!mine) return send(to, text, sim, row = null)
         work.launch {
             val row = store.sending(to, text, sim?.subscriptionId)
