@@ -10,7 +10,7 @@ A theme supplies four things:
 
 1. **Colours**, by role (table below).
 2. **Type:** a display family and a text family, and the size scale.
-3. **Shape:** corner radius for controls and containers, rule thickness, and whether containers are bordered, filled or bare.
+3. **Shape:** corner radius for controls and containers, rule thickness, whether containers are bordered, filled or bare, and how its icons are drawn (line weight, round or square ends).
 4. **Three component variants:** the resting layout, the favourites layout in People, and the gesture hint.
 
 Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to all ten themes; do not special-case one.
@@ -352,6 +352,29 @@ Fields keep the ordinary outline or fill, so in the outlined themes a button and
 
 Off by default. When on, Android draws the phone's wallpaper behind the window and the resting screen covers it with the theme's `ground` at 60 per cent, so the theme still tints it. No other screen lets it through. The clock, card and hint are drawn as before; nothing is restyled for a picture. Contrast over an arbitrary picture cannot be promised, and the setting says so.
 
+## Icons (TH-13)
+
+Added on 2026-11-25 at the owner's request. A row or a button that does something carries an icon beside its words, so it is found at a glance. The words always stay.
+
+- **Where:** every row in Type that is not an app (apps keep their own icon, in the same tile, so a mixed list has one left edge); every hold menu row; the buttons on a person, in Waiting and in settings; the quiet line of a row in Recents; headings in Waiting (an app's own icon, or a bell) and in settings; the search field.
+- **Where not:** the resting screen, which keeps only the arrows of its hint (R-5). "Not this", "Clear all" and the swipe-left buttons, which are words alone. A label is never replaced by an icon.
+- **Colour:** `ink` in a row or a menu, the label's own colour in a button, `muted` in a heading. Never a colour of its own, and never the only sign of a state.
+- **Size:** a quarter taller than the text beside it, growing with it to 28 dp. In a tile, just over half of the tile. In very large text (over 1.3) a row that holds two things side by side drops its icon and keeps its words.
+- **Line:** each theme draws the set its own way, through `shape.icon`.
+
+| Theme | Weight on the 24 grid | Ends and corners |
+|---|---|---|
+| Serif | 1.6 | Round |
+| Classic, Garden | 1.8 | Round |
+| Plain | 2.0 | Round |
+| Blocks | 2.5 | Round |
+| Clear, Bloom | 2.4 | Round |
+| Mono | 1.5 | Square |
+| Ticket | 2.1 | Square |
+| Ink | 2.6 | Square |
+
+Looked at in all ten themes at normal size and at font scale 2.0 on 2026-11-25.
+
 ## Widgets screen (WG-1 to WG-6)
 
 Built from each theme's parts, like the screens above; there is no mockup.
@@ -366,6 +389,7 @@ Built from each theme's parts, like the screens above; there is no mockup.
 
 - **Layout:** screen side padding 16 to 32 depending on theme. Touch targets at least 48 high. Primary controls sit in the lower half of the screen.
 - **Rest shows no icons, badges or counts**, in any theme.
+- **Settle's icons** (TH-13) are one set of line drawings on a 24 unit grid, from Lucide 1.66.0 (ISC). See "Icons" below.
 - **App icons** are each app's real icon, shown inside the theme's icon tile shape. The letter tiles in the mockups are placeholders.
 - **Faces** show the contact photo when there is one, initials otherwise.
 - **Motion:** destinations follow the finger and settle in about 200 ms. A theme change cross-fades in about 200 ms. Respect the system "remove animations" setting.

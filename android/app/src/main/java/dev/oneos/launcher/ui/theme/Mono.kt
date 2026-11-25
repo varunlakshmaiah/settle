@@ -53,6 +53,7 @@ val mono = OneTheme(
         containerStyle = ContainerStyle.Bordered,
         attention = AttentionStyle.Square,
         emphasis = Emphasis.Inverted,
+        icon = IconStyle(1.5f, round = false),
     ),
     variants = OneVariants(
         rest = RestLayout.Panel,

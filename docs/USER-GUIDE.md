@@ -122,6 +122,8 @@ Press and hold does nothing. It is reserved for voice, which is not part of this
 
 Swipe up. The keyboard opens and the cursor is ready.
 
+Each row starts with an icon: an app's own, or one for what the row does, such as a phone for a call. Hold menus, buttons and settings have the same icons beside their words.
+
 ### Finding an app
 
 - With nothing typed, every app is listed from A to Z with its real icon. Once you have opened a few apps from Type, up to four you open most are shown first under "Often opened". An app installed in the last day shows above them under "Just installed" until you open it.

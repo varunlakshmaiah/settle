@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -152,13 +153,16 @@ fun TextAction(
     color: Color = OneTheme.current.colors.action,
     // Zero where the action lines up with text above it at a screen's edge.
     sidePadding: Dp = 18.dp,
+    glyph: Glyph? = null,
     onClick: () -> Unit,
 ) {
     val theme = OneTheme.current
-    Box(
+    Row(
         modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = sidePadding),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        glyph?.let { Glyph(it, color, size = iconSize(theme.type.button)) }
         // Underlined, so an action with no box around it still reads as something to tap.
         Text(text, style = theme.type.button.copy(textDecoration = TextDecoration.Underline), color = color, maxLines = 2)
     }
@@ -174,9 +178,9 @@ fun TextAction(
  */
 @Composable
 fun SwipeRow(
-    swipeRight: List<SwipeAction> = emptyList(),
-    swipeLeft: List<Pair<String, () -> Unit>> = emptyList(),
-    dismiss: Pair<String, () -> Unit>? = null,
+    swipeRight: List<HoldAction> = emptyList(),
+    swipeLeft: List<HoldAction> = emptyList(),
+    dismiss: HoldAction? = null,
     content: @Composable () -> Unit,
 ) {
     var offset by remember { mutableFloatStateOf(0f) }
@@ -203,7 +207,7 @@ fun SwipeRow(
         val gone = away
         if (gone != null && offset < 0) {
             val out = -offset > width / 3f || velocity < -flick
-            slide(if (out) -width.toFloat() else 0f) { if (out) gone.second() }
+            slide(if (out) -width.toFloat() else 0f) { if (out) gone.run() }
             return
         }
         val open = if (offset > 0) rightSide.toFloat() else -leftSide.toFloat()
@@ -216,8 +220,8 @@ fun SwipeRow(
         Modifier
             .onSizeChanged { width = it.width }
             .semantics {
-                customActions = (swipeRight.map { it.label to it.run } + swipeLeft + listOfNotNull(dismiss)).map { (label, action) ->
-                    CustomAccessibilityAction(label) { action(); true }
+                customActions = (swipeRight + swipeLeft + listOfNotNull(dismiss)).map {
+                    CustomAccessibilityAction(it.label) { it.run(); true }
                 }
             }
             .pointerInput(Unit) {
@@ -272,16 +276,9 @@ fun SwipeRow(
     }
 }
 
-/** A button a swipe right shows: drawn as [glyph], and named [label] for TalkBack (N-5). */
-class SwipeAction(val glyph: Glyph, val label: String, val run: () -> Unit)
-
-/** A hold menu's actions as swipe buttons, each drawn as the glyph given for it, in order. */
-fun List<Pair<String, () -> Unit>>.drawnAs(vararg glyphs: Glyph): List<SwipeAction> =
-    zip(glyphs) { (label, run), glyph -> SwipeAction(glyph, label, run) }
-
 /** The icon buttons a swipe right shows. The first is filled, as the likeliest one. */
 @Composable
-private fun SwipeIcons(actions: List<SwipeAction>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
+private fun SwipeIcons(actions: List<HoldAction>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
     val theme = OneTheme.current
     Row(modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         actions.forEachIndexed { index, action ->
@@ -305,11 +302,11 @@ private fun SwipeIcons(actions: List<SwipeAction>, modifier: Modifier, onTap: ((
 
 /** The buttons a swipe left shows, in words. The first is filled, as the likeliest one. */
 @Composable
-private fun SwipeButtons(actions: List<Pair<String, () -> Unit>>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
+private fun SwipeButtons(actions: List<HoldAction>, modifier: Modifier, onTap: (() -> Unit) -> Unit) {
     Row(modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        actions.forEachIndexed { index, (label, action) ->
-            if (index == 0) PrimaryButton(label, Modifier.weight(1f, fill = false)) { onTap(action) }
-            else QuietButton(label, Modifier.weight(1f, fill = false)) { onTap(action) }
+        actions.forEachIndexed { index, action ->
+            if (index == 0) PrimaryButton(action.label, Modifier.weight(1f, fill = false)) { onTap(action.run) }
+            else QuietButton(action.label, Modifier.weight(1f, fill = false)) { onTap(action.run) }
         }
     }
 }
@@ -358,12 +355,13 @@ fun PrimaryButton(
     enabled: Boolean = true,
     // For a button that itself sits on an accent fill: the two colours swap.
     onAccent: Boolean = false,
+    glyph: Glyph? = null,
     onClick: () -> Unit,
 ) {
     val theme = OneTheme.current
     val fill = if (onAccent) theme.colors.onAccent else theme.colors.accent
     val label = if (onAccent) theme.colors.accent else theme.colors.onAccent
-    Box(
+    ButtonFrame(
         modifier
             // A disabled button is faded as well as unfilled. In the outlined themes it would
             // otherwise look like a working secondary button.
@@ -371,20 +369,38 @@ fun PrimaryButton(
                 if (enabled) Modifier.raised(theme.shape.control).clip(theme.shape.control).background(fill)
                 else Modifier.alpha(0.5f).themedSurface(theme.shape.control),
             )
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 22.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center,
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        text,
+        if (enabled) label else theme.colors.muted,
+        glyph,
+    )
+}
+
+/** What the two buttons share: a label in the middle, with its icon before it if it has one (TH-13). */
+@Composable
+private fun ButtonFrame(modifier: Modifier, text: String, color: Color, glyph: Glyph?) {
+    val style = OneTheme.current.type.button
+    Row(
+        modifier.heightIn(min = 48.dp).padding(horizontal = if (glyph == null) 22.dp else 18.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text,
-            style = theme.type.button,
-            color = if (enabled) label else theme.colors.muted,
-            // Two lines before anything is cut: the label names who a call or a text goes to (rule 2).
-            maxLines = 2,
-        )
+        glyph?.let { Glyph(it, color, size = iconSize(style)) }
+        // Two lines before anything is cut: the label names who a call or a text goes to (rule 2).
+        Text(text, Modifier.weight(1f, fill = false), style = style, color = color, maxLines = 2)
     }
 }
+
+/**
+ * A small tile in the theme's icon shape, for an app's own icon or one of Settle's. Both take the same
+ * place at the start of a row, so a list of mixed rows keeps one left edge.
+ */
+@Composable
+fun IconTile(size: Dp, inset: Dp = 0.dp, content: @Composable BoxScope.() -> Unit) = Box(
+    Modifier.size(size).themedSurface(OneTheme.current.shape.iconTile).padding(inset),
+    contentAlignment = Alignment.Center,
+    content = content,
+)
 
 /** Buttons side by side, moving to a new line when they do not fit: long names, large text. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -399,18 +415,16 @@ fun ButtonRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 
 /** A secondary action, filled with `surface`. */
 @Composable
-fun QuietButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun QuietButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, onClick: () -> Unit) {
     val theme = OneTheme.current
-    Box(
+    ButtonFrame(
         modifier
             .themedSurface(theme.shape.control, raised = true)
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 22.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = theme.type.button, maxLines = 2)
-    }
+            .clickable(role = Role.Button, onClick = onClick),
+        text,
+        theme.colors.ink,
+        glyph,
+    )
 }
 
 /**
@@ -441,7 +455,7 @@ fun ReplyBox(
             singleLine = false,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
-        PrimaryButton(send, Modifier.align(Alignment.End).padding(vertical = 8.dp), enabled = value.isNotBlank(), onClick = onSend)
+        PrimaryButton(send, Modifier.align(Alignment.End).padding(vertical = 8.dp), enabled = value.isNotBlank(), glyph = Glyph.Send, onClick = onSend)
     }
 }
 
@@ -469,6 +483,7 @@ fun Field(
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    glyph: Glyph? = null,
 ) {
     val theme = OneTheme.current
     BasicTextField(
@@ -481,15 +496,19 @@ fun Field(
         cursorBrush = SolidColor(theme.colors.accent),
         keyboardOptions = keyboardOptions,
         decorationBox = { field ->
-            Box(
+            Row(
                 Modifier
                     .themedSurface(theme.shape.field)
                     .heightIn(min = 52.dp)
-                    .padding(horizontal = 22.dp, vertical = 12.dp),
-                contentAlignment = Alignment.CenterStart,
+                    .padding(horizontal = if (glyph == null) 22.dp else 18.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (value.isEmpty()) Text(hint, color = theme.colors.muted, maxLines = 1)
-                field()
+                glyph?.let { Glyph(it, theme.colors.muted, size = iconSize(theme.type.body)) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) Text(hint, color = theme.colors.muted, maxLines = 1)
+                    field()
+                }
             }
         },
     )

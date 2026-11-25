@@ -204,7 +204,7 @@ class LauncherActivity : ComponentActivity() {
             val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.drafts, app.unanswered) }
             val restViewModel = viewModel { RestViewModel(app.unanswered, app.contacts, app.calendar, app.callLog, app.systemApps) }
             val waitingViewModel = viewModel {
-                WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch, app.settings, app.drafts)
+                WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch, app.settings, app.drafts, app.apps)
             }
             // TH-1: a new theme, or a new Serif tone, fades in over about 200 ms with no restart.
             Crossfade(theme, animationSpec = tween(200), label = "theme") { shown ->

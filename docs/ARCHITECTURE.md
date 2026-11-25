@@ -100,7 +100,7 @@ As built in M1:
 - The variant components for rest and the gesture hint live in `ui/rest/`, not `ui/theme/`, so the TH-3 test covers them. Each variant enum has only its Serif entry until M5.
 - The Serif tone is worked out from the same once-a-minute clock that drives the resting screen. The theme object is rebuilt only when the tone changes.
 - `ThemeTest` is the TH-3 and TH-5 check. It scans every file under `ui/` outside `ui/theme/` for literal colours, fonts, text sizes and corner shapes, and computes contrast for every tone.
-- `ui/theme/Text.kt` is the themed text composable. `ui/Glyph.kt` draws the few line icons (chevrons, cross, camera) in a colour passed from the theme. No Material dependency is used.
+- `ui/theme/Text.kt` is the themed text composable. `ui/Glyph.kt` holds Settle's icons as paths (Lucide 1.66.0, ISC, licence in `assets/licenses/`) and draws them in the theme's line (`shape.icon`) and a colour passed from the theme. They are decorative for TalkBack: the words beside them, or a label at the call site, say the same. No Material dependency is used. A menu row or a swipe button is a `HoldAction`: a label, an icon and what it does.
 - Bundled so far: Instrument Serif Regular and the DM Sans variable font, both under the SIL Open Font License 1.1. Their licence texts ship in `assets/licenses/`.
 
 As built in M5:

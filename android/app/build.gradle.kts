@@ -13,8 +13,8 @@ android {
         applicationId = "dev.oneos.launcher"
         minSdk = 28
         targetSdk = 37
-        versionCode = 11
-        versionName = "0.8.1"
+        versionCode = 12
+        versionName = "0.9.0"
     }
 
     // The release key lives outside the repo. Without its properties file, release builds are unsigned.

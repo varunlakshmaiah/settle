@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.foundation.layout.widthIn
+import dev.oneos.launcher.ui.IconTile
+import dev.oneos.launcher.ui.HoldAction
 import androidx.compose.ui.focus.onFocusChanged
 import dev.oneos.launcher.ui.rememberTyped
 import dev.oneos.launcher.domain.daysText
@@ -8,7 +11,6 @@ import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.SwipeRow
-import dev.oneos.launcher.ui.drawnAs
 import dev.oneos.launcher.ui.raised
 import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
@@ -153,10 +155,10 @@ fun TypeScreen(
     }
 
     // T-29: with a word typed, holding an app offers to make that word always open it.
-    fun aliasRow(app: App): List<Pair<String, () -> Unit>> {
+    fun aliasRow(app: App): List<HoldAction> {
         val word = query.trim()
         if (word.isEmpty() || word.contains(' ') || word.length > 20) return emptyList()
-        return listOf(resources.getString(R.string.make_alias, word, app.name) to { viewModel.addAlias(word, app) })
+        return listOf(HoldAction(resources.getString(R.string.make_alias, word, app.name), Glyph.Word) { viewModel.addAlias(word, app) })
     }
 
     // T-10, G-8: a hold on an app or a person shows what else can be done with it.
@@ -166,10 +168,11 @@ fun TypeScreen(
             HoldMenu(
                 app.name,
                 listOf(
-                    resources.getString(R.string.menu_open) to { viewModel.open(app) },
-                    resources.getString(R.string.app_info) to { viewModel.showInfo(app) },
-                    resources.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
-                    resources.getString(if (viewModel.isHidden(app)) R.string.show_app else R.string.hide_app) to { viewModel.setHidden(app, !viewModel.isHidden(app)) },
+                    HoldAction(resources.getString(R.string.menu_open), Glyph.Open) { viewModel.open(app) },
+                    HoldAction(resources.getString(R.string.app_info), Glyph.Info) { viewModel.showInfo(app) },
+                    HoldAction(resources.getString(R.string.uninstall_app, app.name), Glyph.Bin) { viewModel.uninstall(app) },
+                    if (viewModel.isHidden(app)) HoldAction(resources.getString(R.string.show_app), Glyph.Show) { viewModel.setHidden(app, false) }
+                    else HoldAction(resources.getString(R.string.hide_app), Glyph.Hide) { viewModel.setHidden(app, true) },
                 ) + aliasRow(app),
             )
         }
@@ -188,10 +191,10 @@ fun TypeScreen(
             HoldMenu(
                 event.title.ifBlank { resources.getString(R.string.event_untitled) },
                 listOfNotNull(
-                    resources.getString(R.string.rest_open_event) to { viewModel.open(event) },
-                    event.link?.let { resources.getString(R.string.rest_join) to { viewModel.join(it) } },
+                    HoldAction(resources.getString(R.string.rest_open_event), Glyph.Calendar) { viewModel.open(event) },
+                    event.link?.let { HoldAction(resources.getString(R.string.rest_join), Glyph.Video) { viewModel.join(it) } },
                     event.place.takeIf { it.isNotBlank() }?.let { place ->
-                        resources.getString(R.string.do_open_map, place) to { viewModel.run(Action.OpenMap(place)) }
+                        HoldAction(resources.getString(R.string.do_open_map, place), Glyph.Place) { viewModel.run(Action.OpenMap(place)) }
                     },
                 ),
             )
@@ -209,8 +212,7 @@ fun TypeScreen(
             is TypeResult.Contact -> menu?.actions.orEmpty()
             else -> emptyList()
         }
-        val glyphs = if (result is TypeResult.Installed) arrayOf(Glyph.Info, Glyph.Bin) else arrayOf(Glyph.Phone, Glyph.Message)
-        SwipeRow(swipeRight = actions.take(2).drawnAs(*glyphs), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }
+        SwipeRow(swipeRight = actions.take(2), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }
     }
 
     // K-1, K-2: a short confirmation, or what went wrong.
@@ -536,7 +538,7 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
             Text(result.title(), style = theme.type.name, color = text, maxLines = 2)
             result.detail()?.let { Text(it, style = theme.type.label, color = quiet) }
         }
-        if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 52)
+        Leading(result, viewModel, 52)
     }
 }
 
@@ -547,20 +549,90 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
         Modifier
             .fillMaxWidth()
             .holdable(onHold, onClick)
-            .heightIn(min = 52.dp),
+            .heightIn(min = 52.dp)
+            .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (result is TypeResult.Installed) AppIcon(result.app, viewModel, 36)
-        if (result is TypeResult.Shortcut) AppIcon(result.shortcut.app, viewModel, 36)
-        // The title keeps at least two thirds of the row and wraps, so a name on an action row is never cut.
-        Text(result.title(), Modifier.weight(2f), style = theme.type.item, maxLines = 3)
-        result.detail()?.let {
+        Leading(result, viewModel, 36)
+        // The title has all the room the quieter line leaves, and wraps, so a name on an action row is never cut.
+        Text(result.title(), Modifier.weight(1f), style = theme.type.item, maxLines = 3)
+        // A person's icon says what a person is. Only the top row says it in words as well.
+        if (result !is TypeResult.Contact) result.detail()?.let {
             // Two lines: a number that a row will call must be read whole.
-            Text(it, Modifier.weight(1f), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 2)
+            Text(it, Modifier.widthIn(max = 124.dp), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 2)
         }
         RowChevron()
     }
+}
+
+/** An app's own icon, or the icon of what the row does, in the same tile and place (TH-13). */
+@Composable
+private fun Leading(result: TypeResult, viewModel: TypeViewModel, sizeDp: Int) {
+    when (result) {
+        is TypeResult.Installed -> AppIcon(result.app, viewModel, sizeDp)
+        is TypeResult.Shortcut -> AppIcon(result.shortcut.app, viewModel, sizeDp)
+        // The app the search happens in, or that opens with a timer, is the thing to recognise.
+        is TypeResult.Run -> when (val action = result.action) {
+            is Action.SearchIn -> AppIcon(action.app, viewModel, sizeDp)
+            is Action.OpenFor -> AppIcon(action.app, viewModel, sizeDp)
+            // An emoji is its own picture, and is in the row's words.
+            is Action.CopyEmoji -> Unit
+            else -> IconTile(sizeDp.dp) { Glyph(action.glyph(), OneTheme.current.colors.ink, size = (sizeDp * 0.55f).dp) }
+        }
+        is TypeResult.Contact -> IconTile(sizeDp.dp) { Glyph(Glyph.Person, OneTheme.current.colors.ink, size = (sizeDp * 0.55f).dp) }
+        is TypeResult.Happening -> IconTile(sizeDp.dp) { Glyph(Glyph.Calendar, OneTheme.current.colors.ink, size = (sizeDp * 0.55f).dp) }
+        is TypeResult.Example -> IconTile(sizeDp.dp) { Glyph(result.glyph, OneTheme.current.colors.ink, size = (sizeDp * 0.55f).dp) }
+    }
+}
+
+private fun Action.glyph(): Glyph = when (this) {
+    is Action.StartTimer, Action.ShowTimers -> Glyph.Timer
+    is Action.SetAlarm, Action.ShowAlarms -> Glyph.Alarm
+    is Action.AddEvent -> Glyph.AddEvent
+    is Action.Media -> when (key) {
+        MediaKey.Play -> Glyph.Play
+        MediaKey.Pause -> Glyph.Pause
+        MediaKey.Next -> Glyph.Next
+        MediaKey.Previous -> Glyph.Previous
+    }
+    is Action.PlayFromSearch -> Glyph.Music
+    is Action.SetDnd -> Glyph.Moon
+    is Action.SetRotation -> Glyph.Rotate
+    is Action.SetBrightness -> Glyph.Sun
+    is Action.CopyEmoji -> Glyph.Smile
+    is Action.CopySnippet -> Glyph.Clipboard
+    is Action.CopyNumber -> Glyph.Copy
+    is Action.CopyAnswer -> Glyph.Equals
+    is Action.TextNumber, is Action.TextPerson -> Glyph.Message
+    is Action.CallNumber, is Action.CallPerson -> Glyph.Phone
+    is Action.SearchIn -> Glyph.Search
+    is Action.OpenLink -> Glyph.Link
+    Action.OpenPhotos -> Glyph.Images
+    Action.OpenSettings -> Glyph.Gear
+    is Action.OpenSetting -> settingGlyph(page)
+    is Action.SearchWeb -> Glyph.Globe
+    is Action.FindApp -> Glyph.Store
+    is Action.SetTheme -> Glyph.Palette
+    is Action.OpenMap -> Glyph.Place
+    is Action.OpenFor -> Glyph.Hourglass
+    is Action.SetTorch -> Glyph.Torch
+}
+
+private fun settingGlyph(page: SettingsPage): Glyph = when (page) {
+    SettingsPage.Wifi -> Glyph.Wifi
+    SettingsPage.Bluetooth -> Glyph.Bluetooth
+    SettingsPage.Battery -> Glyph.Battery
+    SettingsPage.Display -> Glyph.Sun
+    SettingsPage.Sound, SettingsPage.Volume -> Glyph.Volume
+    SettingsPage.Storage -> Glyph.Storage
+    SettingsPage.Location -> Glyph.Place
+    SettingsPage.FlightMode -> Glyph.Plane
+    SettingsPage.Apps -> Glyph.Apps
+    SettingsPage.DateTime -> Glyph.Clock
+    SettingsPage.Accessibility -> Glyph.Accessibility
+    SettingsPage.Internet -> Glyph.Globe
+    SettingsPage.Nfc -> Glyph.Nfc
 }
 
 /** The app's real icon inside the theme's icon tile shape. The row's text names the app. */
@@ -572,7 +644,5 @@ private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int) {
     }
     // In the outlined themes the icon sits inside the frame, so a round icon is not cut by it.
     val inset = if (theme.shape.containerStyle == ContainerStyle.Bordered) 5.dp else 0.dp
-    Box(Modifier.size(sizeDp.dp).themedSurface(theme.shape.iconTile).padding(inset)) {
-        icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) }
-    }
+    IconTile(sizeDp.dp, inset) { icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) } }
 }

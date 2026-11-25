@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.ui.Glyph
+import dev.oneos.launcher.ui.HoldAction
 import java.time.ZoneId
 import dev.oneos.launcher.domain.Meetings
 import androidx.compose.ui.platform.LocalConfiguration
@@ -153,7 +155,7 @@ fun RestScreen(
     val appName = stringResource(R.string.app_name)
     Box(
         Modifier.fillMaxSize()
-            .holdOnly { show(HoldMenu(appName, listOf(settingsLabel to onOpenSettings, homeLabel to onOpenHomeSettings, systemLabel to onOpenSystemSettings))) }
+            .holdOnly { show(HoldMenu(appName, listOf(HoldAction(settingsLabel, Glyph.Gear, onOpenSettings), HoldAction(homeLabel, Glyph.Home, onOpenHomeSettings), HoldAction(systemLabel, Glyph.Device, onOpenSystemSettings)))) }
             .semantics {
                 customActions = destinations.map { (label, destination) ->
                     CustomAccessibilityAction(label) { onGo(destination); true }

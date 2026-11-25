@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.domain.daysText
 import dev.oneos.launcher.data.ThemeName
 import java.time.DayOfWeek
@@ -92,7 +93,7 @@ sealed interface TypeResult {
     data class Contact(val person: Person) : TypeResult
 
     /** A row of `help` (T-16): a command to put in the field, and a few words on what it does. */
-    data class Example(val text: String, val about: Int) : TypeResult
+    data class Example(val text: String, val about: Int, val glyph: Glyph) : TypeResult
     /** [group] is which list it is in when nothing is typed (T-9, T-42). */
     data class Installed(val app: App, val group: AppGroup = AppGroup.All) : TypeResult
 
@@ -123,30 +124,30 @@ private val phoneNumber = Regex("""\+?[\d\s\-().]{3,}""")
 
 /** What `help` lists. A name or a place still has to be typed after the ones that end in a space. */
 private val examples = listOf(
-    "timer 10" to R.string.help_timer,
-    "alarm 6:30" to R.string.help_alarm,
-    "alarms" to R.string.help_alarms,
-    "today" to R.string.help_today,
-    "agenda" to R.string.help_agenda,
-    "call " to R.string.help_call,
-    "text " to R.string.help_text,
-    "torch" to R.string.help_torch,
-    "photos" to R.string.help_photos,
-    "12*7" to R.string.help_sum,
-    "wifi" to R.string.help_setting,
-    "search " to R.string.help_search,
-    "map " to R.string.help_map,
-    "youtube 20" to R.string.help_session,
-    "5 km in mi" to R.string.help_units,
-    "days until 25 dec" to R.string.help_dates,
-    "time in tokyo" to R.string.help_zones,
-    "15% of 2400" to R.string.help_percent,
-    ":fire" to R.string.help_emoji,
-    "event lunch fri 1pm" to R.string.help_event,
-    "dnd" to R.string.help_dnd,
-    "pause" to R.string.help_media,
-    "settings" to R.string.help_settings,
-).map { (text, about) -> TypeResult.Example(text, about) }
+    Triple("timer 10", R.string.help_timer, Glyph.Timer),
+    Triple("alarm 6:30", R.string.help_alarm, Glyph.Alarm),
+    Triple("alarms", R.string.help_alarms, Glyph.Alarm),
+    Triple("today", R.string.help_today, Glyph.Calendar),
+    Triple("agenda", R.string.help_agenda, Glyph.Calendar),
+    Triple("call ", R.string.help_call, Glyph.Phone),
+    Triple("text ", R.string.help_text, Glyph.Message),
+    Triple("torch", R.string.help_torch, Glyph.Torch),
+    Triple("photos", R.string.help_photos, Glyph.Images),
+    Triple("12*7", R.string.help_sum, Glyph.Equals),
+    Triple("wifi", R.string.help_setting, Glyph.Wifi),
+    Triple("search ", R.string.help_search, Glyph.Globe),
+    Triple("map ", R.string.help_map, Glyph.Place),
+    Triple("youtube 20", R.string.help_session, Glyph.Hourglass),
+    Triple("5 km in mi", R.string.help_units, Glyph.Equals),
+    Triple("days until 25 dec", R.string.help_dates, Glyph.Equals),
+    Triple("time in tokyo", R.string.help_zones, Glyph.Clock),
+    Triple("15% of 2400", R.string.help_percent, Glyph.Equals),
+    Triple(":fire", R.string.help_emoji, Glyph.Smile),
+    Triple("event lunch fri 1pm", R.string.help_event, Glyph.AddEvent),
+    Triple("dnd", R.string.help_dnd, Glyph.Moon),
+    Triple("pause", R.string.help_media, Glyph.Pause),
+    Triple("settings", R.string.help_settings, Glyph.Gear),
+).map { (text, about, glyph) -> TypeResult.Example(text, about, glyph) }
 
 /**
  * What Type lists for [q]. Commands first, then people, then apps (T-2), each best match first.
@@ -340,7 +341,7 @@ class TypeViewModel(
         combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, recent, ::Triple),
     ) { (allApps, counts), people, events, torchOn, (q, extra, lines) ->
         val found = typeResults(q, allApps, counts, people, events, torchOn, extras = extra)
-        TypeList(q, if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent) } + found else found)
+        TypeList(q, if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent, Glyph.History) } + found else found)
     }
         // T-19: the shortcuts of the best-matching app go straight under it.
         .mapLatest { (line, list) ->

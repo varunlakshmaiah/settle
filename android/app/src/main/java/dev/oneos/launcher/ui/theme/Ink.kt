@@ -60,6 +60,7 @@ val ink = OneTheme(
         containerStyle = ContainerStyle.Bordered,
         attention = AttentionStyle.Inverted,
         emphasis = Emphasis.Inverted,
+        icon = IconStyle(2.6f, round = false),
     ),
     variants = OneVariants(
         rest = RestLayout.Page,

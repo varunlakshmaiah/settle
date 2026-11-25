@@ -62,6 +62,7 @@ val clear = OneTheme(
         attention = AttentionStyle.Ring,
         emphasis = Emphasis.AccentFill,
         lift = 2.dp,
+        icon = IconStyle(2.4f),
     ),
     variants = OneVariants(
         rest = RestLayout.Plain,

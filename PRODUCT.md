@@ -38,6 +38,7 @@ A launcher with no app grid, no badges and no counts, where calls, texts and not
 - No internet permission. Fonts and all assets are bundled, and each font's licence must allow bundling.
 - A call is placed or an SMS sent only from a tap on a control labelled with the action and the person.
 - The resting screen shows no app icons, badges or counts.
+- Rows and buttons that act carry a line icon beside their words, from one set drawn in each theme's own line. The words always stay, and the resting screen has none.
 - Every theme supplies colours, type, shape, and a variant for three components: the resting layout, the favourites layout, and the gesture hint. A theme may change how something looks, never what a screen contains or what a gesture does.
 - All appearance comes from `OneTheme`. Screen code holds no literal colour, font, text size or corner shape. The project does not use Material theming for colours or type.
 - Text contrast of at least 4.5:1 and touch targets of at least 48 dp in every theme. A unit test enforces the contrast.

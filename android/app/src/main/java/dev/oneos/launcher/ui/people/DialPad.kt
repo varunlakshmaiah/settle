@@ -203,6 +203,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
         if (number.isEmpty()) stringResource(R.string.dial_pad_call) else dev.oneos.launcher.ui.callLabel(number),
         Modifier.fillMaxWidth().padding(top = 16.dp),
         enabled = number.isNotEmpty(),
+        glyph = Glyph.Phone,
     ) {
         if (callPermission.granted) viewModel.call(number) else askedToCall = true
     }

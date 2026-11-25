@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.waiting
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.graphics.ImageBitmap
+import dev.oneos.launcher.data.AppsRepository
 import dev.oneos.launcher.data.Drafts
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.domain.Leaving
@@ -34,6 +37,7 @@ class WaitingViewModel(
     private val torch: Torch,
     private val settings: SettingsStore,
     val drafts: Drafts,
+    private val apps: AppsRepository,
 ) : ViewModel() {
 
     val torchOn: StateFlow<Boolean> = torch.on
@@ -75,6 +79,10 @@ class WaitingViewModel(
     fun open(note: Note) = notifications.open(note.key)
 
     fun dismiss(note: Note) = undo.dismiss(Leaving(note.id, note.title.ifEmpty { note.app }) { notifications.dismiss(note) })
+
+    /** An app's own icon, or null for one that is not in the app list. */
+    suspend fun icon(packageName: String): ImageBitmap? =
+        apps.apps.first().firstOrNull { it.component.packageName == packageName }?.let { apps.icon(it) }
 
     /** W-12 */
     fun snooze(note: Note, until: LocalDateTime) = notifications.snooze(note, until)

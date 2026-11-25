@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.widgets
 
+import dev.oneos.launcher.ui.Glyph
+import dev.oneos.launcher.ui.HoldAction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -91,7 +93,7 @@ fun WidgetsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // WG-4: an empty screen says what it is for.
                     if (column.isEmpty()) Text(stringResource(R.string.widgets_empty), color = theme.colors.muted)
-                    PrimaryButton(stringResource(R.string.widgets_add)) { picking = true }
+                    PrimaryButton(stringResource(R.string.widgets_add), glyph = Glyph.Plus) { picking = true }
                 }
             }
         }
@@ -121,7 +123,7 @@ private fun PlacedWidgetView(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.widgets_removed_app), Modifier.weight(1f), color = theme.colors.muted)
-            QuietButton(stringResource(R.string.widget_remove), onClick = remove)
+            QuietButton(stringResource(R.string.widget_remove), glyph = Glyph.Bin, onClick = remove)
         }
         return
     }
@@ -132,15 +134,15 @@ private fun PlacedWidgetView(
     val menu = HoldMenu(
         name,
         listOfNotNull(
-            (stringResource(R.string.widget_move_up) to { onColumnChange(WidgetColumn.move(column, widget.id, -1)) }).takeIf { index > 0 },
-            (stringResource(R.string.widget_move_down) to { onColumnChange(WidgetColumn.move(column, widget.id, +1)) }).takeIf { index < column.lastIndex },
-            (stringResource(R.string.widget_taller) to {
+            HoldAction(stringResource(R.string.widget_move_up), Glyph.ArrowUp) { onColumnChange(WidgetColumn.move(column, widget.id, -1)) }.takeIf { index > 0 },
+            HoldAction(stringResource(R.string.widget_move_down), Glyph.ArrowDown) { onColumnChange(WidgetColumn.move(column, widget.id, +1)) }.takeIf { index < column.lastIndex },
+            HoldAction(stringResource(R.string.widget_taller), Glyph.Taller) {
                 onColumnChange(WidgetColumn.resize(column, widget.id, (widget.heightDp + STEP_DP).coerceAtMost(range.last)))
-            }).takeIf { widget.heightDp < range.last },
-            (stringResource(R.string.widget_shorter) to {
+            }.takeIf { widget.heightDp < range.last },
+            HoldAction(stringResource(R.string.widget_shorter), Glyph.Shorter) {
                 onColumnChange(WidgetColumn.resize(column, widget.id, (widget.heightDp - STEP_DP).coerceAtLeast(range.first)))
-            }).takeIf { widget.heightDp > range.first },
-            stringResource(R.string.widget_remove) to remove,
+            }.takeIf { widget.heightDp > range.first },
+            HoldAction(stringResource(R.string.widget_remove), Glyph.Bin, remove),
         ),
     )
     var widthPx by remember { mutableIntStateOf(0) }

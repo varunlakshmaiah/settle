@@ -66,6 +66,7 @@ val bloom = OneTheme(
         attention = AttentionStyle.Dot,
         emphasis = Emphasis.AccentFill,
         lift = 4.dp,
+        icon = IconStyle(2.4f),
     ),
     variants = OneVariants(
         rest = RestLayout.Slabs,

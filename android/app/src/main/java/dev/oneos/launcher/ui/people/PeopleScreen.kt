@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.roomForIcons
+import dev.oneos.launcher.ui.iconSize
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
@@ -49,7 +52,6 @@ import dev.oneos.launcher.ui.Field
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.SwipeRow
-import dev.oneos.launcher.ui.drawnAs
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.rememberPermission
@@ -105,7 +107,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val hold: (Person) -> Unit = { show(menu(it)) }
     // G-10: a swipe right on a row shows "Call" and "Text". A swipe left still leaves People (G-5).
     @Composable
-    fun Swipe(person: Person, row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person).actions.drawnAs(Glyph.Phone, Glyph.Message), content = row)
+    fun Swipe(person: Person, row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person).actions.take(2), content = row)
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
@@ -124,6 +126,8 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
         verticalAlignment = Alignment.CenterVertically,
     ) {
         var typed by rememberTyped(viewModel.query)
+        // Two controls on one line: in large text the words need the width (N-5).
+        val roomy = roomForIcons()
         Field(
             typed.text,
             onValueChange = {
@@ -132,8 +136,9 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
             },
             hint = stringResource(R.string.people_search),
             modifier = Modifier.weight(1f),
+            glyph = Glyph.Search.takeIf { roomy },
         )
-        QuietButton(stringResource(R.string.dial_pad)) { viewModel.view.value = PeopleView.DialPad }
+        QuietButton(stringResource(R.string.dial_pad), glyph = Glyph.Keypad.takeIf { roomy }) { viewModel.view.value = PeopleView.DialPad }
     }
     LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
         if (!contacts.granted) item {
@@ -205,23 +210,17 @@ private fun RecentRow(recent: Recent, onHold: () -> Unit, draft: String = "", on
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(recent.person.name, maxLines = 1)
             val last = recent.last
-            if (draft.isNotEmpty()) Text(
-                stringResource(R.string.people_draft, draft),
-                style = theme.type.label,
-                color = theme.colors.ink,
-                maxLines = 1,
-            ) else when (last) {
-                is Event.Rang -> Text(
+            if (draft.isNotEmpty()) Told(Glyph.Pencil, stringResource(R.string.people_draft, draft), theme.colors.ink)
+            else when (last) {
+                is Event.Rang -> Told(
+                    callGlyph(last.call.type),
                     stringResource(callLabel(last.call.type)),
-                    style = theme.type.label,
-                    color = if (last.call.type == CallType.Missed) theme.colors.attention else theme.colors.muted,
+                    if (last.call.type == CallType.Missed) theme.colors.attention else theme.colors.muted,
                 )
-                is Event.Text -> Text(
-                    if (last.sms.status == SmsStatus.Received) last.sms.body
-                    else stringResource(R.string.people_you_said, last.sms.body),
-                    style = theme.type.label,
-                    color = theme.colors.muted,
-                    maxLines = 1,
+                is Event.Text -> Told(
+                    Glyph.Message,
+                    if (last.sms.status == SmsStatus.Received) last.sms.body else stringResource(R.string.people_you_said, last.sms.body),
+                    theme.colors.muted,
                 )
             }
         }
@@ -242,6 +241,18 @@ private fun PersonRow(person: Person, onHold: () -> Unit, onClick: () -> Unit) {
         RowChevron()
     }
 }
+
+/** The quiet line of a row: what kind of thing it was, as an icon, and what it said. */
+@Composable
+private fun Told(glyph: Glyph, text: String, color: Color) {
+    val style = OneTheme.current.type.label
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Glyph(glyph, color, size = iconSize(style))
+        Text(text, style = style, color = color, maxLines = 1)
+    }
+}
+
+internal fun callGlyph(type: CallType): Glyph = if (type == CallType.Outgoing) Glyph.CallOut else Glyph.CallIn
 
 internal fun callLabel(type: CallType): Int = when (type) {
     CallType.Missed -> R.string.call_missed

@@ -1,5 +1,11 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
+import dev.oneos.launcher.ui.iconSize
+import dev.oneos.launcher.ui.IconTile
+import dev.oneos.launcher.ui.HoldAction
 import dev.oneos.launcher.data.Drafts
 import androidx.compose.ui.node.Ref
 import androidx.compose.runtime.SideEffect
@@ -78,7 +84,6 @@ import dev.oneos.launcher.ui.PrimaryButton
 import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.SwipeRow
-import dev.oneos.launcher.ui.drawnAs
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.people.timeLabel
 import dev.oneos.launcher.ui.rememberPermission
@@ -110,16 +115,16 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     fun noteMenu(note: Note, dismissable: Boolean) = HoldMenu(
         note.title.ifEmpty { note.app },
         listOfNotNull(
-            resources.getString(R.string.menu_open) to { viewModel.open(note) },
-            (resources.getString(R.string.menu_copy_text) to { copyText(context, note.full) }).takeIf { note.full.isNotEmpty() },
-            (resources.getString(R.string.waiting_dismiss) to { viewModel.dismiss(note) }).takeIf { dismissable },
+            HoldAction(resources.getString(R.string.menu_open), Glyph.Open) { viewModel.open(note) },
+            HoldAction(resources.getString(R.string.menu_copy_text), Glyph.Copy) { copyText(context, note.full) }.takeIf { note.full.isNotEmpty() },
+            HoldAction(resources.getString(R.string.waiting_dismiss), Glyph.Cross) { viewModel.dismiss(note) }.takeIf { dismissable },
         ),
     )
     // W-15: only while holding is on.
-    fun neverHold(note: Note): List<Pair<String, () -> Unit>> = when {
+    fun neverHold(note: Note): List<HoldAction> = when {
         !viewModel.holding() -> emptyList()
-        viewModel.neverHeld(note) -> listOf(resources.getString(R.string.hold_again, note.app) to { viewModel.setNeverHeld(note, false) })
-        else -> listOf(resources.getString(R.string.hold_never, note.app) to { viewModel.setNeverHeld(note, true) })
+        viewModel.neverHeld(note) -> listOf(HoldAction(resources.getString(R.string.hold_again, note.app), Glyph.Hourglass) { viewModel.setNeverHeld(note, false) })
+        else -> listOf(HoldAction(resources.getString(R.string.hold_never, note.app), Glyph.Bell) { viewModel.setNeverHeld(note, true) })
     }
     // G-8: a hold also offers what a swipe has no room for (W-12 to W-15).
     fun fullMenu(note: Note) = noteMenu(note, note.clearable).let { menu ->
@@ -127,21 +132,23 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             menu.title,
             menu.actions +
                 note.buttons.map { button ->
-                    button to { if (!viewModel.press(note, button)) Toast.makeText(context, R.string.note_button_gone, Toast.LENGTH_LONG).show() }
+                    // The app's own button, whose meaning only its words tell.
+                    HoldAction(button, Glyph.Bell) { if (!viewModel.press(note, button)) Toast.makeText(context, R.string.note_button_gone, Toast.LENGTH_LONG).show() }
                 } +
                 listOfNotNull(
                     when {
-                        whole == note.id -> resources.getString(R.string.note_show_less) to { whole = null }
-                        note.full != note.text || note.text.length > 80 -> resources.getString(R.string.note_show_all) to { whole = note.id }
+                        whole == note.id -> HoldAction(resources.getString(R.string.note_show_less), Glyph.Shorter) { whole = null }
+                        note.full != note.text || note.text.length > 80 -> HoldAction(resources.getString(R.string.note_show_all), Glyph.Taller) { whole = note.id }
                         else -> null
                     },
                 ) +
                 (if (!note.clearable) emptyList() else Holding.snoozeChoices(LocalDateTime.now()).mapIndexed { i, at ->
-                    when {
+                    val label = when {
                         i == 0 -> resources.getString(R.string.snooze_hour)
                         at.toLocalDate() == LocalDate.now() -> resources.getString(R.string.snooze_today, clockTime(context, at))
                         else -> resources.getString(R.string.snooze_tomorrow, clockTime(context, at))
-                    } to { viewModel.snooze(note, at) }
+                    }
+                    HoldAction(label, if (i == 0) Glyph.Clock else if (at.hour >= 18) Glyph.Moon else Glyph.Sun) { viewModel.snooze(note, at) }
                 }) +
                 neverHold(note),
         )
@@ -213,11 +220,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         else onOpenPerson(recent.person)
                     },
                     onText = { onOpenPerson(recent.person) },
-                    extra = listOf(resources.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
+                    extra = listOf(HoldAction(resources.getString(R.string.waiting_dismiss), Glyph.Cross) { viewModel.dismiss(recent) }),
                     sims = sims,
                 )
                 // G-10: a swipe right shows "Call" and "Text", a swipe left dismisses (W-4).
-                SwipeRow(swipeRight = menu.actions.drawnAs(Glyph.Phone, Glyph.Message), dismiss = menu.actions.last()) {
+                SwipeRow(swipeRight = menu.actions.take(2), dismiss = menu.actions.last()) {
                     PersonWaiting(
                         recent,
                         viewModel.drafts,
@@ -242,11 +249,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         if (playing.title.isNotEmpty()) Text(playing.title, maxLines = 1)
                         if (playing.text.isNotEmpty()) Text(playing.text, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
                         ButtonRow {
-                            QuietButton(stringResource(R.string.media_previous)) { viewModel.media(playing, MediaCommand.Previous) }
-                            QuietButton(stringResource(if (playing.playing) R.string.media_pause else R.string.media_play)) {
+                            QuietButton(stringResource(R.string.media_previous), glyph = Glyph.Previous) { viewModel.media(playing, MediaCommand.Previous) }
+                            QuietButton(stringResource(if (playing.playing) R.string.media_pause else R.string.media_play), glyph = if (playing.playing) Glyph.Pause else Glyph.Play) {
                                 viewModel.media(playing, MediaCommand.PlayPause)
                             }
-                            QuietButton(stringResource(R.string.media_next)) { viewModel.media(playing, MediaCommand.Next) }
+                            QuietButton(stringResource(R.string.media_next), glyph = Glyph.Next) { viewModel.media(playing, MediaCommand.Next) }
                         }
                     }
                 }
@@ -255,19 +262,14 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 // L-6. Notification access is given in system settings, in up to two steps.
                 Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.reason_notifications), color = theme.colors.muted)
-                    QuietButton(stringResource(R.string.open_notification_access), onClick = systemApps::openNotificationAccess)
+                    QuietButton(stringResource(R.string.open_notification_access), glyph = Glyph.Shield, onClick = systemApps::openNotificationAccess)
                     Text(stringResource(R.string.reason_restricted_settings), color = theme.colors.muted)
-                    QuietButton(stringResource(R.string.open_app_info), onClick = systemApps::openAppSettings)
+                    QuietButton(stringResource(R.string.open_app_info), glyph = Glyph.Info, onClick = systemApps::openAppSettings)
                 }
             }
             groups.forEach { (app, notes) ->
                 item(key = "app:$app") {
-                    Text(
-                        app,
-                        Modifier.padding(top = 20.dp, bottom = 6.dp).asHeading(),
-                        style = theme.type.label,
-                        color = theme.colors.muted,
-                    )
+                    GroupHeading(app, notes.first().packageName, viewModel)
                 }
                 items(notes, key = { it.key }) { note ->
                     val onReply: (String) -> Boolean = { text ->
@@ -278,8 +280,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     val menu = noteMenu(note, note.clearable)
                     // G-10: a swipe right shows what the hold menu offers besides opening it and dismissing it.
                     SwipeRow(
-                        swipeRight = menu.actions.drop(1).filter { it.first != dismissLabel }.drawnAs(Glyph.Copy),
-                        dismiss = (dismissLabel to { viewModel.dismiss(note) }).takeIf { note.clearable },
+                        swipeRight = menu.actions.drop(1).filter { it.label != dismissLabel }.take(1),
+                        dismiss = HoldAction(dismissLabel, Glyph.Cross) { viewModel.dismiss(note) }.takeIf { note.clearable },
                     ) {
                         NoteRow(note, viewModel.drafts, onReply, { show(fullMenu(note)) }, whole = whole == note.id) { viewModel.open(note) }
                     }
@@ -289,16 +291,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             val (putOff, waitingTheirTime) = held.partition { it.comesBack != null || !viewModel.holding() }
             if (waitingTheirTime.isNotEmpty()) {
                 item(key = "held") {
-                    Text(
-                        stringResource(R.string.waiting_held_until, clockTime(context, viewModel.heldUntil(now))),
-                        Modifier.padding(top = 24.dp, bottom = 6.dp).asHeading(),
-                        style = theme.type.label,
-                        color = theme.colors.muted,
-                    )
+                    Heading(stringResource(R.string.waiting_held_until, clockTime(context, viewModel.heldUntil(now))), Glyph.Hourglass)
                 }
                 items(waitingTheirTime, key = { "held:" + it.key }) { note ->
                     val menu = noteMenu(note, false)
-                    SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
+                    SwipeRow(swipeRight = menu.actions.drop(1).take(1)) {
                         NoteRow(note, viewModel.drafts, onReply = null, onHold = { show(HoldMenu(menu.title, menu.actions + neverHold(note))) }, quiet = true) { viewModel.open(note) }
                     }
                 }
@@ -306,16 +303,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             // W-12: what was asked to come back, and when. After a restart the time is not known.
             if (putOff.isNotEmpty()) {
                 item(key = "putOff") {
-                    Text(
-                        stringResource(R.string.waiting_coming_back),
-                        Modifier.padding(top = 24.dp, bottom = 6.dp).asHeading(),
-                        style = theme.type.label,
-                        color = theme.colors.muted,
-                    )
+                    Heading(stringResource(R.string.waiting_coming_back), Glyph.Clock)
                 }
                 items(putOff, key = { "putOff:" + it.key }) { note ->
                     val menu = noteMenu(note, false)
-                    SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
+                    SwipeRow(swipeRight = menu.actions.drop(1).take(1)) {
                         NoteRow(note, viewModel.drafts, onReply = null, onHold = { show(menu) }, quiet = true) { viewModel.open(note) }
                     }
                 }
@@ -330,16 +322,49 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.waiting_dismissed, gone.name), Modifier.weight(1f), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
-                TextAction(stringResource(R.string.undo)) { viewModel.undo.undo() }
+                TextAction(stringResource(R.string.undo), glyph = Glyph.Undo) { viewModel.undo.undo() }
             }
         }
         // W-6: quick controls. Each label says what a tap will do.
         ButtonRow(Modifier.padding(top = 12.dp)) {
-            QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on)) {
+            QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on), glyph = Glyph.Torch) {
                 viewModel.setTorch(!torchOn)
             }
-            QuietButton(stringResource(R.string.open_volume), onClick = systemApps::showVolumePanel)
+            QuietButton(stringResource(R.string.open_volume), glyph = Glyph.Volume, onClick = systemApps::showVolumePanel)
         }
+    }
+}
+
+/** A quiet heading over a part of the list, with its icon (TH-13). */
+@Composable
+private fun Heading(text: String, glyph: Glyph) {
+    val theme = OneTheme.current
+    Row(
+        Modifier.padding(top = 24.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Glyph(glyph, theme.colors.muted, size = iconSize(theme.type.label))
+        Text(text, Modifier.asHeading(), style = theme.type.label, color = theme.colors.muted)
+    }
+}
+
+/** An app's name over its notifications, with its own icon, or a bell for one that has none to show. */
+@Composable
+private fun GroupHeading(app: String, packageName: String, viewModel: WaitingViewModel) {
+    val theme = OneTheme.current
+    val icon by produceState<ImageBitmap?>(null, packageName) { value = viewModel.icon(packageName) }
+    val size = iconSize(theme.type.body)
+    Row(
+        Modifier.padding(top = 20.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(size) {
+            icon?.let { Image(it, contentDescription = null, Modifier.fillMaxSize()) }
+                ?: Glyph(Glyph.Bell, theme.colors.muted, size = size * 0.6f)
+        }
+        Text(app, Modifier.asHeading(), style = theme.type.label, color = theme.colors.muted)
     }
 }
 
@@ -369,7 +394,10 @@ private fun PersonWaiting(
             }
             when (val last = recent.last) {
                 is Event.Rang ->
-                    Text(stringResource(R.string.call_missed), style = theme.type.label, color = theme.colors.attention)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Glyph(Glyph.CallIn, theme.colors.attention, size = iconSize(theme.type.label))
+                        Text(stringResource(R.string.call_missed), style = theme.type.label, color = theme.colors.attention)
+                    }
                 is Event.Text -> Text(last.sms.body, color = theme.colors.muted, maxLines = 3)
             }
         }
@@ -378,6 +406,7 @@ private fun PersonWaiting(
             is Event.Rang -> PrimaryButton(
                 callLabel(name),
                 Modifier.padding(vertical = 12.dp),
+                glyph = Glyph.Phone,
             ) { onCall(last.call.number) }
             is Event.Text -> {
                 // P-17: the same draft as in People, so another text from them does not wipe it.
@@ -432,10 +461,10 @@ private fun NoteRow(note: Note, drafts: Drafts, onReply: ((String) -> Boolean)?,
         if (note.code != null || (canReply && !replying)) {
             ButtonRow(Modifier.padding(bottom = 10.dp)) {
                 note.code?.let { code ->
-                    QuietButton(stringResource(R.string.copy_code, code)) { copyText(context, code) }
+                    QuietButton(stringResource(R.string.copy_code, code), glyph = Glyph.Copy) { copyText(context, code) }
                 }
                 if (canReply && !replying) {
-                    QuietButton(stringResource(R.string.reply_to, note.title)) { replying = true }
+                    QuietButton(stringResource(R.string.reply_to, note.title), glyph = Glyph.Reply) { replying = true }
                 }
             }
         }

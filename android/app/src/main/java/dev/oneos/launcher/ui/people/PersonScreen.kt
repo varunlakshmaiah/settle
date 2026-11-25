@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.iconSize
+import dev.oneos.launcher.ui.HoldAction
 import androidx.compose.foundation.layout.FlowRow
 import dev.oneos.launcher.data.ChatLink
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -107,7 +109,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     ) {
         Text(number, Modifier.weight(1f), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
         // Rule 2: a call starts only from this tap, on a control that names the call.
-        PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName)) {
+        PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName), glyph = Glyph.Phone) {
             if (callPermission.granted) viewModel.call(number) else askedToCall = true
         }
     }
@@ -132,11 +134,11 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
         // Asked for here, by a tap, and only on a phone that can hold two SIMs (L-6).
         val simPermission = rememberPermission(Manifest.permission.READ_PHONE_STATE, onOpenAppSettings)
         if (!simPermission.granted) {
-            TextAction(stringResource(R.string.allow_sim), Modifier.align(Alignment.Start), sidePadding = 0.dp, onClick = simPermission.request)
+            TextAction(stringResource(R.string.allow_sim), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Sim, onClick = simPermission.request)
         }
     }
     others.forEach { other ->
-        TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp) {
+        TextAction(stringResource(R.string.use_number, other), Modifier.align(Alignment.Start), sidePadding = 0.dp, glyph = Glyph.Phone) {
             picked = other
         }
     }
@@ -145,10 +147,10 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     // P-20: a tap opens the conversation in that app. Links that would start a call are never offered.
     val chats by produceState(emptyList<ChatLink>(), person) { value = viewModel.chats(person) }
     FlowRow(Modifier.align(Alignment.Start), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp) {
+        TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp, glyph = if (contactId != null) Glyph.EditPerson else Glyph.AddPerson) {
             if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number)
         }
-        chats.forEach { chat -> TextAction(stringResource(R.string.open_in_app, chat.app), sidePadding = 0.dp) { systemApps.openChat(chat) } }
+        chats.forEach { chat -> TextAction(stringResource(R.string.open_in_app, chat.app), sidePadding = 0.dp, glyph = Glyph.Open) { systemApps.openChat(chat) } }
     }
 
     // The SIM is named on each line only when this person's calls and texts use more than one (P-15).
@@ -218,6 +220,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     if (reply.isNotBlank()) PrimaryButton(
         stringResource(R.string.send_to_person, shortName),
         Modifier.align(Alignment.End).padding(top = 8.dp),
+        glyph = Glyph.Send,
     ) {
         if (sendPermission.granted) {
             if (viewModel.send(number, reply.trim())) viewModel.setDraft(person, "")
@@ -268,7 +271,7 @@ private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSe
         Box(
             Modifier
                 .widthIn(max = 270.dp)
-                .holdOnly { show(HoldMenu(title, listOf(copyLabel to copy))) }
+                .holdOnly { show(HoldMenu(title, listOf(HoldAction(copyLabel, Glyph.Copy, copy)))) }
                 .semantics { customActions = listOf(CustomAccessibilityAction(copyLabel) { copy(); true }) }
                 .then(
                     if (mine) Modifier.raised(theme.shape.bubbleSent).clip(theme.shape.bubbleSent).background(theme.colors.accent)
@@ -282,7 +285,7 @@ private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSe
             SmsStatus.Failed -> {
                 Text(stringResource(R.string.sms_not_sent), style = theme.type.label, color = theme.colors.attention)
                 // Rule 2: sent only from this tap, on a control that names the send and the person.
-                if (sendAgain != null) QuietButton(sendAgain, onClick = onSendAgain)
+                if (sendAgain != null) QuietButton(sendAgain, glyph = Glyph.Send, onClick = onSendAgain)
             }
             SmsStatus.Sending ->
                 Text(stringResource(R.string.sms_sending), style = theme.type.label, color = theme.colors.muted)
@@ -309,7 +312,7 @@ private fun CallLine(event: Event.Rang, showSim: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Glyph(if (event.call.type == CallType.Outgoing) Glyph.CallOut else Glyph.CallIn, color, size = 16.dp)
+        Glyph(callGlyph(event.call.type), color, size = iconSize(theme.type.label))
         Text(
             // The length is shown once a call reaches a minute.
             if (minutes == 0) stringResource(callLabel(event.call.type))

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 (2026-11-25)
+
+- Icons (TH-13): a line icon beside the words of every row in Type that is not an app, every hold menu row, and the buttons and headings in People, Waiting, Widgets and settings. Drawn in each theme's own line. Notifications are grouped under their app's own icon. The resting screen has none.
+- The icons are Lucide's (ISC), shipped as paths with their licence. No dependency was added.
+- A row's quieter words in Type no longer take a third of it, and a person's row no longer repeats "Messages and calls". The arrow of a settings row sits at its end (TH-9).
+
+Tried on the emulator only, in all ten themes at normal and at the largest font.
+
 ## 0.8.1 (2026-11-25)
 
 From an independent review of 0.8.0. The first two were in every release before it.

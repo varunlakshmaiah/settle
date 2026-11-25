@@ -71,6 +71,7 @@ val ticket = OneTheme(
         attention = AttentionStyle.Square,
         emphasis = Emphasis.Inverted,
         lift = 4.dp,
+        icon = IconStyle(2.1f, round = false),
     ),
     variants = OneVariants(
         rest = RestLayout.Coupon,

@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.settings
 
+import dev.oneos.launcher.ui.roomForIcons
+import androidx.compose.ui.text.style.TextAlign
+import dev.oneos.launcher.ui.iconSize
+import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.RowChevron
 import android.Manifest
 import androidx.activity.compose.BackHandler
@@ -84,7 +88,7 @@ fun SettingsScreen(
         BackRow(stringResource(R.string.settings), stringResource(R.string.settings_back), onClose)
         LazyColumn(Modifier.weight(1f)) {
             // TH-1: the change applies at once and is remembered.
-            item { Section(R.string.settings_theme) }
+            item { Section(R.string.settings_theme, Glyph.Palette) }
             items(ThemeName.entries) { name ->
                 Choice(
                     label = stringResource(themeLabel(name)),
@@ -95,7 +99,7 @@ fun SettingsScreen(
 
             // TH-4: only Serif has tones.
             if (settings.theme == ThemeName.Serif || settings.darkTheme == ThemeName.Serif) {
-                item { Section(R.string.settings_tone) }
+                item { Section(R.string.settings_tone, Glyph.Sun) }
                 items(ToneLock.entries) { lock ->
                     Choice(stringResource(toneLabel(lock)), chosen = settings.toneLock == lock) {
                         onChange(settings.copy(toneLock = lock))
@@ -106,7 +110,7 @@ fun SettingsScreen(
             // TH-12: one row until it is opened, so the list of themes is not there twice.
             item {
                 val shown = settings.darkTheme?.let { stringResource(themeLabel(it)) } ?: stringResource(R.string.dark_theme_same)
-                StateRow(stringResource(R.string.settings_dark_theme), shown, attention = false) { choosingDark = !choosingDark }
+                StateRow(stringResource(R.string.settings_dark_theme), shown, attention = false, glyph = Glyph.Moon) { choosingDark = !choosingDark }
             }
             if (choosingDark) {
                 item {
@@ -128,7 +132,7 @@ fun SettingsScreen(
             }
 
             // TH-10: the phone's own wallpaper, chosen in Android's own chooser.
-            item { Section(R.string.settings_wallpaper) }
+            item { Section(R.string.settings_wallpaper, Glyph.Image) }
             item {
                 Choice(stringResource(R.string.wallpaper_off), chosen = !settings.wallpaper) { onChange(settings.copy(wallpaper = false)) }
             }
@@ -137,11 +141,11 @@ fun SettingsScreen(
             }
             item {
                 Explained(R.string.wallpaper_how) {
-                    QuietButton(stringResource(R.string.choose_wallpaper)) { systemApps.chooseWallpaper() }
+                    QuietButton(stringResource(R.string.choose_wallpaper), glyph = Glyph.Image) { systemApps.chooseWallpaper() }
                 }
             }
 
-            item { Section(R.string.settings_hint) }
+            item { Section(R.string.settings_hint, Glyph.Show) }
             item {
                 Choice(stringResource(R.string.settings_hint_on), chosen = settings.gestureHint) {
                     onChange(settings.copy(gestureHint = true))
@@ -155,7 +159,7 @@ fun SettingsScreen(
 
             // W-10: off unless asked for.
             // G-9: each swipe leads to its own screen unless given an app.
-            item { Section(R.string.settings_swipes) }
+            item { Section(R.string.settings_swipes, Glyph.Swipe) }
             item { Text(stringResource(R.string.settings_swipes_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
             hintEntries.forEach { entry ->
                 val key = entry.destination.name
@@ -163,7 +167,7 @@ fun SettingsScreen(
                 val widgetsChosen = settings.swipeApps[key] == WidgetColumn.SWIPE_VALUE
                 item(key = "swipe:$key") {
                     val shown = if (widgetsChosen) stringResource(R.string.widgets_title) else chosen?.name ?: stringResource(entry.label)
-                    StateRow(stringResource(entry.swipe), shown, attention = false) {
+                    StateRow(stringResource(entry.swipe), shown, attention = false, glyph = entry.glyph) {
                         choosing = if (choosing == entry) null else entry
                     }
                 }
@@ -191,7 +195,7 @@ fun SettingsScreen(
             }
 
             // T-29: short words, set from Type; here they can only be seen and removed.
-            item { Section(R.string.settings_aliases) }
+            item { Section(R.string.settings_aliases, Glyph.Word) }
             item { Text(stringResource(R.string.settings_aliases_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
             items(settings.aliases.entries.sortedBy { it.key }, key = { "alias:" + it.key }) { (word, key) ->
                 val name = apps.firstOrNull { it.key == key }?.name ?: key.substringBefore('/')
@@ -200,7 +204,7 @@ fun SettingsScreen(
 
             // T-43: hidden from Type; here they are brought back.
             if (settings.hidden.isNotEmpty()) {
-                item { Section(R.string.settings_hidden) }
+                item { Section(R.string.settings_hidden, Glyph.Hide) }
                 item { Text(stringResource(R.string.settings_hidden_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
                 items(settings.hidden.sorted(), key = { "hidden:$it" }) { key ->
                     val name = apps.firstOrNull { it.key == key }?.name ?: key.substringBefore('/')
@@ -209,7 +213,7 @@ fun SettingsScreen(
             }
 
             // T-28
-            item { Section(R.string.settings_links) }
+            item { Section(R.string.settings_links, Glyph.Link) }
             item {
                 PairEditor(R.string.settings_links_how, R.string.link_word, R.string.link_url, KeyboardType.Uri) { word, url ->
                     onChange(settings.copy(links = settings.links + (word.lowercase() to url)))
@@ -220,7 +224,7 @@ fun SettingsScreen(
             }
 
             // T-30
-            item { Section(R.string.settings_snippets) }
+            item { Section(R.string.settings_snippets, Glyph.Clipboard) }
             item {
                 PairEditor(R.string.settings_snippets_how, R.string.snippet_name, R.string.snippet_text, KeyboardType.Text) { name, text ->
                     onChange(settings.copy(snippets = settings.snippets + (name to text)))
@@ -230,7 +234,7 @@ fun SettingsScreen(
                 Entry(name, name) { onChange(settings.copy(snippets = settings.snippets - name)) }
             }
 
-            item { Section(R.string.settings_hold) }
+            item { Section(R.string.settings_hold, Glyph.Hourglass) }
             items(HoldMode.entries) { mode ->
                 Choice(stringResource(holdLabel(mode)), chosen = settings.hold == mode) { onChange(settings.copy(hold = mode)) }
             }
@@ -248,38 +252,39 @@ fun SettingsScreen(
                 Entry(stringResource(R.string.hold_never_row, label), label) { onChange(settings.copy(letThrough = settings.letThrough - name)) }
             }
 
-            item { Section(R.string.settings_favourites) }
+            item { Section(R.string.settings_favourites, Glyph.Star) }
             item {
                 Explained(R.string.settings_favourites_how) {
-                    QuietButton(stringResource(R.string.open_contacts)) { systemApps.openContacts() }
+                    QuietButton(stringResource(R.string.open_contacts), glyph = Glyph.Person) { systemApps.openContacts() }
                 }
             }
 
             // N-8
-            item { Section(R.string.settings_file) }
+            item { Section(R.string.settings_file, Glyph.Download) }
             item {
                 Explained(R.string.settings_file_how) {
-                    QuietButton(stringResource(R.string.settings_save), onClick = onSave)
-                    QuietButton(stringResource(R.string.settings_read_back), onClick = onRead)
+                    QuietButton(stringResource(R.string.settings_save), glyph = Glyph.Download, onClick = onSave)
+                    QuietButton(stringResource(R.string.settings_read_back), glyph = Glyph.Upload, onClick = onRead)
                 }
             }
 
             // L-5: the escape route again.
-            item { Section(R.string.settings_home_app) }
+            item { Section(R.string.settings_home_app, Glyph.Home) }
             item {
                 Explained(R.string.settings_home_app_how) {
-                    QuietButton(stringResource(R.string.open_home_app_settings), onClick = systemApps::openHomeSettings)
-                    QuietButton(stringResource(R.string.open_system_settings), onClick = systemApps::openSystemSettings)
+                    QuietButton(stringResource(R.string.open_home_app_settings), glyph = Glyph.Home, onClick = systemApps::openHomeSettings)
+                    QuietButton(stringResource(R.string.open_system_settings), glyph = Glyph.Device, onClick = systemApps::openSystemSettings)
                 }
             }
 
-            item { Section(R.string.settings_permissions) }
-            items(permissions) { (label, permission) -> PermissionRow(label, permission, systemApps::openAppSettings) }
+            item { Section(R.string.settings_permissions, Glyph.Shield) }
+            items(permissions) { (label, permission, glyph) -> PermissionRow(label, permission, glyph, systemApps::openAppSettings) }
             item {
                 StateRow(
                     stringResource(R.string.permission_notifications),
                     stringResource(if (notificationAccess) R.string.permission_allowed else R.string.permission_not_allowed),
                     attention = !notificationAccess,
+                    glyph = Glyph.Bell,
                     onClick = systemApps::openNotificationAccess,
                 )
             }
@@ -289,13 +294,13 @@ fun SettingsScreen(
 }
 
 private val permissions = listOf(
-    R.string.permission_contacts to Manifest.permission.READ_CONTACTS,
-    R.string.permission_call_log to Manifest.permission.READ_CALL_LOG,
-    R.string.permission_read_sms to Manifest.permission.READ_SMS,
-    R.string.permission_send_sms to Manifest.permission.SEND_SMS,
-    R.string.permission_call to Manifest.permission.CALL_PHONE,
-    R.string.permission_calendar to Manifest.permission.READ_CALENDAR,
-    R.string.permission_sim to Manifest.permission.READ_PHONE_STATE,
+    Triple(R.string.permission_contacts, Manifest.permission.READ_CONTACTS, Glyph.Person),
+    Triple(R.string.permission_call_log, Manifest.permission.READ_CALL_LOG, Glyph.History),
+    Triple(R.string.permission_read_sms, Manifest.permission.READ_SMS, Glyph.Message),
+    Triple(R.string.permission_send_sms, Manifest.permission.SEND_SMS, Glyph.Send),
+    Triple(R.string.permission_call, Manifest.permission.CALL_PHONE, Glyph.Phone),
+    Triple(R.string.permission_calendar, Manifest.permission.READ_CALENDAR, Glyph.Calendar),
+    Triple(R.string.permission_sim, Manifest.permission.READ_PHONE_STATE, Glyph.Sim),
 )
 
 internal fun themeLabel(name: ThemeName): Int = when (name) {
@@ -326,9 +331,16 @@ private fun toneLabel(lock: ToneLock): Int = when (lock) {
 }
 
 @Composable
-private fun Section(title: Int) {
+private fun Section(title: Int, glyph: Glyph) {
     val theme = OneTheme.current
-    Text(stringResource(title), Modifier.padding(top = 28.dp, bottom = 8.dp).asHeading(), style = theme.type.label, color = theme.colors.muted)
+    Row(
+        Modifier.padding(top = 28.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Glyph(glyph, theme.colors.muted, size = iconSize(theme.type.label))
+        Text(stringResource(title), Modifier.asHeading(), style = theme.type.label, color = theme.colors.muted)
+    }
 }
 
 /** One option in a set. The chosen one says so in words, not by colour alone. */
@@ -343,7 +355,10 @@ private fun Choice(label: String, chosen: Boolean, preview: (@Composable () -> U
     ) {
         preview?.invoke()
         Text(label, Modifier.weight(1f), style = theme.type.item)
-        if (chosen) Text(stringResource(R.string.settings_chosen), style = theme.type.label, color = theme.colors.accent)
+        if (chosen) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Glyph(Glyph.Check, theme.colors.accent, size = iconSize(theme.type.label))
+            Text(stringResource(R.string.settings_chosen), style = theme.type.label, color = theme.colors.accent)
+        }
     }
 }
 
@@ -379,7 +394,7 @@ private fun PairEditor(how: Int, firstHint: Int, secondHint: Int, secondType: Ke
         Text(stringResource(how), color = OneTheme.current.colors.muted)
         Field(first, { first = it.trimStart() }, stringResource(firstHint), Modifier.fillMaxWidth())
         Field(second, { second = it }, stringResource(secondHint), Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = secondType))
-        QuietButton(stringResource(R.string.add_entry)) {
+        QuietButton(stringResource(R.string.add_entry), glyph = Glyph.Plus) {
             val key = first.trim()
             if (key.isNotEmpty() && ' ' !in key && second.isNotBlank()) {
                 onAdd(key, second.trim())
@@ -396,7 +411,7 @@ private fun Entry(label: String, name: String, onRemove: () -> Unit) {
     Rule()
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), maxLines = 2)
-        QuietButton(stringResource(R.string.remove_entry, name), onClick = onRemove)
+        QuietButton(stringResource(R.string.remove_entry, name), glyph = Glyph.Bin, onClick = onRemove)
     }
 }
 
@@ -411,17 +426,18 @@ private fun Explained(text: Int, actions: @Composable () -> Unit) {
 
 /** A permission and whether it is held. Tapping one that is not held asks for it (L-6). */
 @Composable
-private fun PermissionRow(label: Int, permission: String, onOpenAppSettings: () -> Unit) {
+private fun PermissionRow(label: Int, permission: String, glyph: Glyph, onOpenAppSettings: () -> Unit) {
     val state = rememberPermission(permission, onOpenAppSettings)
     StateRow(
         stringResource(label),
         stringResource(if (state.granted) R.string.permission_allowed else R.string.permission_not_allowed),
         attention = !state.granted,
+        glyph = glyph,
         onClick = if (state.granted) onOpenAppSettings else state.request)
 }
 
 @Composable
-private fun StateRow(label: String, value: String, attention: Boolean, onClick: () -> Unit) {
+private fun StateRow(label: String, value: String, attention: Boolean, glyph: Glyph, onClick: () -> Unit) {
     val theme = OneTheme.current
     Rule()
     Row(
@@ -429,8 +445,9 @@ private fun StateRow(label: String, value: String, attention: Boolean, onClick: 
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f), maxLines = 2)
-        Text(value, Modifier.weight(1f, fill = false), style = theme.type.label, color = if (attention) theme.colors.attention else theme.colors.muted, maxLines = 1)
+        if (roomForIcons()) Glyph(glyph, theme.colors.ink, size = iconSize(theme.type.body))
+        Text(label, Modifier.weight(1f), maxLines = 3)
+        Text(value, Modifier.widthIn(max = 120.dp), style = theme.type.label.copy(textAlign = TextAlign.End), color = if (attention) theme.colors.attention else theme.colors.muted, maxLines = 2)
         RowChevron()
     }
 }

@@ -52,6 +52,7 @@ val plain = OneTheme(
         attention = AttentionStyle.Dot,
         emphasis = Emphasis.LargeType,
         lift = 3.dp,
+        icon = IconStyle(2f),
     ),
     variants = OneVariants(
         rest = RestLayout.Plain,

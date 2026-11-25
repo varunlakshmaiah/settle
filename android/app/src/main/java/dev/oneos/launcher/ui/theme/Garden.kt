@@ -58,6 +58,7 @@ val garden = OneTheme(
         attention = AttentionStyle.Dot,
         emphasis = Emphasis.AccentFill,
         lift = 2.dp,
+        icon = IconStyle(1.8f),
     ),
     variants = OneVariants(
         rest = RestLayout.CentredCard,

@@ -88,7 +88,13 @@ data class OneShape(
      * that has no shadows (a terminal, paper), where a heavier outline in ink says "press me" instead.
      */
     val lift: Dp = 0.dp,
+    /** TH-13: how this theme draws its icons. */
+    val icon: IconStyle = IconStyle(),
 )
+
+/** [weight] is the line's thickness on the 24 unit grid, and [round] whether its ends and corners are. */
+@Immutable
+data class IconStyle(val weight: Float = 2f, val round: Boolean = true)
 
 /** How the one thing that matters most on a screen stands out, such as the top result in Type. */
 enum class Emphasis { LargeType, Inverted, AccentFill }

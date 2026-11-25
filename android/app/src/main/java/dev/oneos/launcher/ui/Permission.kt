@@ -56,6 +56,6 @@ fun rememberPermission(permission: String, onOpenAppSettings: () -> Unit): Permi
 fun PermissionNotice(reason: Int, allow: Int, permission: Permission, modifier: Modifier = Modifier) {
     Column(modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(reason), color = OneTheme.current.colors.muted)
-        QuietButton(stringResource(allow), onClick = permission.request)
+        QuietButton(stringResource(allow), glyph = Glyph.Shield, onClick = permission.request)
     }
 }

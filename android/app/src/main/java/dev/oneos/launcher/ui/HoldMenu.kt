@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import dev.oneos.launcher.domain.Sims
@@ -45,7 +47,10 @@ import dev.oneos.launcher.ui.theme.Text
  * What a hold on something offers (G-8): the thing's name, then actions that each say what they do.
  * A hold only ever opens this. Whatever happens next happens from a tap on one of its rows (rule 2).
  */
-class HoldMenu(val title: String, val actions: List<Pair<String, () -> Unit>>)
+class HoldMenu(val title: String, val actions: List<HoldAction>)
+
+/** One thing that can be done: what it says, its icon, and doing it. The same on a menu and behind a swipe. */
+class HoldAction(val label: String, val glyph: Glyph, val run: () -> Unit)
 
 /** Shows a menu over the current screen. `GestureHost` provides it and draws the menu. */
 val LocalHoldMenu = staticCompositionLocalOf<(HoldMenu) -> Unit> { {} }
@@ -111,20 +116,22 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
                 color = theme.colors.muted,
                 maxLines = 1,
             )
-            menu.actions.forEach { (label, action) ->
+            menu.actions.forEach { action ->
                 Rule()
-                Box(
+                Row(
                     Modifier
                         .fillMaxWidth()
                         .clickable(role = Role.Button) {
                             onDismiss()
-                            action()
+                            action.run()
                         }
                         .heightIn(min = 52.dp)
                         .padding(horizontal = 20.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.CenterStart,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label, maxLines = 3)
+                    Glyph(action.glyph, theme.colors.ink, size = iconSize(theme.type.body))
+                    Text(action.label, Modifier.weight(1f), maxLines = 3)
                 }
             }
         }
@@ -141,7 +148,7 @@ fun personMenu(
     onCall: () -> Unit,
     onText: () -> Unit,
     onEdit: (() -> Unit)? = null,
-    extra: List<Pair<String, () -> Unit>> = emptyList(),
+    extra: List<HoldAction> = emptyList(),
     sims: Sims = Sims(),
 ): HoldMenu {
     val name = person.shortName()
@@ -149,10 +156,13 @@ fun personMenu(
     return HoldMenu(
         person.name,
         listOfNotNull(
-            withSim(context, context.getString(R.string.call_person, name), sims.forCalls) to onCall,
-            context.getString(R.string.text_person, name) to onText,
-            context.getString(R.string.copy_this, number) to { copyText(context, number) },
-            onEdit?.let { context.getString(if (person.contactId != null) R.string.edit_contact else R.string.add_contact) to it },
+            HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCalls), Glyph.Phone, onCall),
+            HoldAction(context.getString(R.string.text_person, name), Glyph.Message, onText),
+            HoldAction(context.getString(R.string.copy_this, number), Glyph.Copy) { copyText(context, number) },
+            onEdit?.let {
+                if (person.contactId != null) HoldAction(context.getString(R.string.edit_contact), Glyph.EditPerson, it)
+                else HoldAction(context.getString(R.string.add_contact), Glyph.AddPerson, it)
+            },
         ) + extra,
     )
 }
