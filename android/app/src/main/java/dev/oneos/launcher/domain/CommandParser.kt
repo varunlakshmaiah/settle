@@ -228,6 +228,7 @@ object CommandParser {
             }
             if (hour !in 0..23 || minute !in 0..59) return null
             // An alarm has no date: the clock rings it the next time it comes round.
+            if (half.isEmpty() && label.lowercase().substringAfter("tomorrow ") in setOf("morning", "afternoon", "evening", "night")) return null
             if (label.substringBefore(' ').lowercase() == "tomorrow") return if (LocalTime.of(hour, minute) > now.toLocalTime()) null else Command.Alarm(hour, minute, label.substringAfter(' ', ""), days)
             return Command.Alarm(hour, minute, label, days)
         }
@@ -316,7 +317,7 @@ object CommandParser {
         var time: LocalTime? = null
         fun timeOff(sure: Boolean = false) {
             // "10.50" beside a day is an amount as often as a time.
-            fun read(t: String) = Dates.time(t)?.takeIf { !sure || ':' in t || t.lowercase().trim().let { w -> w.endsWith("am") || w.endsWith("pm") } }
+            fun read(t: String) = Dates.time(t)?.takeIf { !sure || ':' in t || parts.getOrNull(parts.size - 2)?.lowercase() == "at" || t.lowercase().trim().let { w -> w.endsWith("am") || w.endsWith("pm") } }
             tryEnd(2) { t -> read(t)?.also { time = it } != null } || tryEnd(1) { t -> read(t)?.also { time = it } != null }
             if (parts.lastOrNull()?.lowercase() == "at") parts = parts.dropLast(1)
         }

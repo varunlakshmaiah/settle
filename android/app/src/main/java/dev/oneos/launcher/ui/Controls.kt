@@ -193,7 +193,8 @@ fun SwipeRow(
     content: @Composable () -> Unit,
 ) {
     var offset by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(item) { offset = 0f }
+    val shown by rememberUpdatedState(item)
+    LaunchedEffect(item) { if (offset < 0f) offset = 0f }
     var width by remember { mutableIntStateOf(1) }
     var rightSide by remember { mutableIntStateOf(0) }
     var leftSide by remember { mutableIntStateOf(0) }
@@ -216,8 +217,13 @@ fun SwipeRow(
     fun settle(velocity: Float) {
         val gone = away
         if (gone != null && offset < 0) {
+            val sliding = shown
             val out = -offset > width / 3f || velocity < -flick
-            slide(if (out) -width.toFloat() else 0f) { if (out) gone.run() }
+            slide(if (out) -width.toFloat() else 0f) { if (out) {
+                gone.run()
+                // Something newer came into the row while it slid.
+                if (shown != sliding) offset = 0f
+            } }
             return
         }
         val open = if (offset > 0) rightSide.toFloat() else -leftSide.toFloat()

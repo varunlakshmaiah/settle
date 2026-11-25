@@ -55,7 +55,7 @@ class NightAudit1Test {
 
     @Test fun `a number with dashes is copied and not worked out`() {
         for (n in listOf("50000-12345", "1800-1500")) assertTrue(n, (top(n) as TypeResult.Run).action is Action.CopyAnswer)
-        for (n in listOf("080-12345678", "022-2754-1234", "98765-43210", "1800-123-4567")) assertTrue(n, (top(n) as TypeResult.Run).action is Action.CopyNumber)
+        for (n in listOf("080-12345678", "022-2754-1234", "98765-43210", "1800-123-4567", "91-9876543210", "1860-2662666")) assertTrue(n, (top(n) as TypeResult.Run).action is Action.CopyNumber)
         assertTrue((top("500-200") as TypeResult.Run).action is Action.CopyAnswer)
     }
 
@@ -70,6 +70,9 @@ class NightAudit1Test {
         assertEquals("already past today", event("call mom", 27, 9), parse("remind me to call mom at 9am"))
         assertEquals(event("gym", 27, 6), parse("event gym 6am"))
         assertEquals(event("leave", 26, 18, 45), parse("remind me at 6:45pm to leave"))
+        assertEquals(event("call mom", 27, 17), parse("remind me at 5pm tomorrow to call mom"))
+        assertEquals(event("call mom", 27, 17), parse("remind me at 5pm on friday to call mom"))
+        assertEquals(event("lunch", 27, 13, 30), parse("event lunch at 13.30 tomorrow"))
         assertEquals("an amount is not a time", "pay 10.50", (parse("event pay 10.50 tomorrow") as Command.NewEvent).title)
         assertEquals("a day that was said is kept", event("gym", 26, 6), parse("event gym today 6am"))
     }
@@ -80,6 +83,8 @@ class NightAudit1Test {
         assertEquals(Command.Alarm(19, 0), parse("alarm 7 evening"))
         assertNull("it would ring today", parse("alarm 6 pm tomorrow"))
         assertNull(parse("alarm 3pm tomorrow gym"))
+        assertNull(parse("alarm 7 tomorrow evening"))
+        assertTrue(parse("alarm 7 sunset evening").let { it !is Command.Alarm || it.hour == 7 })
         assertEquals(Command.Alarm(19, 0, "", setOf(java.time.DayOfWeek.SATURDAY)), parse("alarm 7 sat evening"))
         assertEquals(Command.Alarm(6, 0), parse("alarm 6 am tomorrow"))
         assertEquals(Command.Alarm(5, 0), parse("wake me at 5 at night"))

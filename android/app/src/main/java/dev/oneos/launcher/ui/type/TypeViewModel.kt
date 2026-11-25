@@ -313,7 +313,7 @@ internal fun typeResults(
 
 // "080-12345678": a number as it is printed. "500-200" is a sum.
 private fun dashed(line: String) = Regex("""\d+(?:-\d+)+""").matches(line) && line.count(Char::isDigit) >= 10 &&
-    (line.count { it == '-' } > 1 || line.startsWith("0") || line.startsWith("1800") || Regex("""[6-9]\d{4}-\d{5}""").matches(line))
+    (line.count { it == '-' } > 1 || line.startsWith("0") || line.startsWith("1800") || line.startsWith("1860") || Regex("""91-[6-9]\d{9}""").matches(line) || Regex("""[6-9]\d{4}-\d{5}""").matches(line))
 
 private const val DAY = 24L * 60 * 60 * 1000
 

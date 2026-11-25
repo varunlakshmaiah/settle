@@ -23,7 +23,7 @@ object PlainWords {
         // Alarms
         Form("""(?:wake me(?: up)?|set(?: me)? an alarm|alarm) in (.+)""") { (d) -> duration(d)?.let { "alarm in $it" } },
         Form("""(?:wake me(?: up)?|set(?: me)? an alarm|make an alarm|alarm) (?:at|for|by) (.+)""") { (t) -> alarm(t) },
-        Form("""alarm (\d[\d:.]*) (?:(tomorrow|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*) )?(?:in the )?(morning|afternoon|evening)""") { (t, day, part) -> time("$t in the $part")?.let { "alarm $it $day" } },
+        Form("""alarm (\d[\d:.]*) (?:(tomorrow|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:days?)?) )?(?:in the )?(morning|afternoon|evening)""") { (t, day, part) -> time("$t in the $part")?.let { "alarm $it $day" } },
         Form("""alarm (\d[\d:.]* (?:at night|tonight))""") { (t) -> alarm(t) },
         Form("""wake me(?: up)? (.+)""") { (t) -> alarm(t) },
         // Calendar
@@ -184,6 +184,8 @@ object PlainWords {
             if (soon.matches(said)) return "event $what $said"
             val day = Regex("""(?:on )?(today|tomorrow|[a-z0-9 ]+?)(?: at (.+))?""", RegexOption.IGNORE_CASE).matchEntire(said)?.takeIf { !said.startsWith("at ", ignoreCase = true) }
             if (day != null && Dates.parse(day.groupValues[1], LEAP) != null && (day.groupValues[2].isEmpty() || time(day.groupValues[2]) != null)) return "event " + when0("$what $said")
+            val both = Regex("""at (.+?) (?:on )?(today|tomorrow|[a-z]+|\d{1,2} [a-z]+)""", RegexOption.IGNORE_CASE).matchEntire(said)
+            if (both != null && time(both.groupValues[1]) != null && Dates.parse(both.groupValues[2], LEAP) != null) return "event " + when0("$what $said")
             if (said.startsWith("at ", ignoreCase = true) && time(said.drop(3)) != null) return "event " + when0("$what $said")
         }
         return null

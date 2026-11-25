@@ -34,6 +34,7 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - From an audit of Type, answers and the calendar: an app whose name is typed comes before a web search ("google pay"); `timer 1 min 30 sec`, `100+50+10%`, `alarm 7 in the evening` and reminders "in 20 minutes" or at a time already past are right; declined and cancelled events are left out, a repeating event opens on its own day, and a refused event makes room for the next (T-7, T-21, T-33, D-1, D-2, R-3).
 - From an audit of Waiting and the rest: the code in a bank's text and not the card's last digits (W-8); someone dismissed does not come back as their app's notice (W-4); holding never takes messages with their summary (W-10); the player that plays is the one shown (W-5); a reply never goes to the next chat in the same notification (rule 2); choosing a theme keeps the place and what is typed (TH-1); dark mode at sunset no longer sends you to rest; less work for each notification (N-4).
 - Twelve findings of a third review: codes in more of the ways banks write them, lengths of three parts, a group chat's reply kept while others write, and only the phone's own notices going with a person who was dismissed (T-7, W-4, W-8, W-9).
+- Eight findings of a fourth review, tried on 80 made-up bank, delivery and login texts and 117 typed lines (T-7, W-4, W-8).
 
 ## Unreleased (branch `features/sms-app`)
 

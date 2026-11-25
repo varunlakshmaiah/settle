@@ -18,7 +18,9 @@ class NightAudit2Test {
             "G-482913 is your Google verification code.",
             "Your OTP is 482 913",
             "OTP for a/c XX5678 is 482913",
-            "OTP for SBI Card is 482913", "Your OTP to login to your account is 482913. Do not share", "Verification code for account 482913",
+            "The OTP for card 4321 is 482913", "OTP for transaction on card 4321 is 482913", "Your verification code for account 55667788 is 482913",
+            "OTP for User ID 55667788 is 482913", "OTP for payment to Merchant 123456 is 482913",
+            "OTP for SBI Card is 482913", "Your OTP to login to your account is 482913. Do not share",
             "*482913* is your verification code", "OTP is *482913*", "OTP482913 is your code", "Transaction 884422 is pending, enter OTP 482913",
         )) assertEquals(t, "482913", Codes.find(t))
     }
@@ -29,6 +31,10 @@ class NightAudit2Test {
         val started = System.nanoTime()
         Codes.find("code card" + " ".repeat(1000) + "x " + "1234 ".repeat(195))
         assertEquals("in good time", true, System.nanoTime() - started < 200_000_000)
+    }
+
+    @Test fun `no code at all`() {
+        for (t in listOf("Your PIN for card 4321 was changed", "Your PIN for card *4321 was changed", "Never share OTP. Spent Rs  4500 at Shop")) assertEquals(t, null, Codes.find(t))
     }
 
     @Test fun `a refused battery card stays away as it falls`() {

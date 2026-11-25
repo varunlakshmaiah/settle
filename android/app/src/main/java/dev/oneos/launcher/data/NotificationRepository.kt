@@ -187,7 +187,9 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                     full = full.ifEmpty { text },
                     packageName = sbn.packageName,
                     onlyCopy = onlyCopy(sbn),
-                    ofPhone = sbn.packageName == smsApp || sbn.packageName == dialer,
+                    ofPhone = sbn.packageName == smsApp || sbn.packageName == dialer ||
+                        // Where Android itself says that a call was missed.
+                        sbn.notification.category == Notification.CATEGORY_MISSED_CALL && sbn.packageName in setOf("com.android.server.telecom", "com.android.phone"),
                     who = conversation(sbn.notification),
                     buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer || sbn.packageName == context.packageName) emptyList()
                     else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category, canCall(sbn.packageName)),

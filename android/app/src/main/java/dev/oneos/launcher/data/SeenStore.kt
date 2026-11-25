@@ -19,14 +19,14 @@ interface SeenStore {
     fun markSeen(phoneKeys: Collection<String>, upTo: Long)
 }
 
+// The end of September 2026: a clock before it has not been set yet.
+private const val SANE = 1_790_700_000_000L
+
 /**
  * Kept in the app's private preferences, which are not backed up (allowBackup is false). This is
  * the one place Settle writes something derived from calls and messages to disk: a number and a
  * time, never a name or any content.
  */
-// The end of September 2026: a clock before it has not been set yet.
-private const val SANE = 1_790_700_000_000L
-
 class PreferencesSeenStore(context: Context, scope: CoroutineScope) : SeenStore {
 
     private val preferences = context.getSharedPreferences("seen", Context.MODE_PRIVATE)
