@@ -315,11 +315,19 @@ As the default SMS app:
 
 Pictures and group messages that arrived in another app are shown in People whether or not Settle is the default.
 
+### Blocking, deleting and older texts
+
+Hold a person to block their number. A second tap says what it does. As the default SMS app Settle adds it to Android's own list; otherwise that list opens, with the number copied. As the default SMS app, a hold can also delete every text with them, after a tap that says how many; calls stay. "Earlier texts" at the top of a conversation reads further back.
+
+With two SIMs, the same hold offers the call on the other SIM, this once.
+
 ### The dial pad
 
 Tap the keys. The number builds up above them in a field you can edit: tap in it to move the cursor, and the keys type there. Hold on the field for Android's own Paste, Copy and Select all. A pasted number keeps only what can be dialled, so "+91 98765-43210" becomes "+919876543210". The phone's keyboard does not come up; the keys are the keyboard. The key beside the number takes back the digit before the cursor, or whatever is selected; hold it to clear the whole number. Hold 0 for the plus sign that starts an international number. The wide button at the bottom shows the number it will call.
 
 Once three digits are in, up to three contacts are listed above: those whose name the keys spell (2 7 4 finds Asha), and those whose number contains the digits. Tap one to open that person.
+
+For an emergency number, a code such as `*#06#`, or before you have allowed calls, the dial pad offers "Open the phone's own dial pad", with the number in it.
 
 ## 7. Waiting: notifications
 

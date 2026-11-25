@@ -1,5 +1,8 @@
 package dev.oneos.launcher.data
 
+import android.telecom.TelecomManager
+import android.telephony.TelephonyManager
+import android.telephony.PhoneNumberUtils
 import android.os.UserHandle
 import android.content.pm.PackageManager
 import android.provider.Telephony
@@ -285,6 +288,19 @@ class SystemApps(private val context: Context) {
         val percent = level * 100 / scale
         return if (percent in 1..threshold) maxOf(5, percent / 5 * 5) else null
     }
+
+    /** P-37: the phone's own dial pad with [number] in it. Nothing is dialled. */
+    fun openDialler(number: String): Boolean = start(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
+
+    fun emergency(number: String): Boolean = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) context.getSystemService(TelephonyManager::class.java).isEmergencyNumber(number)
+        else @Suppress("DEPRECATION") PhoneNumberUtils.isEmergencyNumber(number)
+    } catch (e: RuntimeException) {
+        false // a device with no phone in it
+    }
+
+    /** P-40: Android's own list of blocked numbers. */
+    fun openBlocked(): Boolean = context.getSystemService(TelecomManager::class.java)?.let { start(it.createManageBlockedNumbersIntent()) } ?: false
 
     /** T-53 */
     fun batteryPercent(): Int? = context.getSystemService(BatteryManager::class.java)?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }

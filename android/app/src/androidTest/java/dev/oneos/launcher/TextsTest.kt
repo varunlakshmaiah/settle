@@ -227,6 +227,31 @@ class TextsTest {
         shown?.let { notices.cancel(it.id) }
     }
 
+    @Test fun aConversationIsDeletedByItsNumberAlone() = runBlocking {
+        store.arrived(parts(who, "one"), 1)
+        store.arrived(parts(who, "two"), 1)
+        store.arrived(parts(other, "stays"), 1)
+        assertEquals(2, texts.count(listOf(who)))
+        texts.deleteAll(listOf(who))
+        assertTrue(thread().isEmpty())
+        assertEquals(listOf("stays"), thread(other).map { it.body })
+    }
+
+    @Test fun aBlockedNumberIsOnAndroidsList() = runBlocking {
+        assertTrue(texts.block(who))
+        assertTrue(android.provider.BlockedNumberContract.isBlocked(context, who))
+        assertEquals(1, android.provider.BlockedNumberContract.unblock(context, who))
+    }
+
+    @Test fun twoTextsAreBothInTheNotice() {
+        TextNotices(context).arrived(who, "first one", saved = true)
+        eventually { context.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.notification.extras.getCharSequence("android.text")?.toString() == "first one" } }
+        TextNotices(context).arrived(who, "second one", saved = true)
+        val big = eventually { context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification.extras.getCharSequence("android.bigText")?.toString() }.firstOrNull { it == "first one\nsecond one" } }
+        assertNotNull(big)
+        TextNotices(context).seen(listOf(who))
+    }
+
     // ---- picture messages
 
     @Test fun aNoticeIsKeptOnceAndShown() {

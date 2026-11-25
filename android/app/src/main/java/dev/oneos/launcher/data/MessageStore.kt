@@ -201,6 +201,20 @@ class MessageStore(private val context: Context) {
         pictures.filter { People.phoneKey(from(it)) in keys }.forEach { id -> quietly { store.update(ContentUris.withAppendedId(Mms.CONTENT_URI, id), read, null, null) } }
     }
 
+    /** P-39: every text and picture message with these numbers, by the exact number and never by thread. */
+    fun with(numbers: List<String>): List<Uri> {
+        val keys = numbers.map(People::phoneKey).toSet()
+        val texts = quietly {
+            store.query(Sms.CONTENT_URI, arrayOf(Sms._ID, Sms.ADDRESS), null, null, null)?.use { c ->
+                buildList { while (c.moveToNext()) if (People.phoneKey(c.getString(1).orEmpty()) in keys) add(ContentUris.withAppendedId(Sms.CONTENT_URI, c.getLong(0))) }
+            }
+        }.orEmpty()
+        val pictures = quietly {
+            store.query(Mms.CONTENT_URI, arrayOf(Mms._ID), null, null, null)?.use { c -> buildList { while (c.moveToNext()) add(c.getLong(0)) } }
+        }.orEmpty().filter { People.phoneKey(from(it)) in keys }.map { ContentUris.withAppendedId(Mms.CONTENT_URI, it) }
+        return texts + pictures
+    }
+
     /** P-30. True when it is gone. */
     fun delete(row: Uri): Boolean = (quietly { store.delete(row, null, null) } ?: 0) > 0
 

@@ -149,6 +149,15 @@ class Fetch : BroadcastReceiver() {
     }
 }
 
+/** P-41: "Mark as read" on a notification. */
+class MarkRead : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val who = intent.getStringExtra(TextNotices.WITH) ?: return
+        TextNotices(context).seen(listOf(who))
+        work { MessageStore(context).markRead(listOf(who)) }
+    }
+}
+
 /** "Copy text" on a notification whose words are nowhere else. */
 class CopyText : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

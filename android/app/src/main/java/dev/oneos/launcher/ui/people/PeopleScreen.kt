@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.shortName
+import dev.oneos.launcher.ui.copyText
+import dev.oneos.launcher.ui.HoldMenu
+import android.widget.Toast
 import dev.oneos.launcher.ui.AttentionMark
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.size
@@ -124,11 +128,13 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     // G-8: a hold on anyone here offers the same things. Without the call permission, "Call" opens
     // the person, where it is asked for.
+    val smsApp = remember { viewModel.smsApp }
     val latest by viewModel.latest.collectAsStateWithLifecycle()
     fun menu(person: Person, number: String = People.numberFor(person, latest)) = personMenu(
         context, person, number,
         onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(it, sims.chosenFor(person))) else viewModel.open(person) },
         onText = { viewModel.open(person) },
+        onCallOn = { to, sim -> if (callPermission.granted) toldIfNot(context, viewModel.call(to, sim)) else viewModel.open(person) },
         onEdit = {
             val id = person.contactId
             if (id != null) systemApps.editContact(id) else systemApps.addContact(person.numbers.first())
@@ -146,7 +152,26 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
             },
         ),
         sims = sims,
-    )
+    ).let { menu ->
+        val name = person.shortName()
+        menu.copy(actions = menu.actions + listOfNotNull(
+            // P-40: a second tap says what it does. Where Settle may not, Android's own list opens with the number copied.
+            HoldAction(resources.getString(R.string.block, number), Glyph.BellOff) {
+                show(HoldMenu(person.name, listOf(HoldAction(resources.getString(R.string.block_sure, number), Glyph.BellOff) {
+                    viewModel.block(number) {
+                        copyText(context, number)
+                        if (systemApps.openBlocked()) Toast.makeText(context, R.string.block_there, Toast.LENGTH_LONG).show()
+                    }
+                })))
+            },
+            // P-39
+            HoldAction(resources.getString(R.string.delete_texts, name), Glyph.Bin) {
+                viewModel.countTexts(person) { n ->
+                    show(HoldMenu(person.name, listOf(HoldAction(resources.getQuantityString(R.plurals.delete_texts_sure, n, n), Glyph.Bin) { viewModel.deleteTexts(person) })))
+                }
+            }.takeIf { smsApp && person.numbers.isNotEmpty() },
+        ))
+    }
     val hold: (Person) -> Unit = { show(menu(it)) }
     // A row about a call or a text is about the number it came from.
     val holdRecent: (Recent) -> Unit = { show(menu(it.person, it.number)) }

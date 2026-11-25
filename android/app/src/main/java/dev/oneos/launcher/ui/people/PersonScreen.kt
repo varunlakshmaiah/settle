@@ -225,12 +225,15 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     val list = rememberLazyListState()
     // P-19: opened from a text that was searched for, the list goes to it once it is there.
     var found by remember(person, at) { mutableStateOf(at == null) }
+    // P-38: as many as were asked for came, so there are probably more.
+    val far by viewModel.reach.collectAsStateWithLifecycle()
+    val further = timeline.count { it is Event.Text } >= far
     LaunchedEffect(timeline, at) {
         val index = timeline.asReversed().indexOfFirst { it.time == at }
         if (!found && index >= 0) {
             list.scrollToItem(index)
             found = true
-        }
+        } else if (!found && further) viewModel.earlier()
     }
     LazyColumn(
         Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
@@ -255,6 +258,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
                 }
             }
         }
+        if (further) item(key = "earlier") { TextAction(stringResource(R.string.earlier_texts), sidePadding = 0.dp, glyph = Glyph.History) { viewModel.earlier() } }
     }
 
     if (sendFailed) {

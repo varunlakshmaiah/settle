@@ -126,6 +126,20 @@
     <string name="battery_now">%1$d%%</string>
     <string name="clear_from">Clear %1$d from %2$s</string>
     <string name="notification_settings_for">Notification settings for %1$s</string>
+    <string name="open_phone_dialler">Open the phone’s own dial pad</string>
+    <string name="no_phone_app">No phone app was found.</string>
+    <string name="earlier_texts">Earlier texts</string>
+    <string name="block">Block %1$s</string>
+    <string name="block_sure">Block calls and texts from %1$s</string>
+    <string name="block_there">The number is copied. Add it here.</string>
+    <string name="delete_texts">Delete texts with %1$s</string>
+    <plurals name="delete_texts_sure">
+        <item quantity="one">Delete %1$d text for good</item>
+        <item quantity="other">Delete %1$d texts for good</item>
+    </plurals>
+    <string name="mark_read">Mark as read</string>
+    <string name="texts_channel_services">Texts from services</string>
+    <string name="texts_channel_offers">Offers</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">Reply to %1$s</string>
     <string name="rest_birthday">Today is %1$s\'s birthday.</string>

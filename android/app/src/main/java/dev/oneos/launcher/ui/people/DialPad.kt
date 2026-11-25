@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.ui.withSim
+import android.widget.Toast
+import android.os.Build
 import dev.oneos.launcher.ui.TextAction
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.People
@@ -86,12 +90,13 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     val theme = OneTheme.current
     val number by viewModel.dialled.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
+    val context = LocalContext.current
+    val systemApps = remember { SystemApps(context.applicationContext) }
     var askedToCall by rememberSaveable { mutableStateOf(false) }
 
     val matches by viewModel.dialMatches.collectAsStateWithLifecycle()
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
-    val context = LocalContext.current
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
     Spacer(gap)
     // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
@@ -220,6 +225,12 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     if (askedToCall && !callPermission.granted) {
         PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
     }
+    // P-37: what only the phone's own dialler can do, or what Settle may not yet do. It places no call from here.
+    if (number.isNotEmpty() && (askedToCall && !callPermission.granted || number.any { it == '*' || it == '#' } || systemApps.emergency(number))) {
+        TextAction(stringResource(R.string.open_phone_dialler), sidePadding = 0.dp, glyph = Glyph.Keypad) {
+            if (!systemApps.openDialler(number)) Toast.makeText(context, R.string.no_phone_app, Toast.LENGTH_LONG).show()
+        }
+    }
     // Rule 2: the call starts only from this tap, on a control that shows the number being called.
     PrimaryButton(
         if (number.isEmpty()) stringResource(R.string.dial_pad_call) else dev.oneos.launcher.ui.callLabel(number),
@@ -228,6 +239,12 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
         glyph = Glyph.Phone,
     ) {
         if (callPermission.granted) toldIfNot(context, viewModel.call(number)) else askedToCall = true
+    }
+    // P-36
+    if (sims.several && number.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) sims.all.firstOrNull { it != sims.forCalls }?.let { sim ->
+        QuietButton(withSim(context, stringResource(R.string.call_person, number), sim), Modifier.fillMaxWidth().padding(top = 8.dp), glyph = Glyph.Sim) {
+            if (callPermission.granted) toldIfNot(context, viewModel.call(number, sim)) else askedToCall = true
+        }
     }
 }
 

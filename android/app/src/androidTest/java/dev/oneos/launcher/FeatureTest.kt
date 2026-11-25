@@ -416,6 +416,42 @@ class FeatureTest {
         assertNull(Search.score("rahul", "अमित"))
     }
 
+    @Test fun blockingAndDeletingTakeASecondTap() {
+        phone.smsApp = true
+        val people = phone.people
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Are we still on for Friday")
+        fun run(label: String) {
+            ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
+            ui.waitForIdle()
+            val before = phone.shown.size
+            ui.runOnIdle { phone.shown.last().actions.first { it.label == label }.run() }
+            ui.waitUntil(5_000) { phone.shown.size > before }
+        }
+        run("Block 5550100002")
+        assertTrue(phone.blocked.isEmpty())
+        ui.runOnIdle { phone.shown.last().actions.single().run() }
+        ui.waitUntil(5_000) { phone.blocked == listOf("5550100002") }
+        run("Delete texts with Ben")
+        assertEquals("Delete 1 text for good", phone.shown.last().actions.single().label)
+        ui.runOnIdle { phone.shown.last().actions.single().run() }
+        ui.waitUntil(5_000) { phone.texts.value.none { it.address == "5550100002" } }
+        assertEquals("no one else's", 1, phone.texts.value.size)
+        assertTrue(phone.quiet)
+    }
+
+    @Test fun aRefusedReplyIsSaidWhereItWasWritten() {
+        phone.sendWorks = false
+        val waiting = phone.waiting
+        ui.setContent { phone.Themed { WaitingScreen(waiting, phone.systemApps, onOpenPerson = {}) } }
+        appears("Ben Okoro")
+        ui.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Hello")
+        ui.onNodeWithText("Send to Ben").performScrollTo().performClick()
+        ui.waitForIdle()
+        ui.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.send_failed)).assertExists()
+        assertEquals("Hello", phone.drafts[phone.ben])
+    }
+
     @Test fun sharedTextIsADraftAndIsNotSent() {
         val people = phone.people
         people.sharing.value = "A link to read"

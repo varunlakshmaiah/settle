@@ -126,6 +126,20 @@
     <string name="battery_now">%1$d%%</string>
     <string name="clear_from">%2$s के %1$d हटाएँ</string>
     <string name="notification_settings_for">%1$s की नोटिफ़िकेशन सेटिंग</string>
+    <string name="open_phone_dialler">फ़ोन का अपना डायल पैड खोलें</string>
+    <string name="no_phone_app">कोई फ़ोन ऐप नहीं मिला।</string>
+    <string name="earlier_texts">पुराने मैसेज</string>
+    <string name="block">%1$s को ब्लॉक करें</string>
+    <string name="block_sure">%1$s के कॉल और मैसेज ब्लॉक करें</string>
+    <string name="block_there">नंबर कॉपी हो गया। यहाँ जोड़ें।</string>
+    <string name="delete_texts">%1$s के साथ के मैसेज मिटाएँ</string>
+    <plurals name="delete_texts_sure">
+        <item quantity="one">%1$d मैसेज हमेशा के लिए मिटाएँ</item>
+        <item quantity="other">%1$d मैसेज हमेशा के लिए मिटाएँ</item>
+    </plurals>
+    <string name="mark_read">पढ़ा हुआ करें</string>
+    <string name="texts_channel_services">सेवाओं के मैसेज</string>
+    <string name="texts_channel_offers">ऑफ़र</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">%1$s को जवाब दें</string>
     <string name="rest_birthday">आज %1$s का जन्मदिन है।</string>

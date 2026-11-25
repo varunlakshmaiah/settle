@@ -23,6 +23,10 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - Work and second-profile apps say so (T-51); `battery` says its level (T-53); Hindi names are found in English letters (T-54).
 - A pause can end in a ten-minute timer (T-52).
 - A hold on an app's name in Waiting clears it or opens its notification settings (W-19).
+- Block a number, delete a conversation, read earlier texts, one call on the other SIM (P-36, P-38 to P-40).
+- The phone's own dialler is offered for emergency numbers and codes (P-37).
+- As the default SMS app: services and offers apart from people, several texts in one notice, Do not disturb knows the person, "Mark as read" (P-41).
+- A reply that could not be sent says so under the reply (P-5). In large text, or over the keyboard, Waiting's controls scroll with the list (N-5).
 
 ## Unreleased (branch `features/sms-app`)
 

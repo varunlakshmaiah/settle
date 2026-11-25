@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import dev.oneos.launcher.domain.Sim
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -59,7 +60,7 @@ import dev.oneos.launcher.ui.theme.Text
  * What a hold on something offers (G-8): the thing's name, then actions that each say what they do.
  * A hold only ever opens this. Whatever happens next happens from a tap on one of its rows (rule 2).
  */
-class HoldMenu(val title: String, val actions: List<HoldAction>)
+data class HoldMenu(val title: String, val actions: List<HoldAction>)
 
 /** One thing that can be done: what it says, its icon, and doing it. The same on a menu and behind a swipe. */
 class HoldAction(val label: String, val glyph: Glyph, val run: () -> Unit)
@@ -174,6 +175,7 @@ fun personMenu(
     number: String = person.numbers.first(),
     onCall: (String) -> Unit,
     onText: () -> Unit,
+    onCallOn: ((String, Sim) -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     extra: List<HoldAction> = emptyList(),
     sims: Sims = Sims(),
@@ -186,6 +188,10 @@ fun personMenu(
             HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCallsTo(person)), Glyph.Phone) { onCall(number) }.takeIf { dialable },
             HoldAction(context.getString(R.string.text_person, name), Glyph.Message, onText).takeIf { dialable },
             HoldAction(context.getString(R.string.copy_this, number), Glyph.Copy) { copyText(context, number) },
+            // P-36: this once, on the other SIM. Below Android 11 a call cannot be given one.
+            onCallOn?.takeIf { dialable && sims.several && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R }?.let { on ->
+                sims.all.firstOrNull { it != sims.forCallsTo(person) }?.let { sim -> HoldAction(withSim(context, context.getString(R.string.call_person, name), sim), Glyph.Sim) { on(number, sim) } }
+            },
             onEdit?.takeIf { dialable || person.contactId != null }?.let {
                 if (person.contactId != null) HoldAction(context.getString(R.string.edit_contact), Glyph.EditPerson, it)
                 else HoldAction(context.getString(R.string.add_contact), Glyph.AddPerson, it)

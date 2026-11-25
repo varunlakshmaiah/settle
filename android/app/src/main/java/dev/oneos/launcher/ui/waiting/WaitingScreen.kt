@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.domain.People
+import dev.oneos.launcher.ui.roomForIcons
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import dev.oneos.launcher.ui.holdOnly
@@ -176,7 +181,9 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     }
     val dismissLabel = stringResource(R.string.waiting_dismiss)
     // P-5: Android can report a text sent from here as failed a few seconds later.
-    LaunchedEffect(viewModel) { viewModel.sendFailures.collect { Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() } }
+    // Said where the text was written, and there until it is written on.
+    var failed by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(viewModel) { viewModel.sendFailures.collect { failed = it } }
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -228,6 +235,33 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             if (listed.value != toList && !typing && list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset)
             listed.value = toList
         }
+        // W-7: while "Modify system settings" is allowed. Until then there is a button that asks for it.
+        var brightness by remember { mutableStateOf<Int?>(null) }
+        LifecycleResumeEffect(systemApps) {
+            brightness = if (systemApps.canChangeSystemSettings()) systemApps.brightness() else null
+            onPauseOrDispose {}
+        }
+        // Written off the main thread, and only the latest: a drag sets dozens of levels.
+        val levels = remember { MutableStateFlow<Int?>(null) }
+        LaunchedEffect(systemApps) { withContext(Dispatchers.IO) { levels.filterNotNull().collect(systemApps::setBrightness) } }
+        // In large text, or over the keyboard, they would take the room of what is being read or written: there they end the list (N-5).
+        val inList = !roomForIcons() || WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        val controls: @Composable () -> Unit = { Column(Modifier.fillMaxWidth()) {
+        brightness?.let { percent ->
+            Slider(percent, stringResource(R.string.brightness), Glyph.Sun, Modifier.padding(top = 8.dp)) {
+                brightness = it
+                levels.value = it
+            }
+        }
+        // W-6: quick controls. Each label says what a tap will do.
+        ButtonRow(Modifier.padding(top = 12.dp)) {
+            QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on), glyph = Glyph.Torch) {
+                viewModel.setTorch(!torchOn)
+            }
+            if (brightness == null) QuietButton(stringResource(R.string.brightness), glyph = Glyph.Sun, onClick = systemApps::openChangeSystemSettings)
+            QuietButton(stringResource(R.string.open_volume), glyph = Glyph.Volume, onClick = systemApps::showVolumePanel)
+        }
+        } }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp).onFocusChanged { typing = it.hasFocus }, state = list) {
             items(people, key = { "person:" + it.person.key }) { recent ->
                 val menu = personMenu(
@@ -252,8 +286,9 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         },
                         onSend = { number, text ->
                             if (!sendPermission.granted) onOpenPerson(recent.person).let { false }
-                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { if (!it) Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() }
+                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { failed = if (it) null else People.phoneKey(number) }
                         },
+                        failed = failed == People.phoneKey(recent.number),
                     )
                 }
             }
@@ -357,6 +392,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             if (access && people.isEmpty() && groups.isEmpty() && media == null && held.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
             }
+            if (inList) item(key = "controls") { controls() }
         }
         leaving?.let { gone ->
             Row(
@@ -367,29 +403,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 TextAction(stringResource(R.string.undo), glyph = Glyph.Undo) { viewModel.undo.undo() }
             }
         }
-        // W-7: while "Modify system settings" is allowed. Until then there is a button that asks for it.
-        var brightness by remember { mutableStateOf<Int?>(null) }
-        LifecycleResumeEffect(systemApps) {
-            brightness = if (systemApps.canChangeSystemSettings()) systemApps.brightness() else null
-            onPauseOrDispose {}
-        }
-        // Written off the main thread, and only the latest: a drag sets dozens of levels.
-        val levels = remember { MutableStateFlow<Int?>(null) }
-        LaunchedEffect(systemApps) { withContext(Dispatchers.IO) { levels.filterNotNull().collect(systemApps::setBrightness) } }
-        brightness?.let { percent ->
-            Slider(percent, stringResource(R.string.brightness), Glyph.Sun, Modifier.padding(top = 8.dp)) {
-                brightness = it
-                levels.value = it
-            }
-        }
-        // W-6: quick controls. Each label says what a tap will do.
-        ButtonRow(Modifier.padding(top = 12.dp)) {
-            QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on), glyph = Glyph.Torch) {
-                viewModel.setTorch(!torchOn)
-            }
-            if (brightness == null) QuietButton(stringResource(R.string.brightness), glyph = Glyph.Sun, onClick = systemApps::openChangeSystemSettings)
-            QuietButton(stringResource(R.string.open_volume), glyph = Glyph.Volume, onClick = systemApps::showVolumePanel)
-        }
+        if (!inList) controls()
     }
 }
 
@@ -436,6 +450,7 @@ private fun PersonWaiting(
     onHold: () -> Unit,
     onCall: (String) -> Unit,
     onSend: (String, String) -> Boolean,
+    failed: Boolean = false,
 ) {
     val theme = OneTheme.current
     val context = LocalContext.current
@@ -478,6 +493,12 @@ private fun PersonWaiting(
                     send = stringResource(R.string.send_to_person, name),
                     modifier = Modifier.padding(top = 12.dp),
                 ) { if (onSend(last.sms.address, reply.trim())) drafts[recent.person] = "" }
+                if (failed) Text(
+                    stringResource(R.string.send_failed),
+                    Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = theme.type.label,
+                    color = theme.colors.attention,
+                )
             }
         }
     }

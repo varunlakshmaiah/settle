@@ -219,6 +219,12 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-33 | Recents lists people. Senders with a name or a short number are apart, under "Services", a word that is there only when there are any. Added 2026-11-26. | P1 |
 | P-34 | A row in Recents whose call or text is new has the theme's attention mark. No count. Added 2026-11-26. | P1 |
 | P-35 | A number that is nobody's, typed in search or on the dial pad, has a page to call, text or save it from. Search also finds senders by name. Added 2026-11-26. | P1 |
+| P-36 | With two SIMs in use, a hold on a person, and the dial pad, also offer this one call on the other SIM, named on the control (Android 11 on). Added 2026-11-26. | P1 |
+| P-37 | The dial pad offers the phone's own dialler, with the number in it, for an emergency number, a code with * or #, and when calling is not allowed. Nothing is dialled from Settle. Added 2026-11-26. | P0 |
+| P-38 | A conversation can be read further back, three hundred texts at a time, and a text found by searching is gone to however old it is. Added 2026-11-26. | P1 |
+| P-39 | As the default SMS app, a hold on a person can delete all texts with them, after a second tap that says how many. By their exact numbers, never by thread. Calls stay. Added 2026-11-26. | P1 |
+| P-40 | A hold on a person can block their number, after a second tap that says what that does: on Android's own list as the default SMS app, and otherwise by opening that list with the number copied. Added 2026-11-26. | P1 |
+| P-41 | As the default SMS app: texts from people, from services and offers have their own notification kinds, an offer is quiet unless it holds a code, several from one person are kept together, Do not disturb knows the person, and a notification can be marked read. Added 2026-11-26. | P1 |
 
 Known limits, accepted for the prototype:
 
@@ -355,7 +361,7 @@ These are requirements, not guidelines.
 
 1. **No network.** The app does not declare the internet permission. Fonts and all assets are bundled.
 2. **Explicit actions only.** A call is placed or an SMS sent only from a tap on a control labelled with the action and the person. One exception, at the owner's request on 2026-11-14: the call button a swipe shows on a row (G-10) is a phone icon, with the person's name on the row beside it and "Call <name>" as its spoken label. Typed commands show what they will do and run only when chosen.
-3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up. Nothing Settle stores goes to a cloud backup or to a new phone. The one thing written is what Android asks of the default SMS app (P-25): texts, in the phone's own message store.
+3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up. Nothing Settle stores goes to a cloud backup or to a new phone. The one thing written is what Android asks of the default SMS app (P-25): texts, in the phone's own message store, and a number the user blocks, in Android's own list (P-40).
 4. **Least permission.** A permission is requested only when its screen is first used. Every screen degrades to a clear explanation without its permission.
 5. **Escape route.** L-5 works in every build, including when a screen crashes.
 

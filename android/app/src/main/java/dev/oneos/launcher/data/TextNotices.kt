@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.service.MarkRead
+import android.app.Person
 import dev.oneos.launcher.domain.Codes
 import android.os.Bundle
 import dev.oneos.launcher.service.CopyText
@@ -53,25 +55,47 @@ class TextNotices(private val context: Context) {
     fun seen(numbers: List<String>) = numbers.forEach { manager.cancel(PERSON, key(it)) }
 
     private fun show(with: String, title: String, words: String, tag: String, id: Int, draft: String = "", only: String? = null, once: Boolean = false) {
+        // P-41: what is from a person, from a service, and an offer can be told apart in Android's own settings. A code is never quiet.
+        val channel = when {
+            tag != PERSON || People.dialable(with) && with.count(Char::isDigit) >= 7 || with != title -> CHANNEL
+            with.endsWith("-P", ignoreCase = true) && Codes.find(words) == null -> OFFERS
+            else -> SERVICES
+        }
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.texts_channel), NotificationManager.IMPORTANCE_HIGH),
+            when (channel) {
+                CHANNEL -> NotificationChannel(CHANNEL, context.getString(R.string.texts_channel), NotificationManager.IMPORTANCE_HIGH)
+                SERVICES -> NotificationChannel(SERVICES, context.getString(R.string.texts_channel_services), NotificationManager.IMPORTANCE_HIGH)
+                else -> NotificationChannel(OFFERS, context.getString(R.string.texts_channel_offers), NotificationManager.IMPORTANCE_LOW)
+            },
         )
+        // Those still there from them, so that a second text does not hide the first.
+        val before = if (tag != PERSON || once) emptyList() else manager.activeNotifications.firstOrNull { it.tag == tag && it.id == id }
+            ?.notification?.extras?.getStringArrayList(LINES).orEmpty()
+        val lines = ArrayList((before + words).takeLast(5))
         val open = Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", with, null), context, LauncherActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(WITH, with).putExtra("sms_body", draft)
         manager.notify(
             tag, id,
-            Notification.Builder(context, CHANNEL)
+            Notification.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_text_notice)
                 .setContentTitle(title)
                 .setContentText(words)
-                .setStyle(Notification.BigTextStyle().bigText(words))
+                .setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 // The tag as well as the person: a draft and an arrived text are not one intent.
                 .setContentIntent(PendingIntent.getActivity(context, (tag + id).hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 .setOnlyAlertOnce(once)
                 .setAutoCancel(tag == PERSON)
-                .addExtras(Bundle().apply { putString(WITH, with) })
+                .addExtras(Bundle().apply { putString(WITH, with); putStringArrayList(LINES, lines) })
                 .apply {
+                    // So that Do not disturb can let someone through.
+                    if (People.dialable(with)) addPerson(Person.Builder().setName(title).setUri("tel:$with").build())
+                    if (tag == PERSON) addAction(
+                        Notification.Action.Builder(
+                            null, context.getString(R.string.mark_read),
+                            PendingIntent.getBroadcast(context, (tag + id).hashCode(), Intent(context, MarkRead::class.java).putExtra(WITH, with), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                        ).build(),
+                    )
                     // W-8: a code, or the whole of what is nowhere else.
                     val code = Codes.find(words)
                     val copied = only ?: code
@@ -106,6 +130,9 @@ class TextNotices(private val context: Context) {
 
     companion object {
         private const val CHANNEL = "texts"
+        private const val SERVICES = "services"
+        private const val OFFERS = "offers"
+        private const val LINES = "lines"
         private const val PERSON = "person"
         const val ONLY = "only"
         const val DRAFT = "draft"

@@ -127,9 +127,14 @@ class PeopleViewModel(
     suspend fun chats(person: Person): List<ChatLink> = person.contactId?.let { contacts.chats(it) }.orEmpty()
 
     /** Texts and calls with the open person, newest last (P-2, P-4). New ones appear as they arrive (P-6). */
-    val timeline: StateFlow<Timeline> = view.flatMapLatest { v ->
+    /** P-38: how far back the open conversation is read. */
+    val reach = MutableStateFlow(300)
+
+    fun earlier() { if (reach.value < 6_000) reach.value += 300 }
+
+    val timeline: StateFlow<Timeline> = combine(view, reach, ::Pair).flatMapLatest { (v, far) ->
         if (v !is PeopleView.One) flowOf(Timeline())
-        else combine(callLog.calls, sms.thread(v.person.numbers)) { calls, texts -> Timeline(v.person, People.timeline(v.person, calls, texts)) }
+        else combine(callLog.calls, sms.thread(v.person.numbers, far)) { calls, texts -> Timeline(v.person, People.timeline(v.person, calls, texts)) }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Timeline())
 
     init {
@@ -142,6 +147,7 @@ class PeopleViewModel(
             drafts[person] = listOf(drafts[person], text).filter(String::isNotBlank).joinToString("\n")
             sharing.value = null
         }
+        reach.value = 300
         view.value = PeopleView.One(person, at)
     }
 
@@ -171,6 +177,14 @@ class PeopleViewModel(
     val smsApp: Boolean get() = sms.mine
 
     fun delete(text: Sms) { viewModelScope.launch { sms.delete(text) } }
+
+    /** P-39 */
+    fun countTexts(person: Person, then: (Int) -> Unit) { viewModelScope.launch { then(sms.count(person.numbers)) } }
+
+    fun deleteTexts(person: Person) { viewModelScope.launch { sms.deleteAll(person.numbers) } }
+
+    /** P-40 */
+    fun block(number: String, otherwise: () -> Unit) { viewModelScope.launch { if (!sms.block(number)) otherwise() } }
 
     fun fetch(text: Sms) = sms.fetch(text)
 

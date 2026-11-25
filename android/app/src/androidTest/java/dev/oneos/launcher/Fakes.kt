@@ -33,6 +33,8 @@ class Phone {
     val replies = mutableListOf<String>()
     val pressed = mutableListOf<String>()
     var simWorks = true
+    var sendWorks = true
+    val blocked = mutableListOf<String>()
     val unpinned = mutableListOf<String>()
     var cleared = 0
     var smsApp = false
@@ -77,8 +79,11 @@ class Phone {
         override fun fetch(sms: Sms) { fetched += sms.row }
         override suspend fun picture(uri: String): ImageBitmap? = null
         override suspend fun search(words: String) = textList.filter { words in it.body }
-        override fun thread(numbers: List<String>) = texts.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
-        override fun send(number: String, text: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to text; return true }
+        override suspend fun count(numbers: List<String>) = texts.value.count { it.address in numbers }
+        override suspend fun deleteAll(numbers: List<String>) { texts.value = texts.value.filter { it.address !in numbers } }
+        override suspend fun block(number: String): Boolean { blocked += number; return true }
+        override fun thread(numbers: List<String>, limit: Int) = texts.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
+        override fun send(number: String, text: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to text; return sendWorks }
     }
     val seen = object : SeenStore {
         override val seen = MutableStateFlow(emptyMap<String, Long>())

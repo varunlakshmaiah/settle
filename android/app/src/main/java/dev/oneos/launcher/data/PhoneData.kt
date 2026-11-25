@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import android.content.ContentValues
+import android.provider.BlockedNumberContract
 import android.telephony.PhoneNumberUtils
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.combine
@@ -112,7 +114,16 @@ interface SmsRepository {
     suspend fun search(words: String): List<Sms>
 
     /** Recent texts to and from these numbers, newest first. */
-    fun thread(numbers: List<String>): Flow<List<Sms>>
+    fun thread(numbers: List<String>, limit: Int = 300): Flow<List<Sms>>
+
+    /** P-39: how many texts there are with these numbers. */
+    suspend fun count(numbers: List<String>): Int
+
+    /** P-39: only ever called from a tap that says how many. */
+    suspend fun deleteAll(numbers: List<String>)
+
+    /** P-40: adds to Android's own list. False when Settle may not, and the user is sent there instead. */
+    suspend fun block(number: String): Boolean
 
     /** P-25: whether Settle may change the phone's message store: only as the default SMS app. */
     val mine: Boolean
@@ -353,12 +364,12 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         )
     }
 
-    override fun thread(numbers: List<String>): Flow<List<Sms>> {
+    override fun thread(numbers: List<String>, limit: Int): Flow<List<Sms>> {
         // The store keeps each address as it arrived, so match loosely here and exactly by key below.
         val keys = numbers.map(People::phoneKey).toSet()
         val patterns = keys.map(People::loosely)
         val where = patterns.joinToString(" OR ") { "${Telephony.Sms.ADDRESS} LIKE ?" }
-        return observedSms(THREAD_LIMIT, where, patterns.toTypedArray())
+        return observedSms(limit, where, patterns.toTypedArray())
             .map { texts -> texts.filter { People.phoneKey(it.address) in keys } }
     }
 
@@ -468,6 +479,19 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
 
     override suspend fun delete(sms: Sms): Boolean = withContext(Dispatchers.IO) { mine && sms.row.isNotEmpty() && store.delete(Uri.parse(sms.row)) }
 
+    override suspend fun count(numbers: List<String>): Int = withContext(Dispatchers.IO) { store.with(numbers).size }
+
+    override suspend fun deleteAll(numbers: List<String>) = withContext(Dispatchers.IO) { if (mine) store.with(numbers).forEach { store.delete(it) } }
+
+    override suspend fun block(number: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            mine && BlockedNumberContract.canCurrentUserBlockNumbers(context) &&
+                context.contentResolver.insert(BlockedNumberContract.BlockedNumbers.CONTENT_URI, ContentValues().apply { put(BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number) }) != null
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
     override fun fetch(sms: Sms) = Fetch.ask(context, Uri.parse(sms.row))
 
     override suspend fun picture(uri: String): ImageBitmap? = withContext(Dispatchers.IO) {
@@ -556,7 +580,6 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         const val ACTION_SENT = "dev.oneos.launcher.SMS_SENT"
         const val EXTRA_TO = "to"
         const val RECENT_LIMIT = 1000
-        const val THREAD_LIMIT = 300
         const val SEARCH_LIMIT = 20
         const val PICTURE_LIMIT = 200
 
