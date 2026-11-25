@@ -21,7 +21,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-data class App(val name: String, val component: ComponentName, val user: UserHandle) {
+/** [installed] is when it was first put on the phone, or 0 if that is not known (T-42). */
+data class App(val name: String, val component: ComponentName, val user: UserHandle, val installed: Long = 0) {
     /** Names this app in the usage counts. Not shown to anyone. */
     val key: String = component.flattenToString() + "#" + user.hashCode()
 }
@@ -74,7 +75,7 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
         launcherApps.profiles.flatMap { user ->
             // A profile that is locked or going away can refuse. The other profiles still show (N-6).
             try {
-                launcherApps.getActivityList(null, user).map { App(it.label.toString(), it.componentName, user) }
+                launcherApps.getActivityList(null, user).map { App(it.label.toString(), it.componentName, user, it.firstInstallTime) }
             } catch (e: RuntimeException) {
                 emptyList()
             }

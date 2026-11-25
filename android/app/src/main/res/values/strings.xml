@@ -18,6 +18,7 @@
     <string name="help_alarm">Sets an alarm</string>
     <string name="help_alarms">Opens your alarms</string>
     <string name="help_today">Today\'s events</string>
+    <string name="help_agenda">The next seven days</string>
     <string name="help_call">Then a name or number</string>
     <string name="help_text">Then a name</string>
     <string name="help_torch">Torch on or off</string>
@@ -116,6 +117,19 @@
 
     <string name="do_start_timer">Start a timer for %1$s</string>
     <string name="do_set_alarm">Set an alarm for %1$02d:%2$02d</string>
+    <string name="do_set_alarm_days">Set an alarm for %1$02d:%2$02d, %3$s</string>
+    <string name="alarm_set_days">Alarm set for %1$02d:%2$02d, %3$s.</string>
+    <string name="do_find_app">Look for “%1$s” in the app store</string>
+    <string name="in_your_app_store">In your app store</string>
+    <string name="no_app_store">No app store was found on this phone.</string>
+    <string name="do_set_theme">Switch to the %1$s theme</string>
+    <string name="type_just_installed">Just installed</string>
+    <string name="hide_app">Hide from the list</string>
+    <string name="show_app">Show in the list</string>
+    <string name="app_hidden">%1$s is hidden from the list. Type its name to open it.</string>
+    <string name="app_shown">%1$s is in the list again.</string>
+    <string name="settings_hidden">Hidden apps</string>
+    <string name="settings_hidden_how">These apps are left out of the list in Type. Typing a name still finds them.</string>
     <string name="open_alarms">Open the alarm list</string>
     <string name="do_open_photos">Open photos</string>
     <string name="do_torch_on">Turn the torch on</string>
@@ -131,6 +145,8 @@
 
     <string name="reason_calendar">To show your events here, Settle needs to read the calendar.</string>
     <string name="allow_calendar">Allow calendar</string>
+    <string name="tomorrow_empty">Nothing is in your calendar tomorrow.</string>
+    <string name="agenda_empty">Nothing is in your calendar for the next seven days.</string>
     <string name="today_empty">Nothing is in your calendar today.</string>
     <string name="event_untitled">Untitled event</string>
     <string name="event_all_day">All day</string>

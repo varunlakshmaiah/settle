@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.domain.daysText
+import dev.oneos.launcher.data.ThemeName
+import java.time.DayOfWeek
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -48,7 +51,7 @@ import kotlinx.coroutines.flow.stateIn
 /** What a command row will do when chosen. The row's text says exactly this (T-7, rule 2). */
 sealed interface Action {
     data class StartTimer(val seconds: Int, val label: String = "") : Action
-    data class SetAlarm(val hour: Int, val minute: Int, val label: String = "") : Action
+    data class SetAlarm(val hour: Int, val minute: Int, val label: String = "", val days: Set<DayOfWeek> = emptySet()) : Action
     data object ShowTimers : Action
     data class AddEvent(val title: String, val date: LocalDate, val time: LocalTime?) : Action
     data class Media(val key: MediaKey) : Action
@@ -68,6 +71,8 @@ sealed interface Action {
     data class CopyAnswer(val sum: String, val answer: String) : Action
     data class OpenSetting(val page: SettingsPage) : Action
     data class SearchWeb(val words: String) : Action
+    data class FindApp(val words: String) : Action
+    data class SetTheme(val theme: ThemeName) : Action
     data class OpenMap(val place: String) : Action
 
     /** Open [app] and start a timer for [minutes] in the clock app. */
@@ -78,15 +83,18 @@ sealed interface Action {
     data class TextPerson(val person: Person) : Action
 }
 
+enum class AppGroup { New, Often, All }
+
 sealed interface TypeResult {
     data class Run(val action: Action) : TypeResult
-    data class Happening(val event: CalendarEvent) : TypeResult
+    /** [day] is named on the row when the list covers more than one (T-40). */
+    data class Happening(val event: CalendarEvent, val day: LocalDate? = null) : TypeResult
     data class Contact(val person: Person) : TypeResult
 
     /** A row of `help` (T-16): a command to put in the field, and a few words on what it does. */
     data class Example(val text: String, val about: Int) : TypeResult
-    /** [often] marks the few most-opened apps shown first when nothing is typed (T-9). */
-    data class Installed(val app: App, val often: Boolean = false) : TypeResult
+    /** [group] is which list it is in when nothing is typed (T-9, T-42). */
+    data class Installed(val app: App, val group: AppGroup = AppGroup.All) : TypeResult
 
     /** T-19: a shortcut the app above it offers. */
     data class Shortcut(val shortcut: AppShortcut) : TypeResult
@@ -99,6 +107,7 @@ data class TypeExtras(
     val aliases: Map<String, String> = emptyMap(),
     val links: Map<String, String> = emptyMap(),
     val snippets: Map<String, String> = emptyMap(),
+    val hidden: Set<String> = emptySet(),
     /** Packages with a search screen (T-18). */
     val searchable: Set<String> = emptySet(),
     // Asked of Android only when the line is about them, not on every letter.
@@ -115,6 +124,7 @@ private val examples = listOf(
     "alarm 6:30" to R.string.help_alarm,
     "alarms" to R.string.help_alarms,
     "today" to R.string.help_today,
+    "agenda" to R.string.help_agenda,
     "call " to R.string.help_call,
     "text " to R.string.help_text,
     "torch" to R.string.help_torch,
@@ -153,9 +163,10 @@ internal fun typeResults(
     val matchingApps = Search.rank(q, allApps, opens, App::name)
     val line = q.trim().lowercase().replace(Regex("\\s+"), " ")
     val command = CommandParser.parse(q, ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()))
+    val today = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
     val commandRows: List<TypeResult> = when (command) {
         is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.seconds, command.label)))
-        is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute, command.label)))
+        is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute, command.label, command.days)))
         Command.Timers -> listOf(TypeResult.Run(Action.ShowTimers))
         is Command.NewEvent -> listOf(TypeResult.Run(Action.AddEvent(command.title, command.date, command.time)))
         is Command.Media -> listOf(TypeResult.Run(Action.Media(command.key)))
@@ -179,7 +190,12 @@ internal fun typeResults(
             }
         is Command.Text -> matches(command.name, people).map { TypeResult.Run(Action.TextPerson(it)) }
         Command.Today ->
-            Agenda.today(events, now, ZoneId.systemDefault()).map(TypeResult::Happening)
+            Agenda.today(events, now, ZoneId.systemDefault()).map { TypeResult.Happening(it) }
+        Command.Tomorrow -> Agenda.on(today.plusDays(1), events, ZoneId.systemDefault()).map { TypeResult.Happening(it) }
+        Command.Agenda -> (0L..6L).flatMap { days ->
+            val day = today.plusDays(days)
+            Agenda.on(day, events, ZoneId.systemDefault()).map { TypeResult.Happening(it, day) }
+        }
         is Command.Calculate -> listOf(TypeResult.Run(Action.CopyAnswer(command.sum, command.answer)))
         is Command.Setting -> listOf(TypeResult.Run(Action.OpenSetting(command.page)))
         is Command.WebSearch -> listOf(TypeResult.Run(Action.SearchWeb(command.words)))
@@ -194,8 +210,11 @@ internal fun typeResults(
         null -> emptyList()
     }
     if (line.isEmpty()) {
-        // With nothing typed: the few apps opened most, then everything from A to Z (T-6, T-9).
-        return Usage.often(allApps, opens).map { TypeResult.Installed(it, often = true) } + matchingApps.map { TypeResult.Installed(it) }
+        // With nothing typed: what was just installed, the few apps opened most, then everything from A to Z (T-6, T-9, T-42).
+        val listed = matchingApps.filter { it.key !in extras.hidden }
+        val new = listed.filter { it.installed > 0 && now - it.installed in 0..DAY && opens(it) == 0 }.sortedByDescending { it.installed }.take(3)
+        return new.map { TypeResult.Installed(it, AppGroup.New) } +
+            Usage.often(listed, opens).map { TypeResult.Installed(it, AppGroup.Often) } + listed.map { TypeResult.Installed(it) }
     }
 
     // T-29: a word the user gave an app opens that app before anything else.
@@ -235,11 +254,17 @@ internal fun typeResults(
 
     // T-20: among people who match equally well, the ones called and texted most lately come first.
     val weight: (Person) -> Int = { person -> person.numbers.sumOf { extras.contactWeight[People.phoneKey(it)] ?: 0 } }
-    val matchingPeople = Search.rank(q, people, weight, Person::name)
+    // T-38: digits find the people whose number has them.
+    val byNumber = if (numberRows.isEmpty()) emptyList() else People.withNumberContaining(people, line)
+    val matchingPeople = (byNumber + Search.rank(q, people, weight, Person::name)).distinct()
+    // TH-7: last, so a theme's name never gets in front of an app or a person of the same name.
+    val themeRows = ThemeName.entries.filter { it.name.lowercase() == line }.map { TypeResult.Run(Action.SetTheme(it)) }
     val apps = matchingApps.filter { it != alias }.map { TypeResult.Installed(it) }
     return listOfNotNull(alias?.let { TypeResult.Installed(it) }) + linkRows + calc + numberRows + searchRows + snippetRows +
-        matchingPeople.map(TypeResult::Contact) + apps
+        matchingPeople.map(TypeResult::Contact) + apps + themeRows
 }
+
+private const val DAY = 24L * 60 * 60 * 1000
 
 // A few at most: "call a" should not fill the screen with Call buttons.
 private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)
@@ -291,6 +316,7 @@ class TypeViewModel(
             aliases = stored?.aliases.orEmpty(),
             links = stored?.links.orEmpty(),
             snippets = stored?.snippets.orEmpty(),
+            hidden = stored?.hidden.orEmpty(),
             searchable = searchable,
             dndOn = systemApps::dndOn,
             rotationOn = systemApps::rotationOn,
@@ -340,6 +366,15 @@ class TypeViewModel(
         messages.tryEmit(Message(R.string.alias_added, word.trim(), app.name))
     }
 
+    /** T-43: takes [app] out of the lists shown with nothing typed, or puts it back. */
+    fun setHidden(app: App, hidden: Boolean) {
+        val current = settings.settings.value ?: return
+        settings.set(current.copy(hidden = if (hidden) current.hidden + app.key else current.hidden - app.key))
+        messages.tryEmit(Message(if (hidden) R.string.app_hidden else R.string.app_shown, app.name))
+    }
+
+    fun isHidden(app: App): Boolean = app.key in settings.settings.value?.hidden.orEmpty()
+
     fun showInfo(app: App) = apps.showInfo(app)
 
     fun uninstall(app: App) {
@@ -361,7 +396,12 @@ class TypeViewModel(
                 if (systemApps.setTimer(action.seconds, action.label)) done(Message(R.string.timer_set, durationText(action.seconds)))
                 else messages.tryEmit(Message(R.string.no_clock_app))
             is Action.SetAlarm ->
-                if (systemApps.setAlarm(action.hour, action.minute, action.label)) done(Message(R.string.alarm_set, action.hour, action.minute))
+                if (systemApps.setAlarm(action.hour, action.minute, action.label, action.days)) {
+                    done(
+                        if (action.days.isEmpty()) Message(R.string.alarm_set, action.hour, action.minute)
+                        else Message(R.string.alarm_set_days, action.hour, action.minute, daysText(action.days)),
+                    )
+                }
                 else messages.tryEmit(Message(R.string.no_clock_app))
             Action.ShowTimers -> if (!systemApps.showTimers()) messages.tryEmit(Message(R.string.no_clock_app))
             is Action.AddEvent -> {
@@ -392,6 +432,8 @@ class TypeViewModel(
             is Action.OpenSetting ->
                 if (!systemApps.openSettingsPage(action.page)) messages.tryEmit(Message(R.string.no_settings_page))
             is Action.SearchWeb -> if (!systemApps.searchWeb(action.words)) messages.tryEmit(Message(R.string.no_browser))
+            is Action.FindApp -> if (!systemApps.findApp(action.words)) messages.tryEmit(Message(R.string.no_app_store))
+            is Action.SetTheme -> settings.settings.value?.let { settings.set(it.copy(theme = action.theme)) }
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
                 // The timer first, so it is running by the time the app is in front.

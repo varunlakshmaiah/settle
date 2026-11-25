@@ -121,7 +121,7 @@ Swipe up. The keyboard opens and the cursor is ready.
 
 ### Finding an app
 
-- With nothing typed, every app is listed from A to Z with its real icon. Once you have opened a few apps from Type, up to four you open most are shown first under "Often opened".
+- With nothing typed, every app is listed from A to Z with its real icon. Once you have opened a few apps from Type, up to four you open most are shown first under "Often opened". An app installed in the last day shows above them under "Just installed" until you open it.
 - When the list is longer than the screen, letters run down the right edge. Tap a letter, or slide your finger along them, to jump to the apps starting with it. Apps whose names start with a number or another alphabet are under `#`.
 - **Type learns.** When several apps match equally well, the one you open most often comes first. Typing `c` soon puts your usual `c` app on top. Only a count per app is kept, on the phone.
 - Start typing and the list narrows at once. The best match is shown large at the top, labelled "Enter opens".
@@ -129,7 +129,8 @@ Swipe up. The keyboard opens and the cursor is ready.
 - Part of a name works ("calc" finds Calculator), and so does a later word ("maps" finds Google Maps).
 - From four letters on, a typing slip still finds the app ("clac", "cmaera").
 - The cross on the right clears what you typed.
-- **Hold an app** for "Open", "App info" and "Uninstall". The last two open Android's own screens, and nothing is removed until you confirm there.
+- **Hold an app** for "Open", "App info", "Uninstall" and "Hide from the list". App info and Uninstall open Android's own screens, and nothing is removed until you confirm there. A hidden app leaves the list, and typing its name still finds it. Settings lists hidden apps and brings them back.
+- **When nothing matches**, two rows offer to search the web or your app store for the words. They act only when you tap them. Enter does nothing, so a mistyped name is not sent anywhere.
 - **Hold a person** in the results for "Call", "Text" and "Copy" their number.
 - With a hardware keyboard attached, typing a letter on the resting screen opens Type with it.
 
@@ -148,8 +149,12 @@ Type a command in full. It appears at the top as a row that says exactly what it
 | `timer 10` | Start a timer for 10 min | Starts a 10 minute timer in your clock app |
 | `timer 45s`, `timer 1h30` | Start a timer for 45 s, or 1 h 30 min | Seconds and hours need their unit. Up to 24 hours |
 | `alarm 6:30` | Set an alarm for 06:30 | Sets the alarm in your clock app |
+| `alarm in 20 min` | Set an alarm for 14:46 | An alarm that long from now, rounded up to the minute |
+| `alarm 6:30 weekdays gym` | Set an alarm for 06:30, weekdays | Repeats on those days. Also `daily`, `weekends` and named days (`mon wed`) |
 | `alarms` | Open the alarm list | Opens your clock app's alarms |
 | `today` | Today's events | Lists today's calendar events; tap one to open it |
+| `tomorrow`, `agenda` | The events | Tomorrow's events, or the next seven days with each day named |
+| `mono` | Switch to the Mono theme | Any theme's name. It comes after an app or a person of that name |
 | `photos` | Open photos | Opens your gallery |
 | `torch` | Turn the torch on, or off | Switches the torch |
 | `call priya` | Call Priya Sharma, with the number | Places the call |
@@ -166,7 +171,7 @@ Type a command in full. It appears at the top as a row that says exactly what it
 Details:
 
 - **A command must be complete.** `torch` is the command; `tor` is an ordinary search.
-- **`timer`** takes minutes, from 1 to 1440.
+- **`timer`** takes minutes unless you write `s` or `h`, up to 24 hours.
 - **`alarm`** accepts `6:30`, `6.30`, `630`, `7`, and `am` or `pm` (`alarm 6:30pm`). Without `am` or `pm` the time is read as 24-hour, so `alarm 6:30` is in the morning.
 - **Timers and alarms** are set in your phone's clock app, which rings them. Settle tries to set them without opening the clock app and shows a short confirmation. Some clock apps open anyway, with the values filled in.
 - **`call`** shows up to three matching contacts, each as its own row with the number it will call. If Settle may not make calls yet, the row opens the person in People.
@@ -185,9 +190,10 @@ Everything here works without the internet. Answers appear as a row like a sum: 
 | `gm`, `yt`, `wa` | Apps by their initials: Google Maps, YouTube, WhatsApp |
 | `yt cats` | Search YouTube for "cats", in YouTube. Works with any app that has a search screen other apps may open |
 | `gmail` | Gmail, and under it the shortcuts Gmail offers, such as "Compose" |
-| `98765 43210` | Copy, Call and Text that number. Copy is on top, so Enter copies; a call starts only from a tap on "Call" |
-| `5 km in mi`, `70 f to c`, `2 cups in ml` | The conversion. Length, weight, volume, speed, area, data size, time and temperature |
+| `98765 43210` | Copy, Call and Text that number. Copy is on top, so Enter copies; a call starts only from a tap on "Call". People whose number contains those digits are listed under it |
+| `5 km in mi`, `70 f to c`, `2 cups in ml` | The conversion. Length, weight, volume, speed, area, data size, time, temperature, pressure, energy, power, angle, frequency and fuel use (`30 mpg in kmpl`) |
 | `days until 25 dec`, `days since 1 jan`, `today + 90 days`, `week 46` | The count of days, the date, or the week's dates. `25/12` is the 25th of December |
+| `age 12 mar 1990` | Years, months and days since then |
 | `time in tokyo`, `london time`, `9pm london in delhi` | The time there |
 | `15% of 2400`, `2400 + 15%`, `tip 18% 1250` | The amount |
 | `255 in hex`, `0xff`, `2026 in roman`, `1234 in words` | The number in that form |

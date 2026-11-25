@@ -64,19 +64,26 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-34 | A person on top gets "Call <name>" and "Text <name>" rows |
 | T-35 | Last five searches when the field is empty, kept in memory only |
 | T-36 | A letter strip beside the A to Z list jumps to a letter |
+| T-38 | Typed digits find the people whose number contains them |
+| T-39 | When nothing matches: search the web or the app store, by tap only |
+| T-42 | "Just installed" apps show first for a day |
+| T-43 | Hide an app from the list; its name still finds it |
 
 ## Type: answers and commands
 
 | ID | Feature |
 |---|---|
-| T-7, K-1 to K-5 | `timer 10`, `alarm 6:30` set silently in the clock app; `alarms` opens the list |
+| T-7, K-1 to K-5 | `timer 10`, `timer 1h30`, `alarm 6:30` set silently in the clock app; `alarms` opens the list |
+| T-37 | `alarm in 20 min`, `alarm 6:30 weekdays gym` |
+| T-40 | `tomorrow` and `agenda` (seven days) |
+| TH-7 | A theme's name switches to it |
 | T-33 | Labelled timers and alarms, `stopwatch`, `event lunch fri 1pm` |
 | T-7 | `call <name>`, `text <name>`, `torch` |
 | C-4 | `photos` opens the gallery |
 | D-1, D-2 | `today` lists today's events; the next event goes on the card |
 | T-11 | Sums: `12*7`, `240*15%`; tap to copy |
-| T-22 | Units: length, weight, volume, speed, area, data, time, temperature |
-| T-23 | Dates: `days until 25 dec`, `today + 90 days`, `week 46` |
+| T-22, T-41 | Units: length, weight, volume, speed, area, data, time, temperature, pressure, energy, power, angle, frequency, fuel use |
+| T-23, T-41 | Dates: `days until 25 dec`, `today + 90 days`, `week 46`, `age 12 mar 1990` |
 | T-24 | Time zones: `time in tokyo`, `9pm london in delhi` |
 | T-25 | Percentages and tips |
 | T-26 | Hex, binary, octal, Roman numerals, words |

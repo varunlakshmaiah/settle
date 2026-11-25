@@ -33,6 +33,8 @@ data class Settings(
     val snippets: Map<String, String> = emptyMap(),
     /** WG-1, WG-5: the Widgets screen, top to bottom. Only ids and heights, never what a widget shows. */
     val widgets: List<PlacedWidget> = emptyList(),
+    /** T-43: the keys of apps left out of the lists shown with nothing typed. */
+    val hidden: Set<String> = emptySet(),
 )
 
 // Maps are kept one entry to a key, under a prefix, so no separator can clash with what was typed.
@@ -68,6 +70,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 links = stored("link."),
                 snippets = stored("snippet."),
                 widgets = WidgetColumn.decode(preferences.getString("widgets", null)),
+                hidden = preferences.getStringSet("hidden", null).orEmpty().toSet(),
             )
         }
     }
@@ -81,6 +84,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("hold", settings.hold.name)
             .putBoolean("wallpaper", settings.wallpaper)
             .putString("widgets", WidgetColumn.encode(settings.widgets))
+            .putStringSet("hidden", settings.hidden)
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()
     }

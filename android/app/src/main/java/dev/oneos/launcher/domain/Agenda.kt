@@ -12,8 +12,11 @@ data class CalendarEvent(val id: Long, val title: String, val begin: Long, val e
 object Agenda {
 
     /** Events that fall on the day of [now] in [zone], all-day ones first, then by start time (D-2). */
-    fun today(events: List<CalendarEvent>, now: Long, zone: ZoneId): List<CalendarEvent> {
-        val day = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    fun today(events: List<CalendarEvent>, now: Long, zone: ZoneId): List<CalendarEvent> =
+        on(Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), events, zone)
+
+    /** Events that fall on [day], all-day ones first, then by start time (T-40). */
+    fun on(day: LocalDate, events: List<CalendarEvent>, zone: ZoneId): List<CalendarEvent> {
         val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
         val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         return events.filter { event ->

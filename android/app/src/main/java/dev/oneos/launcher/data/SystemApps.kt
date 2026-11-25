@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import java.time.DayOfWeek
 import android.app.AlarmManager
 import android.app.SearchManager
 import android.app.role.RoleManager
@@ -172,6 +173,10 @@ class SystemApps(private val context: Context) {
     fun searchWeb(words: String): Boolean =
         start(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, words))
 
+    /** T-39: the phone's app store, looking for [words]. */
+    fun findApp(words: String): Boolean =
+        start(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?c=apps&q=" + Uri.encode(words))))
+
     /** T-13: hands a place to the phone's maps app. */
     fun openMap(place: String): Boolean =
         start(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(place))))
@@ -207,11 +212,15 @@ class SystemApps(private val context: Context) {
     )
 
     /** K-2: sets an alarm in the phone's clock app, without opening it where the clock app allows (K-5). */
-    fun setAlarm(hour: Int, minute: Int, label: String = ""): Boolean = start(
+    fun setAlarm(hour: Int, minute: Int, label: String = "", days: Set<DayOfWeek> = emptySet()): Boolean = start(
         Intent(AlarmClock.ACTION_SET_ALARM)
             .putExtra(AlarmClock.EXTRA_HOUR, hour)
             .apply { if (label.isNotEmpty()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
             .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+            .apply {
+                // The clock app counts days from Sunday as 1.
+                if (days.isNotEmpty()) putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(days.map { it.value % 7 + 1 }))
+            }
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
     )
 

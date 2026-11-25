@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import dev.oneos.launcher.ui.rememberTyped
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.holdable
@@ -117,9 +121,13 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        var typed by rememberTyped(viewModel.query)
         Field(
-            query,
-            onValueChange = { viewModel.query.value = it },
+            typed.text,
+            onValueChange = {
+                typed = TextFieldValue(it, TextRange(it.length))
+                viewModel.query.value = it
+            },
             hint = stringResource(R.string.people_search),
             modifier = Modifier.weight(1f),
         )

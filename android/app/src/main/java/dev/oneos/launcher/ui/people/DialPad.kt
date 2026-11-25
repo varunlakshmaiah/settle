@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.rememberTyped
 import kotlinx.coroutines.awaitCancellation
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -99,8 +100,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     // The number is a real text field: it has a cursor, and a hold on it offers Android's own copy and
     // paste. The keys below type into it at the cursor. The phone's keyboard is kept away, since the
     // keys are the keyboard here.
-    var field by remember { mutableStateOf(TextFieldValue(number, TextRange(number.length))) }
-    if (field.text != number) field = TextFieldValue(number, TextRange(number.length))
+    var field by rememberTyped(viewModel.dialled)
     fun set(text: String, cursor: Int) {
         field = TextFieldValue(text, TextRange(cursor))
         viewModel.dialled.value = text

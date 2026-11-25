@@ -1,5 +1,6 @@
 package dev.oneos.launcher.domain
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -14,7 +15,7 @@ enum class MediaKey { Play, Pause, Next, Previous }
 sealed interface Command {
     /** [label] names the timer or alarm in the clock app (T-33). */
     data class Timer(val seconds: Int, val label: String = "") : Command
-    data class Alarm(val hour: Int, val minute: Int, val label: String = "") : Command
+    data class Alarm(val hour: Int, val minute: Int, val label: String = "", val days: Set<DayOfWeek> = emptySet()) : Command
 
     /** T-33: the clock app's timers, where its stopwatch also is. */
     data object Timers : Command
@@ -38,6 +39,10 @@ sealed interface Command {
     data object Torch : Command
     data object Alarms : Command
     data object Today : Command
+
+    /** T-40 */
+    data object Tomorrow : Command
+    data object Agenda : Command
     data object Photos : Command
     data object Settings : Command
 
@@ -69,10 +74,11 @@ sealed interface Command {
 object CommandParser {
 
     // Hours (with minutes, "1h30" or "1 hour 20 min"), seconds, or minutes, which need no unit. Then a label.
-    private val timer = Regex(
-        """timer\s+(?:(\d{1,2})\s*(?:h|hrs?|hours?)(?:(\d{1,2})|\s*(\d{1,2})\s*(?:m|mins?|minutes?))?""" +
-            """|(\d{1,5})\s*(?:s|secs?|seconds?)|(\d{1,4})\s*(?:m|mins?|minutes?)?)(?:\s+(\S.*))?""",
-    )
+    private const val LENGTH =
+        """(?:(\d{1,2})\s*(?:h|hrs?|hours?)(?:(\d{1,2})|\s*(\d{1,2})\s*(?:m|mins?|minutes?))?""" +
+            """|(\d{1,5})\s*(?:s|secs?|seconds?)|(\d{1,4})\s*(?:m|mins?|minutes?)?)(?:\s+(\S.*))?"""
+    private val timer = Regex("timer\\s+$LENGTH")
+    private val alarmIn = Regex("alarm\\s+in\\s+$LENGTH")
     private val alarm = Regex("""alarm\s+(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?(?:\s+(\D.*))?""")
     private val person = Regex("""(call|text)\s+(\S.*)""")
     private val web = Regex("""(?:search|web|google)\s+(\S.*)""")
@@ -87,6 +93,8 @@ object CommandParser {
         "torch" to Command.Torch,
         "alarms" to Command.Alarms,
         "today" to Command.Today,
+        "tomorrow" to Command.Tomorrow,
+        "agenda" to Command.Agenda,
         "photos" to Command.Photos,
         "settings" to Command.Settings,
         "help" to Command.Help,
@@ -139,20 +147,23 @@ object CommandParser {
         words[line]?.let { return it }
         emoji.matchEntire(line)?.let { return Command.Emoji(it.groupValues[1]) }
         timer.matchEntire(line)?.let { match ->
-            fun number(group: Int) = match.groupValues[group].toIntOrNull() ?: 0
-            val seconds = number(1) * 3600 + (number(2) + number(3) + number(5)) * 60 + number(4)
-            return if (seconds in 1..24 * 3600) Command.Timer(seconds, label(text, match.groups[6])) else null
+            return seconds(match)?.let { Command.Timer(it, label(text, match.groups[6])) }
+        }
+        alarmIn.matchEntire(line)?.let { match ->
+            // An alarm rings on a whole minute. Rounded up, so it is never sooner than asked.
+            val at = now.plusSeconds((seconds(match) ?: return null) + 59L)
+            return Command.Alarm(at.hour, at.minute, label(text, match.groups[6]))
         }
         alarm.matchEntire(line)?.let { match ->
             val (hourText, minuteText, half) = match.destructured
-            val label = label(text, match.groups[4])
+            val (days, label) = days(label(text, match.groups[4]))
             val minute = minuteText.ifEmpty { "0" }.toInt()
             var hour = hourText.toInt()
             if (half.isNotEmpty()) {
                 if (hour !in 1..12) return null
                 hour = hour % 12 + if (half == "pm") 12 else 0
             }
-            return if (hour in 0..23 && minute in 0..59) Command.Alarm(hour, minute, label) else null
+            return if (hour in 0..23 && minute in 0..59) Command.Alarm(hour, minute, label, days) else null
         }
         person.matchEntire(line)?.let { match ->
             val name = match.groupValues[2].trim()
@@ -175,6 +186,34 @@ object CommandParser {
             return if (minutes in 1..180) Command.Session(match.groupValues[1].trim(), minutes) else null
         }
         return null
+    }
+
+    /** The length [LENGTH] matched, up to a day, or null. */
+    private fun seconds(match: MatchResult): Int? {
+        fun number(group: Int) = match.groupValues[group].toIntOrNull() ?: 0
+        return (number(1) * 3600 + (number(2) + number(3) + number(5)) * 60 + number(4)).takeIf { it in 1..24 * 3600 }
+    }
+
+    /** T-37: the days an alarm's words start with, and the words left over for its label. */
+    private fun days(words: String): Pair<Set<DayOfWeek>, String> {
+        val days = sortedSetOf<DayOfWeek>()
+        val parts = words.split(' ', ',').filter { it.isNotEmpty() }
+        val rest = parts.dropWhile { part ->
+            val word = part.lowercase()
+            val named = when (word) {
+                "daily", "everyday" -> DayOfWeek.entries
+                "weekdays" -> DayOfWeek.entries.take(5)
+                "weekends" -> DayOfWeek.entries.drop(5)
+                else -> DayOfWeek.entries.filter { day ->
+                    val name = day.name.lowercase()
+                    word == name || word == name.take(3) || word == name + "s"
+                }
+            }
+            days += named
+            named.isNotEmpty() || word in setOf("on", "every", "and")
+        }
+        // "alarm 6:30 on the dot" names no day, so its words are all label.
+        return if (days.isEmpty()) emptySet<DayOfWeek>() to words else days to rest.joinToString(" ")
     }
 
     private fun tidy(text: String) = text.trim().replace(Regex("\\s+"), " ")

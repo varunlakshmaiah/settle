@@ -1,5 +1,11 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.shadow
@@ -440,6 +446,21 @@ fun ReplyBox(
 }
 
 /** A text input in the theme's control shape, with a hint shown while it is empty. */
+/**
+ * What is typed into a field that [source] also holds. The field itself says what is typed, and takes
+ * from [source] only what was put there from elsewhere. Redrawing it from a collected [source] instead
+ * runs a frame late, and letters typed quickly are lost or change places.
+ */
+@Composable
+fun rememberTyped(source: StateFlow<String>): MutableState<TextFieldValue> {
+    val typed = remember(source) { mutableStateOf(source.value.let { TextFieldValue(it, TextRange(it.length)) }) }
+    LaunchedEffect(source) {
+        // Text put in from outside (a help row, a key typed on rest) leaves the cursor at its end.
+        source.collect { if (it != typed.value.text) typed.value = TextFieldValue(it, TextRange(it.length)) }
+    }
+    return typed
+}
+
 @Composable
 fun Field(
     value: String,

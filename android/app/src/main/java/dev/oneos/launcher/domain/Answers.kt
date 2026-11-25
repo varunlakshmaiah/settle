@@ -1,5 +1,6 @@
 package dev.oneos.launcher.domain
 
+import java.time.Period
 import java.math.BigDecimal
 import java.math.MathContext
 import java.time.DayOfWeek
@@ -96,6 +97,7 @@ object Answers {
 
     private val until = Regex("""days? (until|till|to|since) (.+)""")
     private val shift = Regex("""(.+?) ?([+-]) ?(\d{1,4}) ?(days?|weeks?|months?|years?)""")
+    private val age = Regex("""age (?:of )?(.+)""")
     private val week = Regex("""week (\d{1,2})""")
     private val dayFormat = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH)
 
@@ -106,6 +108,12 @@ object Answers {
             val day = Dates.parse(m.groupValues[2], today, future = !since) ?: return null
             val days = ChronoUnit.DAYS.between(today, day).let { if (since) -it else it }
             return "$days ${if (days == 1L || days == -1L) "day" else "days"} (${dayFormat.format(day)})"
+        }
+        age.matchEntire(line)?.let { m ->
+            val born = Dates.parse(m.groupValues[1], today, future = false)?.takeIf { !it.isAfter(today) } ?: return null
+            val age = Period.between(born, today)
+            fun some(n: Int, unit: String) = "$n $unit" + if (n == 1) "" else "s"
+            return listOf(some(age.years, "year"), some(age.months, "month"), some(age.days, "day")).joinToString()
         }
         shift.matchEntire(line)?.let { m ->
             val from = Dates.parse(m.groupValues[1], today, future = true) ?: return null

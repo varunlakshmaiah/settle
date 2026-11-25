@@ -171,6 +171,16 @@ fun SettingsScreen(
                 Entry(stringResource(R.string.alias_row, word, name), word) { onChange(settings.copy(aliases = settings.aliases - word)) }
             }
 
+            // T-43: hidden from Type; here they are brought back.
+            if (settings.hidden.isNotEmpty()) {
+                item { Section(R.string.settings_hidden) }
+                item { Text(stringResource(R.string.settings_hidden_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
+                items(settings.hidden.sorted(), key = { "hidden:$it" }) { key ->
+                    val name = apps.firstOrNull { it.key == key }?.name ?: key.substringBefore('/')
+                    Entry(name, name) { onChange(settings.copy(hidden = settings.hidden - key)) }
+                }
+            }
+
             // T-28
             item { Section(R.string.settings_links) }
             item {

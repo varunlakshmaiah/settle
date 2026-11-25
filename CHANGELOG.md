@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 (2026-11-25)
+
+Fixed, each measured on the emulator with the processor kept busy:
+
+- Letters typed quickly in Type were lost or changed places: 0 of 8 words came out right, now 8 of 8. The dial pad and the People search had the same fault (T-1, P-8, P-9).
+- With a hardware keyboard, typing on rest lost letters, and after Type had been left once it did nothing. 1 of 8 words came out right, now 8 of 8 (T-15).
+
+Added:
+
+- `alarm in 20 min`, and alarms that repeat (`alarm 6:30 weekdays gym`) (T-37).
+- Typed digits find the people whose number contains them (T-38).
+- When nothing matches, search the web or the app store for the words, by tap only (T-39).
+- `tomorrow` and `agenda` (T-40).
+- Pressure, energy, power, angle, frequency, fuel use, and `age 12 mar 1990` (T-41).
+- "Just installed" apps (T-42), and hiding an app from the list (T-43).
+- A theme's name switches to it. TH-7 was in the requirements and had never been built.
+
 ## 0.4.0 (2026-11-25)
 
 Fixed, from the audit of 2026-11-25. Each has a test that failed first.

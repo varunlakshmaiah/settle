@@ -62,6 +62,34 @@ object Units {
         add("time", 86400.0, "day")
         add("time", 604800.0, "week", "wk")
         add("time", 31557600.0, "year", "yr")
+        add("pressure", 1.0, "pa", "pascal")
+        add("pressure", 1000.0, "kpa")
+        add("pressure", 1e5, "bar")
+        add("pressure", 100.0, "mbar", "millibar", "hpa")
+        add("pressure", 101325.0, "atm")
+        add("pressure", 6894.757293168, "psi")
+        add("pressure", 133.322387415, "mmhg")
+        add("energy", 1.0, "j", "joule")
+        add("energy", 1000.0, "kj", "kilojoule")
+        add("energy", 4.184, "cal", "calorie")
+        add("energy", 4184.0, "kcal", "kilocalorie")
+        add("energy", 3600.0, "wh")
+        add("energy", 3.6e6, "kwh")
+        add("energy", 1055.05585262, "btu")
+        add("power", 1.0, "w", "watt")
+        add("power", 1000.0, "kw", "kilowatt")
+        add("power", 1e6, "mw", "megawatt")
+        add("power", 745.69987158227, "hp", "horsepower")
+        add("angle", 1.0, "deg", "degree", "°")
+        add("angle", 180 / Math.PI, "rad", "radian")
+        add("angle", 0.9, "grad", "gradian")
+        add("frequency", 1.0, "hz", "hertz")
+        add("frequency", 1e3, "khz")
+        add("frequency", 1e6, "mhz")
+        add("frequency", 1e9, "ghz")
+        add("frequency", 1 / 60.0, "rpm")
+        add("fuel", 1.0, "km/l", "kmpl", "kpl")
+        add("fuel", 1.609344 / 3.785411784, "mpg")
     }
 
     private val temperatures = mapOf(
@@ -75,7 +103,7 @@ object Units {
         val value = m.groupValues[1].replace(",", "").toDouble()
         val from = m.groupValues[2].trim()
         val to = m.groupValues[3].trim()
-        val result = temperature(value, from, to) ?: run {
+        val result = temperature(value, from, to) ?: fuel(value, from, to) ?: run {
             val a = unit(from) ?: return null
             val b = unit(to) ?: return null
             if (a.kind != b.kind) return null
@@ -88,6 +116,17 @@ object Units {
     }
 
     private fun unit(name: String): Unit? = units[name] ?: units[name.removeSuffix("s")] ?: units[name.removeSuffix("es")]
+
+    // Litres per 100 km counts the other way: less is further.
+    private fun fuel(value: Double, from: String, to: String): Double? {
+        if (value <= 0) return null
+        val per100 = setOf("l/100km", "l/100 km")
+        return when {
+            from in per100 && to !in per100 -> unit(to)?.takeIf { it.kind == "fuel" }?.let { 100 / value / it.factor }
+            to in per100 && from !in per100 -> unit(from)?.takeIf { it.kind == "fuel" }?.let { 100 / (value * it.factor) }
+            else -> null
+        }
+    }
 
     private fun temperature(value: Double, from: String, to: String): Double? {
         val a = temperatures[from] ?: return null

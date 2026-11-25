@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 interface CalendarRepository {
-    /** Events from the start of today to the end of tomorrow, by start time. Empty until the calendar may be read. */
+    /** Events from the start of today to the end of the seventh day, by start time. Empty until the calendar may be read. */
     val upcoming: Flow<List<CalendarEvent>>
 }
 
@@ -52,7 +52,7 @@ class AndroidCalendarRepository(private val context: Context, front: Front) : Ca
         val zone = ZoneId.systemDefault()
         // A day's margin on the early side, because all-day events start at midnight UTC, not local.
         val from = LocalDate.now(zone).minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = LocalDate.now(zone).plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = LocalDate.now(zone).plusDays(8).atStartOfDay(zone).toInstant().toEpochMilli()
         val uri = Instances.CONTENT_URI.buildUpon().let {
             ContentUris.appendId(it, from)
             ContentUris.appendId(it, to)

@@ -282,6 +282,10 @@ Recent searches (T-35) live in `TypeViewModel` as a flow in memory, never in `Se
 
 `domain/Answers.kt` (units through `Units.kt`, dates through `Dates`, time zones through `Zones`, percentages, number forms) and `domain/Emoji.kt` are pure and tested in `AnswersTest`. `CommandParser.parse(text, now)` tries them after its other commands and turns an answer into `Command.Calculate`, so every answer is a row that copies. `typeResults` in `ui/type/TypeViewModel.kt` adds the rows that need the user's own data, passed in `TypeExtras`: short words (aliases), quick links, snippets, the apps with a search screen, and a count of recent calls and texts per number for ranking people. The view model puts the best-matching app's shortcuts under it (`LauncherApps.getShortcuts`, which only the home app may call). The manifest asks package visibility for `android.intent.action.SEARCH`, so `AppsRepository.searchable()` can tell which apps take an in-app search, and declares `WRITE_SETTINGS`, which the user grants on Android's own page the first time `rotate` or `brightness` is used. Media keys go through `AudioManager.dispatchMediaKeyEvent`, which needs no permission; Do not disturb goes through the notification listener.
 
+## Typed text (T-15)
+
+A field whose text a view model also holds is drawn with `rememberTyped` (`ui/Controls.kt`), never from the collected flow: that runs a frame late, and letters typed quickly were lost or changed places. Rest holds focus itself (`restFocus` in `GestureHost`), because keys from a hardware keyboard arrive only while something has focus, and Type clears it on leaving. Keys that come between the first one and Type's field taking focus are added to the line.
+
 ## Widgets (WG-1 to WG-6)
 
 - `WidgetsRepository` (`data/WidgetsRepository.kt`) is the only code that touches `AppWidgetManager` and `AppWidgetHost`. One `AndroidWidgetsRepository` is created in `OneOsApplication`, with one host (id 1). `LauncherActivity` starts the host listening in `onStart` and stops it in `onStop`.

@@ -147,6 +147,18 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-35 | With nothing typed, the last five lines that led somewhere show first, as "Searched before". Tapping one fills it in. They are held in memory only and never written to disk, so a restart clears them. | P2 |
 | T-36 | With nothing typed and more apps than fit on the screen, a strip of letters runs down the right edge beside the A to Z list. Tapping or dragging over a letter scrolls the first app under it to the top, and the letter shows large while dragging. Only letters that have apps are shown; names starting with anything other than A to Z go under `#`. The strip goes once something is typed. With a screen reader each letter is a button, "Jump to C". | P1 |
 
+**T-37 to T-43** were added 2026-11-25, at the owner's request for more features.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| T-37 | `alarm in 20 min` sets an alarm that long from now, never sooner. `alarm 6:30 weekdays`, `weekends`, `daily` or named days (`alarm 6:30 mon wed gym`) repeats on those days, in the clock app. | P1 |
+| T-38 | Three or more typed digits also find the people whose number contains them, under the rows of T-21. People's own search does the same. | P1 |
+| T-39 | When nothing matches, two rows offer to search the web for the words and to look for them in the app store. Each acts only when tapped: Enter does nothing, so a mistyped name is never sent anywhere. | P1 |
+| T-40 | `tomorrow` lists tomorrow's events and `agenda` the next seven days', each with its day. | P1 |
+| T-41 | More answers: pressure, energy, power, angle, frequency and fuel use (`30 mpg in kmpl`), and `age 12 mar 1990`. | P2 |
+| T-42 | With nothing typed, up to three apps installed in the last day and not yet opened show first, under "Just installed". | P2 |
+| T-43 | Holding an app offers "Hide from the list". A hidden app leaves the lists shown with nothing typed and is still found by typing its name. Settings lists hidden apps and brings them back. | P1 |
+
 ### 5.5 People (phone, SMS, contacts)
 
 | ID | Requirement | Priority |

@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.ui.focus.onFocusChanged
+import dev.oneos.launcher.ui.rememberTyped
+import dev.oneos.launcher.domain.daysText
 import androidx.compose.ui.platform.LocalResources
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
@@ -96,6 +99,7 @@ import dev.oneos.launcher.ui.theme.Text
 fun TypeScreen(
     viewModel: TypeViewModel,
     active: Boolean,
+    onFocus: (Boolean) -> Unit,
     onOpenPerson: (Person) -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -113,7 +117,7 @@ fun TypeScreen(
     // Both are asked for where they are first needed: calls in People, the calendar here.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
-    val askedForToday = query.trim().equals("today", ignoreCase = true)
+    val askedForEvents = query.trim().lowercase() in setOf("today", "tomorrow", "agenda")
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
 
@@ -164,6 +168,7 @@ fun TypeScreen(
                     resources.getString(R.string.menu_open) to { viewModel.open(app) },
                     resources.getString(R.string.app_info) to { viewModel.showInfo(app) },
                     resources.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
+                    resources.getString(if (viewModel.isHidden(app)) R.string.show_app else R.string.hide_app) to { viewModel.setHidden(app, !viewModel.isHidden(app)) },
                 ) + aliasRow(app),
             )
         }
@@ -224,16 +229,14 @@ fun TypeScreen(
             .padding(horizontal = theme.shape.screenPadding),
     ) {
         Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Text put in from outside (a help row, a key typed on rest) leaves the cursor at its end.
-            var field by remember { mutableStateOf(TextFieldValue(query)) }
-            if (field.text != query) field = TextFieldValue(query, TextRange(query.length))
+            var field by rememberTyped(viewModel.query)
             BasicTextField(
                 value = field,
                 onValueChange = {
                     field = it
                     viewModel.query.value = it.text
                 },
-                modifier = Modifier.weight(1f).focusRequester(focus),
+                modifier = Modifier.weight(1f).focusRequester(focus).onFocusChanged { onFocus(it.isFocused) },
                 textStyle = theme.type.headline.copy(color = theme.colors.ink),
                 singleLine = true,
                 cursorBrush = SolidColor(theme.colors.accent),
@@ -275,7 +278,7 @@ fun TypeScreen(
         // T-36: with nothing typed and more apps than fit, letters down the edge jump through A to Z.
         val letters = remember(shown, query) {
             // Only the A to Z section: "Often opened" above it is not in alphabetical order.
-            val section = if (query.isNotBlank()) emptyList() else shown.withIndex().filter { (it.value as? TypeResult.Installed)?.often == false }
+            val section = if (query.isNotBlank()) emptyList() else shown.withIndex().filter { (it.value as? TypeResult.Installed)?.group == AppGroup.All }
             Letters.index(section.map { (it.value as TypeResult.Installed).app.name }).map { (letter, i) -> letter to section[i].index }
         }
         val overflowing by remember { derivedStateOf { list.canScrollForward || list.canScrollBackward } }
@@ -284,11 +287,16 @@ fun TypeScreen(
         Row(Modifier.weight(1f)) {
         // Results sit directly under the input, best match first.
         LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.Top) {
-            if (askedForToday && !calendarPermission.granted) {
+            if (askedForEvents && !calendarPermission.granted) {
                 item { PermissionNotice(R.string.reason_calendar, R.string.allow_calendar, calendarPermission) }
-            } else if (askedForToday && results.none { it is TypeResult.Happening }) {
+            } else if (askedForEvents && results.none { it is TypeResult.Happening }) {
                 item {
-                    Text(stringResource(R.string.today_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
+                    val empty = when (query.trim().lowercase()) {
+                        "today" -> R.string.today_empty
+                        "tomorrow" -> R.string.tomorrow_empty
+                        else -> R.string.agenda_empty
+                    }
+                    Text(stringResource(empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
                 }
             } else if (results.isEmpty() && query.isNotBlank()) {
                 item {
@@ -297,14 +305,22 @@ fun TypeScreen(
                         Modifier.padding(vertical = 16.dp),
                         color = theme.colors.muted,
                     )
+                    // T-39: these are not results, so Enter never runs one: a mistyped name is not sent anywhere.
+                    listOf(Action.SearchWeb(query.trim()), Action.FindApp(query.trim())).forEach {
+                        val row = TypeResult.Run(it)
+                        ResultRow(row, viewModel, null) { open(row) }
+                    }
                 }
             }
             itemsIndexed(shown, key = { _, result -> result.key() }) { index, result ->
-                // T-9: with nothing typed, the few apps opened most come first, under their own label.
+                // T-9, T-42: with nothing typed, new apps and the few opened most come first, under their own labels.
                 if (result is TypeResult.Installed && query.isBlank()) {
                     val previous = shown.getOrNull(index - 1) as? TypeResult.Installed
-                    if (result.often && previous == null) SectionLabel(R.string.type_often_opened)
-                    if (!result.often && previous?.often == true) SectionLabel(R.string.type_all_apps)
+                    if (result.group != previous?.group) when (result.group) {
+                        AppGroup.New -> SectionLabel(R.string.type_just_installed)
+                        AppGroup.Often -> SectionLabel(R.string.type_often_opened)
+                        AppGroup.All -> if (previous != null) SectionLabel(R.string.type_all_apps)
+                    }
                 }
                 if (index == 0 && query.isNotBlank()) {
                     Swipe(result) { onHold -> TopResult(result, viewModel, onHold) { open(result) } }
@@ -339,10 +355,10 @@ fun TypeScreen(
 
 internal fun TypeResult.key(): String = when (this) {
     is TypeResult.Run -> "run:$action"
-    is TypeResult.Happening -> "event:${event.id}:${event.begin}"
+    is TypeResult.Happening -> "event:${event.id}:${event.begin}:$day"
     is TypeResult.Contact -> "person:${person.contactId}:${person.numbers.first()}:${person.name}"
     is TypeResult.Example -> "example:$text"
-    is TypeResult.Installed -> (if (often) "often:" else "app:") + app.key
+    is TypeResult.Installed -> "$group:" + app.key
     is TypeResult.Shortcut -> "shortcut:" + shortcut.app.key + shortcut.id
 }
 
@@ -353,7 +369,9 @@ private fun TypeResult.isApp() = this is TypeResult.Installed || this is TypeRes
 private fun TypeResult.title(): String = when (this) {
     is TypeResult.Run -> when (action) {
         is Action.StartTimer -> stringResource(R.string.do_start_timer, durationText(action.seconds))
-        is Action.SetAlarm -> stringResource(R.string.do_set_alarm, action.hour, action.minute)
+        is Action.SetAlarm ->
+            if (action.days.isEmpty()) stringResource(R.string.do_set_alarm, action.hour, action.minute)
+            else stringResource(R.string.do_set_alarm_days, action.hour, action.minute, daysText(action.days))
         Action.ShowTimers -> stringResource(R.string.open_timers)
         is Action.AddEvent -> stringResource(R.string.do_add_event, action.title)
         is Action.Media -> stringResource(
@@ -380,6 +398,8 @@ private fun TypeResult.title(): String = when (this) {
         is Action.CopyAnswer -> stringResource(R.string.do_sum, action.sum, action.answer)
         is Action.OpenSetting -> stringResource(R.string.do_open_setting, stringResource(settingName(action.page)))
         is Action.SearchWeb -> stringResource(R.string.do_search_web, action.words)
+        is Action.FindApp -> stringResource(R.string.do_find_app, action.words)
+        is Action.SetTheme -> stringResource(R.string.do_set_theme, action.theme.name)
         is Action.OpenMap -> stringResource(R.string.do_open_map, action.place)
         is Action.OpenFor -> stringResource(R.string.do_open_for, action.app.name, action.minutes)
         is Action.CallNumber -> callLabel(action.number)
@@ -413,6 +433,7 @@ private fun TypeResult.detail(): String? = when (this) {
         is Action.TextPerson -> stringResource(R.string.opens_conversation)
         is Action.CopyAnswer -> stringResource(R.string.copies_answer, action.answer)
         is Action.SearchWeb -> stringResource(R.string.in_your_browser)
+        is Action.FindApp -> stringResource(R.string.in_your_app_store)
         is Action.OpenMap -> stringResource(R.string.in_your_maps_app)
         is Action.OpenFor -> stringResource(R.string.starts_a_timer)
         else -> null
@@ -422,7 +443,7 @@ private fun TypeResult.detail(): String? = when (this) {
         else {
             val time = DateFormat.getTimeFormat(LocalContext.current)
             stringResource(R.string.event_times, time.format(Date(event.begin)), time.format(Date(event.end)))
-        }
+        }.let { if (day == null) it else DateTimeFormatter.ofPattern("EEE d").format(day) + " · " + it }
     is TypeResult.Contact -> stringResource(R.string.type_person_hint)
     is TypeResult.Example -> stringResource(about)
     is TypeResult.Installed -> null

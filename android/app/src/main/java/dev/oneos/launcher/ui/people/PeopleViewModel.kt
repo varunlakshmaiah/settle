@@ -67,7 +67,11 @@ class PeopleViewModel(
 
     /** Contacts matching the search field (P-9). Empty while nothing is typed. */
     val found: StateFlow<List<Person>> =
-        combine(contacts.contacts, query) { c, q -> if (q.isBlank()) emptyList() else Search.rank(q, c, name = Person::name) }
+        combine(contacts.contacts, query) { c, q ->
+            // T-38: digits find the people whose number has them.
+            val byNumber = if (q.none(Char::isLetter)) People.withNumberContaining(c, q, limit = 20) else emptyList()
+            if (q.isBlank()) emptyList() else (byNumber + Search.rank(q, c, name = Person::name)).distinct()
+        }
             .whileShown()
 
     /** P-13: contacts whose number contains what has been dialled so far. */

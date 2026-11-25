@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import android.widget.Toast
@@ -190,6 +193,8 @@ fun GestureHost(
         Destination.entries.mapNotNull { d -> settings.swipeApps[d.name]?.let { key -> installed.firstOrNull { it.key == key } }?.let { d to it } }.toMap()
     }
     var builtIn by remember { mutableStateOf<Destination?>(null) }
+    val restFocus = remember { FocusRequester() }
+    var typeFocused by remember { mutableStateOf(false) }
     fun appFor(destination: Destination) = if (destination == builtIn) null else swipeApps[destination]
     val widgetsAt = remember(settings.swipeApps) { widgetSwipes(settings.swipeApps) }
     fun widgetsFor(destination: Destination) = destination != builtIn && destination in widgetsAt
@@ -207,14 +212,20 @@ fun GestureHost(
 
     // Restarting on a new drag cancels the animation, so the screen never fights the finger.
     LaunchedEffect(state.destination, state.dragging) {
-        if (!state.dragging) state.animateToDestination()
+        if (state.dragging) return@LaunchedEffect
+        state.animateToDestination()
+        // T-15: keys reach rest only while something there has focus, and leaving Type clears it.
+        if (state.destination == Destination.Rest && !state.settingsOpen) restFocus.requestFocus()
     }
     LaunchedEffect(state.destination) {
         state.menu = null
         // A screen can leave mid-fling, before the list reports that its scroll has ended.
         scrollConnection.listScrolled = false
         // Leaving Type clears what was typed. (Arriving at Type must not: T-15 arrives with a letter.)
-        if (state.destination != Destination.Type) typeViewModel.query.value = ""
+        if (state.destination != Destination.Type) {
+            typeViewModel.query.value = ""
+            typeFocused = false
+        }
         // People opens on its list each time. Rest is the one place nothing can be on its way to a person from.
         if (state.destination == Destination.Rest) {
             peopleViewModel.close()
@@ -258,17 +269,25 @@ fun GestureHost(
             // Without this the first key press would land on whichever button happens to hold focus.
             .onPreviewKeyEvent { event ->
                 val typed = event.utf16CodePoint.toChar()
-                if (state.destination == Destination.Rest && !state.settingsOpen &&
-                    event.type == KeyEventType.KeyDown && typed.isLetterOrDigit()
-                ) {
-                    typeViewModel.query.value = typed.toString()
-                    builtIn = Destination.Type
-                    state.destination = Destination.Type
-                    true
-                } else {
-                    false
+                when {
+                    state.settingsOpen || event.type != KeyEventType.KeyDown -> false
+                    state.destination == Destination.Rest && typed.isLetterOrDigit() -> {
+                        typeViewModel.query.value = typed.toString()
+                        builtIn = Destination.Type
+                        state.destination = Destination.Type
+                        true
+                    }
+                    // Keys that come before Type's field has focus would be lost.
+                    state.destination == Destination.Type && builtIn == Destination.Type && !typeFocused &&
+                        (typed.isLetterOrDigit() || typed == ' ') -> {
+                        typeViewModel.query.value += typed
+                        true
+                    }
+                    else -> false
                 }
             }
+            .focusRequester(restFocus)
+            .focusTarget()
             .nestedScroll(scrollConnection)
             .draggable2D(
                 state = rememberDraggable2DState { state.dragBy(it) },
@@ -302,6 +321,7 @@ fun GestureHost(
                 if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: TypeScreen(
                     typeViewModel,
                     active = state.destination == Destination.Type,
+                    onFocus = { typeFocused = it },
                     onOpenPerson = openPerson,
                     onOpenAppSettings = systemApps::openAppSettings,
                     onOpenSettings = { state.settingsOpen = true },
