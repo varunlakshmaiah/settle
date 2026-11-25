@@ -215,6 +215,15 @@
     <string name="lock_not_allowed">Allow “Settle: turn the screen off” in Android\'s accessibility settings first.</string>
     <string name="settings_rotate">Turn with the phone</string>
     <string name="people_choose">Choose someone to see your texts and calls with them.</string>
+    <string name="settings_language">Language</string>
+    <string name="word_hour">h</string>
+    <string name="word_minute">min</string>
+    <string name="word_second">s</string>
+    <string name="word_every_day">every day</string>
+    <string name="word_weekdays">weekdays</string>
+    <string name="word_weekends">weekends</string>
+    <string name="coin_heads">Heads</string>
+    <string name="coin_tails">Tails</string>
     <string name="setting_on">On</string>
     <string name="setting_off">Off</string>
     <string name="hours">%1$s to %2$s</string>

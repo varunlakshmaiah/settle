@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.roomForIcons
 import androidx.compose.ui.graphics.RectangleShape
 import dev.oneos.launcher.ui.RowChevron
 import dev.oneos.launcher.ui.raised
@@ -114,9 +115,13 @@ internal fun Favourites(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(String.format(Locale.ROOT, "%02d", index + 1), style = theme.type.label, color = theme.colors.muted)
-                    Text(person.name, Modifier.weight(1f), style = theme.type.item, maxLines = 1)
+                    Column(Modifier.weight(1f)) {
+                        Text(person.name, style = theme.type.item, maxLines = 1)
+                        // Under the name in very large text, so the name is not cut to make room for it.
+                        if (what != null && !roomForIcons()) Text(what, style = theme.type.label, color = theme.colors.attention)
+                    }
                     if (what != null) {
-                        Text(what, style = theme.type.label, color = theme.colors.attention)
+                        if (roomForIcons()) Text(what, style = theme.type.label, color = theme.colors.attention)
                         AttentionMark(Modifier.size(8.dp))
                     }
                     RowChevron()

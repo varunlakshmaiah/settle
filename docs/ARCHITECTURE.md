@@ -317,9 +317,13 @@ The manifest keeps the activity upright, and `LauncherActivity` asks for the use
 
 A release is shrunk by R8 (`isMinifyEnabled`, `isShrinkResources`), with no keep rules of its own. That needs the larger heap in `gradle.properties`: with Gradle's default the build runs out of memory. A debug build is not shrunk, so a release must be looked at once by itself before it goes on a phone.
 
+## Fonts
+
+The eleven fonts are trimmed by `android/trim-fonts.py` to Latin and its signs, with every axis no theme sets fixed where it stood: 3.3 MB became 1.8 MB with no visible change. A font that is added or updated goes through it. Cyrillic, Greek and other scripts are drawn in the phone's own font.
+
 ## Device tests (N-12)
 
-`android/device-tests.sh emulator-5554` installs the debug build and runs `androidTest` there. It refuses anything that is not an emulator. Gradle's `connectedAndroidTest` must not be used: it runs on every device attached, and a phone with the release would lose it. `Phone` in `Fakes.kt` is a made-up phone behind the repository interfaces that records anything that would have left it. `SafetyTest` is rule 2. A screen that can call or send gets a test there.
+`android/device-tests.sh emulator-5554` installs the debug build and runs `androidTest` there. It refuses anything that is not an emulator. Gradle's `connectedAndroidTest` must not be used: it runs on every device attached, and a phone with the release would lose it. `Phone` in `Fakes.kt` is a made-up phone behind the repository interfaces that records anything that would have left it. `SafetyTest` is rule 2. `ScreensTest` compares the six main screens in ten themes at two text sizes with 120 stored pictures; a meant change is stored with `record`, and looked at first. A screen that can call or send gets a test there.
 
 A quick injected swipe (`adb shell input swipe ... 200`) is a poor test of the gestures: the emulator's slow frames drop the end of it and it always reports no speed, so it can stop short of where it was sent.
 

@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.roomForIcons
+import dev.oneos.launcher.ui.said
+import dev.oneos.launcher.ui.spokenWords
 import androidx.compose.runtime.DisposableEffect
 import dev.oneos.launcher.data.Speech
 import dev.oneos.launcher.ui.toldIfNot
@@ -168,7 +171,7 @@ fun TypeScreen(
             is Action.CopySnippet -> copyText(context, action.text)
             is Action.CopyNumber -> copyText(context, action.number)
             is Action.TextNumber -> onOpenPerson(Person(action.number, listOf(action.number)))
-            is Action.Leave -> Chance.happen(action.chance, SecureRandom()).let { outcome ->
+            is Action.Leave -> Chance.happen(action.chance, SecureRandom(), resources.getString(R.string.coin_heads), resources.getString(R.string.coin_tails)).let { outcome ->
                 // A password is only ever copied. Everything else is said, and copied too.
                 copyText(context, outcome)
                 if (action.chance !is Chance.Password) Toast.makeText(context, outcome, Toast.LENGTH_LONG).show()
@@ -253,7 +256,7 @@ fun TypeScreen(
 
     // K-1, K-2: a short confirmation, or what went wrong.
     LaunchedEffect(viewModel) {
-        viewModel.messages.collect { Toast.makeText(context, resources.getString(it.text, *it.args), Toast.LENGTH_SHORT).show() }
+        viewModel.messages.collect { Toast.makeText(context, resources.getString(it.text, *it.args.map { arg -> resources.said(arg) }.toTypedArray()), Toast.LENGTH_SHORT).show() }
     }
 
     LaunchedEffect(active) {
@@ -448,10 +451,10 @@ private fun TypeResult.isApp() = this is TypeResult.Installed || this is TypeRes
 @Composable
 private fun TypeResult.title(): String = when (this) {
     is TypeResult.Run -> when (action) {
-        is Action.StartTimer -> stringResource(R.string.do_start_timer, durationText(action.seconds))
+        is Action.StartTimer -> stringResource(R.string.do_start_timer, durationText(action.seconds, LocalResources.current.spokenWords()))
         is Action.SetAlarm ->
             if (action.days.isEmpty()) stringResource(R.string.do_set_alarm, action.hour, action.minute)
-            else stringResource(R.string.do_set_alarm_days, action.hour, action.minute, daysText(action.days))
+            else stringResource(R.string.do_set_alarm_days, action.hour, action.minute, daysText(action.days, LocalResources.current.spokenWords()))
         Action.ShowTimers -> stringResource(R.string.open_timers)
         is Action.AddEvent -> stringResource(R.string.do_add_event, action.title)
         is Action.Media -> stringResource(
@@ -603,7 +606,7 @@ private fun TopResult(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
                 style = theme.type.label,
                 color = if (fill != null) quiet else theme.colors.caption,
             )
-            Text(result.title(), style = theme.type.name, color = text, maxLines = 2)
+            Text(result.title(), style = theme.type.name, color = text, maxLines = 3)
             result.detail()?.let { Text(it, style = theme.type.label, color = quiet) }
         }
         Leading(result, viewModel, 52)
@@ -623,12 +626,16 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Leading(result, viewModel, 36)
-        // The title has all the room the quieter line leaves, and wraps, so a name on an action row is never cut.
-        Text(result.title(), Modifier.weight(1f), style = theme.type.item, maxLines = 3)
         // A person's icon says what a person is. Only the top row says it in words as well.
-        if (result !is TypeResult.Contact) result.detail()?.let {
-            // Two lines: a number that a row will call must be read whole.
-            Text(it, Modifier.widthIn(max = 124.dp), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 2)
+        val detail = if (result is TypeResult.Contact) null else result.detail()
+        // The title has all the room the quieter line leaves, and wraps, so a name on an action row is never cut.
+        // In very large text the quieter line goes under it: a number that a row will call must be read whole.
+        Column(Modifier.weight(1f)) {
+            Text(result.title(), style = theme.type.item, maxLines = 3)
+            if (detail != null && !roomForIcons()) Text(detail, style = theme.type.label, color = theme.colors.muted, maxLines = 2)
+        }
+        if (detail != null && roomForIcons()) {
+            Text(detail, Modifier.widthIn(max = 124.dp), style = theme.type.label.copy(textAlign = TextAlign.End), color = theme.colors.muted, maxLines = 2)
         }
         RowChevron()
     }

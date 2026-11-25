@@ -44,6 +44,10 @@ class SystemApps(private val context: Context) {
         start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
     }
 
+    /** N-10: Android's own page for the language of one app. False before Android 13. */
+    fun openLanguage(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        start(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+
     /** R-10: Android's accessibility settings, where the lock service is allowed. */
     fun openAccessibility() { start(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
 

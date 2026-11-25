@@ -1,12 +1,13 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.domain.Days
+import dev.oneos.launcher.domain.Length
 import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.domain.ProfileName
 import java.time.LocalDateTime
 import dev.oneos.launcher.data.at
 import dev.oneos.launcher.domain.Chance
 import dev.oneos.launcher.ui.Glyph
-import dev.oneos.launcher.domain.daysText
 import dev.oneos.launcher.data.ThemeName
 import java.time.DayOfWeek
 import androidx.compose.ui.graphics.ImageBitmap
@@ -40,7 +41,6 @@ import dev.oneos.launcher.domain.Agenda
 import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Command
 import dev.oneos.launcher.domain.CommandParser
-import dev.oneos.launcher.domain.durationText
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.Search
 import dev.oneos.launcher.domain.SettingsPage
@@ -456,13 +456,13 @@ class TypeViewModel(
     fun run(action: Action) {
         when (action) {
             is Action.StartTimer ->
-                if (systemApps.setTimer(action.seconds, action.label)) done(Message(R.string.timer_set, durationText(action.seconds)))
+                if (systemApps.setTimer(action.seconds, action.label)) done(Message(R.string.timer_set, Length(action.seconds)))
                 else messages.tryEmit(Message(R.string.no_clock_app))
             is Action.SetAlarm ->
                 if (systemApps.setAlarm(action.hour, action.minute, action.label, action.days)) {
                     done(
                         if (action.days.isEmpty()) Message(R.string.alarm_set, action.hour, action.minute)
-                        else Message(R.string.alarm_set_days, action.hour, action.minute, daysText(action.days)),
+                        else Message(R.string.alarm_set_days, action.hour, action.minute, Days(action.days)),
                     )
                 }
                 else messages.tryEmit(Message(R.string.no_clock_app))
@@ -505,7 +505,7 @@ class TypeViewModel(
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
                 // The timer first, so it is running by the time the app is in front.
-                if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, durationText(action.minutes * 60)))
+                if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, Length(action.minutes * 60)))
                 open(action.app)
             }
             is Action.CallPerson, is Action.TextPerson, is Action.CallNumber, is Action.CopyAnswer, Action.OpenSettings,

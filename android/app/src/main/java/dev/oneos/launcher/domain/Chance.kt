@@ -37,8 +37,8 @@ sealed interface Chance {
         }
 
         /** The outcome in words. [random] is a secure one for a password. */
-        fun happen(chance: Chance, random: Random): String = when (chance) {
-            Coin -> if (random.nextBoolean()) "Heads" else "Tails"
+        fun happen(chance: Chance, random: Random, heads: String = "Heads", tails: String = "Tails"): String = when (chance) {
+            Coin -> if (random.nextBoolean()) heads else tails
             is Roll -> List(chance.count) { random.nextInt(chance.sides) + 1 }
                 .let { if (it.size == 1) it[0].toString() else it.joinToString(" + ") + " = " + it.sum() }
             is Pick -> chance.from[random.nextInt(chance.from.size)]

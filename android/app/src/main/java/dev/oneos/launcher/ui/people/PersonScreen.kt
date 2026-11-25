@@ -108,12 +108,13 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     val shortName = person.shortName()
 
     BackRow(person.name, onBack = viewModel::close)
-    Row(
+    // The button drops under the number when the two do not fit: the number is read whole.
+    FlowRow(
         Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(number, Modifier.weight(1f), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+        Text(number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
         // Rule 2: a call starts only from this tap, on a control that names the call.
         PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName, person), glyph = Glyph.Phone) {
             if (callPermission.granted) toldIfNot(context, viewModel.call(number, sims.chosenFor(person))) else askedToCall = true

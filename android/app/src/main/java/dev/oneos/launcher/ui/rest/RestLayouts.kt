@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.ui.roomForIcons
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
@@ -150,9 +151,12 @@ private fun CardBody(card: CardText, singleSentence: Boolean = false, onAccent: 
 internal fun StackedRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
     val theme = OneTheme.current
     RestFrame(horizontal = 32, top = 36) {
-        Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
-        ClockLine(clock, Modifier.padding(top = 8.dp), lines = 2)
-        Box(Modifier.weight(1f).padding(top = 40.dp)) { card?.let { CardBody(it, singleSentence = true) } }
+        Column(Modifier.weight(1f)) {
+            Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
+            // The clock gives way: in the largest text the card's buttons must not run under the hint.
+            ClockLine(clock, Modifier.weight(1f, fill = false).padding(top = 8.dp), lines = 2)
+            Box(Modifier.padding(top = if (roomForIcons()) 40.dp else 20.dp)) { card?.let { CardBody(it, singleSentence = true) } }
+        }
         hint()
     }
 }

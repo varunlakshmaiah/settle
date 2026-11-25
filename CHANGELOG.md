@@ -15,11 +15,15 @@ Features:
 - Tap the clock for alarms and the date for today's events (R-9).
 - `coin`, `dice`, `pick`, `password`, `note`, `sqrt`, `pi` and eleven more settings words (T-46).
 
+Settle in Hindi (N-10): its screens, and the main typed commands (`टाइमर 10`, `प्रिया को कॉल करो`). Answers stay in English.
+
 Quality first, so what follows cannot quietly break calls, texts or layouts:
 
 - Tests on a device (N-12, `android/device-tests.sh`): no swipe, hold, scroll, typing or Enter places a call or sends a text, and the one tap that should does. They run on an emulator only and refuse a phone.
 - A short swipe goes a fifth of the way, not a third (G-1 to G-5).
 - Reading texts asks the phone's store only for as many as are used (N-4).
+- The main screens are compared with 120 stored pictures (N-12). Looking at them found four faults at the largest text, now fixed: Serif's card buttons ran under the hint, a number in Type broke across lines, Mono cut a favourite's name and Clear cut a person's number (N-5, R-3).
+- The fonts are trimmed from 3.3 to 1.8 MB with no visible change.
 - In Ink, Mono and the slab themes a favourite's "New text" no longer runs into the name in the largest font (N-5).
 
 ## 0.9.0 (2026-11-25)

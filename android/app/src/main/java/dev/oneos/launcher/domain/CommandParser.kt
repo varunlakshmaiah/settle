@@ -169,7 +169,7 @@ object CommandParser {
 
     /** T-47: in plain words, or as a command. A request that means nothing as a command is an ordinary search. */
     fun parse(text: String, now: ZonedDateTime = ZonedDateTime.now()): Command? =
-        PlainWords.command(text)?.let { exact(it, now) } ?: exact(text, now)
+        (HindiWords.command(text) ?: PlainWords.command(text))?.let { exact(it, now) } ?: exact(text, now)
 
     private fun exact(text: String, now: ZonedDateTime): Command? {
         // Letter by letter: "İ" lower-cased as a string becomes two, and then [label] would cut in the wrong place.

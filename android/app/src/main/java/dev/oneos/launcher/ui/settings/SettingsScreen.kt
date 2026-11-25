@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.settings
 
+import androidx.compose.ui.platform.LocalConfiguration
+import android.os.Build
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.oneos.launcher.service.LockService
 import androidx.compose.ui.platform.LocalContext
@@ -168,6 +170,11 @@ fun SettingsScreen(
                 Choice(stringResource(R.string.settings_hint_off), chosen = !settings.gestureHint) {
                     onChange(settings.copy(gestureHint = false))
                 }
+            }
+
+            // N-10
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) item {
+                StateRow(stringResource(R.string.settings_language), LocalConfiguration.current.locales[0].let { it.getDisplayLanguage(it) }, attention = false, glyph = Glyph.Languages) { systemApps.openLanguage() }
             }
 
             // N-11

@@ -413,6 +413,10 @@ Choose a tone to stay on it, or "Follow the time of day" to go back.
 
 "Show the hint" or "Hide the hint" on the resting screen.
 
+### Language
+
+Settle speaks English and Hindi, as Android is set. From Android 13, "Language" opens Android's page for choosing it for Settle alone. The main commands can be typed in Hindi too: `टाइमर 10`, `शाम 6 बजे का अलार्म`, `आज`, `टॉर्च`, `प्रिया को कॉल करो`. Sums, dates and other answers stay in English.
+
 ### Turn with the phone
 
 Off unless you turn it on. Then Settle follows the phone's rotation. Wider than tall, the resting screen puts the clock in one half and the item in the other. On a wide screen, such as a tablet or an unfolded phone, People shows the list and the person side by side.

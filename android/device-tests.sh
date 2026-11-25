@@ -15,10 +15,15 @@ $ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest
 $ADB shell input keyevent KEYCODE_WAKEUP
 $ADB shell wm dismiss-keyguard
 for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR RECORD_AUDIO; do $ADB shell pm grant dev.oneos.launcher android.permission.$p; done
-[ "$2" = record ] && set -- "$1" -e record true || set -- "$1"
+RECORD=""
+[ "$2" = record ] && RECORD=1 && set -- "$1" -e record true -e class dev.oneos.launcher.ScreensTest || set -- "$1"
 shift
 # Settle is the emulator's home app: installing it starts it again, and the two must not overlap.
 sleep 5
 OUT=$(perl -e 'alarm 400; exec @ARGV' $ADB shell am instrument -w "$@" dev.oneos.launcher.test/androidx.test.runner.AndroidJUnitRunner)
 echo "$OUT" | grep -E '^OK|FAILURES|Tests run|^[0-9]+\) |AssertionError|Error:|Process crashed' || echo "$OUT" | tail -20
+if [ "$RECORD" ]; then
+  rm -rf app/src/androidTest/assets/screens && mkdir -p app/src/androidTest/assets
+  $ADB pull /sdcard/Android/data/dev.oneos.launcher/files/screens app/src/androidTest/assets/ >/dev/null && echo "stored $(ls app/src/androidTest/assets/screens | wc -l | tr -d ' ') screens"
+fi
 echo "$OUT" | grep -q '^OK'
