@@ -126,6 +126,8 @@ data class TypeExtras(
     val hidden: Set<String> = emptySet(),
     /** Packages with a search screen (T-18). */
     val searchable: Set<String> = emptySet(),
+    /** T-50 */
+    val shortcuts: List<AppShortcut> = emptyList(),
     // Asked of Android only when the line is about them, not on every letter.
     val dndOn: () -> Boolean = { false },
     val rotationOn: () -> Boolean = { false },
@@ -293,10 +295,13 @@ internal fun typeResults(
     val named = themeRows.isNotEmpty() &&
         (matchingApps.map(App::name) + matchingPeople.map(Person::name)).any { (Search.score(line, it) ?: 9) <= 1 }
     val apps = matchingApps.filter { it != alias }.map { TypeResult.Installed(it) }
+    // T-50: a shortcut by its own name, after the apps. Those that were added on purpose come first.
+    val byOwnName = if (line.length < 2) emptyList() else extras.shortcuts.mapNotNull { s -> Search.score(line, s.label)?.takeIf { it <= if (s.pinned) 2 else 1 }?.let { it to s } }
+        .sortedWith(compareBy({ !it.second.pinned }, { it.first })).map { it.second }.distinctBy { it.label to it.app.key }.take(4).map { TypeResult.Shortcut(it) }
     // Enter runs the top row: a guess, or an app to open, stays under an app whose own name was typed ("phone pe").
     val late = (guessed || command is Command.Open) && matchingApps.any { (Search.score(line, it.name) ?: 9) <= 3 }
     val rows = listOfNotNull(alias?.let { TypeResult.Installed(it) }) + (if (named) emptyList() else themeRows) + linkRows + (if (late) emptyList() else calc) +
-        numberRows + searchRows + snippetRows + matchingPeople.map(TypeResult::Contact) + apps + (if (named) themeRows else emptyList()) + (if (late) calc else emptyList())
+        numberRows + searchRows + snippetRows + matchingPeople.map(TypeResult::Contact) + apps + byOwnName + (if (named) themeRows else emptyList()) + (if (late) calc else emptyList())
     // "open cam" can find one app as a request and as a name. A row is listed once: the list's keys must differ.
     return rows.distinct()
 }
@@ -325,7 +330,7 @@ private fun textRows(typed: String, command: Command.Text, people: List<Person>)
 private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)
 
 /** T-45: what is about to open, how often it was opened today, and opening it. */
-class Pausing(val name: String, val openedToday: Int, val open: () -> Unit)
+class Pausing(val name: String, val openedToday: Int, val openFor: ((Int) -> Unit)? = null, val open: () -> Unit)
 
 /** A short confirmation or failure to show the user: a string resource and what goes into it. */
 class Message(val text: Int, vararg val args: Any)
@@ -369,17 +374,18 @@ class TypeViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val extras = combine(
         settings.settings,
-        apps.apps.mapLatest { apps.searchable() },
+        combine(apps.apps, arrivals) { all, _ -> all }.mapLatest { apps.searchable() to apps.allShortcuts(it) },
         combine(callLog.calls, sms.recent) { calls, texts ->
             (calls.map { it.number } + texts.map { it.address }).groupingBy(People::phoneKey).eachCount()
         },
-    ) { stored, searchable, weight ->
+    ) { stored, (searchable, shortcuts), weight ->
         TypeExtras(
             contactWeight = weight,
             aliases = stored?.aliases.orEmpty(),
             links = stored?.links.orEmpty(),
             snippets = stored?.snippets.orEmpty(),
             searchable = searchable,
+            shortcuts = shortcuts,
             dndOn = systemApps::dndOn,
             rotationOn = systemApps::rotationOn,
         )
@@ -406,7 +412,7 @@ class TypeViewModel(
             val app = (list[at] as TypeResult.Installed).app
             val found = topShortcuts?.takeIf { it.first == app } ?: (app to apps.shortcuts(app)).also { topShortcuts = it }
             val shortcuts = found.second.take(4).map(TypeResult::Shortcut)
-            listed.copy(rows = list.take(at + 1) + shortcuts + list.drop(at + 1))
+            listed.copy(rows = (list.take(at + 1) + shortcuts + list.drop(at + 1)).distinctBy { if (it is TypeResult.Shortcut) it.shortcut.app.key + it.shortcut.id else it })
         }
         .flowOn(Dispatchers.Default)
         // Eagerly, so the list is ready before the first swipe up and stays current.
@@ -414,13 +420,23 @@ class TypeViewModel(
 
     suspend fun icon(app: App): ImageBitmap? = apps.icon(app)
 
+    suspend fun icon(shortcut: AppShortcut): ImageBitmap? = apps.icon(shortcut)
+
+    fun unpin(shortcut: AppShortcut) {
+        apps.unpin(shortcut)
+        arrived()
+    }
+
     /** T-45: an app that waits before it opens, shown until the user opens it or turns away. */
     val pauses = MutableSharedFlow<Pausing>(extraBufferCapacity = 1)
 
     // Every way of opening an app goes through here, so a pause cannot be missed by one of them.
-    private fun opening(app: App, start: () -> Unit) {
+    private fun opening(app: App, timed: Boolean = false, start: () -> Unit) {
         val open = { usage.opened(app.key); start() }
-        if (app.key in settings.settings.value?.paused.orEmpty()) pauses.tryEmit(Pausing(app.name, usage.openedToday(app.key), open)) else open()
+        if (app.key in settings.settings.value?.paused.orEmpty()) pauses.tryEmit(
+            // T-52: not for one that was asked for with a time already.
+            Pausing(app.name, usage.openedToday(app.key), openFor = if (timed) null else ({ minutes -> systemApps.setTimer(minutes * 60, app.name); open() }), open = open),
+        ) else open()
     }
 
     fun open(app: App) = opening(app) { apps.launch(app) }
@@ -520,7 +536,7 @@ class TypeViewModel(
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
                 // The timer first, so it is running by the time the app is in front. Not before a pause ends (T-45).
-                opening(action.app) {
+                opening(action.app, timed = true) {
                     if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, Length(action.minutes * 60)))
                     apps.launch(action.app)
                 }

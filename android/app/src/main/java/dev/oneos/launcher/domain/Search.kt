@@ -11,7 +11,7 @@ object Search {
     private val camelBreak = Regex("(?<=\\p{Ll})(?=\\p{Lu})")
 
     /** A name taken apart once, since every letter typed is matched against every name. */
-    private class Name(val whole: String, val words: List<String>, val initials: String)
+    private class Name(val whole: String, val words: List<String>, val initials: String, val latin: Name? = null)
 
     // In memory only. Names change rarely; the limit is there so renamed and removed ones do not pile up.
     private val names = ConcurrentHashMap<String, Name>()
@@ -20,13 +20,29 @@ object Search {
         val plain = plain(text)
         val whole = plain.lowercase()
         if (names.size > 10_000) names.clear()
-        Name(whole, whole.split(wordBreak).filter { it.isNotEmpty() }, initials(plain)).also { names[text] = it }
+        // T-54: a name in another script is also found as it sounds in English letters.
+        val sound = if (whole.all { it.code < 0x250 }) null else toLatin?.invoke(text)?.let { short(plain(it).lowercase()) }?.takeIf { s -> s.any { it in 'a'..'z' } }
+        val latin = sound?.let { Name(it, it.split(wordBreak).filter { w -> w.isNotEmpty() }, "") }
+        Name(whole, whole.split(wordBreak).filter { it.isNotEmpty() }, initials(plain), latin).also { names[text] = it }
     }
+
+    /** Puts a name into English letters by its sound, where the phone can. Set once, when Settle starts. */
+    @Volatile
+    var toLatin: ((String) -> String)? = null
+
+    // A long vowel is typed once or twice as people please: "maa" and "ma", "deepak" and "dipak".
+    private fun short(text: String) = text.replace("aa", "a").replace("ee", "i").replace("oo", "u")
 
     /** How well [query] matches [name]. Lower is better, null is no match. */
     fun score(query: String, name: String): Int? = score(plain(query.trim()).lowercase(), prepared(name))
 
     private fun score(q: String, name: Name): Int? {
+        val own = alone(q, name)
+        val other = name.latin?.let { alone(short(q), it) }
+        return if (own == null) other else if (other == null) own else minOf(own, other)
+    }
+
+    private fun alone(q: String, name: Name): Int? {
         if (q.isEmpty() || name.whole.startsWith(q)) return 0
         if (name.words.any { it.startsWith(q) }) return 1
         // T-17: initials, "gm" for Google Maps and "yt" for YouTube.

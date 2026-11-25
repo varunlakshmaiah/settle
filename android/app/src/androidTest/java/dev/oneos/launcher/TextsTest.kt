@@ -280,9 +280,9 @@ class TextsTest {
 
     @Test fun aStoreThatRefusesIsNotASave() {
         shell("cmd role add-role-holder android.app.role.SMS $before 0")
-        assertEquals(true, eventually { (!store.mine).takeIf { it } })
+        assertEquals(true, eventually(40) { (!store.mine).takeIf { it } })
         // Android takes a moment to close the store. From then on nothing counts as saved.
-        assertEquals(true, eventually { (store.arrived(parts(who, "refused"), 1) == null).takeIf { it } })
+        assertEquals(true, eventually(40) { (store.arrived(parts(who, "refused"), 1) == null).takeIf { it } })
         assertNull(store.notice(Mms.notice(notice("N6", "/m1"))!!, 1))
     }
 

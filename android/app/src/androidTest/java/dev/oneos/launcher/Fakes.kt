@@ -33,6 +33,7 @@ class Phone {
     val replies = mutableListOf<String>()
     val pressed = mutableListOf<String>()
     var simWorks = true
+    val unpinned = mutableListOf<String>()
     var cleared = 0
     var smsApp = false
     val read = mutableListOf<String>()
@@ -95,7 +96,10 @@ class Phone {
         override fun showInfo(app: App) = Unit
         override suspend fun searchable() = emptySet<String>()
         override suspend fun shortcuts(app: App) = emptyList<AppShortcut>()
-        override fun launch(shortcut: AppShortcut) = Unit
+        override fun launch(shortcut: AppShortcut) { opened += shortcut.label }
+        override suspend fun allShortcuts(apps: List<App>) = listOf(AppShortcut(app, "t", "Trains", pinned = true))
+        override suspend fun icon(shortcut: AppShortcut): ImageBitmap? = null
+        override fun unpin(shortcut: AppShortcut) { unpinned += shortcut.label }
     }
     val usage = object : UsageStore {
         override val counts = MutableStateFlow(emptyMap<String, Int>())

@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.domain.Search
 import dev.oneos.launcher.ui.type.LetterStrip
 import androidx.compose.ui.test.then
 import androidx.compose.ui.test.FontScale
@@ -381,6 +382,38 @@ class FeatureTest {
         ui.runOnIdle { actions.last().run() }
         appears("Who is it for?")
         assertTrue(phone.quiet)
+    }
+
+    @Test fun anAddedShortcutIsFoundByItsNameAndTakenBack() {
+        val type = phone.type.apply { query.value = "trai" }
+        ui.setContent { phone.Themed { TypeScreen(type, active = false, onFocus = {}, onOpenPerson = {}, onOpenAppSettings = {}, onOpenSettings = {}) } }
+        appears("Trains")
+        ui.onNodeWithText("Trains").performTouchInput { longClick() }
+        ui.waitForIdle()
+        assertEquals(listOf("Remove Trains from Type"), phone.shown.last().actions.map { it.label })
+        ui.runOnIdle { phone.shown.last().actions.single().run() }
+        assertEquals(listOf("Trains"), phone.unpinned)
+        ui.onNodeWithText("Trains").performClick()
+        assertEquals(listOf("Trains"), phone.opened)
+    }
+
+    @Test fun aPauseCanEndInATimer() {
+        var minutes = 0
+        ui.mainClock.autoAdvance = false
+        ui.setContent { phone.Themed { PauseScreen(Pausing("Madeup Game", 3, openFor = { minutes = it }) {}) {} } }
+        ui.mainClock.advanceTimeByFrame()
+        ui.onNodeWithText("Open with a 10-minute timer").assertDoesNotExist()
+        repeat(6) { ui.mainClock.advanceTimeBy(1_000) }
+        ui.onNodeWithText("Open with a 10-minute timer").performClick()
+        assertEquals(10, minutes)
+    }
+
+    @Test fun aHindiNameIsFoundInEnglishLetters() {
+        for ((typed, name) in listOf("priya" to "प्रिया शर्मा", "maa" to "माँ", "amit" to "अमित", "deepak" to "दीपक", "sharma" to "प्रिया शर्मा", "krishna" to "कृष्णा")) {
+            assertTrue("$typed $name", (Search.score(typed, name) ?: 9) <= 1)
+        }
+        assertTrue("a vowel nobody says", (Search.score("chopra", "चोपड़ा") ?: 9) <= 3)
+        assertNull(Search.score("rahul", "अमित"))
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

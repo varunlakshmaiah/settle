@@ -286,6 +286,13 @@ class SystemApps(private val context: Context) {
         return if (percent in 1..threshold) maxOf(5, percent / 5 * 5) else null
     }
 
+    /** T-53 */
+    fun batteryPercent(): Int? = context.getSystemService(BatteryManager::class.java)?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+
+    /** W-19: Android's own page for one app's notifications. */
+    fun openNotificationSettings(packageName: String): Boolean =
+        start(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+
     /** C-4: the phone's gallery app. */
     fun openPhotos(): Boolean =
         start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY)) ||

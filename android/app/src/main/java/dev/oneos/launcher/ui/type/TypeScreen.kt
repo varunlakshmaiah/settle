@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.data.SystemApps
+import dev.oneos.launcher.data.AppShortcut
 import dev.oneos.launcher.domain.Command
 import dev.oneos.launcher.ui.roomForIcons
 import dev.oneos.launcher.ui.said
@@ -230,6 +232,11 @@ fun TypeScreen(
             )
         }
         // D-3: an event's meeting and its place, when it has them.
+        // T-50: only one that was added can be taken back.
+        is TypeResult.Shortcut -> if (!result.shortcut.pinned) null else HoldMenu(
+            result.shortcut.label,
+            listOf(HoldAction(resources.getString(R.string.pin_remove, result.shortcut.label), Glyph.Bin) { viewModel.unpin(result.shortcut) }),
+        )
         is TypeResult.Happening -> {
             val event = result.event
             HoldMenu(
@@ -532,6 +539,8 @@ private fun TypeResult.detail(): String? = when (this) {
         is Action.TakeNote -> stringResource(R.string.in_your_notes_app)
         is Action.OpenMap -> stringResource(R.string.in_your_maps_app)
         is Action.OpenFor -> stringResource(R.string.starts_a_timer)
+        // T-53
+        is Action.OpenSetting -> if (action.page == SettingsPage.Battery) SystemApps(LocalContext.current).batteryPercent()?.let { stringResource(R.string.battery_now, it) } else null
         else -> null
     }
     is TypeResult.Happening ->
@@ -542,7 +551,8 @@ private fun TypeResult.detail(): String? = when (this) {
         }.let { if (day == null) it else DateTimeFormatter.ofPattern("EEE d").format(day) + " · " + it }
     is TypeResult.Contact -> stringResource(R.string.type_person_hint)
     is TypeResult.Example -> stringResource(about)
-    is TypeResult.Installed -> null
+    // T-51: which one it is, for two apps with one name.
+    is TypeResult.Installed -> app.badged.takeIf { it != app.name }
     is TypeResult.Shortcut -> shortcut.app.name
 }
 
@@ -651,7 +661,7 @@ private fun ResultRow(result: TypeResult, viewModel: TypeViewModel, onHold: (() 
 private fun Leading(result: TypeResult, viewModel: TypeViewModel, sizeDp: Int) {
     when (result) {
         is TypeResult.Installed -> AppIcon(result.app, viewModel, sizeDp)
-        is TypeResult.Shortcut -> AppIcon(result.shortcut.app, viewModel, sizeDp)
+        is TypeResult.Shortcut -> AppIcon(result.shortcut.app, viewModel, sizeDp, result.shortcut)
         // The app the search happens in, or that opens with a timer, is the thing to recognise.
         is TypeResult.Run -> when (val action = result.action) {
             is Action.SearchIn -> AppIcon(action.app, viewModel, sizeDp)
@@ -729,10 +739,11 @@ private fun settingGlyph(page: SettingsPage): Glyph = when (page) {
 
 /** The app's real icon inside the theme's icon tile shape. The row's text names the app. */
 @Composable
-private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int) {
+private fun AppIcon(app: App, viewModel: TypeViewModel, sizeDp: Int, shortcut: AppShortcut? = null) {
     val theme = OneTheme.current
-    val icon by produceState(initialValue = null as androidx.compose.ui.graphics.ImageBitmap?, app) {
-        value = viewModel.icon(app)
+    val icon by produceState(initialValue = null as androidx.compose.ui.graphics.ImageBitmap?, app, shortcut) {
+        // An added one, such as a web app, has its own picture.
+        value = shortcut?.takeIf { it.pinned }?.let { viewModel.icon(it) } ?: viewModel.icon(app)
     }
     // In the outlined themes the icon sits inside the frame, so a round icon is not cut by it.
     val inset = if (theme.shape.containerStyle == ContainerStyle.Bordered) 5.dp else 0.dp

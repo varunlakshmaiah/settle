@@ -119,6 +119,13 @@
     <string name="show_number">%1$s को “लोग” में दिखाएँ</string>
     <string name="menu_forward">यह मैसेज आगे भेजें</string>
     <string name="text_or_save">%1$s को मैसेज करें या सेव करें</string>
+    <string name="pin_from">%1$s इसे जोड़ना चाहता है। यह “टाइप” में नाम से मिलेगा।</string>
+    <string name="pin_add">टाइप में जोड़ें</string>
+    <string name="pin_remove">%1$s को टाइप से हटाएँ</string>
+    <string name="pause_for">%1$d मिनट के टाइमर के साथ खोलें</string>
+    <string name="battery_now">%1$d%%</string>
+    <string name="clear_from">%2$s के %1$d हटाएँ</string>
+    <string name="notification_settings_for">%1$s की नोटिफ़िकेशन सेटिंग</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">%1$s को जवाब दें</string>
     <string name="rest_birthday">आज %1$s का जन्मदिन है।</string>

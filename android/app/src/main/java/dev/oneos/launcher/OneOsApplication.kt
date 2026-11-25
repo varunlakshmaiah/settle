@@ -1,5 +1,8 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.domain.Search
+import android.icu.text.Transliterator
+import android.os.Build
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import dev.oneos.launcher.data.profileAt
@@ -86,6 +89,19 @@ class OneOsApplication : Application() {
         // P-26: the process that takes in texts has none of the launcher in it.
         if (getProcessName() != packageName) return
         CrashGuard.install(this)
+        // T-54: Android's own, from Android 10. It stays on the phone.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val letters by lazy { Transliterator.getInstance("Any-Latin") to Transliterator.getInstance("Latin-ASCII") }
+            Search.toLatin = { text ->
+                synchronized(this) {
+                    val scholarly = letters.first.transliterate(text)
+                    // As Hindi names are written by the people who have them: Sharma and Chopra, not Sarma and Copra.
+                    val written = if (text.none { it in '\u0900'..'\u097F' }) scholarly else scholarly
+                        .replace('Ś', 'ś').replace("ś", "sh").replace("ṣ", "sh").replace("ch", "c").replace("c", "ch").replace("r̥", "ri")
+                    letters.second.transliterate(written)
+                }
+            }
+        }
         // The listener can be started by Android with no screen open, so it is told here, not from a screen.
         followNames()
         background.launch {

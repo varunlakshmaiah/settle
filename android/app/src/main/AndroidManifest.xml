@@ -161,6 +161,18 @@
             android:grantUriPermissions="true"
             android:process=":messages" />
 
+        <!-- T-50: Android shows this when another app asks to add a shortcut to the home screen. -->
+        <activity
+            android:name=".PinActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Waiting (W-1). Android binds this only after the user gives notification access in settings. -->
         <service
             android:name=".service.OneNotificationListener"

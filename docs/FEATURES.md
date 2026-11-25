@@ -128,6 +128,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | P-11, P-24 | Choose the SIM for a person |
 | P-32 | Codes, links and numbers in a text, from a hold; forward |
 | P-33 to P-35 | Services apart, a mark for what is new, a page for any number |
+| T-50 to T-54 | Web apps and shortcuts in Type; work apps named; a timer from the pause; battery level; Hindi names in English letters |
+| W-19 | Clear one app's notifications, or open their settings |
 | P-25 to P-31 | Settle as the default SMS app (off until chosen): saves and announces texts, picture messages, read state, deleting, links |
 | P-21 | Choose favourites in Settle |
 | P-20 | "Open in" a chat app that knows the contact |

@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import dev.oneos.launcher.ui.holdOnly
 import androidx.compose.ui.focus.onFocusChanged
 import dev.oneos.launcher.ui.people.soonLabel
 import kotlinx.coroutines.withContext
@@ -283,7 +286,14 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             }
             groups.forEach { (app, notes) ->
                 item(key = "app:$app") {
-                    GroupHeading(app, notes.first().packageName, viewModel)
+                    // W-19: everything from one app, from a hold on its name. They are in "Recently dismissed" afterwards.
+                    val clearable = notes.filter { it.clearable }
+                    val from = notes.first().packageName
+                    val menu = HoldMenu(app, listOfNotNull(
+                        HoldAction(resources.getString(R.string.clear_from, clearable.size, app), Glyph.Cross) { clearable.forEach(viewModel::dismiss) }.takeIf { clearable.size > 1 },
+                        HoldAction(resources.getString(R.string.notification_settings_for, app), Glyph.Gear) { systemApps.openNotificationSettings(from) },
+                    ))
+                    GroupHeading(app, from, viewModel) { show(menu) }
                 }
                 items(notes, key = { it.key }) { note ->
                     val onReply: (String) -> Boolean = { text ->
@@ -399,12 +409,13 @@ private fun Heading(text: String, glyph: Glyph) {
 
 /** An app's name over its notifications, with its own icon, or a bell for one that has none to show. */
 @Composable
-private fun GroupHeading(app: String, packageName: String, viewModel: WaitingViewModel) {
+private fun GroupHeading(app: String, packageName: String, viewModel: WaitingViewModel, onHold: () -> Unit) {
+    val more = stringResource(R.string.hold_more)
     val theme = OneTheme.current
     val icon by produceState<ImageBitmap?>(null, packageName) { value = viewModel.icon(packageName) }
     val size = iconSize(theme.type.body)
     Row(
-        Modifier.padding(top = 20.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().holdOnly(onHold = onHold).semantics(mergeDescendants = true) { customActions = listOf(CustomAccessibilityAction(more) { onHold(); true }) }.padding(top = 20.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

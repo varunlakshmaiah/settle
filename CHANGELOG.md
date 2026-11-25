@@ -19,6 +19,10 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - A hold on a text offers the code, web addresses and numbers in it, and forwarding (P-32).
 - Recents lists people, with services apart; what is new has a mark (P-33, P-34).
 - Any typed number has a page to call, text or save it from; search finds senders by name (P-35).
+- Web apps and shortcuts can be added, and are found in Type by their names (T-50).
+- Work and second-profile apps say so (T-51); `battery` says its level (T-53); Hindi names are found in English letters (T-54).
+- A pause can end in a ten-minute timer (T-52).
+- A hold on an app's name in Waiting clears it or opens its notification settings (W-19).
 
 ## Unreleased (branch `features/sms-app`)
 

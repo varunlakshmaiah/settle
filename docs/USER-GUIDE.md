@@ -140,6 +140,12 @@ Each row starts with an icon: an app's own, or one for what the row does, such a
 - **Hold a person** in the results for "Call", "Text" and "Copy" their number.
 - With a hardware keyboard attached, typing a letter on the resting screen opens Type with it.
 
+### Web apps and shortcuts
+
+When another app asks to add something to the home screen, such as a web app from your browser, Settle asks first. Added, it is found in Type by its name, and a hold on it removes it again. Shortcuts that apps offer, such as a new chat, are found by their names too. Apps from a work or second profile say so.
+
+Names written in Hindi are also found in English letters: `priya` finds प्रिया.
+
 ### Finding a person
 
 Once you have allowed contacts in People, typing a name shows matching contacts above the apps. When both match, contacts take the top half of the screen and apps the bottom half; each half scrolls on its own. Choosing one opens that person in People. When a person is the best match, "Call <name>" and "Text <name>" sit right under them; Enter still only opens the person.
@@ -350,6 +356,8 @@ Below the people are your current notifications, grouped under each app's name.
 - **Clear all**, at the top right, dismisses everything that can be dismissed, and everyone waiting.
 
 Swiping a person away removes them from Waiting and from the resting card. Their messages and calls are untouched in your phone's own apps.
+
+Hold an app's name to clear everything from that app, or to open Android's settings for its notifications.
 
 ### Held notifications
 

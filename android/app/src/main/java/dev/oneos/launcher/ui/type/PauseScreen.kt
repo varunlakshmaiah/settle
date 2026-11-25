@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.TextAction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -75,6 +76,13 @@ fun PauseScreen(pausing: Pausing, onDone: () -> Unit) {
             ) {
                 onDone()
                 pausing.open()
+            }
+        }
+        // T-52: said before it is open, when it is still easy to mean it.
+        if (pausing.openFor != null && left == 0) {
+            TextAction(stringResource(R.string.pause_for, 10), Modifier.padding(top = 12.dp), glyph = Glyph.Timer) {
+                onDone()
+                pausing.openFor.invoke(10)
             }
         }
     }

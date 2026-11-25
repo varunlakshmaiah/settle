@@ -173,6 +173,11 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-47 | A request in plain words is understood by local patterns and shown as the same row as its command: "wake me at half past six", "set a timer for ten minutes", "remind me to call the bank tomorrow at 5pm", "how many days until christmas". Nothing runs until its row is chosen. It stays under an app whose own name was typed, never offers to call someone whose name was not, and never changes the words of a message or a note. No model and no network. Added 2026-11-25. | P1 |
 | T-48 | A microphone beside the field listens once and puts the words in it, as if typed. It uses the phone's own on-device recogniser and the microphone permission, asked for on the first tap; a phone without one hands over to its own speech screen. Nothing runs until a row is chosen, and no sound is kept. Added 2026-11-25. | P1 |
 | T-49 | An app's hold menu says how often it was opened from Settle today. Only a count per app and the day are stored. Added 2026-11-25. | P2 |
+| T-50 | Another app may ask to add a shortcut, such as a web app. Settle names it and asks; added, it is found in Type by its own name, with its own picture, and a hold removes it. Shortcuts that apps offer are found by their names too, after the apps. Added 2026-11-26. | P1 |
+| T-51 | An app from a work or second profile says so in words, as Android names it. Added 2026-11-26. | P1 |
+| T-52 | Once a pause has passed, the app can be opened with a ten-minute timer in the clock app. Added 2026-11-26. | P2 |
+| T-53 | The row for `battery` says its level. Added 2026-11-26. | P2 |
+| T-54 | A name in another script is also found as it sounds in English letters (Android 10 on). Added 2026-11-26. | P1 |
 | T-43 | Holding an app offers "Hide from the list". A hidden app leaves the lists shown with nothing typed and is still found by typing its name. Settings lists hidden apps and brings them back. | P1 |
 
 ### 5.5 People (phone, SMS, contacts)
@@ -253,6 +258,7 @@ The launcher does not request the camera permission and contains no camera code.
 | W-16 | Quiet hours, off by default: what W-10 would hold is held from the chosen evening hour to the chosen morning hour and delivered then, with holding on or off. Added 2026-11-25. | P1 |
 | W-17 | A contact can be chosen as never held: a notification whose title is their name comes through at once. Settings lists them. Only the contact's id is stored. Added 2026-11-25. | P1 |
 | W-18 | The last twenty notifications dismissed in Settle are listed on request at the end of Waiting and can be opened again while their app allows it. In memory only. Added 2026-11-25. | P2 |
+| W-19 | A hold on an app's name in Waiting clears everything from it (they are then in "Recently dismissed") or opens Android's page for its notifications. Added 2026-11-26. | P1 |
 
 Unless holding is turned on (W-10), notifications arrive and sound as Android normally delivers them.
 

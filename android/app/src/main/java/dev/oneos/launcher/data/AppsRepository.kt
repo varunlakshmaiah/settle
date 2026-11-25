@@ -22,13 +22,17 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /** [installed] is when it was first put on the phone, or 0 if that is not known (T-42). */
-data class App(val name: String, val component: ComponentName, val user: UserHandle, val installed: Long = 0) {
+data class App(
+    val name: String, val component: ComponentName, val user: UserHandle, val installed: Long = 0,
+    /** T-51: as Android names one from a work or second profile, such as "Work Gmail". */
+    val badged: String = name,
+) {
     /** Names this app in the usage counts. Not shown to anyone. */
     val key: String = component.flattenToString() + "#" + user.hashCode()
 }
 
 /** T-19: one of the shortcuts an app offers to the home screen, such as a pinned chat. */
-data class AppShortcut(val app: App, val id: String, val label: String)
+data class AppShortcut(val app: App, val id: String, val label: String, val pinned: Boolean = false)
 
 interface AppsRepository {
     /** Every launchable app, kept current as apps are installed, removed or changed (T-4). */
@@ -48,6 +52,15 @@ interface AppsRepository {
     suspend fun shortcuts(app: App): List<AppShortcut>
 
     fun launch(shortcut: AppShortcut)
+
+    /** T-50: every shortcut of every app, for finding one by its own name. Empty unless Settle is the home app. */
+    suspend fun allShortcuts(apps: List<App>): List<AppShortcut>
+
+    /** T-50: its own picture, as a web app has one its browser has not. */
+    suspend fun icon(shortcut: AppShortcut): ImageBitmap?
+
+    /** T-50: takes back one that was added. Its app and what is in it stay. */
+    fun unpin(shortcut: AppShortcut)
 }
 
 class AndroidAppsRepository(private val context: Context, front: Front) : AppsRepository {
@@ -75,7 +88,10 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
         launcherApps.profiles.flatMap { user ->
             // A profile that is locked or going away can refuse. The other profiles still show (N-6).
             try {
-                launcherApps.getActivityList(null, user).map { App(it.label.toString(), it.componentName, user, it.firstInstallTime) }
+                launcherApps.getActivityList(null, user).map { App(
+                        it.label.toString(), it.componentName, user, it.firstInstallTime,
+                        badged = context.packageManager.getUserBadgedLabel(it.label, user).toString(),
+                    ) }
             } catch (e: RuntimeException) {
                 emptyList()
             }
@@ -118,6 +134,43 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
             .map { AppShortcut(app, it.id, (it.shortLabel ?: it.longLabel ?: "").toString()) }
             .filter { it.label.isNotBlank() }
             .distinctBy { it.label }
+    }
+
+    override suspend fun allShortcuts(apps: List<App>): List<AppShortcut> = withContext(Dispatchers.IO) {
+        val flags = LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
+        apps.groupBy { it.user }.flatMap { (user, own) ->
+            val byPackage = own.associateBy { it.component.packageName }
+            runCatching { launcherApps.getShortcuts(LauncherApps.ShortcutQuery().setQueryFlags(flags), user).orEmpty() }.getOrDefault(emptyList())
+                .filter { it.isEnabled }
+                .mapNotNull { s -> byPackage[s.`package`]?.let { AppShortcut(it, s.id, (s.shortLabel ?: s.longLabel ?: "").toString(), s.isPinned) } }
+                .filter { it.label.isNotBlank() }
+        }
+    }
+
+    private val shortcutIcons = ConcurrentHashMap<AppShortcut, ImageBitmap>()
+
+    override suspend fun icon(shortcut: AppShortcut): ImageBitmap? = shortcutIcons[shortcut] ?: withContext(Dispatchers.IO) {
+        runCatching {
+            val query = LauncherApps.ShortcutQuery().setPackage(shortcut.app.component.packageName).setShortcutIds(listOf(shortcut.id))
+                .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+            val info = launcherApps.getShortcuts(query, shortcut.app.user)?.firstOrNull() ?: return@runCatching null
+            val drawable = launcherApps.getShortcutBadgedIconDrawable(info, 0) ?: return@runCatching null
+            val size = (ICON_DP * context.resources.displayMetrics.density).toInt()
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(Canvas(bitmap))
+            bitmap.asImageBitmap().also { shortcutIcons[shortcut] = it }
+        }.getOrNull()
+    }
+
+    override fun unpin(shortcut: AppShortcut) {
+        runCatching {
+            val packageName = shortcut.app.component.packageName
+            val query = LauncherApps.ShortcutQuery().setPackage(packageName).setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+            // Android takes the whole list of those that stay.
+            val stay = launcherApps.getShortcuts(query, shortcut.app.user).orEmpty().map { it.id } - shortcut.id
+            launcherApps.pinShortcuts(packageName, stay, shortcut.app.user)
+        }
     }
 
     override fun launch(shortcut: AppShortcut) {
