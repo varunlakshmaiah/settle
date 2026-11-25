@@ -29,7 +29,7 @@ Looked at on the emulator in all ten themes, at normal size and at font scale 2.
 
 ## 0.10.0 (features A to C)
 
-Built in one go on 2026-11-25 at the owner's request, on the emulator only. Shown by unit tests, by the device tests (`android/device-tests.sh`), and by hand on the emulator where the table says so. Measured: reading texts takes a third of the time with a limit (22.9 to 7.6 ms over 40,000 texts, on a copy of the query on a desktop); the fonts are 1.8 MB, not 3.3, and 120 screens look the same; a startup profile of Settle's own code made no clear difference (408, 400 and 433 ms without, 382, 379 and 432 with), so it is not shipped; 0.3.1, 0.9.0 and this start alike under the same conditions.
+Built in one go on 2026-11-25 at the owner's request, and tried on the emulator only. **It was installed on the phone (test phone) over 0.9.0 the same day, at the owner's request.** The update kept the permissions, the home role and notification access, and its process started without a crash. No screen of it was seen there, and none of the checks below has been done. Shown by unit tests, by the device tests (`android/device-tests.sh`), and by hand on the emulator where the table says so. Measured: reading texts takes a third of the time with a limit (22.9 to 7.6 ms over 40,000 texts, on a copy of the query on a desktop); the fonts are 1.8 MB, not 3.3, and 120 screens look the same; a startup profile of Settle's own code made no clear difference (408, 400 and 433 ms without, 382, 379 and 432 with), so it is not shipped; 0.3.1, 0.9.0 and this start alike under the same conditions.
 
 | What | How it was shown |
 |---|---|
