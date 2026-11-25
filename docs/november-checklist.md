@@ -20,6 +20,13 @@ Built in one unattended session at the owner's request, from an audit of 0.3.1 a
 | 18,000 random inputs | No crash in Settle |
 | The 13 findings of an independent review of 0.8.0 | Tests that failed first for six; the device-only ones tried by hand on the emulator. The wrong-person window (finding 1) was closed by construction and not seen |
 
+## 0.9.0 (icons, TH-13)
+
+Looked at on the emulator in all ten themes, at normal size and at font scale 2.0. Installed on the phone over 0.8.1 on 2026-11-25: the permissions, the home role and notification access were kept, and Settle came to the front and drew with no crash. Its screens were not looked at there, since they hold real data.
+
+- [ ] Icons are clear at arm's length and in daylight, in the theme you use.
+- [ ] With TalkBack, a row reads the same as before: the icons are silent.
+
 ## By hand, on the phone
 
 Never read real messages or contacts into a session while doing these.
