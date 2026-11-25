@@ -35,6 +35,18 @@ data class Sms(
     val unread: Boolean = false,
     /** Which SIM the text used (P-15). */
     val subscription: Int = -1,
+    /** Where it is in the phone's message store. */
+    val row: String = "",
+    /** P-28: where its pictures are in the store. */
+    val pictures: List<String> = emptyList(),
+    /** It came with no words, so [body] only says what it is. */
+    val wordless: Boolean = false,
+    /** It holds something that is neither words nor a picture. */
+    val other: Boolean = false,
+    /** A picture message that is still with the operator. */
+    val waiting: Boolean = false,
+    /** Sent to others as well. */
+    val group: Boolean = false,
 )
 
 /** One entry in a person's timeline: a text or a call. */

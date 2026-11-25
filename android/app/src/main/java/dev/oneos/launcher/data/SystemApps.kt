@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import android.content.pm.PackageManager
+import android.provider.Telephony
 import android.content.res.Configuration
 import java.time.DayOfWeek
 import android.app.AlarmManager
@@ -302,6 +304,32 @@ class SystemApps(private val context: Context) {
         if (!roles.isRoleAvailable(RoleManager.ROLE_HOME) || roles.isRoleHeld(RoleManager.ROLE_HOME)) return null
         return roles.createRequestRoleIntent(RoleManager.ROLE_HOME)
     }
+
+    /** P-25 */
+    val isSmsApp: Boolean get() = MessageStore(context).mine
+
+    private val smsParts = listOf("TextTo", "service.SmsArrived", "service.MmsArrived", "service.RespondService")
+        .map { ComponentName(context.packageName, "dev.oneos.launcher.$it") }
+
+    /** Whether Settle is in Android's list of SMS apps at all. It is put there only to be asked for, and taken off when refused. Taking it off gives the role up. */
+    var offersSms: Boolean
+        get() = context.packageManager.getComponentEnabledSetting(smsParts.first()) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        set(on) = smsParts.forEach {
+            context.packageManager.setComponentEnabledSetting(
+                it, if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP,
+            )
+        }
+
+    /** Android's own dialog that asks whether Settle may be the default SMS app, or null where there is none. */
+    fun smsRoleRequest(): Intent? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT).putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
+        }
+        val roles = context.getSystemService(RoleManager::class.java)
+        return if (roles.isRoleAvailable(RoleManager.ROLE_SMS)) roles.createRequestRoleIntent(RoleManager.ROLE_SMS) else null
+    }
+
+    fun openDefaultApps(): Boolean = start(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
 
     private fun start(intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

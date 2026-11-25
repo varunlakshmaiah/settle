@@ -211,6 +211,8 @@ fun GestureHost(
     onAddWidget: (WidgetOffer) -> Unit,
     shared: MutableStateFlow<String?>,
     spoken: MutableStateFlow<String?>,
+    textTo: MutableStateFlow<Pair<List<String>, String>?>,
+    onBecomeSmsApp: () -> Unit,
     speech: Speech,
     onSaveSettings: () -> Unit,
     onReadSettings: () -> Unit,
@@ -282,6 +284,20 @@ fun GestureHost(
             state.destination = Destination.People
             peopleViewModel.close()
             peopleViewModel.sharing.value = text
+        } }
+    }
+    LaunchedEffect(textTo) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { textTo.filterNotNull().collect { (numbers, words) ->
+            textTo.value = null
+            state.settingsOpen = false
+            state.pause = null
+            builtIn = Destination.People
+            state.destination = Destination.People
+            peopleViewModel.leave()
+            if (words.isNotEmpty()) peopleViewModel.sharing.value = words
+            // A reply to several would go to one of them and look as if it went to all. The words wait for someone to be chosen.
+            if (numbers.size == 1) openPerson(peopleViewModel.whoHas(numbers.single()))
+            else Toast.makeText(context, R.string.texts_one_at_a_time, Toast.LENGTH_LONG).show()
         } }
     }
     LaunchedEffect(spoken) {
@@ -369,7 +385,7 @@ fun GestureHost(
         } else if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
             val names by peopleViewModel.names.collectAsStateWithLifecycle()
-            Readable { SettingsScreen(settings, now, access, systemApps, installed, names, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false }) }
+            Readable { SettingsScreen(settings, now, access, systemApps, installed, names, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false }, onBecomeSmsApp = onBecomeSmsApp) }
         } else {
             Box(Modifier.layer(Destination.Rest)) {
                 RestScreen(

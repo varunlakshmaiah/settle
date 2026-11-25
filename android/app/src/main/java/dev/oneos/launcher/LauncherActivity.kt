@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.service.textTo
 import android.content.pm.ActivityInfo
 import dev.oneos.launcher.data.AndroidSpeech
 import android.speech.RecognizerIntent
@@ -59,6 +60,22 @@ import dev.oneos.launcher.domain.PlacedWidget
 class LauncherActivity : ComponentActivity() {
 
     private val host = GestureHostState()
+    // P-25. Refused, Settle leaves Android's list of SMS apps again. Only on Android's own answer: for a moment after
+    // "yes" Android still names the old app, and leaving the list then would give the role straight back.
+    private val askForSms = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode != RESULT_OK) (application as OneOsApplication).systemApps.offersSms = false
+    }
+
+    private fun becomeSmsApp() {
+        val systemApps = (application as OneOsApplication).systemApps
+        systemApps.offersSms = true
+        try {
+            systemApps.smsRoleRequest()?.let(askForSms::launch) ?: run { systemApps.offersSms = false }
+        } catch (e: ActivityNotFoundException) {
+            systemApps.offersSms = false
+        }
+    }
+
     private val askForHomeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
     // WG-2: the widget being added, between Android's bind dialog and the widget's own setup screen.
@@ -190,6 +207,8 @@ class LauncherActivity : ComponentActivity() {
             CrashGuard.showPlainScreen(this, systemApps)
             return
         }
+        // P-25: another app was chosen since, so Settle leaves the list of SMS apps.
+        if (savedInstanceState == null && systemApps.offersSms && !systemApps.isSmsApp) systemApps.offersSms = false
         // L-2. No "already asked" flag is kept: without the home role the launcher is only ever opened on purpose.
         // A phone with no such dialog must still get its home screen (N-6).
         if (savedInstanceState == null) systemApps.homeRoleRequest()?.let { request ->
@@ -257,6 +276,8 @@ class LauncherActivity : ComponentActivity() {
                         onAddWidget = ::addWidget,
                         shared = app.shared,
                         spoken = app.spoken,
+                        textTo = app.textTo,
+                        onBecomeSmsApp = ::becomeSmsApp,
                         speech = speech,
                         onSaveSettings = { choose { saveTo.launch("settle-settings.txt") } },
                         onReadSettings = { choose { readFrom.launch(arrayOf("*/*")) } },
@@ -271,8 +292,13 @@ class LauncherActivity : ComponentActivity() {
     // L-3: Home pressed while the launcher is already in front.
     // P-22: any app may send this, so it only ever fills a draft, and not without end.
     private fun takeShared(intent: Intent) {
-        if (intent.action != Intent.ACTION_SEND) return
-        sharedText(intent)?.let { (application as OneOsApplication).shared.value = it }
+        val app = application as OneOsApplication
+        when (intent.action) {
+            Intent.ACTION_SEND -> sharedText(intent)?.let { app.shared.value = it }
+            // P-31
+            Intent.ACTION_SENDTO -> textTo(intent)?.let { app.textTo.value = it }
+            else -> return
+        }
         // Taken once: the same intent comes back when the activity is made again.
         intent.action = Intent.ACTION_MAIN
     }

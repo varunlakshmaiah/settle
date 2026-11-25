@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.10 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
+| Status | Draft v0.11 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |

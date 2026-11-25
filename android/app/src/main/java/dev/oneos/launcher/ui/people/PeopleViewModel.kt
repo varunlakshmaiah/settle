@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.graphics.ImageBitmap
+import dev.oneos.launcher.domain.Sms
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import dev.oneos.launcher.data.ContactDetails
 import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.domain.HoldMode
@@ -127,7 +131,28 @@ class PeopleViewModel(
     }
 
     /** What is on screen in their conversation has been seen, so it stops waiting (5.5, known limits). */
-    fun seen(person: Person) = seenStore.markSeen(person.numbers.map(People::phoneKey), System.currentTimeMillis())
+    fun seen(person: Person) {
+        seenStore.markSeen(person.numbers.map(People::phoneKey), System.currentTimeMillis())
+        sms.markRead(person.numbers) // P-29
+    }
+
+    /** P-31: the contact with [number], or the number itself. Contacts may still be on their way. */
+    suspend fun whoHas(number: String): Person {
+        val key = People.phoneKey(number)
+        return withTimeoutOrNull(2_000) { contacts.contacts.first() }.orEmpty().firstOrNull { p -> p.numbers.any { People.phoneKey(it) == key } }
+            ?: Person(number, listOf(number))
+    }
+
+    /** P-30: only as the default SMS app. */
+    fun canDelete(text: Sms): Boolean = sms.mine && text.row.isNotEmpty()
+
+    fun delete(text: Sms) { viewModelScope.launch { sms.delete(text) } }
+
+    fun canFetch(text: Sms): Boolean = sms.mine && text.waiting
+
+    fun fetch(text: Sms) = sms.fetch(text)
+
+    suspend fun picture(uri: String): ImageBitmap? = sms.picture(uri)
 
     /** Back to the plain list, as People should be each time it is swiped to. */
     fun close() {

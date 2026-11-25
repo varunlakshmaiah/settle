@@ -33,6 +33,10 @@ class Phone {
     val replies = mutableListOf<String>()
     val pressed = mutableListOf<String>()
     var simWorks = true
+    var smsApp = false
+    val read = mutableListOf<String>()
+    val deleted = mutableListOf<String>()
+    val fetched = mutableListOf<String>()
     var sims = Sims()
     val reopened = mutableListOf<String>()
     val opened = mutableListOf<String>()
@@ -45,7 +49,7 @@ class Phone {
 
     private val callList = listOf(Call(asha.numbers[0], old + 2000, CallType.Missed, 0, unread = true))
     private val textList = listOf(
-        Sms(ben.numbers[0], old + 1000, "Are we still on for Friday", SmsStatus.Received, unread = true),
+        Sms(ben.numbers[0], old + 1000, "Are we still on for Friday", SmsStatus.Received, unread = true, row = "content://sms/1"),
         Sms(cy.numbers[0], old, "See you there", SmsStatus.Sent),
     )
 
@@ -61,11 +65,17 @@ class Phone {
         override val calls = MutableStateFlow(callList)
         override fun placeCall(number: String, sim: Sim?): Boolean { placed += number + (sim?.let { "@" + it.subscriptionId } ?: ""); return simWorks }
     }
+    val texts = MutableStateFlow(textList)
     val sms = object : SmsRepository {
-        override val recent = MutableStateFlow(textList)
+        override val recent get() = texts
         override val sendFailures = MutableSharedFlow<String>()
+        override val mine get() = smsApp
+        override fun markRead(numbers: List<String>) { read += numbers }
+        override suspend fun delete(sms: Sms): Boolean { deleted += sms.body; texts.value -= sms; return true }
+        override fun fetch(sms: Sms) { fetched += sms.row }
+        override suspend fun picture(uri: String): ImageBitmap? = null
         override suspend fun search(words: String) = textList.filter { words in it.body }
-        override fun thread(numbers: List<String>) = recent.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
+        override fun thread(numbers: List<String>) = texts.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
         override fun send(number: String, text: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to text; return true }
     }
     val seen = object : SeenStore {

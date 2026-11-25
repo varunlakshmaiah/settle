@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -241,7 +244,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
                 if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
                 when (event) {
                     // Only under the newest thing here, so one failed text cannot be sent twice.
-                    is Event.Text -> Bubble(event, showSim, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { index == 0 }) {
+                    is Event.Text -> Bubble(event, showSim, viewModel, shortName, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { index == 0 }) {
                         if (sendPermission.granted) viewModel.send(number, event.sms.body, sims.chosenFor(person)) else askedToSend = true
                     }
                     is Event.Rang -> CallLine(event, showSim)
@@ -315,7 +318,7 @@ internal fun BackRow(
 }
 
 @Composable
-private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSendAgain: () -> Unit) {
+private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewModel, shortName: String, sendAgain: String?, onSendAgain: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     val mine = event.sms.status != SmsStatus.Received
@@ -324,6 +327,14 @@ private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSe
     val copyLabel = stringResource(R.string.menu_copy_text)
     val title = stringResource(if (mine) R.string.menu_your_text else R.string.menu_their_text)
     val copy = { copyText(context, event.sms.body) }
+    // P-30: gone only after a second tap that says so.
+    val deleteLabel = stringResource(R.string.menu_delete_text)
+    val sureLabel = stringResource(R.string.menu_delete_sure)
+    val delete = { show(HoldMenu(title, listOf(HoldAction(sureLabel, Glyph.Bin) { viewModel.delete(event.sms) }))) }
+    val actions = listOfNotNull(
+        HoldAction(copyLabel, Glyph.Copy, copy).takeIf { !event.sms.wordless },
+        HoldAction(deleteLabel, Glyph.Bin, delete).takeIf { viewModel.canDelete(event.sms) },
+    )
     Column(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -332,16 +343,25 @@ private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSe
         Box(
             Modifier
                 .widthIn(max = 270.dp)
-                .holdOnly { show(HoldMenu(title, listOf(HoldAction(copyLabel, Glyph.Copy, copy)))) }
-                .semantics { customActions = listOf(CustomAccessibilityAction(copyLabel) { copy(); true }) }
+                .holdOnly { if (actions.isNotEmpty()) show(HoldMenu(title, actions)) }
+                .semantics { customActions = actions.map { CustomAccessibilityAction(it.label) { it.run(); true } } }
                 .then(
                     if (mine) Modifier.raised(theme.shape.bubbleSent).clip(theme.shape.bubbleSent).background(theme.colors.accent)
                     else Modifier.raised(theme.shape.bubbleReceived).themedSurface(theme.shape.bubbleReceived),
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text(event.sms.body, color = if (mine) theme.colors.onAccent else theme.colors.ink)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                event.sms.pictures.forEach { Picture(it, viewModel) }
+                if (!event.sms.wordless || event.sms.pictures.isEmpty()) Text(event.sms.body, color = if (mine) theme.colors.onAccent else theme.colors.ink)
+            }
         }
+        if (viewModel.canFetch(event.sms)) QuietButton(stringResource(R.string.picture_get), glyph = Glyph.Image) {
+            viewModel.fetch(event.sms)
+            Toast.makeText(context, R.string.picture_getting, Toast.LENGTH_SHORT).show()
+        }
+        if (event.sms.other) Text(stringResource(R.string.text_other), style = theme.type.label, color = theme.colors.muted)
+        if (event.sms.group && !mine) Text(stringResource(R.string.text_group, shortName), style = theme.type.label, color = theme.colors.muted)
         when (event.sms.status) {
             SmsStatus.Failed -> {
                 Text(stringResource(R.string.sms_not_sent), style = theme.type.label, color = theme.colors.attention)
@@ -357,6 +377,15 @@ private fun Bubble(event: Event.Text, showSim: Boolean, sendAgain: String?, onSe
             )
         }
     }
+}
+
+/** P-28. Read when it is shown, and smaller than it is. */
+@Composable
+private fun Picture(uri: String, viewModel: PeopleViewModel) {
+    val picture by produceState<ImageBitmap?>(null, uri) { value = viewModel.picture(uri) }
+    val label = stringResource(R.string.text_picture)
+    picture?.let { Image(it, label, Modifier.fillMaxWidth().clip(OneTheme.current.shape.iconTile), contentScale = ContentScale.FillWidth) }
+        ?: Text(label)
 }
 
 /** A call as one quiet line: which way it went and how long, with the time at the end. */

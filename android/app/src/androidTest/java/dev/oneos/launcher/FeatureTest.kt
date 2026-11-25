@@ -1,5 +1,8 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.ui.HoldAction
+import dev.oneos.launcher.domain.SmsStatus
+import dev.oneos.launcher.domain.Sms
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -202,6 +205,57 @@ class FeatureTest {
         assertEquals(listOf("5550100002@2" to "Hi"), phone.sent)
         ui.onNodeWithText("Let Android choose the SIM for Ben").performScrollTo().performClick()
         ui.onNodeWithText("Call Ben · SIM 1").assertExists()
+    }
+
+    @Test fun aTextIsDeletedByASecondTap() {
+        phone.smsApp = true
+        openBen()
+        fun held(): List<HoldAction> {
+            ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
+            ui.waitForIdle()
+            return phone.shown.last().actions
+        }
+        assertEquals(listOf("Copy text", "Delete this text"), held().map { it.label })
+        ui.runOnIdle { phone.shown.last().actions.last().run() }
+        assertEquals("asked again, and not done", listOf("Delete it for good"), phone.shown.last().actions.map { it.label })
+        assertTrue(phone.deleted.isEmpty())
+        ui.runOnIdle { phone.shown.last().actions.single().run() }
+        ui.waitUntil(5_000) { phone.deleted == listOf("Are we still on for Friday") }
+        assertTrue(phone.quiet)
+    }
+
+    @Test fun onlyTheDefaultSmsAppDeletes() {
+        openBen()
+        ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
+        ui.waitForIdle()
+        assertEquals(listOf("Copy text"), phone.shown.last().actions.map { it.label })
+    }
+
+    @Test fun aPictureMessageIsFetchedByATapAndAGroupIsNamed() {
+        phone.smsApp = true
+        phone.texts.value += Sms(phone.ben.numbers[0], 1_794_300_005_000L, "Picture message, not fetched yet", SmsStatus.Received, row = "content://mms/9", waiting = true, wordless = true)
+        phone.texts.value += Sms(phone.ben.numbers[0], 1_794_300_004_000L, "To all of you", SmsStatus.Received, row = "content://mms/8", group = true, other = true)
+        openBen()
+        ui.onNodeWithText("Sent to a group. A reply goes to Ben only.").assertExists()
+        ui.onNodeWithText("Holds something Settle cannot show").assertExists()
+        ui.onNodeWithText("Get it").performClick()
+        assertEquals(listOf("content://mms/9"), phone.fetched)
+        assertTrue("opening someone marks theirs read", phone.ben.numbers[0] in phone.read)
+        assertTrue(phone.quiet)
+    }
+
+    @Test fun whatChangesIsSaidBeforeTheRoleIsAsked() {
+        var asked = 0
+        ui.setContent {
+            phone.Themed {
+                SettingsScreen(Settings(), LocalDateTime.of(2026, 11, 11, 12, 0), true, phone.systemApps, emptyList(), emptyMap(), {}, {}, {}, {}, onBecomeSmsApp = { asked++ })
+            }
+        }
+        ui.onNode(hasScrollAction()).performScrollToNode(hasText("Make Settle the default SMS app"))
+        ui.onNode(hasText("RCS chats in Google Messages stop", substring = true)).assertExists()
+        assertEquals(0, asked)
+        ui.onNodeWithText("Make Settle the default SMS app").performClick()
+        assertEquals(1, asked)
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

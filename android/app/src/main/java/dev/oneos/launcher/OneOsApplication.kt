@@ -70,6 +70,9 @@ class OneOsApplication : Application() {
     /** P-22: text another app shared, until People takes it. In memory only. */
     val shared = MutableStateFlow<String?>(null)
 
+    /** P-31: whom another app wants a text written to, and its words, until People takes them. In memory only. */
+    val textTo = MutableStateFlow<Pair<List<String>, String>?>(null)
+
     /** T-48: words from the phone's own speech screen, until Type takes them. In memory only. */
     val spoken = MutableStateFlow<String?>(null)
     val systemApps by lazy { SystemApps(this) }
@@ -80,6 +83,8 @@ class OneOsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // P-26: the process that takes in texts has none of the launcher in it.
+        if (getProcessName() != packageName) return
         CrashGuard.install(this)
         // The listener can be started by Android with no screen open, so it is told here, not from a screen.
         followNames()

@@ -1,5 +1,11 @@
 package dev.oneos.launcher.data
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
+import dev.oneos.launcher.service.SmsSent
+import dev.oneos.launcher.service.Fetch
+import dev.oneos.launcher.R
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import android.provider.ContactsContract.CommonDataKinds.Email
@@ -105,6 +111,20 @@ interface SmsRepository {
     /** Recent texts to and from these numbers, newest first. */
     fun thread(numbers: List<String>): Flow<List<Sms>>
 
+    /** P-25: whether Settle may change the phone's message store: only as the default SMS app. */
+    val mine: Boolean
+
+    /** P-29 */
+    fun markRead(numbers: List<String>)
+
+    /** P-30: only ever called from a tap that names it. True when it is gone. */
+    suspend fun delete(sms: Sms): Boolean
+
+    /** P-28: asks Android to fetch a picture message. */
+    fun fetch(sms: Sms)
+
+    suspend fun picture(uri: String): ImageBitmap?
+
     /** Sends a text. Only ever called from a tap on a control that names the send (rule 2). */
     fun send(number: String, text: String, sim: Sim? = null): Boolean
 }
@@ -118,6 +138,7 @@ private fun <T> Context.observed(
     permission: String,
     uri: Uri,
     front: Front,
+    alsoAt: Uri? = null,
     query: () -> List<T>,
 ): Flow<List<T>> = front.resumes
     .map { checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }
@@ -128,6 +149,7 @@ private fun <T> Context.observed(
                 override fun onChange(selfChange: Boolean) { trySend(Unit) }
             }
             contentResolver.registerContentObserver(uri, true, observer)
+            alsoAt?.let { contentResolver.registerContentObserver(it, true, observer) }
             send(Unit)
             awaitClose { contentResolver.unregisterContentObserver(observer) }
         }.conflate().transform {
@@ -351,7 +373,104 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
     }
 
     private fun observedSms(limit: Int, where: String?, args: Array<String>?) =
-        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front) { texts(limit, where, args) }
+        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front, alsoAt = Telephony.MmsSms.CONTENT_URI) {
+            (texts(limit, where, args) + pictures()).sortedByDescending { it.time }
+        }
+
+    private class Details(val address: String, val words: String, val pictures: List<String>, val other: Boolean, val group: Boolean)
+
+    // What a picture message holds never changes once it is here. In memory only (rule 3).
+    private val details = ConcurrentHashMap<Long, Details>()
+
+    /** P-28: the newest picture messages, whoever they are with: their store cannot be asked for one person's. */
+    private fun pictures(): List<Sms> = try {
+        val found = mutableListOf<Sms>()
+        val here = mutableSetOf<Long>()
+        context.contentResolver.query(
+            Telephony.Mms.CONTENT_URI,
+            arrayOf(Telephony.Mms._ID, Telephony.Mms.DATE, Telephony.Mms.MESSAGE_TYPE, Telephony.Mms.MESSAGE_BOX, Telephony.Mms.READ, Telephony.Mms.SUBSCRIPTION_ID, Telephony.Mms.SUBJECT, Telephony.Mms.EXPIRY),
+            "${Telephony.Mms.MESSAGE_TYPE} IN (128, 130, 132)", null, "${Telephony.Mms.DATE} DESC LIMIT $PICTURE_LIMIT",
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val id = c.getLong(0)
+                val waiting = c.getInt(2) == MessageStore.NOTICE
+                val expires = c.getLong(7)
+                if (waiting && expires in 1..System.currentTimeMillis() / 1000) continue // no longer with the operator
+                val status = when (c.getInt(3)) {
+                    Telephony.Mms.MESSAGE_BOX_INBOX -> SmsStatus.Received
+                    Telephony.Mms.MESSAGE_BOX_SENT -> SmsStatus.Sent
+                    Telephony.Mms.MESSAGE_BOX_OUTBOX -> SmsStatus.Sending
+                    Telephony.Mms.MESSAGE_BOX_FAILED -> SmsStatus.Failed
+                    else -> continue // drafts
+                }
+                here += id
+                val subject = c.getString(6).orEmpty().let { String(it.toByteArray(Charsets.ISO_8859_1)) }
+                val held = details[id]?.takeIf { !waiting } ?: read(id, subject, status).also { if (!waiting) details[id] = it }
+                if (held.address.isEmpty()) continue
+                found += Sms(
+                    held.address, c.getLong(1) * 1000,
+                    body = held.words.ifEmpty { context.getString(if (waiting) R.string.text_picture_waiting else R.string.text_picture) },
+                    status, unread = c.getInt(4) == 0, subscription = c.getInt(5), row = "${Telephony.Mms.CONTENT_URI}/$id",
+                    pictures = held.pictures, wordless = held.words.isEmpty(), other = held.other, waiting = waiting, group = held.group,
+                )
+            }
+        }
+        details.keys.retainAll(here)
+        found
+    } catch (e: RuntimeException) {
+        emptyList() // a phone whose picture messages cannot be read still has its texts (N-6)
+    }
+
+    private fun read(id: Long, subject: String, status: SmsStatus): Details {
+        val addresses = store.addresses(id)
+        val to = addresses.filter { it.first == MessageStore.TO || it.first == MessageStore.CC }.map { it.second }
+        val words = mutableListOf(subject)
+        val pictures = mutableListOf<String>()
+        var other = false
+        context.contentResolver.query(Uri.parse("content://mms/$id/part"), arrayOf(Telephony.Mms.Part._ID, Telephony.Mms.Part.CONTENT_TYPE, Telephony.Mms.Part.TEXT), null, null, Telephony.Mms.Part.SEQ)?.use { c ->
+            while (c.moveToNext()) {
+                val type = c.getString(1).orEmpty()
+                when {
+                    type == "text/plain" -> words += c.getString(2).orEmpty()
+                    type.startsWith("image/") -> pictures += "content://mms/part/" + c.getLong(0)
+                    type != "application/smil" -> other = true
+                }
+            }
+        }
+        val address = if (status == SmsStatus.Received) addresses.firstOrNull { it.first == MessageStore.FROM }?.second.orEmpty() else to.firstOrNull().orEmpty()
+        return Details(address, words.filter { it.isNotBlank() }.joinToString("\n"), pictures, other, to.size > 1)
+    }
+
+    private val store = MessageStore(context)
+    private val notices by lazy { TextNotices(context) }
+    private val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override val mine: Boolean get() = store.mine
+
+    override fun markRead(numbers: List<String>) {
+        if (!mine) return
+        notices.seen(numbers)
+        work.launch { store.markRead(numbers) }
+    }
+
+    override suspend fun delete(sms: Sms): Boolean = withContext(Dispatchers.IO) { mine && sms.row.isNotEmpty() && store.delete(Uri.parse(sms.row)) }
+
+    override fun fetch(sms: Sms) = Fetch.ask(context, Uri.parse(sms.row))
+
+    override suspend fun picture(uri: String): ImageBitmap? = withContext(Dispatchers.IO) {
+        try {
+            val from = Uri.parse(uri)
+            // Its size first: a photo from a camera would fill memory many times over.
+            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(from)?.use { BitmapFactory.decodeStream(it, null, size) }
+            val smaller = BitmapFactory.Options().apply { inSampleSize = (maxOf(size.outWidth, size.outHeight) / PICTURE_SIZE).takeHighestOneBit().coerceAtLeast(1) }
+            context.contentResolver.openInputStream(from)?.use { BitmapFactory.decodeStream(it, null, smaller) }?.asImageBitmap()
+        } catch (e: IOException) {
+            null
+        } catch (e: RuntimeException) {
+            null
+        }
+    }
 
     private fun texts(limit: Int, where: String?, args: Array<String>?): List<Sms> {
         val texts = mutableListOf<Sms>()
@@ -359,7 +478,7 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
             Telephony.Sms.CONTENT_URI,
             arrayOf(
                 Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE,
-                Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID,
+                Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID, Telephony.Sms._ID,
             ),
             where, args, order,
         )
@@ -376,14 +495,23 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
                     Telephony.Sms.MESSAGE_TYPE_FAILED -> SmsStatus.Failed
                     else -> continue // drafts
                 }
-                texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status, unread = c.getInt(4) == 0, subscription = c.getInt(5))
+                texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status, unread = c.getInt(4) == 0, subscription = c.getInt(5), row = "${Telephony.Sms.CONTENT_URI}/${c.getLong(6)}")
             }
         }
         return texts
     }
 
-    // Settle is not the default SMS app, so Android itself records the sent text in the message store.
-    override fun send(number: String, text: String, sim: Sim?): Boolean = try {
+    // Android records a sent text itself, unless Settle is the default SMS app: then that is Settle's to do (P-27).
+    override fun send(number: String, text: String, sim: Sim?): Boolean {
+        if (!mine) return send(number, text, sim, row = null)
+        work.launch {
+            val row = store.sending(number, text, sim?.subscriptionId)
+            if (!send(number, text, sim, row) && row != null) store.sent(row, ok = false)
+        }
+        return true
+    }
+
+    private fun send(number: String, text: String, sim: Sim?, row: Uri?): Boolean = try {
         val manager =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 context.getSystemService(SmsManager::class.java).let { if (sim == null) it else it.createForSubscriptionId(sim.subscriptionId) }
@@ -392,7 +520,9 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         // The report says who the text was for, so a failure is shown on that person and no other.
         val key = People.phoneKey(number)
         val sent = PendingIntent.getBroadcast(
-            context, key.hashCode(), Intent(ACTION_SENT).setPackage(context.packageName).putExtra(EXTRA_TO, key),
+            // One for each row, so that two texts to one person are not told apart by luck.
+            context, row?.lastPathSegment?.toInt() ?: key.hashCode(),
+            Intent(ACTION_SENT).setPackage(context.packageName).putExtra(EXTRA_TO, key).putExtra(SmsSent.ROW, row?.toString()),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         manager.sendMultipartTextMessage(number, null, parts, ArrayList(parts.map { sent }), null)
@@ -409,5 +539,9 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         const val RECENT_LIMIT = 1000
         const val THREAD_LIMIT = 300
         const val SEARCH_LIMIT = 20
+        const val PICTURE_LIMIT = 200
+
+        /** About as wide as a bubble on the sharpest screens. */
+        const val PICTURE_SIZE = 1_000
     }
 }

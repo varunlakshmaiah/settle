@@ -86,6 +86,7 @@ fun SettingsScreen(
     onSave: () -> Unit,
     onRead: () -> Unit,
     onClose: () -> Unit,
+    onBecomeSmsApp: () -> Unit = {},
 ) {
     val theme = OneTheme.current
     BackHandler(onBack = onClose)
@@ -321,6 +322,27 @@ fun SettingsScreen(
             items(settings.letThrough.sorted(), key = { "through:$it" }) { name ->
                 val label = apps.firstOrNull { it.component.packageName == name }?.name ?: name
                 Entry(stringResource(R.string.hold_never_row, label), label) { onChange(settings.copy(letThrough = settings.letThrough - name)) }
+            }
+
+            // P-25: what changes is said before anything is asked.
+            item { Section(R.string.settings_texts, Glyph.Message) }
+            item {
+                var mine by remember { mutableStateOf(systemApps.isSmsApp) }
+                LifecycleResumeEffect(systemApps) {
+                    mine = systemApps.isSmsApp
+                    onPauseOrDispose {}
+                }
+                if (mine) Explained(R.string.texts_is) {
+                    val notify = rememberPermission(Manifest.permission.POST_NOTIFICATIONS, systemApps::openAppSettings)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notify.granted) {
+                        QuietButton(stringResource(R.string.texts_allow_notices), glyph = Glyph.Shield, onClick = notify.request)
+                    }
+                    QuietButton(stringResource(R.string.texts_other_app), glyph = Glyph.Message) { systemApps.openDefaultApps() }
+                } else Explained(R.string.texts_how) {
+                    QuietButton(stringResource(R.string.texts_make), glyph = Glyph.Message, onClick = onBecomeSmsApp)
+                    Text(stringResource(R.string.reason_restricted_settings), color = theme.colors.muted)
+                    QuietButton(stringResource(R.string.open_app_info), glyph = Glyph.Info, onClick = systemApps::openAppSettings)
+                }
             }
 
             item { Section(R.string.settings_favourites, Glyph.Star) }
