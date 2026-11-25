@@ -1,6 +1,6 @@
 # Checklist: releases 0.4.0 to 0.8.1 (2026-11-25)
 
-Built in one unattended session at the owner's request, from an audit of 0.3.1 and then new features. Everything below was tried on the emulator `Medium_Phone_API_37.0` with made-up contacts, texts, events and a made-up chat app. **None of it has been run on a real phone.** Nothing was installed on any phone, and nothing was pushed.
+Built in one unattended session at the owner's request, from an audit of 0.3.1 and then new features. Everything below was tried on the emulator `Medium_Phone_API_37.0` with made-up contacts, texts, events and a made-up chat app. **0.8.1 was installed on the phone (test phone) over 0.3.1 on 2026-11-25, at the owner's request.** The update went in and kept the permissions, the home role and notification access, and its process started without a crash. The phone was locked, so no screen of it was seen. None of the checks below has been done there.
 
 ## Shown on the emulator
 
