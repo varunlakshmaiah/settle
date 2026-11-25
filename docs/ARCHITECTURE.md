@@ -151,6 +151,9 @@ As built in M2 (`data/PhoneData.kt`, `domain/People.kt`, `ui/people/`):
 - **A person's number:** calls and texts go to the number last used with that person, shown under their name. Choosing between numbers is P-11.
 - **Limits read:** 500 calls, 1,000 recent texts for the list, 300 texts per thread.
 - **People's own navigation** (list, one person, dial pad) is state in `PeopleViewModel`. Back returns to the list first, then to rest. Leaving People by any route returns it to the list.
+- **Drafts** (P-17) are a map in `PeopleViewModel`, so they last as long as the process and are never in saved state or on disk.
+- **Message search** (P-19) is one `LIKE` query on the message store per pause in typing, with `%` and `_` escaped.
+- **Chat links** (P-20) are the rows chat apps add to a contact. `People.opensConversation` lets through only types that name a profile, contact, message or chat and never one that names a call, because opening a call row places the call at once.
 - **Repositories are created once** in `OneOsApplication` and passed to the view models.
 
 ## Hand-offs to system apps

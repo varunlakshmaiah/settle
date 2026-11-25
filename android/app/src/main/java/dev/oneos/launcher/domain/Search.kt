@@ -57,7 +57,7 @@ object Search {
     }
 
     /** Without its accents, so "zoe" finds Zoë. Only Latin-style marks go: the vowel signs of other scripts are letters. */
-    private fun plain(text: String): String =
+    internal fun plain(text: String): String =
         if (text.all { it.code < 0x80 }) text else Normalizer.normalize(text, Normalizer.Form.NFD).replace(accents, "")
 
     private fun initials(name: String): String =

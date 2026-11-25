@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import android.provider.ContactsContract.Data
+import android.content.ContentUris
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.delay
 import android.Manifest
@@ -47,12 +49,18 @@ import kotlinx.coroutines.flow.map
 // Contacts, calls and messages are read from Android and handed on in memory.
 // Nothing here logs them or writes them anywhere (REQUIREMENTS.md section 6, rule 3).
 
+/** A chat app's own link to its conversation with a contact (P-20). Nothing of the conversation is read. */
+data class ChatLink(val app: String, val uri: Uri, val mimeType: String)
+
 interface ContactsRepository {
     /** Every contact that has a phone number, by name. Empty until contacts may be read. */
     val contacts: Flow<List<Person>>
 
     /** The contact's small photo, or null if they have none (P-10). Kept in memory only. */
     suspend fun photo(person: Person): ImageBitmap?
+
+    /** P-20: the chat apps that know this contact, each with the link that opens the conversation there. */
+    suspend fun chats(contactId: Long): List<ChatLink>
 }
 
 interface CallLogRepository {
@@ -69,6 +77,9 @@ interface SmsRepository {
 
     /** Emits the phone key of the number, once for each text that Android reports it could not send (P-5). */
     val sendFailures: Flow<String>
+
+    /** P-19: texts with anyone that hold [words], newest first. */
+    suspend fun search(words: String): List<Sms>
 
     /** Recent texts to and from these numbers, newest first. */
     fun thread(numbers: List<String>): Flow<List<Sms>>
@@ -133,6 +144,28 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
             }
             .sortedBy { it.name.lowercase() }
     })
+
+    override suspend fun chats(contactId: Long): List<ChatLink> = withContext(Dispatchers.IO) {
+        val links = mutableListOf<ChatLink>()
+        try {
+            context.contentResolver.query(
+                Data.CONTENT_URI, arrayOf(Data._ID, Data.MIMETYPE), "${Data.CONTACT_ID} = ?", arrayOf(contactId.toString()), null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val type = c.getString(1) ?: continue
+                    if (!People.opensConversation(type)) continue
+                    val uri = ContentUris.withAppendedId(Data.CONTENT_URI, c.getLong(0))
+                    // The app that put the link there may have been removed.
+                    val packages = context.packageManager
+                    val app = packages.resolveActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type), 0)?.activityInfo?.applicationInfo ?: continue
+                    links += ChatLink(packages.getApplicationLabel(app).toString(), uri, type)
+                }
+            }
+        } catch (e: RuntimeException) {
+            links.clear() // no permission, or a store that refuses (N-6)
+        }
+        links.distinctBy { it.app }
+    }
 
     override suspend fun photo(person: Person): ImageBitmap? {
         val uri = person.photo ?: return null
@@ -221,30 +254,42 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
             .map { texts -> texts.filter { People.phoneKey(it.address) in keys } }
     }
 
-    private fun observedSms(limit: Int, where: String?, args: Array<String>?) =
-        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front) {
-            val texts = mutableListOf<Sms>()
-            context.contentResolver.query(
-                Telephony.Sms.CONTENT_URI,
-                arrayOf(
-                    Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE,
-                    Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID,
-                ),
-                where, args, "${Telephony.Sms.DATE} DESC",
-            )?.use { c ->
-                while (texts.size < limit && c.moveToNext()) {
-                    val status = when (c.getInt(3)) {
-                        Telephony.Sms.MESSAGE_TYPE_INBOX -> SmsStatus.Received
-                        Telephony.Sms.MESSAGE_TYPE_SENT -> SmsStatus.Sent
-                        Telephony.Sms.MESSAGE_TYPE_OUTBOX, Telephony.Sms.MESSAGE_TYPE_QUEUED -> SmsStatus.Sending
-                        Telephony.Sms.MESSAGE_TYPE_FAILED -> SmsStatus.Failed
-                        else -> continue // drafts
-                    }
-                    texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status, unread = c.getInt(4) == 0, subscription = c.getInt(5))
-                }
-            }
-            texts
+    override suspend fun search(words: String): List<Sms> = withContext(Dispatchers.IO) {
+        // What is typed is looked for as it is: "%" and "_" are letters here, not wildcards.
+        val pattern = "%" + words.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        try {
+            texts(SEARCH_LIMIT, "${Telephony.Sms.BODY} LIKE ? ESCAPE '\\'", arrayOf(pattern))
+        } catch (e: RuntimeException) {
+            emptyList() // no permission, or a store that refuses (N-6)
         }
+    }
+
+    private fun observedSms(limit: Int, where: String?, args: Array<String>?) =
+        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front) { texts(limit, where, args) }
+
+    private fun texts(limit: Int, where: String?, args: Array<String>?): List<Sms> {
+        val texts = mutableListOf<Sms>()
+        context.contentResolver.query(
+            Telephony.Sms.CONTENT_URI,
+            arrayOf(
+                Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY, Telephony.Sms.TYPE,
+                Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID,
+            ),
+            where, args, "${Telephony.Sms.DATE} DESC",
+        )?.use { c ->
+            while (texts.size < limit && c.moveToNext()) {
+                val status = when (c.getInt(3)) {
+                    Telephony.Sms.MESSAGE_TYPE_INBOX -> SmsStatus.Received
+                    Telephony.Sms.MESSAGE_TYPE_SENT -> SmsStatus.Sent
+                    Telephony.Sms.MESSAGE_TYPE_OUTBOX, Telephony.Sms.MESSAGE_TYPE_QUEUED -> SmsStatus.Sending
+                    Telephony.Sms.MESSAGE_TYPE_FAILED -> SmsStatus.Failed
+                    else -> continue // drafts
+                }
+                texts += Sms(c.getString(0) ?: continue, c.getLong(1), c.getString(2).orEmpty(), status, unread = c.getInt(4) == 0, subscription = c.getInt(5))
+            }
+        }
+        return texts
+    }
 
     // Settle is not the default SMS app, so Android itself records the sent text in the message store.
     override fun send(number: String, text: String): Boolean = try {
@@ -271,5 +316,6 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         const val EXTRA_TO = "to"
         const val RECENT_LIMIT = 1000
         const val THREAD_LIMIT = 300
+        const val SEARCH_LIMIT = 20
     }
 }

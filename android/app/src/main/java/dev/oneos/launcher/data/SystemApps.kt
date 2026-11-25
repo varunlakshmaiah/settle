@@ -191,6 +191,9 @@ class SystemApps(private val context: Context) {
             .putExtra(ContactsContract.Intents.Insert.PHONE, number),
     )
 
+    /** P-20: a chat app's own conversation with a contact. */
+    fun openChat(link: ChatLink): Boolean = start(Intent(Intent.ACTION_VIEW).setDataAndType(link.uri, link.mimeType))
+
     /** The phone's contacts app, where favourites are starred (open decision 2). */
     fun openContacts(): Boolean = start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-11-25)
+
+- A half-written text is kept while you are away, and Recent says "Draft" (P-17).
+- The dial pad finds people by the letters on its keys (P-18).
+- People's search looks inside texts and opens the conversation there (P-19), and finds contacts by number (T-38).
+- "Open in" a chat app that knows the contact, for conversations only and never a call (P-20).
+
 ## 0.5.0 (2026-11-25)
 
 Fixed, each measured on the emulator with the processor kept busy:

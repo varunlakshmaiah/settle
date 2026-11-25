@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.delay
+import dev.oneos.launcher.data.ChatLink
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.oneos.launcher.data.CallLogRepository
@@ -28,7 +32,8 @@ import kotlinx.coroutines.launch
 /** What People is showing: the list, one person, or the dial pad. */
 sealed interface PeopleView {
     data object List : PeopleView
-    data class One(val person: Person) : PeopleView
+    /** [at] is the time of the text to open the conversation at, or null for the newest (P-19). */
+    data class One(val person: Person, val at: Long? = null) : PeopleView
     data object DialPad : PeopleView
 }
 
@@ -74,9 +79,31 @@ class PeopleViewModel(
         }
             .whileShown()
 
-    /** P-13: contacts whose number contains what has been dialled so far. */
+    /** P-13, P-18: who the digits dialled so far could mean. */
     val dialMatches: StateFlow<List<Person>> =
-        combine(contacts.contacts, dialled) { c, typed -> People.withNumberContaining(c, typed) }.whileShown()
+        combine(contacts.contacts, dialled) { c, typed -> People.dialMatches(c, typed) }.whileShown()
+
+    /** P-19: texts that hold the words in the search field, newest first. */
+    val foundTexts: StateFlow<List<Recent>> = query.flatMapLatest { q ->
+        if (q.trim().length < 3) flowOf(emptyList())
+        else flow {
+            delay(200) // until the typing pauses
+            emit(sms.search(q.trim()))
+        }.combine(contacts.contacts) { texts, people -> People.withPeople(people, texts) }
+    }.whileShown()
+
+    // P-17: half-written texts, by person. In memory only (rule 3).
+    private val drafts = mutableStateMapOf<String, String>()
+
+    private fun draftKey(person: Person) = People.phoneKey(person.numbers.first())
+
+    fun draft(person: Person): String = drafts[draftKey(person)].orEmpty()
+
+    fun setDraft(person: Person, text: String) {
+        if (text.isEmpty()) drafts.remove(draftKey(person)) else drafts[draftKey(person)] = text
+    }
+
+    suspend fun chats(person: Person): List<ChatLink> = person.contactId?.let { contacts.chats(it) }.orEmpty()
 
     /** Texts and calls with the open person, newest last (P-2, P-4). New ones appear as they arrive (P-6). */
     val timeline: StateFlow<List<Event>> = view.flatMapLatest { v ->
@@ -88,8 +115,8 @@ class PeopleViewModel(
         viewModelScope.launch { sms.sendFailures.collect { failedFor.value = it } }
     }
 
-    fun open(person: Person) {
-        view.value = PeopleView.One(person)
+    fun open(person: Person, at: Long? = null) {
+        view.value = PeopleView.One(person, at)
     }
 
     /** What is on screen in their conversation has been seen, so it stops waiting (5.5, known limits). */

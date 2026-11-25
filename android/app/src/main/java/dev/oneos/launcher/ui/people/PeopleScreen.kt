@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
@@ -75,7 +76,7 @@ fun PeopleScreen(viewModel: PeopleViewModel, systemApps: SystemApps) {
     ) {
         when (val v = view) {
             PeopleView.List -> PeopleList(viewModel, systemApps)
-            is PeopleView.One -> PersonScreen(v.person, viewModel, systemApps)
+            is PeopleView.One -> PersonScreen(v.person, v.at, viewModel, systemApps)
             PeopleView.DialPad -> DialPad(viewModel, onOpenAppSettings)
         }
     }
@@ -110,6 +111,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
+    val foundTexts by viewModel.foundTexts.collectAsStateWithLifecycle()
     // L-6: nothing is asked for until the user taps "Allow" under the line that says why.
     val contacts = rememberPermission(Manifest.permission.READ_CONTACTS, onOpenAppSettings)
     val callLog = rememberPermission(Manifest.permission.READ_CALL_LOG, onOpenAppSettings)
@@ -156,7 +158,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 )
             }
             items(recents, key = { it.person.numbers.first() }) {
-                Swipe(it.person) { RecentRow(it, { hold(it.person) }) { viewModel.open(it.person) } }
+                Swipe(it.person) { RecentRow(it, { hold(it.person) }, viewModel.draft(it.person)) { viewModel.open(it.person) } }
             }
             if (favourites.isEmpty() && recents.isEmpty() && contacts.granted && callLog.granted && sms.granted) item {
                 Text(
@@ -167,7 +169,19 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
             }
         } else {
             items(found, key = { "${it.contactId}:${it.numbers.first()}:${it.name}" }) { Swipe(it) { PersonRow(it, { hold(it) }) { viewModel.open(it) } } }
-            if (found.isEmpty()) item {
+            // P-19: what was said, under who it was said with.
+            if (foundTexts.isNotEmpty()) item {
+                Text(
+                    stringResource(R.string.people_in_messages),
+                    Modifier.padding(top = 16.dp, bottom = 6.dp).asHeading(),
+                    style = theme.type.label,
+                    color = theme.colors.muted,
+                )
+            }
+            itemsIndexed(foundTexts) { _, it ->
+                RecentRow(it, { hold(it.person) }) { viewModel.open(it.person, it.last.time) }
+            }
+            if (found.isEmpty() && foundTexts.isEmpty()) item {
                 Text(
                     stringResource(if (contacts.granted) R.string.people_no_match else R.string.reason_contacts, query.trim()),
                     Modifier.padding(vertical = 16.dp),
@@ -179,7 +193,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
 }
 
 @Composable
-private fun RecentRow(recent: Recent, onHold: () -> Unit, onClick: () -> Unit) {
+private fun RecentRow(recent: Recent, onHold: () -> Unit, draft: String = "", onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     Rule()
@@ -190,7 +204,13 @@ private fun RecentRow(recent: Recent, onHold: () -> Unit, onClick: () -> Unit) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(recent.person.name, maxLines = 1)
-            when (val last = recent.last) {
+            val last = recent.last
+            if (draft.isNotEmpty()) Text(
+                stringResource(R.string.people_draft, draft),
+                style = theme.type.label,
+                color = theme.colors.ink,
+                maxLines = 1,
+            ) else when (last) {
                 is Event.Rang -> Text(
                     stringResource(callLabel(last.call.type)),
                     style = theme.type.label,

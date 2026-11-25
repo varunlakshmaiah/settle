@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.foundation.layout.FlowRow
+import dev.oneos.launcher.data.ChatLink
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import dev.oneos.launcher.ui.withSim
 import dev.oneos.launcher.ui.long
@@ -71,7 +76,7 @@ import java.util.Date
 
 /** One person: their texts and calls in one timeline, a Call button and a reply field (P-2 to P-5). */
 @Composable
-internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel, systemApps: SystemApps) {
+internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: PeopleViewModel, systemApps: SystemApps) {
     val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
     val timeline by viewModel.timeline.collectAsStateWithLifecycle()
@@ -80,7 +85,8 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, onOpenAppSettings)
     var askedToCall by rememberSaveable(person) { mutableStateOf(false) }
     var askedToSend by rememberSaveable(person) { mutableStateOf(false) }
-    var reply by rememberSaveable(person) { mutableStateOf("") }
+    // P-17: kept by the view model, so a half-written text survives leaving and coming back.
+    val reply = viewModel.draft(person)
 
     // Calls and texts go to the number last used with this person, shown under the name, unless
     // another of their numbers is picked below (P-14).
@@ -139,11 +145,14 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     }
     // P-12: adding and editing happen in the phone's own contacts editor.
     val contactId = person.contactId
-    TextAction(
-        stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact),
-        Modifier.align(Alignment.Start),
-        sidePadding = 0.dp,
-    ) { if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number) }
+    // P-20: a tap opens the conversation in that app. Links that would start a call are never offered.
+    val chats by produceState(emptyList<ChatLink>(), person) { value = viewModel.chats(person) }
+    FlowRow(Modifier.align(Alignment.Start), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp) {
+            if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number)
+        }
+        chats.forEach { chat -> TextAction(stringResource(R.string.open_in_app, chat.app), sidePadding = 0.dp) { systemApps.openChat(chat) } }
+    }
 
     // The SIM is named on each line only when this person's calls and texts use more than one (P-15).
     val showSim = timeline.mapNotNull {
@@ -153,8 +162,19 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         }
     }.distinct().size > 1
     // Newest at the bottom, and the list opens there.
+    val list = rememberLazyListState()
+    // P-19: opened from a text that was searched for, the list goes to it once it is there.
+    var found by remember(person, at) { mutableStateOf(at == null) }
+    LaunchedEffect(timeline, at) {
+        val index = timeline.asReversed().indexOfFirst { it.time == at }
+        if (!found && index >= 0) {
+            list.scrollToItem(index)
+            found = true
+        }
+    }
     LazyColumn(
         Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
+        state = list,
         reverseLayout = true,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
     ) {
@@ -190,7 +210,7 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
     }
     Field(
         reply,
-        onValueChange = { reply = it },
+        onValueChange = { viewModel.setDraft(person, it) },
         hint = stringResource(R.string.text_person, shortName),
         modifier = Modifier.fillMaxWidth(),
         singleLine = false,
@@ -203,7 +223,7 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         Modifier.align(Alignment.End).padding(top = 8.dp),
     ) {
         if (sendPermission.granted) {
-            if (viewModel.send(number, reply.trim())) reply = ""
+            if (viewModel.send(number, reply.trim())) viewModel.setDraft(person, "")
         } else {
             askedToSend = true
         }

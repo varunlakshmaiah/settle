@@ -61,7 +61,10 @@
     <string name="people_recent">Recent</string>
     <string name="people_search">Search</string>
     <string name="people_empty">No calls or texts yet. Search for a contact or open the dial pad.</string>
-    <string name="people_no_match">No contact matches “%1$s”. Check the spelling or try fewer letters.</string>
+    <string name="people_no_match">No contact or text matches “%1$s”. Check the spelling or try fewer letters.</string>
+    <string name="people_in_messages">In messages</string>
+    <string name="people_draft">Draft: %1$s</string>
+    <string name="open_in_app">Open in %1$s</string>
     <string name="people_you_said">You: %1$s</string>
     <string name="back_to_people">Back to people</string>
 

@@ -179,6 +179,10 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-14 | A person with several numbers shows "Use <number> for calls and texts" for each other number. Until one is picked, the number last used with them is used. | P1 |
 | P-15 | On a phone with two SIMs in use, every control that places a call also says which SIM the call goes out on ("Call Asha · SIM 1"), when Android has a default SIM for calls. The person screen says which SIM calls and texts go out on, or that Android asks each time. Each past call and text in a conversation says which SIM it used. With one SIM, nothing about SIMs is shown. Settle shows the SIM; it does not choose it. It reads each SIM's slot and name, never its phone number. Needs the permission to read the phone's SIM state, asked for only from the person screen or settings. Added 2026-11-11 at the owner's request. | P1 |
 | P-16 | A call the user declined says "Declined call". A call Android blocked is not shown. Added 2026-11-25. | P1 |
+| P-17 | A half-written text is kept until it is sent or cleared, and Recents says "Draft". Kept in memory only, never on disk, so a restart clears it. Added 2026-11-25. | P1 |
+| P-18 | The dial pad also finds people by the letters on its keys (`274` finds Asha), three digits in. Added 2026-11-25. | P2 |
+| P-19 | From three letters, People's search also looks inside texts and lists up to twenty under "In messages". Tapping one opens that conversation at that text. Read from the phone's message store as it is typed, never indexed or stored. Added 2026-11-25. | P1 |
+| P-20 | A contact known to a chat app shows "Open in <app>", which opens that conversation in the app. It uses the link the app itself put on the contact. Only links that open a conversation are offered, never one that starts a call (rule 2). Nothing of the chat is read. Added 2026-11-25. | P1 |
 
 Known limits, accepted for the prototype:
 
@@ -350,7 +354,7 @@ Not part of prototype 1. Listed so the design leaves room for them.
 - **Voice:** press and hold to speak a request.
 - **AI router:** requests in plain language, routed to a tool by a model, with a "Needs your OK" step for anything that sends or changes data.
 - **MCP gateway:** cloud services reached through MCP servers, with results drawn as panels.
-- **Chat apps:** fuller integration where a service offers an official API. Replies from notifications are now W-9.
+- **Chat apps:** fuller integration where a service offers an official API. Replies from notifications are now W-9, and opening a contact's conversation in its app is P-20.
 - **Held notifications, further:** choosing people and apps that are always let through. The basic holding is now W-10.
 - **Timed sessions, further:** closing or blocking the app when the time is up. Opening an app with a timer is now T-14.
 - **Device owner mode:** real app blocking and single-app pinning on a dedicated phone.

@@ -109,6 +109,11 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | P-9 | Contact search at the top |
 | P-10, P-12 | Contact photos; edit or add a contact in the phone's editor |
 | P-14 | Choose which number to use for a person |
+| P-16 | Declined calls say so; blocked calls are not shown |
+| P-17 | Half-written texts are kept, in memory only |
+| P-18 | The dial pad finds names by the letters on its keys |
+| P-19 | Search inside texts |
+| P-20 | "Open in" a chat app that knows the contact |
 | P-11, P-15 | Dual SIM: every call control names the SIM |
 
 ## Waiting

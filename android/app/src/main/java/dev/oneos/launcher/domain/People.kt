@@ -119,6 +119,35 @@ object People {
         return contacts.filter { person -> person.numbers.any { digits in it.filter(Char::isDigit) } }.take(limit)
     }
 
+    /** P-13, P-18: who the dial pad's digits could mean, by the letters on its keys and by number. */
+    fun dialMatches(contacts: List<Person>, typed: String, limit: Int = 3): List<Person> {
+        val byName = if (typed.length < 3 || !typed.all(Char::isDigit)) emptyList() else contacts.filter { person ->
+            val words = person.name.split(' ', '-').map(::keys)
+            words.any { it.startsWith(typed) } || words.joinToString("").startsWith(typed)
+        }
+        return (byName + withNumberContaining(contacts, typed, limit)).distinct().take(limit)
+    }
+
+    /** [name] as it is spelled on a phone's keys: "Asha" is 2742. */
+    private fun keys(name: String): String =
+        Search.plain(name).lowercase().mapNotNull { c -> "22233344455566677778889999".getOrNull(c - 'a').takeIf { c in 'a'..'z' } }.joinToString("")
+
+    /**
+     * P-20: whether a chat app's link on a contact opens a conversation. A link that would start a call
+     * is refused, whatever else its name says (rule 2).
+     */
+    fun opensConversation(mimeType: String): Boolean {
+        val type = mimeType.removePrefix("vnd.android.cursor.item/").lowercase()
+        return type != mimeType && type.startsWith("vnd.") && "call" !in type &&
+            listOf("profile", "contact", "message", "chat").any { it in type.substringAfterLast('.') }
+    }
+
+    /** Each text with who it is with, in the order given (P-19). */
+    fun withPeople(contacts: List<Person>, texts: List<Sms>): List<Recent> {
+        val byKey = contactsByKey(contacts)
+        return texts.map { Recent(byKey[phoneKey(it.address)] ?: Person(it.address, listOf(it.address)), Event.Text(it)) }
+    }
+
     /** Starred contacts by name, topped up with the contacts most called and texted (P-1, open decision 2). */
     fun favourites(contacts: List<Person>, calls: List<Call>, texts: List<Sms>, max: Int = 6): List<Person> {
         val byKey = contactsByKey(contacts)
