@@ -101,8 +101,9 @@ data class TypeExtras(
     val snippets: Map<String, String> = emptyMap(),
     /** Packages with a search screen (T-18). */
     val searchable: Set<String> = emptySet(),
-    val dndOn: Boolean = false,
-    val rotationOn: Boolean = false,
+    // Asked of Android only when the line is about them, not on every letter.
+    val dndOn: () -> Boolean = { false },
+    val rotationOn: () -> Boolean = { false },
 )
 
 // Digits as a phone number is written: "+91 98765-43210", "(020) 7946 0018". At least three digits.
@@ -161,8 +162,8 @@ internal fun typeResults(
         // "play store" is an app, not a song to look for.
         is Command.PlayFromSearch ->
             if (matchingApps.isNotEmpty()) emptyList() else listOf(TypeResult.Run(Action.PlayFromSearch(command.words)))
-        Command.Dnd -> listOf(TypeResult.Run(Action.SetDnd(!extras.dndOn)))
-        Command.Rotate -> listOf(TypeResult.Run(Action.SetRotation(!extras.rotationOn)))
+        Command.Dnd -> listOf(TypeResult.Run(Action.SetDnd(!extras.dndOn())))
+        Command.Rotate -> listOf(TypeResult.Run(Action.SetRotation(!extras.rotationOn())))
         is Command.Brightness -> listOf(TypeResult.Run(Action.SetBrightness(command.percent)))
         is Command.Emoji -> Emoji.find(command.words).map { (emoji, name) -> TypeResult.Run(Action.CopyEmoji(emoji, name)) }
         Command.Alarms -> listOf(TypeResult.Run(Action.ShowAlarms))
@@ -284,18 +285,20 @@ class TypeViewModel(
         combine(callLog.calls, sms.recent) { calls, texts ->
             (calls.map { it.number } + texts.map { it.address }).groupingBy(People::phoneKey).eachCount()
         },
-        query, // Do not disturb and rotation are read again as the line changes, so the row offers the switch the right way.
-    ) { stored, searchable, weight, _ ->
+    ) { stored, searchable, weight ->
         TypeExtras(
             contactWeight = weight,
             aliases = stored?.aliases.orEmpty(),
             links = stored?.links.orEmpty(),
             snippets = stored?.snippets.orEmpty(),
             searchable = searchable,
-            dndOn = systemApps.dndOn(),
-            rotationOn = systemApps.rotationOn(),
+            dndOn = systemApps::dndOn,
+            rotationOn = systemApps::rotationOn,
         )
     }
+
+    // The best app's shortcuts, until it changes or the line is cleared, so each letter need not ask Android again.
+    private var topShortcuts: Pair<App, List<AppShortcut>>? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val results: StateFlow<List<TypeResult>> = combine(
@@ -307,8 +310,11 @@ class TypeViewModel(
         // T-19: the shortcuts of the best-matching app go straight under it.
         .mapLatest { list ->
             val at = list.indexOfFirst { it is TypeResult.Installed }
+            if (query.value.isBlank()) topShortcuts = null
             if (query.value.isBlank() || at < 0) return@mapLatest list
-            val shortcuts = apps.shortcuts((list[at] as TypeResult.Installed).app).take(4).map(TypeResult::Shortcut)
+            val app = (list[at] as TypeResult.Installed).app
+            val found = topShortcuts?.takeIf { it.first == app } ?: (app to apps.shortcuts(app)).also { topShortcuts = it }
+            val shortcuts = found.second.take(4).map(TypeResult::Shortcut)
             list.take(at + 1) + shortcuts + list.drop(at + 1)
         }
         .flowOn(Dispatchers.Default)

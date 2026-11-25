@@ -85,10 +85,11 @@ class PeopleViewModel(
     }
 
     fun open(person: Person) {
-        // Opening someone counts as having seen what they sent, so it stops waiting (5.5, known limits).
-        seenStore.markSeen(person.numbers.map(People::phoneKey), System.currentTimeMillis())
         view.value = PeopleView.One(person)
     }
+
+    /** What is on screen in their conversation has been seen, so it stops waiting (5.5, known limits). */
+    fun seen(person: Person) = seenStore.markSeen(person.numbers.map(People::phoneKey), System.currentTimeMillis())
 
     /** Back to the plain list, as People should be each time it is swiped to. */
     fun close() {
@@ -101,8 +102,9 @@ class PeopleViewModel(
 
     fun call(number: String) = callLog.placeCall(number)
 
-    fun send(number: String, text: String) {
-        failedFor.value = if (sms.send(number, text)) null else People.phoneKey(number)
+    /** False when Android refused it at once, so what was typed is kept. */
+    fun send(number: String, text: String): Boolean = sms.send(number, text).also { accepted ->
+        failedFor.value = if (accepted) null else People.phoneKey(number)
     }
 
     private fun <T> Flow<List<T>>.whileShown(): StateFlow<List<T>> =

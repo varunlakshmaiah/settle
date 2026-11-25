@@ -24,9 +24,9 @@ interface SimRepository {
  * never reads a SIM's own phone number. Read again each time the launcher comes to the front,
  * which is when a SIM, a default or the permission can have changed.
  */
-class AndroidSimRepository(private val context: Context, resumes: Flow<*>) : SimRepository {
+class AndroidSimRepository(private val context: Context, front: Front) : SimRepository {
 
-    override val sims: Flow<Sims> = resumes.map { read() }.distinctUntilChanged().flowOn(Dispatchers.IO)
+    override val sims: Flow<Sims> = front.resumes.map { read() }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
     private fun read(): Sims {
         val telephony = context.getSystemService(TelephonyManager::class.java)

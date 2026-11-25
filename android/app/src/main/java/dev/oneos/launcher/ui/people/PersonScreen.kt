@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.runtime.LaunchedEffect
 import dev.oneos.launcher.ui.withSim
 import dev.oneos.launcher.ui.long
 import dev.oneos.launcher.ui.LocalSims
@@ -90,6 +91,8 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         null -> person.numbers.first()
     }
     val number = picked ?: lastUsed
+    // Opening someone counts as seeing what they sent, and so does being there when the next text lands.
+    LaunchedEffect(person, timeline.lastOrNull()?.time) { viewModel.seen(person) }
     val others = person.numbers.filter { People.phoneKey(it) != People.phoneKey(number) }
     val shortName = person.shortName()
 
@@ -200,8 +203,7 @@ internal fun ColumnScope.PersonScreen(person: Person, viewModel: PeopleViewModel
         Modifier.align(Alignment.End).padding(top = 8.dp),
     ) {
         if (sendPermission.granted) {
-            viewModel.send(number, reply.trim())
-            reply = ""
+            if (viewModel.send(number, reply.trim())) reply = ""
         } else {
             askedToSend = true
         }

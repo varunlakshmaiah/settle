@@ -1,5 +1,7 @@
 package dev.oneos.launcher
 
+import android.widget.Toast
+import android.content.ActivityNotFoundException
 import androidx.compose.runtime.getValue
 import dev.oneos.launcher.domain.Sims
 import dev.oneos.launcher.ui.LocalSims
@@ -52,7 +54,7 @@ class LauncherActivity : ComponentActivity() {
     // Kept across the activity being recreated, so a cancelled add never leaves an id behind.
     private var adding: PlacedWidget? = null
     private val askToBind = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode == RESULT_OK) afterBind() else cancelAdd()
+        if (it.resultCode == RESULT_OK) orCancelAdd(::afterBind) else cancelAdd()
     }
 
     /** Adds [offer] to the Widgets screen, after Android's dialog and the widget's setup screen if it has them. */
@@ -60,7 +62,9 @@ class LauncherActivity : ComponentActivity() {
         val widgets = (application as OneOsApplication).widgets
         val id = widgets.allocate()
         adding = PlacedWidget(id, offer.minHeightDp)
-        if (widgets.bindIfAllowed(id, offer.provider)) afterBind() else askToBind.launch(widgets.bindIntent(id, offer.provider))
+        orCancelAdd {
+            if (widgets.bindIfAllowed(id, offer.provider)) afterBind() else askToBind.launch(widgets.bindIntent(id, offer.provider))
+        }
     }
 
     private fun afterBind() {
@@ -74,6 +78,22 @@ class LauncherActivity : ComponentActivity() {
         adding = null
         val store = (application as OneOsApplication).settings
         store.settings.value?.let { store.set(it.copy(widgets = it.widgets + widget)) }
+    }
+
+    // A widget's setup screen can be missing or closed to other apps. Then nothing is added (WG-2).
+    private fun orCancelAdd(step: () -> Unit) {
+        try {
+            step()
+        } catch (e: ActivityNotFoundException) {
+            couldNotAdd()
+        } catch (e: SecurityException) {
+            couldNotAdd()
+        }
+    }
+
+    private fun couldNotAdd() {
+        cancelAdd()
+        Toast.makeText(this, R.string.widgets_not_added, Toast.LENGTH_LONG).show()
     }
 
     private fun cancelAdd() {
@@ -95,7 +115,8 @@ class LauncherActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        (application as OneOsApplication).widgets.startListening()
+        val app = application as OneOsApplication
+        if (app.front.onStart()) app.widgets.startListening()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,7 +131,10 @@ class LauncherActivity : ComponentActivity() {
             return
         }
         // L-2. No "already asked" flag is kept: without the home role the launcher is only ever opened on purpose.
-        if (savedInstanceState == null) systemApps.homeRoleRequest()?.let(askForHomeRole::launch)
+        // A phone with no such dialog must still get its home screen (N-6).
+        if (savedInstanceState == null) systemApps.homeRoleRequest()?.let { request ->
+            try { askForHomeRole.launch(request) } catch (e: ActivityNotFoundException) { systemApps.openHomeSettings() }
+        }
 
         setContent {
             // Nothing is drawn for the few milliseconds before the stored settings are read.
@@ -182,19 +206,20 @@ class LauncherActivity : ComponentActivity() {
     // A permission may have been given or taken away while the launcher was behind something else.
     override fun onResume() {
         super.onResume()
-        (application as OneOsApplication).resumes.value++
+        (application as OneOsApplication).front.resumes.value++
     }
 
     // A permission given without a dialog (one from a group already allowed) brings no resume, so tick here too.
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        (application as OneOsApplication).resumes.value++
+        (application as OneOsApplication).front.resumes.value++
     }
 
     // L-3, C-2: coming back from another app always lands on rest.
     override fun onStop() {
         super.onStop()
-        (application as OneOsApplication).widgets.stopListening()
+        val app = application as OneOsApplication
+        if (app.front.onStop()) app.widgets.stopListening()
         host.reset()
     }
 

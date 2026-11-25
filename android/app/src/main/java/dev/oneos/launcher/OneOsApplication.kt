@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.data.Front
 import dev.oneos.launcher.data.AndroidSimRepository
 import dev.oneos.launcher.data.SimRepository
 import android.app.Application
@@ -37,25 +38,23 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.service.OneNotificationListener
-import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Holds the one instance of each repository. */
 class OneOsApplication : Application() {
 
-    /** Ticks each time the launcher comes to the front, so repositories notice a permission change. */
-    val resumes = MutableStateFlow(0)
+    private val background = CoroutineScope(SupervisorJob())
+    val front = Front(background)
 
-    val apps: AppsRepository by lazy { AndroidAppsRepository(this) }
-    val contacts: ContactsRepository by lazy { AndroidContactsRepository(this, resumes) }
-    val callLog: CallLogRepository by lazy { AndroidCallLogRepository(this, resumes) }
-    val sms: SmsRepository by lazy { AndroidSmsRepository(this, resumes) }
-    val notifications: NotificationRepository by lazy { AndroidNotificationRepository(this, resumes) }
-    val calendar: CalendarRepository by lazy { AndroidCalendarRepository(this, resumes) }
+    val apps: AppsRepository by lazy { AndroidAppsRepository(this, front) }
+    val contacts: ContactsRepository by lazy { AndroidContactsRepository(this, front) }
+    val callLog: CallLogRepository by lazy { AndroidCallLogRepository(this, front) }
+    val sms: SmsRepository by lazy { AndroidSmsRepository(this, front) }
+    val notifications: NotificationRepository by lazy { AndroidNotificationRepository(this, front) }
+    val calendar: CalendarRepository by lazy { AndroidCalendarRepository(this, front) }
     val torch: Torch by lazy { AndroidTorch(this) }
-    val sims: SimRepository by lazy { AndroidSimRepository(this, resumes) }
+    val sims: SimRepository by lazy { AndroidSimRepository(this, front) }
     val systemApps by lazy { SystemApps(this) }
     val widgets: WidgetsRepository by lazy { AndroidWidgetsRepository(this) }
-    private val background = CoroutineScope(SupervisorJob())
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }
     val settings: SettingsStore by lazy { PreferencesSettingsStore(this, background) }
     val usage: UsageStore by lazy { PreferencesUsageStore(this, background) }
@@ -69,9 +68,9 @@ class OneOsApplication : Application() {
 
     /** People still waiting on an answer, for the resting card and for Waiting. */
     val unanswered: Flow<List<Recent>> by lazy {
-        combine(contacts.contacts, callLog.calls, sms.recent, seen.seen) { people, calls, texts, seen ->
+        front.share(combine(contacts.contacts, callLog.calls, sms.recent, seen.seen) { people, calls, texts, seen ->
             People.unanswered(people, calls, texts, seen, since = System.currentTimeMillis() - WAITING_WINDOW)
-        }.flowOn(Dispatchers.Default)
+        }.flowOn(Dispatchers.Default))
     }
 
     private companion object {

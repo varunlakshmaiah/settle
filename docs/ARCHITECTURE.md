@@ -51,6 +51,8 @@ Rules:
 
 - Repositories expose Kotlin flows. Screens observe them and never query Android directly.
 - All data access is off the main thread.
+- `Front` (`data/Front.kt`) says when the launcher is on screen and shares each repository's reading, so one change in the phone's data is read once for every screen that shows it. While the launcher is behind other apps a change is only noted, and read when it comes back. It counts started activities, because Home can replace one opened from its icon before that one has stopped.
+- A store that refuses a query gives an empty list, not a crash (N-6).
 - Nothing read from the system is written to disk by the app, except the "seen" markers and favourites.
 - The app runs no background work of its own beyond the notification listener.
 
@@ -143,7 +145,7 @@ As built in M2 (`data/PhoneData.kt`, `domain/People.kt`, `ui/people/`):
 - **Calls** go through `TelecomManager.placeCall` in `CallLogRepository`, not an intent, so `SystemApps` stays the only code that starts another app's screen. Android's in-call screen still takes over.
 - **Incoming SMS** reach an open thread through a content observer on the message store, not the SMS broadcast. The app therefore has no receive-SMS permission, no manifest receiver and no background work for SMS. The default messaging app stores the message and the observer fires.
 - **Send failure** is shown two ways: a line above the reply field when Android reports a failed send to the app, and "Not sent" under the message when the message store marks it failed.
-- **Every repository flow** is empty until its permission is held. It re-checks each time the launcher comes to the front (`OneOsApplication.resumes`), which covers a grant from the dialog and a change made in system settings.
+- **Every repository flow** is empty until its permission is held. It re-checks each time the launcher comes to the front (`Front.resumes`), which covers a grant from the dialog and a change made in system settings.
 - **Matching numbers:** `People.phoneKey` compares the last ten digits, so "+91 98765 43210" and "098765 43210" are one person. Sender names and short codes are compared whole.
 - **Favourites** are starred contacts by name, then the contacts with the most calls and texts in what was read (the last 500 calls and 1,000 texts). Android no longer reports a contact's own "times contacted" count.
 - **A person's number:** calls and texts go to the number last used with that person, shown under their name. Choosing between numbers is P-11.

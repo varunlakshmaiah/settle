@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.delay
 import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
@@ -76,16 +78,16 @@ interface SmsRepository {
 }
 
 /**
- * Runs [query] now and again whenever [uri] changes, but only while [permission] is held.
- * [resumes] ticks when the launcher comes to the front, which is when a grant can have changed.
+ * Runs [query] now and again whenever [uri] changes, but only while [permission] is held and the
+ * launcher is on screen. A burst of changes, as one arriving text makes, is read once or twice.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun <T> Context.observed(
     permission: String,
     uri: Uri,
-    resumes: Flow<*>,
+    front: Front,
     query: () -> List<T>,
-): Flow<List<T>> = resumes
+): Flow<List<T>> = front.resumes
     .map { checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }
     .distinctUntilChanged()
     .flatMapLatest { granted ->
@@ -96,15 +98,20 @@ private fun <T> Context.observed(
             contentResolver.registerContentObserver(uri, true, observer)
             send(Unit)
             awaitClose { contentResolver.unregisterContentObserver(observer) }
-        }.conflate().map { query() }
+        }.conflate().transform {
+            front.awaitVisible()
+            // A phone's own store can refuse a query in its own way. An empty list keeps the home screen up (N-6).
+            emit(try { query() } catch (e: RuntimeException) { emptyList() })
+            delay(250)
+        }
     }
     .flowOn(Dispatchers.IO)
 
-class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) : ContactsRepository {
+class AndroidContactsRepository(private val context: Context, front: Front) : ContactsRepository {
 
     private val photos = ConcurrentHashMap<String, ImageBitmap>()
 
-    override val contacts = context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, resumes) {
+    override val contacts = front.share(context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, front) {
         // One row per phone number. Rows for one contact are gathered into one Person.
         data class Row(val id: Long, val name: String, val number: String, val starred: Boolean, val photo: String?)
         // A changed photo keeps its address, so the kept ones are dropped whenever contacts change.
@@ -125,7 +132,7 @@ class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) 
                 Person(r[0].name, r.map { it.number }.distinctBy(People::phoneKey), r[0].starred, r[0].id, r[0].photo)
             }
             .sortedBy { it.name.lowercase() }
-    }
+    })
 
     override suspend fun photo(person: Person): ImageBitmap? {
         val uri = person.photo ?: return null
@@ -142,9 +149,9 @@ class AndroidContactsRepository(private val context: Context, resumes: Flow<*>) 
     }
 }
 
-class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) : CallLogRepository {
+class AndroidCallLogRepository(private val context: Context, front: Front) : CallLogRepository {
 
-    override val calls = context.observed(Manifest.permission.READ_CALL_LOG, CallLog.Calls.CONTENT_URI, resumes) {
+    override val calls = front.share(context.observed(Manifest.permission.READ_CALL_LOG, CallLog.Calls.CONTENT_URI, front) {
         val calls = mutableListOf<Call>()
         context.contentResolver.query(
             CallLog.Calls.CONTENT_URI.buildUpon()
@@ -161,13 +168,16 @@ class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) :
                 val type = when (c.getInt(2)) {
                     CallLog.Calls.OUTGOING_TYPE -> CallType.Outgoing
                     CallLog.Calls.MISSED_TYPE -> CallType.Missed
+                    CallLog.Calls.REJECTED_TYPE -> CallType.Declined
+                    // P-16: whoever was blocked is not shown.
+                    CallLog.Calls.BLOCKED_TYPE -> continue
                     else -> CallType.Incoming
                 }
                 calls += Call(number, c.getLong(1), type, c.getLong(3), unread = c.getInt(4) != 1, account = c.getString(5))
             }
         }
         calls
-    }
+    })
 
     // Through Telecom, so Android's own in-call screen takes over and writes the call log (P-3).
     override fun placeCall(number: String): Boolean = try {
@@ -182,7 +192,7 @@ class AndroidCallLogRepository(private val context: Context, resumes: Flow<*>) :
     }
 }
 
-class AndroidSmsRepository(private val context: Context, private val resumes: Flow<*>) : SmsRepository {
+class AndroidSmsRepository(private val context: Context, private val front: Front) : SmsRepository {
 
     override val sendFailures = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
@@ -200,7 +210,7 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
         )
     }
 
-    override val recent = observedSms(RECENT_LIMIT, null, null)
+    override val recent = front.share(observedSms(RECENT_LIMIT, null, null))
 
     override fun thread(numbers: List<String>): Flow<List<Sms>> {
         // The store keeps each address as it arrived, so match loosely here and exactly by key below.
@@ -212,7 +222,7 @@ class AndroidSmsRepository(private val context: Context, private val resumes: Fl
     }
 
     private fun observedSms(limit: Int, where: String?, args: Array<String>?) =
-        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, resumes) {
+        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front) {
             val texts = mutableListOf<Sms>()
             context.contentResolver.query(
                 Telephony.Sms.CONTENT_URI,

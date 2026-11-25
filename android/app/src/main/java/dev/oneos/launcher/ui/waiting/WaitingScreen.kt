@@ -101,6 +101,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
         ),
     )
     val dismissLabel = stringResource(R.string.waiting_dismiss)
+    // P-5: Android can report a text sent from here as failed a few seconds later.
+    LaunchedEffect(viewModel) { viewModel.sendFailures.collect { Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() } }
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)
@@ -164,8 +166,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                             if (callPermission.granted) viewModel.call(number) else onOpenPerson(recent.person)
                         },
                         onSend = { number, text ->
-                            if (sendPermission.granted) viewModel.send(number, text) else onOpenPerson(recent.person)
-                            sendPermission.granted
+                            if (!sendPermission.granted) onOpenPerson(recent.person).let { false }
+                            else viewModel.send(number, text).also { if (!it) Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() }
                         },
                     )
                 }
@@ -350,7 +352,7 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> U
                 hint = stringResource(R.string.reply_to, note.title),
                 send = stringResource(R.string.send_to_person, note.title),
             ) {
-                if (onReply?.invoke(reply.trim()) == true) {
+                if (onReply.invoke(reply.trim())) {
                     reply = ""
                     replying = false
                 }

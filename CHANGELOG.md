@@ -13,7 +13,19 @@ Fixed, from the audit of 2026-11-25. Each has a test that failed first.
 - `days until 29 feb` had no answer outside a leap year (T-23).
 - Names are found without their accents (T-3).
 
+- A text read in an open conversation came back on the resting screen as waiting (P-6).
+- A text Android refused to send was lost from the reply field. It now stays, and Waiting says when a text was not sent (P-5).
+- Two contacts with the same name and number crashed Type and People (N-6).
+- A phone whose message, call or calendar store refuses a query, a widget whose setup screen cannot open, and a phone with no home-app dialog no longer crash Settle (N-6, WG-2, L-2).
+- Widgets could stop updating after Settle was opened from its icon and then Home was pressed (WG-1).
+- Android could copy Settle's stored numbers and settings to a new phone. It no longer does (rule 3).
+- A seen mark is dropped after eight days, since it does nothing after seven.
+- Declined calls say so, and blocked calls are not shown (P-16). Work apps carry Android's work badge (T-4).
+
 Faster:
+
+- One reading of contacts, calls, texts, calendar and apps serves every screen. Each screen used to make its own. Nothing is read while Settle is behind other apps (N-1, N-4).
+- A letter typed is worked out once, not twice, and no longer asks Android about Do not disturb, rotation and the top app's shortcuts each time (N-2).
 
 - Matching names is 10 to 25 times faster with 2,000 contacts, with the same results on 400,000 random comparisons (N-2).
 

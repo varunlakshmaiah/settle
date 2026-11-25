@@ -41,6 +41,7 @@
     <string name="widget_remove">Remove</string>
     <string name="widgets_pick_title">Choose a widget</string>
     <string name="widgets_back">Back to widgets</string>
+    <string name="widgets_not_added">That widget could not be added.</string>
     <string name="widgets_none_offered">None of your apps offer widgets.</string>
     <string name="open_widgets">Open Widgets</string>
     <string name="type_no_match">Nothing matches “%1$s”. Check the spelling or try fewer letters.</string>
@@ -66,6 +67,7 @@
     <string name="call_missed">Missed call</string>
     <string name="call_incoming">Incoming call</string>
     <string name="call_outgoing">Outgoing call</string>
+    <string name="call_declined">Declined call</string>
     <string name="call_with_length">%1$s, %2$d min</string>
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>

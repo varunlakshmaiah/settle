@@ -27,12 +27,12 @@ interface CalendarRepository {
 }
 
 /** Read only (5.9). Event titles and times are handed on in memory and never logged or stored (rule 3). */
-class AndroidCalendarRepository(private val context: Context, resumes: Flow<*>) : CalendarRepository {
+class AndroidCalendarRepository(private val context: Context, front: Front) : CalendarRepository {
 
     // Read again each time the launcher comes to the front, so "today" is right after midnight
-    // and a new grant is noticed, and whenever a calendar changes.
+    // and a new grant is noticed, and whenever a calendar changes while it is there.
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val upcoming: Flow<List<CalendarEvent>> = resumes.flatMapLatest {
+    override val upcoming: Flow<List<CalendarEvent>> = front.share(front.resumes.flatMapLatest {
         val granted = context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
         if (!granted) flowOf(emptyList()) else callbackFlow {
             val observer = object : ContentObserver(null) {
@@ -41,8 +41,12 @@ class AndroidCalendarRepository(private val context: Context, resumes: Flow<*>) 
             context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
             send(Unit)
             awaitClose { context.contentResolver.unregisterContentObserver(observer) }
-        }.conflate().map { query() }
-    }.flowOn(Dispatchers.IO)
+        }.conflate().map {
+            front.awaitVisible()
+            // A calendar store that refuses the query must not take the home screen down (N-6).
+            try { query() } catch (e: RuntimeException) { emptyList() }
+        }
+    }.flowOn(Dispatchers.IO))
 
     private fun query(): List<CalendarEvent> {
         val zone = ZoneId.systemDefault()

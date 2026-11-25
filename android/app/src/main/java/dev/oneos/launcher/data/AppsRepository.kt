@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 
 data class App(val name: String, val component: ComponentName, val user: UserHandle) {
     /** Names this app in the usage counts. Not shown to anyone. */
-    val key: String get() = component.flattenToString() + "#" + user.hashCode()
+    val key: String = component.flattenToString() + "#" + user.hashCode()
 }
 
 /** T-19: one of the shortcuts an app offers to the home screen, such as a pinned chat. */
@@ -49,12 +49,12 @@ interface AppsRepository {
     fun launch(shortcut: AppShortcut)
 }
 
-class AndroidAppsRepository(private val context: Context) : AppsRepository {
+class AndroidAppsRepository(private val context: Context, front: Front) : AppsRepository {
 
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val icons = ConcurrentHashMap<App, ImageBitmap>()
 
-    override val apps: Flow<List<App>> = callbackFlow {
+    override val apps: Flow<List<App>> = front.share(callbackFlow {
         val callback = object : LauncherApps.Callback() {
             override fun onPackageAdded(packageName: String, user: UserHandle) { trySend(Unit) }
             override fun onPackageRemoved(packageName: String, user: UserHandle) { trySend(Unit) }
@@ -72,14 +72,19 @@ class AndroidAppsRepository(private val context: Context) : AppsRepository {
     }.conflate().map {
         icons.clear()
         launcherApps.profiles.flatMap { user ->
-            launcherApps.getActivityList(null, user).map { App(it.label.toString(), it.componentName, user) }
+            // A profile that is locked or going away can refuse. The other profiles still show (N-6).
+            try {
+                launcherApps.getActivityList(null, user).map { App(it.label.toString(), it.componentName, user) }
+            } catch (e: RuntimeException) {
+                emptyList()
+            }
         }.filter { it.component.packageName != context.packageName }
-    }.flowOn(Dispatchers.IO)
+    }.flowOn(Dispatchers.IO))
 
     override suspend fun icon(app: App): ImageBitmap? = icons[app] ?: withContext(Dispatchers.IO) {
         val drawable = launcherApps.getActivityList(app.component.packageName, app.user)
             .firstOrNull { it.componentName == app.component }
-            ?.getIcon(0) ?: return@withContext null
+            ?.getBadgedIcon(0) ?: return@withContext null
         val size = (ICON_DP * context.resources.displayMetrics.density).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, size, size)

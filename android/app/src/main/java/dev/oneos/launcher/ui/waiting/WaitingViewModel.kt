@@ -82,5 +82,8 @@ class WaitingViewModel(
 
     fun call(number: String) = callLog.placeCall(number)
 
-    fun send(number: String, text: String) = sms.send(number, text)
+    /** False when Android refused it at once, so what was typed is kept. */
+    fun send(number: String, text: String): Boolean = sms.send(number, text)
+
+    val sendFailures: Flow<String> = sms.sendFailures
 }

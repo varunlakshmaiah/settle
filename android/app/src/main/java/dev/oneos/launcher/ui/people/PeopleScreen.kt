@@ -158,7 +158,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 )
             }
         } else {
-            items(found, key = { it.numbers.first() + it.name }) { Swipe(it) { PersonRow(it, { hold(it) }) { viewModel.open(it) } } }
+            items(found, key = { "${it.contactId}:${it.numbers.first()}:${it.name}" }) { Swipe(it) { PersonRow(it, { hold(it) }) { viewModel.open(it) } } }
             if (found.isEmpty()) item {
                 Text(
                     stringResource(if (contacts.granted) R.string.people_no_match else R.string.reason_contacts, query.trim()),
@@ -219,6 +219,7 @@ internal fun callLabel(type: CallType): Int = when (type) {
     CallType.Missed -> R.string.call_missed
     CallType.Incoming -> R.string.call_incoming
     CallType.Outgoing -> R.string.call_outgoing
+    CallType.Declined -> R.string.call_declined
 }
 
 /** The time for today, the date for any other day. */

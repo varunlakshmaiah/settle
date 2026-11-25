@@ -166,11 +166,12 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-13 | The dial pad suggests up to three contacts whose number contains the digits typed, once three digits are in. Tapping one opens that person. | P1 |
 | P-14 | A person with several numbers shows "Use <number> for calls and texts" for each other number. Until one is picked, the number last used with them is used. | P1 |
 | P-15 | On a phone with two SIMs in use, every control that places a call also says which SIM the call goes out on ("Call Asha · SIM 1"), when Android has a default SIM for calls. The person screen says which SIM calls and texts go out on, or that Android asks each time. Each past call and text in a conversation says which SIM it used. With one SIM, nothing about SIMs is shown. Settle shows the SIM; it does not choose it. It reads each SIM's slot and name, never its phone number. Needs the permission to read the phone's SIM state, asked for only from the person screen or settings. Added 2026-11-11 at the owner's request. | P1 |
+| P-16 | A call the user declined says "Declined call". A call Android blocked is not shown. Added 2026-11-25. | P1 |
 
 Known limits, accepted for the prototype:
 
 - Only SMS is shown. RCS chats and multimedia messages kept by the phone's messaging app do not appear.
-- The launcher is not the default SMS or phone app, so it cannot delete messages or mark them read for other apps. It tracks "seen" itself.
+- The launcher is not the default SMS or phone app, so it cannot delete messages or mark them read for other apps. It tracks "seen" itself. A text that lands while its conversation is open counts as seen.
 
 ### 5.6 Capture (camera)
 
@@ -282,7 +283,7 @@ These are requirements, not guidelines.
 
 1. **No network.** The app does not declare the internet permission. Fonts and all assets are bundled.
 2. **Explicit actions only.** A call is placed or an SMS sent only from a tap on a control labelled with the action and the person. One exception, at the owner's request on 2026-11-14: the call button a swipe shows on a row (G-10) is a phone icon, with the person's name on the row beside it and "Call <name>" as its spoken label. Typed commands show what they will do and run only when chosen.
-3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up.
+3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up. Nothing Settle stores goes to a cloud backup or to a new phone.
 4. **Least permission.** A permission is requested only when its screen is first used. Every screen degrades to a clear explanation without its permission.
 5. **Escape route.** L-5 works in every build, including when a screen crashes.
 

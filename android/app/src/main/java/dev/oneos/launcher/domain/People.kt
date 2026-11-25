@@ -11,7 +11,7 @@ data class Person(
     val photo: String? = null,
 )
 
-enum class CallType { Incoming, Outgoing, Missed }
+enum class CallType { Incoming, Outgoing, Missed, Declined }
 
 /** [unread] is true until the call has been looked at in the phone's own call list. */
 data class Call(

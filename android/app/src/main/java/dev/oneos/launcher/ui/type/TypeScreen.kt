@@ -341,10 +341,10 @@ fun TypeScreen(
     }
 }
 
-private fun TypeResult.key(): String = when (this) {
+internal fun TypeResult.key(): String = when (this) {
     is TypeResult.Run -> "run:$action"
     is TypeResult.Happening -> "event:${event.id}:${event.begin}"
-    is TypeResult.Contact -> "person:" + person.name + person.numbers.first()
+    is TypeResult.Contact -> "person:${person.contactId}:${person.numbers.first()}:${person.name}"
     is TypeResult.Example -> "example:$text"
     is TypeResult.Installed -> (if (often) "often:" else "app:") + app.key
     is TypeResult.Shortcut -> "shortcut:" + shortcut.app.key + shortcut.id

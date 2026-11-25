@@ -110,7 +110,8 @@ class AndroidWidgetsRepository(private val context: Context) : WidgetsRepository
         })
     }
 
-    override fun startListening() = host.startListening()
+    // Android hands over every widget's state at once, and a large one can be too large to hand over.
+    override fun startListening() { runCatching { host.startListening() } }
 
     override fun stopListening() = host.stopListening()
 

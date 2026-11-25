@@ -79,10 +79,10 @@ interface NotificationRepository {
     fun media(key: String, command: MediaCommand)
 }
 
-class AndroidNotificationRepository(private val context: Context, resumes: Flow<*>) : NotificationRepository {
+class AndroidNotificationRepository(private val context: Context, front: Front) : NotificationRepository {
 
     // Access is given in system settings, so it can only have changed while the launcher was away.
-    override val access = resumes.map {
+    override val access = front.resumes.map {
         val listeners = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
         ComponentName(context, OneNotificationListener::class.java).flattenToString() in listeners.split(':')
     }.distinctUntilChanged()
