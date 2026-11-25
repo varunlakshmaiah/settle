@@ -210,6 +210,10 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-29 | As the default SMS app, a text that has been seen is marked read in the phone's store. | P1 |
 | P-30 | As the default SMS app, a hold on a text can delete it, after a second tap that says so. | P1 |
 | P-31 | A link to text a number opens that person with the words as a draft. "Reply with message" on an incoming call is sent by the phone app itself, as before. Where a phone app leaves it to the SMS app, it becomes a draft and a notification that says it is not sent yet (rule 2). | P1 |
+| P-32 | A hold on a text offers what is in it: a code to copy, a web address to open (shown whole, web addresses only), a number to look at in People. It can also be forwarded, as a draft to whoever is chosen. A tap on a text does nothing. Added 2026-11-26. | P1 |
+| P-33 | Recents lists people. Senders with a name or a short number are apart, under "Services", a word that is there only when there are any. Added 2026-11-26. | P1 |
+| P-34 | A row in Recents whose call or text is new has the theme's attention mark. No count. Added 2026-11-26. | P1 |
+| P-35 | A number that is nobody's, typed in search or on the dial pad, has a page to call, text or save it from. Search also finds senders by name. Added 2026-11-26. | P1 |
 
 Known limits, accepted for the prototype:
 

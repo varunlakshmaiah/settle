@@ -277,6 +277,14 @@ The first time you tap a Call or Send button, Settle shows why it needs the perm
 
 Back returns to the list.
 
+### What is in a text
+
+Hold a text to copy a code in it, open a web address, or look at a number in People. The whole address is shown, and only web addresses are offered. "Forward this text" asks whom it is for and makes it their draft. A tap on a text does nothing.
+
+### Services
+
+Recents lists people. Banks, shops and short codes are apart: tap "Services" beside "Recent", and "People" to come back. A row with something new has a small mark. Search finds services by name too, and a typed number that is nobody's gets a row that opens its own page, as it does on the dial pad ("Text or save").
+
 ### Sharing to a person
 
 Share text from another app and choose Settle. People asks "Who is it for?"; whoever you choose gets it as a draft, after anything half-written. It is sent only when you tap Send.

@@ -16,6 +16,9 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - Uninstalling a work or cloned app names that one (T-10).
 - With TalkBack, a hold menu is all that is heard while it is open, each screen says its name, and what a swipe shows is on the row, the message and the clock themselves (N-5). Not yet tried by ear.
 - The letter strip never clips a letter, and a tap and a drag at one height mean the same one (T-36).
+- A hold on a text offers the code, web addresses and numbers in it, and forwarding (P-32).
+- Recents lists people, with services apart; what is new has a mark (P-33, P-34).
+- Any typed number has a page to call, text or save it from; search finds senders by name (P-35).
 
 ## Unreleased (branch `features/sms-app`)
 

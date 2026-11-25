@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.AttentionMark
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import dev.oneos.launcher.domain.People
 import java.time.LocalDateTime
 import dev.oneos.launcher.domain.Soon
@@ -151,6 +156,9 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
+    val services by viewModel.services.collectAsStateWithLifecycle()
+    val seen by viewModel.seenUpTo.collectAsStateWithLifecycle()
+    val listed = remember(recents, services) { recents.filter { it.isService == services }.take(100) }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
     val foundTexts by viewModel.foundTexts.collectAsStateWithLifecycle()
@@ -203,15 +211,21 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 Favourites(favourites, waiting, viewModel::photo, onOpen = viewModel::open, onHold = hold, modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
             }
             if (recents.isNotEmpty()) item {
-                Text(
-                    stringResource(R.string.people_recent),
-                    Modifier.padding(top = 16.dp, bottom = 6.dp).asHeading(),
-                    style = theme.type.label,
-                    color = theme.colors.muted,
-                )
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (services) R.string.people_services else R.string.people_recent),
+                        Modifier.weight(1f).asHeading(),
+                        style = theme.type.label,
+                        color = theme.colors.muted,
+                    )
+                    // P-33: the way to the others, only when there are any.
+                    if (recents.any { it.isService != services }) {
+                        TextAction(stringResource(if (services) R.string.people_people else R.string.people_services), sidePadding = 0.dp) { viewModel.services.value = !services }
+                    }
+                }
             }
-            items(recents, key = { it.person.key }) {
-                Swipe(it.person, it.number) { RecentRow(it, { holdRecent(it) }, viewModel.draft(it.person)) { viewModel.open(it.person) } }
+            items(listed, key = { it.person.key }) {
+                Swipe(it.person, it.number) { RecentRow(it, { holdRecent(it) }, viewModel.draft(it.person), isNew = it.isNew(seen)) { viewModel.open(it.person) } }
             }
             if (favourites.isEmpty() && recents.isEmpty() && contacts.granted && callLog.granted && sms.granted) item {
                 Text(
@@ -246,7 +260,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
 }
 
 @Composable
-private fun RecentRow(recent: Recent, onHold: () -> Unit, draft: String = "", onClick: () -> Unit) {
+private fun RecentRow(recent: Recent, onHold: () -> Unit, draft: String = "", isNew: Boolean = false, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     Rule()
@@ -271,6 +285,10 @@ private fun RecentRow(recent: Recent, onHold: () -> Unit, draft: String = "", on
                     theme.colors.muted,
                 )
             }
+        }
+        if (isNew) {
+            val label = stringResource(R.string.row_new)
+            AttentionMark(Modifier.size(8.dp).semantics { contentDescription = label })
         }
         Text(timeLabel(context, recent.last.time), style = theme.type.label, color = theme.colors.muted)
         RowChevron()

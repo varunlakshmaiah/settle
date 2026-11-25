@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.domain.InText
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.foundation.Image
@@ -247,7 +248,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
                 if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
                 when (event) {
                     // Only under the newest thing here, so one failed text cannot be sent twice.
-                    is Event.Text -> Bubble(event, showSim, viewModel, smsApp, shortName, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { dialable && index == 0 && !event.sms.isPictureMessage }) {
+                    is Event.Text -> Bubble(event, showSim, viewModel, systemApps, smsApp, shortName, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { dialable && index == 0 && !event.sms.isPictureMessage }) {
                         if (sendPermission.granted) viewModel.send(number, event.sms.body, sims.chosenFor(person)) else askedToSend = true
                     }
                     is Event.Rang -> CallLine(event, showSim)
@@ -323,7 +324,7 @@ internal fun BackRow(
 }
 
 @Composable
-private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewModel, smsApp: Boolean, shortName: String, sendAgain: String?, onSendAgain: () -> Unit) {
+private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewModel, systemApps: SystemApps, smsApp: Boolean, shortName: String, sendAgain: String?, onSendAgain: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     val mine = event.sms.status != SmsStatus.Received
@@ -336,8 +337,19 @@ private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewMod
     val deleteLabel = stringResource(R.string.menu_delete_text)
     val sureLabel = stringResource(R.string.menu_delete_sure)
     val delete = { show(HoldMenu(title, listOf(HoldAction(sureLabel, Glyph.Bin) { viewModel.delete(event.sms) }))) }
+    val inText = remember(event.sms.body) { InText.find(event.sms.body) }
     val actions = listOfNotNull(
+        // P-32: a tap on a text does nothing, so nothing in it is opened by accident. The whole address is shown.
+        inText.code?.let { HoldAction(stringResource(R.string.copy_this, it), Glyph.Copy) { copyText(context, it) } },
+    ) + inText.links.map { link ->
+        HoldAction(stringResource(R.string.open_address, link), Glyph.Globe) {
+            if (!systemApps.openLink(link)) Toast.makeText(context, R.string.no_link_app, Toast.LENGTH_LONG).show()
+        }
+    } + inText.numbers.map { number ->
+        HoldAction(stringResource(R.string.show_number, number), Glyph.Person) { viewModel.openNumber(number) }
+    } + listOfNotNull(
         HoldAction(copyLabel, Glyph.Copy, copy).takeIf { !event.sms.wordless },
+        HoldAction(stringResource(R.string.menu_forward), Glyph.Right) { viewModel.forward(event.sms.body) }.takeIf { !event.sms.wordless },
         HoldAction(deleteLabel, Glyph.Bin, delete).takeIf { smsApp && event.sms.row.isNotEmpty() },
     )
     Column(

@@ -226,7 +226,7 @@ class FeatureTest {
             ui.waitForIdle()
             return phone.shown.last().actions
         }
-        assertEquals(listOf("Copy text", "Delete this text"), held().map { it.label })
+        assertEquals(listOf("Copy text", "Forward this text", "Delete this text"), held().map { it.label })
         ui.runOnIdle { phone.shown.last().actions.last().run() }
         assertEquals("asked again, and not done", listOf("Delete it for good"), phone.shown.last().actions.map { it.label })
         assertTrue(phone.deleted.isEmpty())
@@ -239,7 +239,7 @@ class FeatureTest {
         openBen()
         ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
         ui.waitForIdle()
-        assertEquals(listOf("Copy text"), phone.shown.last().actions.map { it.label })
+        assertEquals(listOf("Copy text", "Forward this text"), phone.shown.last().actions.map { it.label })
     }
 
     @Test fun aPictureMessageIsFetchedByATapAndAGroupIsNamed() {
@@ -351,6 +351,36 @@ class FeatureTest {
             letter.performClick()
             assertEquals(i, jumped)
         }
+    }
+
+    @Test fun servicesAreApartAndSearchable() {
+        phone.texts.value += Sms("AX-HDFCBK", 1_794_300_009_000L, "Your code is 482913", SmsStatus.Received, unread = true, row = "content://sms/3")
+        val people = phone.people
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Services")
+        ui.onNodeWithText("AX-HDFCBK").assertDoesNotExist()
+        ui.onNodeWithText("Services").performClick()
+        appears("AX-HDFCBK")
+        ui.onNodeWithText("Cy Lin").assertDoesNotExist()
+        ui.runOnIdle { people.close(); people.query.value = "hdfc" }
+        appears("AX-HDFCBK")
+        ui.runOnIdle { people.query.value = "98765 40000" }
+        ui.waitUntil(5_000) { people.found.value.any { it.numbers == listOf("98765 40000") } }
+        assertTrue(phone.quiet)
+    }
+
+    @Test fun whatIsInATextIsOfferedByAHold() {
+        phone.texts.value += Sms(phone.ben.numbers[0], 1_794_300_009_000L, "Code 482913, https://track.example.com/a", SmsStatus.Received, row = "content://sms/4")
+        val people = phone.people.apply { view.value = PeopleView.One(phone.ben) }
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Code 482913, https://track.example.com/a")
+        ui.onNodeWithText("Code 482913, https://track.example.com/a").performTouchInput { longClick() }
+        ui.waitForIdle()
+        val actions = phone.shown.last().actions
+        assertEquals(listOf("Copy 482913", "Open https://track.example.com/a", "Copy text", "Forward this text"), actions.map { it.label })
+        ui.runOnIdle { actions.last().run() }
+        appears("Who is it for?")
+        assertTrue(phone.quiet)
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

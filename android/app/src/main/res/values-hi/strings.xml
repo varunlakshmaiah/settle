@@ -112,6 +112,13 @@
     <string name="tomorrow_at">कल %1$s</string>
     <string name="private_number">निजी नंबर</string>
     <string name="no_reply_to">%1$s को कॉल या जवाब नहीं दिया जा सकता।</string>
+    <string name="people_services">सेवाएँ</string>
+    <string name="people_people">लोग</string>
+    <string name="row_new">नया</string>
+    <string name="open_address">%1$s खोलें</string>
+    <string name="show_number">%1$s को “लोग” में दिखाएँ</string>
+    <string name="menu_forward">यह मैसेज आगे भेजें</string>
+    <string name="text_or_save">%1$s को मैसेज करें या सेव करें</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">%1$s को जवाब दें</string>
     <string name="rest_birthday">आज %1$s का जन्मदिन है।</string>

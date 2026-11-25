@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.TextAction
+import dev.oneos.launcher.domain.Person
+import dev.oneos.launcher.domain.People
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -110,6 +113,10 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
             Text(person.name, maxLines = 1)
             Text(person.numbers.joinToString(), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
         }
+    }
+    // P-35: a number that is nobody's yet has a page too, to text or save it from.
+    if (People.dialable(number) && number.count(Char::isDigit) >= 7 && matches.none { p -> p.numbers.any { People.phoneKey(it) == People.phoneKey(number) } }) {
+        TextAction(stringResource(R.string.text_or_save, number), sidePadding = 0.dp, glyph = Glyph.Message) { viewModel.open(Person(number, listOf(number))) }
     }
     if (matches.isNotEmpty()) Rule()
     // The number is a real text field: it has a cursor, and a hold on it offers Android's own copy and

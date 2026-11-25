@@ -85,15 +85,25 @@ class PeopleViewModel(
     }.whileShown()
 
     val recents: StateFlow<List<Recent>> =
-        combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.recents(c, calls, texts) }
+        combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.recents(c, calls, texts, limit = Int.MAX_VALUE) }
             .whileShown()
+
+    /** P-34 */
+    val seenUpTo: StateFlow<Map<String, Long>> = seenStore.seen.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** P-33: whether Recents shows the services or the people. People each time it is come to. */
+    val services = MutableStateFlow(false)
 
     /** Contacts matching the search field (P-9). Empty while nothing is typed. */
     val found: StateFlow<List<Person>> =
-        combine(contacts.contacts, query) { c, q ->
+        combine(contacts.contacts, query, recents) { c, q, r ->
             // T-38: digits find the people whose number has them.
             val byNumber = if (q.none(Char::isLetter)) People.withNumberContaining(c, q, limit = 20) else emptyList()
-            if (q.isBlank()) emptyList() else (byNumber + Search.rank(q, c, name = Person::name)).distinct()
+            // Senders who are not contacts, and a number that is nobody's yet: its page can call, text and save it (P-35).
+            val senders = Search.rank(q, r.map { it.person }.filter { it.contactId == null && it.name.any(Char::isLetter) }, name = Person::name)
+            val typed = q.trim().takeIf { People.dialable(it) && it.count(Char::isDigit) >= 3 }?.let { listOf(Person(it, listOf(it))) }.orEmpty()
+                .filter { t -> byNumber.none { p -> p.numbers.any { People.phoneKey(it) == t.key } } }
+            if (q.isBlank()) emptyList() else (byNumber + Search.rank(q, c, name = Person::name) + senders + typed).distinctBy { it.key }
         }
             .whileShown()
 
@@ -148,6 +158,15 @@ class PeopleViewModel(
             ?: Person(number, listOf(number))
     }
 
+    /** A number from a text: its page, where it can be called, texted or saved. Nothing is dialled. */
+    fun openNumber(number: String) { viewModelScope.launch { open(whoHas(number)) } }
+
+    /** P-32: these words, to whoever is chosen next, as a draft. */
+    fun forward(words: String) {
+        close()
+        sharing.value = words
+    }
+
     /** P-30, P-28: only the default SMS app deletes and fetches. */
     val smsApp: Boolean get() = sms.mine
 
@@ -162,6 +181,7 @@ class PeopleViewModel(
         view.value = PeopleView.List
         query.value = ""
         dialled.value = ""
+        services.value = false
     }
 
     /** Away from People altogether: nothing is being shared any more. Back from a person or the dial pad keeps it (P-22). */

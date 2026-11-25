@@ -74,6 +74,15 @@ data class Recent(val person: Person, val last: Event) {
         is Event.Rang -> last.call.number
         is Event.Text -> last.sms.address
     }
+
+    /** P-33: a bank, a shop or a short code, and not someone in contacts. */
+    val isService: Boolean get() = person.contactId == null && last is Event.Text && (!People.dialable(number) || number.count(Char::isDigit) < 7)
+
+    /** P-34: arrived, and not yet looked at here or in the phone's own apps. */
+    fun isNew(seen: Map<String, Long>): Boolean = when (last) {
+        is Event.Rang -> last.call.type == CallType.Missed && last.call.unread
+        is Event.Text -> last.sms.status == SmsStatus.Received && last.sms.unread
+    } && (seen[People.phoneKey(number)] ?: 0) < last.time
 }
 
 /** Texts and calls, newest last, and whose they are. */
