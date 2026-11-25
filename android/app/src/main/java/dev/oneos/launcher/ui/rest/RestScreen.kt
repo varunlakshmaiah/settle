@@ -52,7 +52,16 @@ class CardText(
 )
 
 /** The clock and date as text, following the phone's 12 or 24 hour setting. */
-class ClockText(val hours: String, val minutes: String, val date: String, val now: LocalDateTime) {
+class ClockText(
+    val hours: String,
+    val minutes: String,
+    val date: String,
+    val now: LocalDateTime,
+    /** R-9: what a tap on the clock and on the date does. A hold anywhere is the resting screen's own. */
+    val onClock: () -> Unit = {},
+    val onDate: () -> Unit = {},
+    val onHold: () -> Unit = {},
+) {
     val time get() = "$hours:$minutes"
 }
 
@@ -71,15 +80,11 @@ fun RestScreen(
     onOpenSettings: () -> Unit,
     onOpenHomeSettings: () -> Unit,
     onOpenSystemSettings: () -> Unit,
+    onAlarms: () -> Unit = {},
+    onToday: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    val clock = ClockText(
-        hours = now.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH" else "h")),
-        minutes = now.format(DateTimeFormatter.ofPattern("mm")),
-        date = now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)),
-        now = now,
-    )
 
     val card by viewModel.card.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
@@ -153,9 +158,19 @@ fun RestScreen(
     val homeLabel = stringResource(R.string.open_home_app_settings)
     val systemLabel = stringResource(R.string.open_system_settings)
     val appName = stringResource(R.string.app_name)
+    val onHold = { show(HoldMenu(appName, listOf(HoldAction(settingsLabel, Glyph.Gear, onOpenSettings), HoldAction(homeLabel, Glyph.Home, onOpenHomeSettings), HoldAction(systemLabel, Glyph.Device, onOpenSystemSettings)))) }
+    val clock = ClockText(
+        hours = now.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH" else "h")),
+        minutes = now.format(DateTimeFormatter.ofPattern("mm")),
+        date = now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)),
+        now = now,
+        onClock = onAlarms,
+        onDate = onToday,
+        onHold = onHold,
+    )
     Box(
         Modifier.fillMaxSize()
-            .holdOnly { show(HoldMenu(appName, listOf(HoldAction(settingsLabel, Glyph.Gear, onOpenSettings), HoldAction(homeLabel, Glyph.Home, onOpenHomeSettings), HoldAction(systemLabel, Glyph.Device, onOpenSystemSettings)))) }
+            .holdOnly(onHold)
             .semantics {
                 customActions = destinations.map { (label, destination) ->
                     CustomAccessibilityAction(label) { onGo(destination); true }

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.domain.Chance
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.domain.daysText
 import dev.oneos.launcher.data.ThemeName
@@ -71,6 +72,8 @@ sealed interface Action {
     data object OpenSettings : Action
     data class CopyAnswer(val sum: String, val answer: String) : Action
     data class OpenSetting(val page: SettingsPage) : Action
+    data class Leave(val chance: Chance) : Action
+    data class TakeNote(val words: String) : Action
     data class SearchWeb(val words: String) : Action
     data class FindApp(val words: String) : Action
     data class SetTheme(val theme: ThemeName) : Action
@@ -146,6 +149,8 @@ private val examples = listOf(
     Triple("event lunch fri 1pm", R.string.help_event, Glyph.AddEvent),
     Triple("dnd", R.string.help_dnd, Glyph.Moon),
     Triple("pause", R.string.help_media, Glyph.Pause),
+    Triple("roll 2d6", R.string.help_chance, Glyph.Dice),
+    Triple("note ", R.string.help_note, Glyph.Note),
     Triple("settings", R.string.help_settings, Glyph.Gear),
 ).map { (text, about, glyph) -> TypeResult.Example(text, about, glyph) }
 
@@ -214,6 +219,8 @@ internal fun typeResults(
             else allApps.filter { (Search.score(command.app, it.name) ?: 9) <= 1 }
                 .sortedByDescending(opens).take(2)
                 .map { TypeResult.Run(Action.OpenFor(it, command.minutes)) }
+        is Command.Left -> listOf(TypeResult.Run(Action.Leave(command.chance)))
+        is Command.Note -> listOf(TypeResult.Run(Action.TakeNote(command.words)))
         Command.Help -> examples
         null -> emptyList()
     }
@@ -278,6 +285,9 @@ private const val DAY = 24L * 60 * 60 * 1000
 
 // A few at most: "call a" should not fill the screen with Call buttons.
 private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)
+
+/** T-45: what is about to open, how often it was opened today, and opening it. */
+class Pausing(val name: String, val openedToday: Int, val open: () -> Unit)
 
 /** A short confirmation or failure to show the user: a string resource and what goes into it. */
 class Message(val text: Int, vararg val args: Any)
@@ -359,15 +369,28 @@ class TypeViewModel(
 
     suspend fun icon(app: App): ImageBitmap? = apps.icon(app)
 
-    fun open(app: App) {
-        usage.opened(app.key)
-        apps.launch(app)
+    /** T-45: an app that waits before it opens, shown until the user opens it or turns away. */
+    val pauses = MutableSharedFlow<Pausing>(extraBufferCapacity = 1)
+
+    // Every way of opening an app goes through here, so a pause cannot be missed by one of them.
+    private fun opening(app: App, start: () -> Unit) {
+        val open = { usage.opened(app.key); start() }
+        if (app.key in settings.settings.value?.paused.orEmpty()) pauses.tryEmit(Pausing(app.name, usage.openedToday(app.key), open)) else open()
     }
 
-    fun open(shortcut: AppShortcut) {
-        usage.opened(shortcut.app.key)
-        apps.launch(shortcut)
+    fun open(app: App) = opening(app) { apps.launch(app) }
+
+    fun openedToday(app: App): Int = usage.openedToday(app.key)
+
+    fun isPaused(app: App): Boolean = app.key in settings.settings.value?.paused.orEmpty()
+
+    fun setPaused(app: App, paused: Boolean) {
+        val current = settings.settings.value ?: return
+        settings.set(current.copy(paused = if (paused) current.paused + app.key else current.paused - app.key))
+        messages.tryEmit(Message(if (paused) R.string.pause_on else R.string.pause_off, app.name))
     }
+
+    fun open(shortcut: AppShortcut) = opening(shortcut.app) { apps.launch(shortcut) }
 
     /** T-29: from now on, typing [word] puts [app] first. */
     fun addAlias(word: String, app: App) {
@@ -434,8 +457,7 @@ class TypeViewModel(
                 ?.let { done(Message(if (action.on) R.string.rotation_turned_on else R.string.rotation_turned_off)) }
             is Action.SetBrightness -> changeSystemSetting { systemApps.setBrightness(action.percent) }
                 ?.let { done(Message(R.string.brightness_set, action.percent)) }
-            is Action.SearchIn -> {
-                usage.opened(action.app.key)
+            is Action.SearchIn -> opening(action.app) {
                 if (!systemApps.searchIn(action.app.component.packageName, action.words)) messages.tryEmit(Message(R.string.no_search_in, action.app.name))
             }
             is Action.OpenLink -> if (!systemApps.openLink(action.url)) messages.tryEmit(Message(R.string.no_link_app))
@@ -444,6 +466,7 @@ class TypeViewModel(
             is Action.SetTorch -> if (!torch.set(action.on)) messages.tryEmit(Message(R.string.no_torch))
             is Action.OpenSetting ->
                 if (!systemApps.openSettingsPage(action.page)) messages.tryEmit(Message(R.string.no_settings_page))
+            is Action.TakeNote -> if (!systemApps.takeNote(action.words)) messages.tryEmit(Message(R.string.no_notes_app))
             is Action.SearchWeb -> if (!systemApps.searchWeb(action.words)) messages.tryEmit(Message(R.string.no_browser))
             is Action.FindApp -> if (!systemApps.findApp(action.words)) messages.tryEmit(Message(R.string.no_app_store))
             is Action.SetTheme -> settings.settings.value?.let {
@@ -457,7 +480,7 @@ class TypeViewModel(
                 open(action.app)
             }
             is Action.CallPerson, is Action.TextPerson, is Action.CallNumber, is Action.CopyAnswer, Action.OpenSettings,
-            is Action.CopyEmoji, is Action.CopySnippet, is Action.CopyNumber, is Action.TextNumber -> Unit
+            is Action.CopyEmoji, is Action.CopySnippet, is Action.CopyNumber, is Action.TextNumber, is Action.Leave -> Unit
         }
     }
 

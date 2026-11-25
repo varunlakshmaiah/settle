@@ -283,6 +283,10 @@ How N-6 and safety rule 5 are met:
 
 `RestFrame` pads for the system bars and the cutout, not the keyboard. It once used all of Android's safe insets, so Type's keyboard squeezed the resting screen underneath, and a clock that shrank to fit stayed small until the minute changed.
 
+## Pausing (T-45)
+
+`TypeViewModel.opening` is the one way an app is opened from Settle: rows, shortcuts, searches inside an app, sessions and swipes. An app in `Settings.paused` becomes a `Pausing` there instead, which `GestureHost` shows in place of the screens. The count for today is in its own preferences file, forgotten with the day.
+
 ## Release builds
 
 A release is shrunk by R8 (`isMinifyEnabled`, `isShrinkResources`), with no keep rules of its own. That needs the larger heap in `gradle.properties`: with Gradle's default the build runs out of memory. A debug build is not shrunk, so a release must be looked at once by itself before it goes on a phone.

@@ -158,13 +158,14 @@ object People {
         return texts.map { Recent(byKey[phoneKey(it.address)] ?: Person(it.address, listOf(it.address)), Event.Text(it)) }
     }
 
-    /** Starred contacts by name, topped up with the contacts most called and texted (P-1, open decision 2). */
-    fun favourites(contacts: List<Person>, calls: List<Call>, texts: List<Sms>, max: Int = 6): List<Person> {
+    /** Those [chosen] in Settle (P-21), then starred contacts by name, then those most called and texted (P-1, open decision 2). */
+    fun favourites(contacts: List<Person>, calls: List<Call>, texts: List<Sms>, chosen: List<Long> = emptyList(), max: Int = 6): List<Person> {
         val byKey = contactsByKey(contacts)
         val contactCount = events(calls, texts).mapNotNull { byKey[phoneKey(it.first)] }.groupingBy { it }.eachCount()
         val starred = contacts.filter { it.starred }.sortedBy { it.name.lowercase() }
         val mostContacted = contactCount.entries.sortedByDescending { it.value }.map { it.key }
-        return (starred + mostContacted).distinct().take(max)
+        val first = chosen.mapNotNull { id -> contacts.firstOrNull { it.contactId == id } }
+        return (first + starred + mostContacted).distinct().take(max)
     }
 
     private fun contactsByKey(contacts: List<Person>): Map<String, Person> =

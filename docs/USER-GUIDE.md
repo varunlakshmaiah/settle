@@ -48,7 +48,7 @@ Nothing asks for a permission until you tap an "Allow" button. Every screen stil
 
 The resting screen shows:
 
-- **The date and the clock.**
+- **The date and the clock.** Tap the clock for your alarms, and the date for today's events.
 - **At most one item**, if something needs you.
 - **The gesture hint**, a small reminder of the four directions.
 
@@ -134,7 +134,8 @@ Each row starts with an icon: an app's own, or one for what the row does, such a
 - Part of a name works ("calc" finds Calculator), and so does a later word ("maps" finds Google Maps).
 - From four letters on, a typing slip still finds the app ("clac", "cmaera").
 - The cross on the right clears what you typed.
-- **Hold an app** for "Open", "App info", "Uninstall" and "Hide from the list". App info and Uninstall open Android's own screens, and nothing is removed until you confirm there. A hidden app leaves the list, and typing its name still finds it. Settings lists hidden apps and brings them back.
+- **Hold an app** for "Open", "App info", "Uninstall" and "Hide from the list". App info and Uninstall open Android's own screens, and nothing is removed until you confirm there. A hidden app leaves the list, and typing its name still finds it. Settings lists hidden apps and brings them back. The menu also says how often you opened the app from Settle today, and offers "Pause before opening".
+- **Pause before opening.** The app then shows its name, how often you opened it today and a five-second wait before "Open". "Not now" is there from the start. It applies however you open the app from Settle, a swipe included.
 - **When nothing matches**, two rows offer to search the web or your app store for the words. They act only when you tap them. Enter does nothing, so a mistyped name is not sent anywhere.
 - **Hold a person** in the results for "Call", "Text" and "Copy" their number.
 - With a hardware keyboard attached, typing a letter on the resting screen opens Type with it.
@@ -200,6 +201,11 @@ Everything here works without the internet. Answers appear as a row like a sum: 
 | `5 km in mi`, `70 f to c`, `2 cups in ml` | The conversion. Length, weight, volume, speed, area, data size, time, temperature, pressure, energy, power, angle, frequency and fuel use (`30 mpg in kmpl`) |
 | `days until 25 dec`, `days since 1 jan`, `today + 90 days`, `week 46` | The count of days, the date, or the week's dates. `25/12` is the 25th of December |
 | `age 12 mar 1990` | Years, months and days since then |
+| `coin`, `dice`, `roll 2d6`, `pick tea, coffee` | What chance says, shown and copied when you choose the row |
+| `password 16` | Copies a new password of that length. It is never shown |
+| `note buy milk` | Hands the words to your notes app |
+| `sqrt(2)`, `2*pi` | Roots and pi in sums |
+| `hotspot`, `vpn`, `language`, `keyboard`, `sim`, `data usage`, `default apps`, `notifications`, `security`, `developer`, `about` | That page of Android's settings |
 | `time in tokyo`, `london time`, `9pm london in delhi` | The time there |
 | `15% of 2400`, `2400 + 15%`, `tip 18% 1250` | The amount |
 | `255 in hex`, `0xff`, `2026 in roman`, `1234 in words` | The number in that form |
@@ -227,7 +233,7 @@ Swipe right.
 
 ### The list
 
-- **Favourites**: up to six people at the top. They are the contacts you have starred, then the people you call and text most. To change them, star or unstar a contact in your contacts app.
+- **Favourites**: up to six people at the top. They are those you chose in Settle, then the contacts you have starred, then the people you call and text most. Hold a person for "Add to favourites", "Put first in favourites" or "Remove from favourites".
 - **A mark on a favourite** means they have a missed call or an unread text you have not answered. Opening them clears it.
 - **Recent**: the latest call or text with each person, newest first. A missed call is marked. A number that is not a contact shows as the number.
 - **Search**, at the top under the title, finds any contact by part of their name or number. From three letters it also looks inside your texts, listed under "In messages"; tapping one opens that conversation at that text. A text further back than the last 300 in its conversation opens at the newest instead.
@@ -478,7 +484,6 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 - **Settle cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in Settle.
 - **A contact with several numbers:** the person screen uses the number last used with them. The `call` command shows a row for each number. The "Call" rows and menus elsewhere in Type use the first.
 - **Dual SIM:** calls and texts use the phone's default SIM.
-- **Favourites cannot be picked inside Settle.** Star contacts in your contacts app.
 - **Two numbers that differ only in country code** are treated as one person.
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
 - **Chat messages can be answered from Waiting but do not appear in People.** People shows SMS and calls only.

@@ -75,7 +75,9 @@ class SystemApps(private val context: Context) {
             if (panel != null && start(Intent(panel))) return true
         }
         if (page == SettingsPage.Volume) return showVolumePanel().let { true }
-        return start(settingsPage(page))
+        // The two Android gives no name for are missing on some phones. The page they sit on is not.
+        return start(settingsPage(page)) ||
+            (page == SettingsPage.Hotspot || page == SettingsPage.Sim) && start(Intent(Settings.ACTION_WIRELESS_SETTINGS))
     }
 
     private fun settingsPage(page: SettingsPage) =
@@ -95,6 +97,17 @@ class SystemApps(private val context: Context) {
                 SettingsPage.Internet -> Settings.ACTION_WIRELESS_SETTINGS
                 SettingsPage.Nfc -> Settings.ACTION_NFC_SETTINGS
                 SettingsPage.Volume -> Settings.ACTION_SOUND_SETTINGS
+                SettingsPage.Hotspot -> "android.settings.TETHER_SETTINGS"
+                SettingsPage.Vpn -> Settings.ACTION_VPN_SETTINGS
+                SettingsPage.Language -> Settings.ACTION_LOCALE_SETTINGS
+                SettingsPage.Keyboard -> Settings.ACTION_INPUT_METHOD_SETTINGS
+                SettingsPage.Sim -> "android.settings.MANAGE_ALL_SIM_PROFILES_SETTINGS"
+                SettingsPage.DataUsage -> Settings.ACTION_DATA_USAGE_SETTINGS
+                SettingsPage.DefaultApps -> Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS
+                SettingsPage.Notifications -> "android.settings.NOTIFICATION_SETTINGS"
+                SettingsPage.Security -> Settings.ACTION_SECURITY_SETTINGS
+                SettingsPage.Developer -> Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
+                SettingsPage.About -> Settings.ACTION_DEVICE_INFO_SETTINGS
             },
         )
 
@@ -181,6 +194,11 @@ class SystemApps(private val context: Context) {
     /** T-39: the phone's app store, looking for [words]. */
     fun findApp(words: String): Boolean =
         start(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?c=apps&q=" + Uri.encode(words))))
+
+    /** T-46: a new note in the phone's notes app, or the words shared to whichever app is chosen. */
+    fun takeNote(words: String): Boolean =
+        start(Intent("com.google.android.gms.actions.CREATE_NOTE").setType("text/plain").putExtra(Intent.EXTRA_TEXT, words)) ||
+            start(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, words), null))
 
     /** T-13: hands a place to the phone's maps app. */
     fun openMap(place: String): Boolean =

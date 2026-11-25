@@ -37,6 +37,10 @@ data class Settings(
     val hidden: Set<String> = emptySet(),
     /** W-15: packages whose notifications are never held. */
     val letThrough: Set<String> = emptySet(),
+    /** T-45: the keys of apps that wait before they open. */
+    val paused: Set<String> = emptySet(),
+    /** P-21: the ids of contacts chosen as favourites, in their order. */
+    val favourites: List<Long> = emptyList(),
     /** TH-12: the theme while Android's dark theme is on, or null for the same one. */
     val darkTheme: ThemeName? = null,
 )
@@ -76,6 +80,8 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 widgets = WidgetColumn.decode(preferences.getString("widgets", null)),
                 hidden = preferences.getStringSet("hidden", null).orEmpty().toSet(),
                 letThrough = preferences.getStringSet("letThrough", null).orEmpty().toSet(),
+                paused = preferences.getStringSet("paused", null).orEmpty().toSet(),
+                favourites = preferences.getString("favourites", null).orEmpty().split(',').mapNotNull(String::toLongOrNull),
                 darkTheme = ThemeName.entries.firstOrNull { it.name == preferences.getString("darkTheme", null) },
             )
         }
@@ -93,6 +99,8 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putStringSet("hidden", settings.hidden)
             .putStringSet("letThrough", settings.letThrough)
             .putString("darkTheme", settings.darkTheme?.name)
+            .putStringSet("paused", settings.paused)
+            .putString("favourites", settings.favourites.joinToString(","))
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()
     }

@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import dev.oneos.launcher.ui.type.PauseScreen
+import dev.oneos.launcher.ui.type.Pausing
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
@@ -100,6 +102,9 @@ class GestureHostState {
     /** The settings screen sits over everything. While it is open, swipes move nothing underneath. */
     var settingsOpen by mutableStateOf(false)
 
+    /** T-45: the app that is waiting to open, over everything. */
+    var pause by mutableStateOf<Pausing?>(null)
+
     /** G-8: the menu a hold opened, floating over whatever screen is showing. */
     var menu by mutableStateOf<HoldMenu?>(null)
 
@@ -115,7 +120,7 @@ class GestureHostState {
 
     /** Moves with the finger and returns how much of [delta] was used. */
     fun dragBy(delta: Offset): Offset {
-        if (settingsOpen || menu != null) return Offset.Zero
+        if (settingsOpen || menu != null || pause != null) return Offset.Zero
         if (!dragging) {
             // Lock to one axis. From rest the first movement decides; a destination only moves back the way it came.
             horizontal = when (destination) {
@@ -171,6 +176,7 @@ class GestureHostState {
         offset = Offset.Zero
         settingsOpen = false
         menu = null
+        pause = null
     }
 }
 
@@ -244,6 +250,7 @@ fun GestureHost(
             state.destination = Destination.Rest
         }
     }
+    LaunchedEffect(typeViewModel) { typeViewModel.pauses.collect { state.pause = it } }
     // G-7: a short tick in the hand when a swipe commits, if the phone has touch feedback switched on.
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(state.destination) {
@@ -303,8 +310,15 @@ fun GestureHost(
       ) {
         @Composable
         fun Widgets() = WidgetsScreen(widgets, settings.widgets, { onSettingsChange(settings.copy(widgets = it)) }, onAddWidget)
-        // Settings replaces the screens, not covers them, so the keyboard and TalkBack see only settings.
-        if (state.settingsOpen) {
+        // A pause (T-45) and settings replace the screens, not cover them, so the keyboard and TalkBack see only them.
+        val pausing = state.pause
+        if (pausing != null) {
+            // Turning away goes back to rest, as Home does: the way in may have been a swipe with no screen of its own.
+            PauseScreen(pausing) {
+                state.pause = null
+                state.destination = Destination.Rest
+            }
+        } else if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
             SettingsScreen(settings, now, access, systemApps, installed, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false })
         } else {
@@ -319,6 +333,12 @@ fun GestureHost(
                     onOpenSettings = { state.settingsOpen = true },
                     onOpenHomeSettings = systemApps::openHomeSettings,
                     onOpenSystemSettings = systemApps::openSystemSettings,
+                    onAlarms = { if (!systemApps.showAlarms()) Toast.makeText(context, R.string.no_clock_app, Toast.LENGTH_LONG).show() },
+                    onToday = {
+                        typeViewModel.query.value = "today"
+                        builtIn = Destination.Type
+                        state.destination = Destination.Type
+                    },
                 )
             }
             if (showType) Box(Modifier.layer(Destination.Type)) {

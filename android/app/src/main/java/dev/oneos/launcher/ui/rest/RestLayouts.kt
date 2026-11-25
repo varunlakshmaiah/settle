@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.union
@@ -82,6 +83,11 @@ private fun RestFrame(
     )
 }
 
+/** R-9: a tap, named for TalkBack, that leaves the hold to the resting screen. The touch target reaches 48 dp by itself. */
+@Composable
+private fun Modifier.tapped(label: Int, clock: ClockText, onTap: () -> Unit): Modifier =
+    combinedClickable(onClickLabel = stringResource(label), onLongClick = clock.onHold, onClick = onTap)
+
 /**
  * The clock on one line. It shrinks to fit the width it is given, so a wide time, a narrow phone
  * or a raised system font size never cuts a digit off. TalkBack reads it as a time.
@@ -96,7 +102,7 @@ private fun ClockLine(
     val theme = OneTheme.current
     BasicText(
         if (lines == 1) clock.time else "${clock.hours}\n${clock.minutes}",
-        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = clock.time },
+        modifier.fillMaxWidth().tapped(R.string.open_alarms, clock, clock.onClock).clearAndSetSemantics { contentDescription = clock.time },
         style = theme.type.clock.copy(color = theme.colors.figure, textAlign = align),
         maxLines = lines,
         softWrap = false,
@@ -142,7 +148,7 @@ private fun CardBody(card: CardText, singleSentence: Boolean = false, onAccent: 
 internal fun StackedRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
     val theme = OneTheme.current
     RestFrame(horizontal = 32, top = 36) {
-        Text(clock.date, color = theme.colors.muted)
+        Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
         ClockLine(clock, Modifier.padding(top = 8.dp), lines = 2)
         Box(Modifier.weight(1f).padding(top = 40.dp)) { card?.let { CardBody(it, singleSentence = true) } }
         hint()
@@ -156,7 +162,7 @@ internal fun CentredCardRest(clock: ClockText, card: CardText?, hint: @Composabl
     RestFrame(horizontal = 24, top = 56, bottom = 16) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             ClockLine(clock, align = TextAlign.Center)
-            Text(clock.date, Modifier.padding(top = 6.dp), color = theme.colors.muted)
+            Text(clock.date, Modifier.padding(top = 6.dp).tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
         }
         Box(Modifier.weight(1f).padding(top = 56.dp)) {
             card?.let {
@@ -174,7 +180,7 @@ internal fun PanelRest(clock: ClockText, card: CardText?, hint: @Composable () -
     val dayGone = (clock.now.hour * 60 + clock.now.minute) / (24f * 60f)
     RestFrame(horizontal = 28, top = 32, bottom = 16) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(clock.now.format(DateTimeFormatter.ofPattern("EEE d MMM")), style = theme.type.label, color = theme.colors.muted)
+            Text(clock.now.format(DateTimeFormatter.ofPattern("EEE d MMM")), Modifier.tapped(R.string.open_today, clock, clock.onDate), style = theme.type.label, color = theme.colors.muted)
             Text(
                 stringResource(R.string.rest_week, clock.now.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)),
                 style = theme.type.label,
@@ -225,7 +231,7 @@ internal fun PageRest(clock: ClockText, card: CardText?, hint: @Composable () ->
     val theme = OneTheme.current
     RestFrame(horizontal = 28, top = 32, bottom = 16) {
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(clock.now.format(DateTimeFormatter.ofPattern("EEEE")), style = theme.type.button)
+            Text(clock.now.format(DateTimeFormatter.ofPattern("EEEE")), Modifier.tapped(R.string.open_today, clock, clock.onDate), style = theme.type.button)
             Text(clock.now.format(DateTimeFormatter.ofPattern("d MMMM")), style = theme.type.button)
         }
         Rule()
@@ -250,7 +256,7 @@ internal fun SlabsRest(clock: ClockText, card: CardText?, hint: @Composable () -
                 .padding(horizontal = 28.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            Text(clock.date, color = theme.colors.muted)
+            Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
             ClockLine(clock)
         }
         card?.let {
@@ -276,7 +282,7 @@ internal fun CouponRest(clock: ClockText, card: CardText?, hint: @Composable () 
             Modifier.fillMaxWidth().background(theme.colors.ink).padding(horizontal = 14.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(clock.now.format(DateTimeFormatter.ofPattern("EEEE")), style = theme.type.button, color = theme.colors.ground)
+            Text(clock.now.format(DateTimeFormatter.ofPattern("EEEE")), Modifier.tapped(R.string.open_today, clock, clock.onDate), style = theme.type.button, color = theme.colors.ground)
             Text(clock.now.format(DateTimeFormatter.ofPattern("d MMMM")), style = theme.type.button, color = theme.colors.ground)
         }
         // The struck face sits high in its line, so the box is padded at the top only.
@@ -329,7 +335,7 @@ private fun Coupon(card: CardText) {
 internal fun PlainRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
     val theme = OneTheme.current
     RestFrame(horizontal = 24, top = 40) {
-        Text(clock.date, color = theme.colors.muted)
+        Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
         ClockLine(clock, Modifier.padding(top = 6.dp))
         Box(Modifier.weight(1f).padding(top = 44.dp)) { card?.let { CardBody(it) } }
         hint()

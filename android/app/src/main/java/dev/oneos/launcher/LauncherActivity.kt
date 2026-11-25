@@ -201,7 +201,7 @@ class LauncherActivity : ComponentActivity() {
             val typeViewModel = viewModel {
                 TypeViewModel(app.apps, app.contacts, app.calendar, app.callLog, app.sms, app.torch, app.systemApps, app.usage, app.settings)
             }
-            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.drafts, app.unanswered) }
+            val peopleViewModel = viewModel { PeopleViewModel(app.contacts, app.callLog, app.sms, app.seen, app.drafts, app.settings, app.unanswered) }
             val restViewModel = viewModel { RestViewModel(app.unanswered, app.contacts, app.calendar, app.callLog, app.systemApps) }
             val waitingViewModel = viewModel {
                 WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch, app.settings, app.drafts, app.apps)
@@ -244,6 +244,7 @@ class LauncherActivity : ComponentActivity() {
         host.destination = Destination.Rest
         host.settingsOpen = false
         host.menu = null
+        host.pause = null
     }
 
     // A permission may have been given or taken away while the launcher was behind something else.

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import java.time.LocalDate
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,9 @@ import kotlinx.coroutines.launch
  */
 interface UsageStore {
     val counts: StateFlow<Map<String, Int>>
+
+    /** T-49: how often [appKey] was opened from Settle today. */
+    fun openedToday(appKey: String): Int
 
     fun opened(appKey: String)
 }
@@ -30,7 +34,18 @@ class PreferencesUsageStore(context: Context, scope: CoroutineScope) : UsageStor
         }
     }
 
+    private val day = context.getSharedPreferences("today", Context.MODE_PRIVATE)
+
+    override fun openedToday(appKey: String): Int =
+        if (day.getLong(DAY, 0) == LocalDate.now().toEpochDay()) day.getInt(appKey, 0) else 0
+
     override fun opened(appKey: String) {
+        val today = LocalDate.now().toEpochDay()
+        day.edit().apply {
+            // A new day forgets the one before.
+            if (day.getLong(DAY, 0) != today) clear().putLong(DAY, today)
+            putInt(appKey, openedToday(appKey) + 1)
+        }.apply()
         counts.update { Usage.afterOpening(it, appKey) }
         val now = counts.value
         preferences.edit().apply {
@@ -39,6 +54,8 @@ class PreferencesUsageStore(context: Context, scope: CoroutineScope) : UsageStor
         }.apply()
     }
 }
+
+private const val DAY = "day"
 
 /** The counting rule, kept apart so it can be tested. */
 object Usage {

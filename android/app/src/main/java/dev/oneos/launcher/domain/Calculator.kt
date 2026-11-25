@@ -11,10 +11,11 @@ object Calculator {
      * not a sum, so typing "42" stays an ordinary search.
      */
     fun evaluate(text: String): String? {
-        val input = text.replace('×', '*').replace('÷', '/').replace('−', '-').replace(",", "").filterNot(Char::isWhitespace)
+        val input = text.lowercase().replace("sqrt", "√").replace("pi", "π")
+            .replace('×', '*').replace('÷', '/').replace('−', '-').replace(",", "").filterNot(Char::isWhitespace)
         // Nobody types a sum this long, and one pasted deep in brackets would overflow the stack.
-        if (input.length > 200 || input.none { it in "+-*/^%" } || input.none(Char::isDigit)) return null
-        if (input.any { !(it.isDigit() || it in "+-*/^%.()") }) return null
+        if (input.length > 200 || input.none { it in "+-*/^%√" } || input.none { it.isDigit() || it == 'π' }) return null
+        if (input.any { !(it.isDigit() || it in "+-*/^%.()√π") }) return null
         val parser = Parser(input)
         return try {
             parser.expression().takeIf { parser.atEnd() && parser.usedOperator && size(it) <= 100 }?.let { show(it, 12) }
@@ -94,6 +95,14 @@ object Calculator {
         }
 
         private fun atom(): BigDecimal {
+            if (take('π')) return BigDecimal(Math.PI.toString())
+            if (take('√')) {
+                usedOperator = true
+                // Java's exact square root came with Android 13.
+                val root = Math.sqrt(atom().toDouble())
+                if (!root.isFinite()) throw ArithmeticException("not a number")
+                return BigDecimal(root.toString())
+            }
             if (take('(')) {
                 val inner = expression()
                 if (!take(')')) throw NumberFormatException("missing bracket")

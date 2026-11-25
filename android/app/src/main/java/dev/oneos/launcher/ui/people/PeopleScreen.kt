@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.platform.LocalResources
+import dev.oneos.launcher.ui.HoldAction
 import dev.oneos.launcher.ui.roomForIcons
 import dev.oneos.launcher.ui.iconSize
 import androidx.compose.ui.graphics.Color
@@ -89,6 +91,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
@@ -102,6 +105,12 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
             val id = person.contactId
             if (id != null) systemApps.editContact(id) else systemApps.addContact(person.numbers.first())
         },
+        // P-21
+        extra = if (person.contactId == null) emptyList() else listOfNotNull(
+            HoldAction(resources.getString(R.string.favourite_first), Glyph.ArrowUp) { viewModel.choose(person, first = true) },
+            if (viewModel.isChosen(person)) HoldAction(resources.getString(R.string.favourite_remove), Glyph.StarOff) { viewModel.unchoose(person) }
+            else HoldAction(resources.getString(R.string.favourite_add), Glyph.Star) { viewModel.choose(person, first = false) },
+        ),
         sims = sims,
     )
     val hold: (Person) -> Unit = { show(menu(it)) }

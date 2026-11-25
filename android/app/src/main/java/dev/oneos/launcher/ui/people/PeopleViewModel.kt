@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.data.SettingsStore
 import dev.oneos.launcher.domain.Timeline
 import dev.oneos.launcher.data.Drafts
 import kotlinx.coroutines.flow.flow
@@ -45,6 +46,7 @@ class PeopleViewModel(
     private val sms: SmsRepository,
     private val seenStore: SeenStore,
     private val drafts: Drafts,
+    private val settings: SettingsStore,
     unanswered: Flow<List<Recent>>,
 ) : ViewModel() {
 
@@ -65,7 +67,9 @@ class PeopleViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val favourites: StateFlow<List<Person>> =
-        combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.favourites(c, calls, texts) }
+        combine(contacts.contacts, callLog.calls, sms.recent, settings.settings) { c, calls, texts, stored ->
+            People.favourites(c, calls, texts, stored?.favourites.orEmpty())
+        }
             .whileShown()
 
     val recents: StateFlow<List<Recent>> =
@@ -122,6 +126,21 @@ class PeopleViewModel(
         view.value = PeopleView.List
         query.value = ""
         dialled.value = ""
+    }
+
+    private fun chosen() = settings.settings.value?.favourites.orEmpty()
+
+    fun isChosen(person: Person): Boolean = person.contactId in chosen()
+
+    /** P-21: at the front when [first], and otherwise after those already chosen. */
+    fun choose(person: Person, first: Boolean) {
+        val id = person.contactId ?: return
+        val others = chosen() - id
+        settings.settings.value?.let { settings.set(it.copy(favourites = if (first) listOf(id) + others else others + id)) }
+    }
+
+    fun unchoose(person: Person) {
+        settings.settings.value?.let { stored -> settings.set(stored.copy(favourites = stored.favourites.filter { it != person.contactId })) }
     }
 
     suspend fun photo(person: Person) = contacts.photo(person)

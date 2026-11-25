@@ -6,7 +6,10 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 
 /** A page of Android's own settings that a typed word can open. */
-enum class SettingsPage { Wifi, Bluetooth, Battery, Display, Sound, Storage, Location, FlightMode, Apps, DateTime, Accessibility, Internet, Nfc, Volume }
+enum class SettingsPage {
+    Wifi, Bluetooth, Battery, Display, Sound, Storage, Location, FlightMode, Apps, DateTime, Accessibility, Internet, Nfc, Volume,
+    Hotspot, Vpn, Language, Keyboard, Sim, DataUsage, DefaultApps, Notifications, Security, Developer, About,
+}
 
 /** T-32: what a media key word asks the playing app to do. */
 enum class MediaKey { Play, Pause, Next, Previous }
@@ -22,6 +25,10 @@ sealed interface Command {
 
     /** T-33: a new event for the calendar app to fill in. No [time] means all day. */
     data class NewEvent(val title: String, val date: LocalDate, val time: LocalTime?) : Command
+
+    /** T-46 */
+    data class Left(val chance: Chance) : Command
+    data class Note(val words: String) : Command
 
     /** T-32 */
     data class Media(val key: MediaKey) : Command
@@ -84,6 +91,7 @@ object CommandParser {
     private val web = Regex("""(?:search|web|google)\s+(\S.*)""")
     private val map = Regex("""(?:map|navigate\s+to|navigate|directions\s+to)\s+(\S.*)""")
     private val event = Regex("""(?:event|add event|new event|meeting|remind me|reminder)\s+(\S.*)""")
+    private val note = Regex("""note\s+(\S.*)""")
     private val playSearch = Regex("""play\s+(\S.*)""")
     private val brightness = Regex("""brightness\s+(\d{1,3})\s*%?""")
     private val emoji = Regex("""(?::|emoji\s+)(\S.*)""")
@@ -121,6 +129,20 @@ object CommandParser {
         "mobile data" to Command.Setting(SettingsPage.Internet),
         "nfc" to Command.Setting(SettingsPage.Nfc),
         "volume" to Command.Setting(SettingsPage.Volume),
+        "hotspot" to Command.Setting(SettingsPage.Hotspot),
+        "tethering" to Command.Setting(SettingsPage.Hotspot),
+        "vpn" to Command.Setting(SettingsPage.Vpn),
+        "language" to Command.Setting(SettingsPage.Language),
+        "keyboard" to Command.Setting(SettingsPage.Keyboard),
+        "sim" to Command.Setting(SettingsPage.Sim),
+        "data usage" to Command.Setting(SettingsPage.DataUsage),
+        "default apps" to Command.Setting(SettingsPage.DefaultApps),
+        "notifications" to Command.Setting(SettingsPage.Notifications),
+        "security" to Command.Setting(SettingsPage.Security),
+        "developer" to Command.Setting(SettingsPage.Developer),
+        "developer options" to Command.Setting(SettingsPage.Developer),
+        "about" to Command.Setting(SettingsPage.About),
+        "about phone" to Command.Setting(SettingsPage.About),
         "dnd" to Command.Dnd,
         "do not disturb" to Command.Dnd,
         "rotate" to Command.Rotate,
@@ -176,6 +198,8 @@ object CommandParser {
             val percent = match.groupValues[1].toInt()
             return if (percent in 0..100) Command.Brightness(percent) else null
         }
+        Chance.parse(tidy(text))?.let { return Command.Left(it) }
+        note.matchEntire(line)?.let { return Command.Note(label(text, it.groups[1])) }
         event.matchEntire(line)?.let { match -> return newEvent(label(text, match.groups[1]), now.toLocalDate()) }
         playSearch.matchEntire(line)?.let { return Command.PlayFromSearch(label(text, it.groups[1])) }
         // T-22 to T-26 before plain sums, so "2400 + 15%" adds fifteen per cent rather than 0.15.

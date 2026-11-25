@@ -2,6 +2,13 @@
 
 ## 0.10.0 (2026-11-25)
 
+Features:
+
+- Pause before opening an app (T-45), and how often it was opened today (T-49).
+- Choose favourites in Settle (P-21).
+- Tap the clock for alarms and the date for today's events (R-9).
+- `coin`, `dice`, `pick`, `password`, `note`, `sqrt`, `pi` and eleven more settings words (T-46).
+
 Quality first, so what follows cannot quietly break calls, texts or layouts:
 
 - Tests on a device (N-12, `android/device-tests.sh`): no swipe, hold, scroll, typing or Enter places a call or sends a text, and the one tap that should does. They run on an emulator only and refuse a phone.

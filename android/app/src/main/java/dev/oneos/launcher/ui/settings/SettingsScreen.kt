@@ -212,6 +212,16 @@ fun SettingsScreen(
                 }
             }
 
+            // T-45: set from Type; here they are seen and removed.
+            if (settings.paused.isNotEmpty()) {
+                item { Section(R.string.settings_paused, Glyph.Hourglass) }
+                item { Text(stringResource(R.string.settings_paused_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
+                items(settings.paused.sorted(), key = { "paused:$it" }) { key ->
+                    val name = apps.firstOrNull { it.key == key }?.name ?: key.substringBefore('/')
+                    Entry(name, name) { onChange(settings.copy(paused = settings.paused - key)) }
+                }
+            }
+
             // T-28
             item { Section(R.string.settings_links, Glyph.Link) }
             item {

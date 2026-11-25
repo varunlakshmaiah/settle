@@ -6,7 +6,7 @@ import java.io.StringWriter
 import java.util.Properties
 
 /**
- * N-8: settings as a text file. Widgets are left out, since their ids mean nothing on another phone.
+ * N-8: settings as a text file. Widgets and favourites are left out, since their ids mean nothing on another phone.
  * Pure Kotlin.
  */
 object SettingsFile {
@@ -27,6 +27,7 @@ object SettingsFile {
         p["wallpaper"] = settings.wallpaper.toString()
         maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> p[prefix + key] = value } }
         settings.hidden.forEach { p["hidden.$it"] = "" }
+        settings.paused.forEach { p["paused.$it"] = "" }
         settings.letThrough.forEach { p["through.$it"] = "" }
         return StringWriter().also { p.store(it, "Settle settings") }.toString()
     }
@@ -56,6 +57,7 @@ object SettingsFile {
             links = under("link.") + onto.links,
             snippets = under("snippet.") + onto.snippets,
             hidden = onto.hidden + under("hidden.").keys,
+            paused = onto.paused + under("paused.").keys,
             letThrough = onto.letThrough + under("through.").keys,
         )
     }

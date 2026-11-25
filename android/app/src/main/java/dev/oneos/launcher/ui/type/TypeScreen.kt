@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.type
 
+import java.security.SecureRandom
+import dev.oneos.launcher.domain.Chance
 import androidx.compose.foundation.layout.widthIn
 import dev.oneos.launcher.ui.IconTile
 import dev.oneos.launcher.ui.HoldAction
@@ -140,6 +142,11 @@ fun TypeScreen(
             is Action.CopySnippet -> copyText(context, action.text)
             is Action.CopyNumber -> copyText(context, action.number)
             is Action.TextNumber -> onOpenPerson(Person(action.number, listOf(action.number)))
+            is Action.Leave -> Chance.happen(action.chance, SecureRandom()).let { outcome ->
+                // A password is only ever copied. Everything else is said, and copied too.
+                copyText(context, outcome)
+                if (action.chance !is Chance.Password) Toast.makeText(context, outcome, Toast.LENGTH_LONG).show()
+            }
             else -> viewModel.run(action)
         }
         is TypeResult.Happening -> viewModel.open(result.event)
@@ -165,14 +172,17 @@ fun TypeScreen(
     fun menuFor(result: TypeResult): HoldMenu? = when (result) {
         is TypeResult.Installed -> {
             val app = result.app
+            val today = viewModel.openedToday(app)
             HoldMenu(
-                app.name,
+                if (today == 0) app.name else resources.getString(R.string.opened_today, app.name, today),
                 listOf(
                     HoldAction(resources.getString(R.string.menu_open), Glyph.Open) { viewModel.open(app) },
                     HoldAction(resources.getString(R.string.app_info), Glyph.Info) { viewModel.showInfo(app) },
                     HoldAction(resources.getString(R.string.uninstall_app, app.name), Glyph.Bin) { viewModel.uninstall(app) },
                     if (viewModel.isHidden(app)) HoldAction(resources.getString(R.string.show_app), Glyph.Show) { viewModel.setHidden(app, false) }
                     else HoldAction(resources.getString(R.string.hide_app), Glyph.Hide) { viewModel.setHidden(app, true) },
+                    if (viewModel.isPaused(app)) HoldAction(resources.getString(R.string.pause_remove), Glyph.Play) { viewModel.setPaused(app, false) }
+                    else HoldAction(resources.getString(R.string.pause_add), Glyph.Hourglass) { viewModel.setPaused(app, true) },
                 ) + aliasRow(app),
             )
         }
@@ -430,6 +440,13 @@ private fun TypeResult.title(): String = when (this) {
         is Action.OpenSetting -> stringResource(R.string.do_open_setting, stringResource(settingName(action.page)))
         is Action.SearchWeb -> stringResource(R.string.do_search_web, action.words)
         is Action.FindApp -> stringResource(R.string.do_find_app, action.words)
+        is Action.TakeNote -> stringResource(R.string.do_note, action.words)
+        is Action.Leave -> when (val chance = action.chance) {
+            Chance.Coin -> stringResource(R.string.do_coin)
+            is Chance.Roll -> stringResource(R.string.do_roll, chance.count, chance.sides)
+            is Chance.Pick -> stringResource(R.string.do_pick, chance.from.joinToString())
+            is Chance.Password -> stringResource(R.string.do_password, chance.length)
+        }
         is Action.SetTheme -> stringResource(R.string.do_set_theme, action.theme.name)
         is Action.OpenMap -> stringResource(R.string.do_open_map, action.place)
         is Action.OpenFor -> stringResource(R.string.do_open_for, action.app.name, action.minutes)
@@ -465,6 +482,7 @@ private fun TypeResult.detail(): String? = when (this) {
         is Action.CopyAnswer -> stringResource(R.string.copies_answer, action.answer)
         is Action.SearchWeb -> stringResource(R.string.in_your_browser)
         is Action.FindApp -> stringResource(R.string.in_your_app_store)
+        is Action.TakeNote -> stringResource(R.string.in_your_notes_app)
         is Action.OpenMap -> stringResource(R.string.in_your_maps_app)
         is Action.OpenFor -> stringResource(R.string.starts_a_timer)
         else -> null
@@ -496,6 +514,17 @@ private fun settingName(page: SettingsPage): Int = when (page) {
     SettingsPage.Internet -> R.string.setting_internet
     SettingsPage.Nfc -> R.string.setting_nfc
     SettingsPage.Volume -> R.string.setting_volume
+    SettingsPage.Hotspot -> R.string.setting_hotspot
+    SettingsPage.Vpn -> R.string.setting_vpn
+    SettingsPage.Language -> R.string.setting_language
+    SettingsPage.Keyboard -> R.string.setting_keyboard
+    SettingsPage.Sim -> R.string.setting_sim
+    SettingsPage.DataUsage -> R.string.setting_data_usage
+    SettingsPage.DefaultApps -> R.string.setting_default_apps
+    SettingsPage.Notifications -> R.string.setting_notifications
+    SettingsPage.Security -> R.string.setting_security
+    SettingsPage.Developer -> R.string.setting_developer
+    SettingsPage.About -> R.string.setting_about
 }
 
 @Composable
@@ -613,6 +642,8 @@ private fun Action.glyph(): Glyph = when (this) {
     is Action.OpenSetting -> settingGlyph(page)
     is Action.SearchWeb -> Glyph.Globe
     is Action.FindApp -> Glyph.Store
+    is Action.TakeNote -> Glyph.Note
+    is Action.Leave -> if (chance is Chance.Password) Glyph.Key else Glyph.Dice
     is Action.SetTheme -> Glyph.Palette
     is Action.OpenMap -> Glyph.Place
     is Action.OpenFor -> Glyph.Hourglass
@@ -633,6 +664,16 @@ private fun settingGlyph(page: SettingsPage): Glyph = when (page) {
     SettingsPage.Accessibility -> Glyph.Accessibility
     SettingsPage.Internet -> Glyph.Globe
     SettingsPage.Nfc -> Glyph.Nfc
+    SettingsPage.Hotspot -> Glyph.Wifi
+    SettingsPage.Vpn, SettingsPage.Security -> Glyph.Shield
+    SettingsPage.Language -> Glyph.Languages
+    SettingsPage.Keyboard -> Glyph.Keyboard
+    SettingsPage.Sim -> Glyph.Sim
+    SettingsPage.DataUsage -> Glyph.Globe
+    SettingsPage.DefaultApps -> Glyph.Apps
+    SettingsPage.Notifications -> Glyph.Bell
+    SettingsPage.Developer -> Glyph.Code
+    SettingsPage.About -> Glyph.Info
 }
 
 /** The app's real icon inside the theme's icon tile shape. The row's text names the app. */

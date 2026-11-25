@@ -22,6 +22,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | R-2, R-3 | One card with the single most relevant item: missed call, unread text, low battery, event within two hours, alarm within twelve hours. One action and "Not this" |
 | R-4 | Gesture hint naming the four swipes, in the theme's style; can be hidden |
 | R-5 | No app icons, badges or counts |
+| R-9 | Tap the clock for alarms, the date for today's events |
 | R-7 | A contact's birthday today on the card |
 | R-8, D-3 | "Join the meeting" on the card and in event lists; an event's place on the map |
 | R-6 | Low battery (15% or less, not charging) on the card |
@@ -69,6 +70,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-38 | Typed digits find the people whose number contains them |
 | T-39 | When nothing matches: search the web or the app store, by tap only |
 | T-42 | "Just installed" apps show first for a day |
+| T-45 | Pause before opening an app |
+| T-49 | How often an app was opened today |
 | T-44 | `call` offers each of a person's numbers |
 | T-43 | Hide an app from the list; its name still finds it |
 
@@ -79,6 +82,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-7, K-1 to K-5 | `timer 10`, `timer 1h30`, `alarm 6:30` set silently in the clock app; `alarms` opens the list |
 | T-37 | `alarm in 20 min`, `alarm 6:30 weekdays gym` |
 | T-40 | `tomorrow` and `agenda` (seven days) |
+| T-46 | `coin`, `dice`, `pick`, `password`, `note`, `sqrt`, more settings words |
 | TH-7 | A theme's name switches to it |
 | T-33 | Labelled timers and alarms, `stopwatch`, `event lunch fri 1pm` |
 | T-7 | `call <name>`, `text <name>`, `torch` |
@@ -116,6 +120,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | P-17 | Half-written texts are kept, in memory only |
 | P-18 | The dial pad finds names by the letters on its keys |
 | P-19 | Search inside texts |
+| P-21 | Choose favourites in Settle |
 | P-20 | "Open in" a chat app that knows the contact |
 | P-11, P-15 | Dual SIM: every call control names the SIM |
 
