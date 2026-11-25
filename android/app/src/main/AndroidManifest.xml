@@ -56,6 +56,12 @@
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- P-22: text shared from another app becomes a draft for whoever is chosen. It is never sent from here. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <!-- An icon in the old launcher, so a fresh install can be opened and offer itself as home (L-2). -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

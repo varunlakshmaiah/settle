@@ -156,7 +156,7 @@ fun personMenu(
     return HoldMenu(
         person.name,
         listOfNotNull(
-            HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCalls), Glyph.Phone, onCall),
+            HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCallsTo(person)), Glyph.Phone, onCall),
             HoldAction(context.getString(R.string.text_person, name), Glyph.Message, onText),
             HoldAction(context.getString(R.string.copy_this, number), Glyph.Copy) { copyText(context, number) },
             onEdit?.let {

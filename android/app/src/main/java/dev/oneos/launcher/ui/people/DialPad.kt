@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.toldIfNot
 import dev.oneos.launcher.ui.rememberTyped
 import kotlinx.coroutines.awaitCancellation
 import androidx.compose.ui.graphics.SolidColor
@@ -84,7 +85,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
                 show(
                     personMenu(
                         context, person,
-                        onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()) else viewModel.open(person) },
+                        onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(person.numbers.first(), sims.chosenFor(person))) else viewModel.open(person) },
                         onText = { viewModel.open(person) },
                         sims = sims,
                     ),
@@ -205,7 +206,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
         enabled = number.isNotEmpty(),
         glyph = Glyph.Phone,
     ) {
-        if (callPermission.granted) viewModel.call(number) else askedToCall = true
+        if (callPermission.granted) toldIfNot(context, viewModel.call(number)) else askedToCall = true
     }
 }
 

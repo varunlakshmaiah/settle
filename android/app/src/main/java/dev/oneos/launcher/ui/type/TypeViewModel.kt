@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.domain.ProfileName
 import java.time.LocalDateTime
 import dev.oneos.launcher.data.at
@@ -423,7 +424,7 @@ class TypeViewModel(
         if (!systemApps.uninstall(app.component.packageName)) messages.tryEmit(Message(R.string.uninstall_failed, app.name))
     }
 
-    fun call(number: String) = callLog.placeCall(number)
+    fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
     fun open(event: CalendarEvent) {
         if (!systemApps.openEvent(event.id)) messages.tryEmit(Message(R.string.no_calendar_app))

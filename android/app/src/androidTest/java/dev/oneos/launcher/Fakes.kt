@@ -5,6 +5,8 @@ import android.net.Uri
 import android.os.Process
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import dev.oneos.launcher.ui.LocalSims
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.oneos.launcher.data.*
@@ -30,6 +32,8 @@ class Phone {
     val sent = mutableListOf<Pair<String, String>>()
     val replies = mutableListOf<String>()
     val pressed = mutableListOf<String>()
+    var simWorks = true
+    var sims = Sims()
     val reopened = mutableListOf<String>()
     val opened = mutableListOf<String>()
     val shown = mutableListOf<HoldMenu>()
@@ -49,18 +53,19 @@ class Phone {
         override val contacts = MutableStateFlow(listOf(asha, ben, cy))
         override val birthdays: Flow<Map<Long, List<String>>> = flowOf(emptyMap())
         override suspend fun photo(person: Person): ImageBitmap? = null
+        override suspend fun details(contactId: Long) = ContactDetails(listOf("asha@example.com"), listOf("1 Main St"), "1990-03-12")
         override suspend fun chats(contactId: Long) = listOf(ChatLink("Madeup Chat", Uri.EMPTY, "made/up"))
     }
     val callLog = object : CallLogRepository {
         override val calls = MutableStateFlow(callList)
-        override fun placeCall(number: String): Boolean { placed += number; return true }
+        override fun placeCall(number: String, sim: Sim?): Boolean { placed += number + (sim?.let { "@" + it.subscriptionId } ?: ""); return simWorks }
     }
     val sms = object : SmsRepository {
         override val recent = MutableStateFlow(textList)
         override val sendFailures = MutableSharedFlow<String>()
         override suspend fun search(words: String) = textList.filter { words in it.body }
         override fun thread(numbers: List<String>) = recent.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
-        override fun send(number: String, text: String): Boolean { sent += number to text; return true }
+        override fun send(number: String, text: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to text; return true }
     }
     val seen = object : SeenStore {
         override val seen = MutableStateFlow(emptyMap<String, Long>())
@@ -126,6 +131,7 @@ class Phone {
         CompositionLocalProvider(
             LocalOneTheme provides themeFor(theme, ToneLock.Day, LocalDateTime.of(2026, 11, 11, 12, 0)),
             LocalHoldMenu provides { shown += it },
+            LocalSims provides sims.copy(chosen = settings.settings.collectAsState().value?.simFor.orEmpty()),
             content = content,
         )
     }

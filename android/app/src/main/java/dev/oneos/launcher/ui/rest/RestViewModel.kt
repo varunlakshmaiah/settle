@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.domain.Sim
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.time.LocalDate
@@ -62,7 +63,7 @@ class RestViewModel(
     /** R-3: show the next candidate. */
     fun notThis(card: RestCard) = notThese.update { it + card }
 
-    fun call(number: String) = callLog.placeCall(number)
+    fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
     fun open(event: CalendarEvent) = systemApps.openEvent(event.id)
 

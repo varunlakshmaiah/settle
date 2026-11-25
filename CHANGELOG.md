@@ -4,6 +4,7 @@
 
 Features:
 
+- Choose the SIM for a person (P-24), share text to a person as a draft (P-22), and a contact's email, address and birthday (P-23).
 - Quiet hours (W-16), people never held (W-17), recently dismissed (W-18) and a brightness slider (W-7).
 - Work and Evening profiles (N-9).
 - Pause before opening an app (T-45), and how often it was opened today (T-49).

@@ -1,5 +1,11 @@
 package dev.oneos.launcher.data
 
+import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
+import android.provider.ContactsContract.CommonDataKinds.Email
+import android.telephony.TelephonyManager
+import android.telecom.PhoneAccountHandle
+import android.os.Bundle
+import dev.oneos.launcher.domain.Sim
 import android.provider.ContactsContract.CommonDataKinds.Event as Birthday
 import android.provider.ContactsContract.Data
 import android.content.ContentUris
@@ -53,6 +59,9 @@ import kotlinx.coroutines.flow.map
 /** A chat app's own link to its conversation with a contact (P-20). Nothing of the conversation is read. */
 data class ChatLink(val app: String, val uri: Uri, val mimeType: String)
 
+/** P-23: what a contact holds besides numbers. Read when it is looked at, and never kept. */
+data class ContactDetails(val emails: List<String> = emptyList(), val addresses: List<String> = emptyList(), val birthday: String? = null)
+
 interface ContactsRepository {
     /** Every contact that has a phone number, by name. Empty until contacts may be read. */
     val contacts: Flow<List<Person>>
@@ -63,6 +72,9 @@ interface ContactsRepository {
     /** R-7: each contact's birthdays as stored, by the contact's id. Empty until contacts may be read. */
     val birthdays: Flow<Map<Long, List<String>>>
 
+    /** P-23 */
+    suspend fun details(contactId: Long): ContactDetails
+
     /** P-20: the chat apps that know this contact, each with the link that opens the conversation there. */
     suspend fun chats(contactId: Long): List<ChatLink>
 }
@@ -72,7 +84,8 @@ interface CallLogRepository {
     val calls: Flow<List<Call>>
 
     /** Starts a call. Only ever called from a tap on a control that names the call (rule 2). */
-    fun placeCall(number: String): Boolean
+    /** [sim] is the one the control named, when one was chosen. If it cannot be used the call is not placed on another. */
+    fun placeCall(number: String, sim: Sim? = null): Boolean
 }
 
 interface SmsRepository {
@@ -89,7 +102,7 @@ interface SmsRepository {
     fun thread(numbers: List<String>): Flow<List<Sms>>
 
     /** Sends a text. Only ever called from a tap on a control that names the send (rule 2). */
-    fun send(number: String, text: String): Boolean
+    fun send(number: String, text: String, sim: Sim? = null): Boolean
 }
 
 /**
@@ -160,6 +173,31 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
         }.map { dates -> dates.groupBy({ it.first }, { it.second }) },
     )
 
+    override suspend fun details(contactId: Long): ContactDetails = withContext(Dispatchers.IO) {
+        val emails = mutableListOf<String>()
+        val addresses = mutableListOf<String>()
+        var birthday: String? = null
+        try {
+            context.contentResolver.query(
+                Data.CONTENT_URI, arrayOf(Data.MIMETYPE, Data.DATA1, Data.DATA2),
+                "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} IN (?, ?, ?)",
+                arrayOf(contactId.toString(), Email.CONTENT_ITEM_TYPE, StructuredPostal.CONTENT_ITEM_TYPE, Birthday.CONTENT_ITEM_TYPE), null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val value = c.getString(1)?.takeIf { it.isNotBlank() } ?: continue
+                    when (c.getString(0)) {
+                        Email.CONTENT_ITEM_TYPE -> emails += value
+                        StructuredPostal.CONTENT_ITEM_TYPE -> addresses += value
+                        else -> if (c.getInt(2) == Birthday.TYPE_BIRTHDAY) birthday = value
+                    }
+                }
+            }
+        } catch (e: RuntimeException) {
+            // no permission, or a store that refuses (N-6): nothing to show
+        }
+        ContactDetails(emails.distinct(), addresses.distinct(), birthday)
+    }
+
     override suspend fun chats(contactId: Long): List<ChatLink> = withContext(Dispatchers.IO) {
         val links = mutableListOf<ChatLink>()
         try {
@@ -228,11 +266,27 @@ class AndroidCallLogRepository(private val context: Context, front: Front) : Cal
     })
 
     // Through Telecom, so Android's own in-call screen takes over and writes the call log (P-3).
-    override fun placeCall(number: String): Boolean = try {
-        context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", number, null), null)
-        true
+    override fun placeCall(number: String, sim: Sim?): Boolean = try {
+        val telecom = context.getSystemService(TelecomManager::class.java)
+        val account = sim?.let { account(telecom, it) }
+        if (sim != null && account == null) false
+        else {
+            telecom.placeCall(Uri.fromParts("tel", number, null), account?.let { Bundle().apply { putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) } })
+            true
+        }
     } catch (e: SecurityException) {
         false
+    }
+
+    // Android calls a SIM an account here. Before Android 11 the account's id is the SIM's number.
+    private fun account(telecom: TelecomManager, sim: Sim): PhoneAccountHandle? = try {
+        telecom.callCapablePhoneAccounts.firstOrNull { handle ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                context.getSystemService(TelephonyManager::class.java)?.getSubscriptionId(handle) == sim.subscriptionId
+            } else handle.id == sim.subscriptionId.toString()
+        }
+    } catch (e: SecurityException) {
+        null // the SIMs may no longer be read
     }
 
     private companion object {
@@ -312,10 +366,11 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
     }
 
     // Settle is not the default SMS app, so Android itself records the sent text in the message store.
-    override fun send(number: String, text: String): Boolean = try {
+    override fun send(number: String, text: String, sim: Sim?): Boolean = try {
         val manager =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(SmsManager::class.java)
-            else @Suppress("DEPRECATION") SmsManager.getDefault()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(SmsManager::class.java).let { if (sim == null) it else it.createForSubscriptionId(sim.subscriptionId) }
+            } else @Suppress("DEPRECATION") if (sim == null) SmsManager.getDefault() else SmsManager.getSmsManagerForSubscriptionId(sim.subscriptionId)
         val parts = manager.divideMessage(text)
         // The report says who the text was for, so a failure is shown on that person and no other.
         val key = People.phoneKey(number)

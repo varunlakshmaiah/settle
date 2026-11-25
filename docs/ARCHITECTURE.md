@@ -283,6 +283,14 @@ How N-6 and safety rule 5 are met:
 
 `RestFrame` pads for the system bars and the cutout, not the keyboard. It once used all of Android's safe insets, so Type's keyboard squeezed the resting screen underneath, and a clock that shrank to fit stayed small until the minute changed.
 
+## Which SIM (P-24)
+
+`Sims.forCallsTo(person)` is what a button names and `Sims.chosenFor(person)` is what is passed to `placeCall` and `send`, so the two cannot part. A chosen SIM Android has no account for means the call is not placed, never that it goes out on another.
+
+## Shared text (P-22)
+
+`LauncherActivity` takes a `SEND` intent of plain text, at most 2,000 characters, and `GestureHost` hands it to People once. Any app can send one, so it can only ever become a draft.
+
 ## By the hour (W-16, N-9)
 
 `Hours` is a stretch of the day that may pass midnight. `Settings.at(now)` lays the profile of the hour over what is stored. Only what shows or holds uses it: the theme in `LauncherActivity`, `OneNotificationListener.rule`, and the hidden apps in Type, worked out each time Type is arrived at. Every change is made to what is stored, so leaving a profile's hours brings it back. Nothing is scheduled: each is worked out when it is looked at, and held notifications come back by Android's own snooze.

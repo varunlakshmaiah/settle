@@ -245,10 +245,11 @@ Tap a favourite, a recent row or a search result to open that person.
 ### A person
 
 - **A text that was not sent** shows "Not sent" and, while it is the newest thing in the list, a "Send again to ..." button.
-- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. When your calls and texts with this person have used both SIMs, each one in the list ends with the SIM it used; when they all used one, it is left out. Settle shows the SIM that Android will use; to change it, change the default SIM in Android's settings. The first time, tap "Show which SIM is used" to allow it.
+- **Which SIM is used**, on a phone with two SIMs in use. The call button says it ("Call Asha · SIM 1"), and under the number are "Calls go out on SIM 1 (name)" and "Texts go out on SIM 2 (name)". If Android is set to ask each time, it says so, and Android will ask when you call. When your calls and texts with this person have used both SIMs, each one in the list ends with the SIM it used; when they all used one, it is left out. To use one SIM for this person, tap "Use SIM 2 ... for Priya": every call button for them then names it, and their texts go out on it. "Let Android choose" takes it back. If that SIM cannot be used, the call is not placed on another. For everyone else Android's default is used. The first time, tap "Show which SIM is used" to allow it.
 - **Their name**, with the number Settle will use under it. That is the number you last called or texted them on. If they have other numbers, "Use ... for calls and texts" switches to one of them.
 - **Call Priya** places the call. Android's own call screen takes over.
 - **Edit contact** opens your phone's contact editor. For a number that is not a contact, **Add to contacts** opens a new contact with the number filled in.
+- **More** shows what else the contact holds: "Email ...", the address on the map, and the birthday.
 - **Open in ...** appears beside it for each chat app that knows this contact, and opens the conversation there. Settle does not read it, and never offers a link that would start a call.
 - **The timeline** shows texts and calls with this person in one list, newest at the bottom, under a heading for each day: "Today", "Yesterday", or the date itself, such as "Tue 10 Nov". A call is one quiet line: an arrow for its direction (down-left for incoming and missed, up-right for outgoing), "Missed call" in the theme's attention colour, its length once it reaches a minute, and the time at the end. New texts appear as they arrive.
 - **The reply field** and **Send to Priya** send a text. The button appears once you start typing. If it could not be sent, the message shows "Not sent", or a line above the field says so.
@@ -256,6 +257,10 @@ Tap a favourite, a recent row or a search result to open that person.
 The first time you tap a Call or Send button, Settle shows why it needs the permission, with an "Allow" button. After you allow it, tap Call or Send again. A call or text never goes out by itself.
 
 Back returns to the list.
+
+### Sharing to a person
+
+Share text from another app and choose Settle. People asks "Who is it for?"; whoever you choose gets it as a draft, after anything half-written. It is sent only when you tap Send.
 
 ### The dial pad
 
@@ -502,7 +507,7 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 - **Only SMS is shown.** RCS chats and picture messages kept by your messaging app do not appear in People.
 - **Settle cannot mark things read for other apps**, or delete messages. Your Messages app still shows a text as unread after you read it in Settle.
 - **A contact with several numbers:** the person screen uses the number last used with them. The `call` command shows a row for each number. The "Call" rows and menus elsewhere in Type use the first.
-- **Dual SIM:** calls and texts use the phone's default SIM.
+- **Dual SIM:** a SIM can be chosen for a contact, not for a number that is not one.
 - **Two numbers that differ only in country code** are treated as one person.
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
 - **Chat messages can be answered from Waiting but do not appear in People.** People shows SMS and calls only.

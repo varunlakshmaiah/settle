@@ -120,6 +120,9 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | P-17 | Half-written texts are kept, in memory only |
 | P-18 | The dial pad finds names by the letters on its keys |
 | P-19 | Search inside texts |
+| P-22 | Share text to a person, as a draft |
+| P-23 | A contact's email, address and birthday |
+| P-11, P-24 | Choose the SIM for a person |
 | P-21 | Choose favourites in Settle |
 | P-20 | "Open in" a chat app that knows the contact |
 | P-11, P-15 | Dual SIM: every call control names the SIM |

@@ -216,6 +216,9 @@ class SystemApps(private val context: Context) {
             .putExtra(ContactsContract.Intents.Insert.PHONE, number),
     )
 
+    /** P-23: a new mail in the phone's mail app. Nothing is sent until the user sends it there. */
+    fun email(address: String): Boolean = start(Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", address, null)))
+
     /** P-20: a chat app's own conversation with a contact. */
     fun openChat(link: ChatLink): Boolean = start(Intent(Intent.ACTION_VIEW).setDataAndType(link.uri, link.mimeType))
 

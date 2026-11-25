@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.MutableStateFlow
 import dev.oneos.launcher.ui.type.PauseScreen
 import dev.oneos.launcher.ui.type.Pausing
 import androidx.compose.ui.focus.focusTarget
@@ -193,6 +195,7 @@ fun GestureHost(
     onSettingsChange: (Settings) -> Unit,
     widgets: WidgetsRepository,
     onAddWidget: (WidgetOffer) -> Unit,
+    shared: MutableStateFlow<String?>,
     onSaveSettings: () -> Unit,
     onReadSettings: () -> Unit,
 ) {
@@ -248,6 +251,18 @@ fun GestureHost(
         else if (state.destination == Destination.Camera && !systemApps.openCamera()) {
             Toast.makeText(context, R.string.camera_not_found, Toast.LENGTH_LONG).show()
             state.destination = Destination.Rest
+        }
+    }
+    // P-22: after the effects above, which clear People whenever rest is reached.
+    LaunchedEffect(shared) {
+        shared.filterNotNull().collect { text ->
+            shared.value = null
+            state.settingsOpen = false
+            state.pause = null
+            builtIn = Destination.People
+            state.destination = Destination.People
+            peopleViewModel.close()
+            peopleViewModel.sharing.value = text
         }
     }
     LaunchedEffect(typeViewModel) { typeViewModel.pauses.collect { state.pause = it } }

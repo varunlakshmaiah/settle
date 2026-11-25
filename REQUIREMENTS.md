@@ -187,7 +187,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-8 | A dial pad for calling a number that is not a contact. Twelve raised keys with their letters, a delete key beside the number (a hold clears it), and one full-width call button that shows the number. The number is an editable field with a cursor and Android's copy and paste; pasted text keeps only digits, +, * and #. | P0 |
 | P-9 | A search field finds any contact. | P0 |
 | P-10 | Shows contact photos when they exist, initials otherwise. | P1 |
-| P-11 | On dual-SIM phones, calls and texts use the system default SIM. Choosing a SIM per person. | P2 |
+| P-11 | On dual-SIM phones, calls and texts use the system default SIM, or the one chosen for the person (P-24). | P2 |
 | P-12 | Adding and editing contacts opens the system contacts editor. | P1 |
 | P-13 | The dial pad suggests up to three contacts whose number contains the digits typed, once three digits are in. Tapping one opens that person. | P1 |
 | P-14 | A person with several numbers shows "Use <number> for calls and texts" for each other number. Until one is picked, the number last used with them is used. | P1 |

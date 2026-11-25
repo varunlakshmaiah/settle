@@ -162,6 +162,7 @@ class LauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.getIntArray(ADDING)?.let { adding = PlacedWidget(it[0], it[1]) }
+        takeShared(intent)
         enableEdgeToEdge()
         val app = application as OneOsApplication
         val systemApps = app.systemApps
@@ -213,7 +214,7 @@ class LauncherActivity : ComponentActivity() {
             Crossfade(theme, animationSpec = tween(200), label = "theme") { shown ->
                 CompositionLocalProvider(
                     LocalOneTheme provides shown,
-                    LocalSims provides sims,
+                    LocalSims provides sims.copy(chosen = stored.simFor),
                     LocalIndication provides remember(shown) { PressAndFocus(shown.colors.ink, shown.colors.ground) },
                 ) {
                     // On a tablet or an unfolded phone the screens keep a phone's width, in the middle.
@@ -231,6 +232,7 @@ class LauncherActivity : ComponentActivity() {
                         onSettingsChange = app.settings::set,
                         widgets = app.widgets,
                         onAddWidget = ::addWidget,
+                        shared = app.shared,
                         onSaveSettings = { choose { saveTo.launch("settle-settings.txt") } },
                         onReadSettings = { choose { readFrom.launch(arrayOf("*/*")) } },
                     )
@@ -242,8 +244,18 @@ class LauncherActivity : ComponentActivity() {
     }
 
     // L-3: Home pressed while the launcher is already in front.
+    // P-22: any app may send this, so it only ever fills a draft, and not without end.
+    private fun takeShared(intent: Intent) {
+        if (intent.action != Intent.ACTION_SEND) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.take(2_000) ?: return
+        if (text.isNotEmpty()) (application as OneOsApplication).shared.value = text
+        // Taken once: the same intent comes back when the activity is made again.
+        intent.action = Intent.ACTION_MAIN
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        takeShared(intent)
         host.destination = Destination.Rest
         host.settingsOpen = false
         host.menu = null

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.data.at
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.graphics.ImageBitmap
@@ -126,10 +127,10 @@ class WaitingViewModel(
 
     fun setTorch(on: Boolean) = torch.set(on)
 
-    fun call(number: String) = callLog.placeCall(number)
+    fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
     /** False when Android refused it at once, so what was typed is kept. */
-    fun send(number: String, text: String): Boolean = sms.send(number, text)
+    fun send(number: String, text: String, sim: Sim? = null): Boolean = sms.send(number, text, sim)
 
     val sendFailures: Flow<String> = sms.sendFailures
 }

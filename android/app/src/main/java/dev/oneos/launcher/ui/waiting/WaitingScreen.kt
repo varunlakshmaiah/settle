@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.toldIfNot
 import dev.oneos.launcher.ui.Slider
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.produceState
@@ -220,7 +221,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 val menu = personMenu(
                     context, recent.person,
                     onCall = {
-                        if (callPermission.granted) viewModel.call(recent.person.numbers.first())
+                        if (callPermission.granted) toldIfNot(context, viewModel.call(recent.person.numbers.first(), sims.chosenFor(recent.person)))
                         else onOpenPerson(recent.person)
                     },
                     onText = { onOpenPerson(recent.person) },
@@ -235,11 +236,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         onOpen = { onOpenPerson(recent.person) },
                         onHold = { show(menu) },
                         onCall = { number ->
-                            if (callPermission.granted) viewModel.call(number) else onOpenPerson(recent.person)
+                            if (callPermission.granted) toldIfNot(context, viewModel.call(number, sims.chosenFor(recent.person))) else onOpenPerson(recent.person)
                         },
                         onSend = { number, text ->
                             if (!sendPermission.granted) onOpenPerson(recent.person).let { false }
-                            else viewModel.send(number, text).also { if (!it) Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() }
+                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { if (!it) Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() }
                         },
                     )
                 }
@@ -439,7 +440,7 @@ private fun PersonWaiting(
         when (val last = recent.last) {
             // Rule 2: the call starts only from this tap, on a control that names the call.
             is Event.Rang -> PrimaryButton(
-                callLabel(name),
+                callLabel(name, recent.person),
                 Modifier.padding(vertical = 12.dp),
                 glyph = Glyph.Phone,
             ) { onCall(last.call.number) }

@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.domain.Sims
 import org.junit.Assert.assertEquals
@@ -30,5 +31,20 @@ class SimsTest {
         assertNull(sims.forCalls)
         assertNull(sims.ofCall("4"))
         assertNull(sims.ofText(4))
+    }
+
+    @Test fun `a SIM chosen for someone is used for them and for no one else`() {
+        val one = Sim(1, 0, "Home")
+        val two = Sim(2, 1, "Work")
+        val asha = Person("Asha", listOf("1"), contactId = 7)
+        val ben = Person("Ben", listOf("2"), contactId = 8)
+        val sims = Sims(listOf(one, two), callsOn = 1, textsOn = 1, chosen = mapOf(7L to 2))
+        assertEquals(two, sims.forCallsTo(asha))
+        assertEquals(two, sims.forTextsTo(asha))
+        assertEquals(one, sims.forCallsTo(ben))
+        assertEquals(one, sims.forCallsTo(null))
+        assertEquals(null, sims.chosenFor(ben))
+        assertEquals("one that was taken out of the phone", one, sims.copy(chosen = mapOf(7L to 9)).forCallsTo(asha))
+        assertEquals("with one SIM there is nothing to choose", null, Sims(listOf(two), callsOn = 2, chosen = mapOf(7L to 2)).chosenFor(asha))
     }
 }

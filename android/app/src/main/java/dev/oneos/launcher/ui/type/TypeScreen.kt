@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.ui.toldIfNot
 import java.security.SecureRandom
 import dev.oneos.launcher.domain.Chance
 import androidx.compose.foundation.layout.widthIn
@@ -131,10 +132,10 @@ fun TypeScreen(
             // Rule 2: the row says "Call <name>" and the call starts only when that row is chosen.
             // Without the permission, the row opens the person in People, where it is asked for.
             is Action.CallPerson ->
-                if (callPermission.granted) viewModel.call(action.number).let {} else onOpenPerson(action.person)
+                if (callPermission.granted) toldIfNot(context, viewModel.call(action.number, sims.chosenFor(action.person))) else onOpenPerson(action.person)
             is Action.TextPerson -> onOpenPerson(action.person)
             is Action.CallNumber ->
-                if (callPermission.granted) viewModel.call(action.number).let {}
+                if (callPermission.granted) toldIfNot(context, viewModel.call(action.number))
                 else onOpenPerson(Person(action.number, listOf(action.number)))
             is Action.CopyAnswer -> copyText(context, action.answer)
             Action.OpenSettings -> onOpenSettings()
@@ -190,7 +191,7 @@ fun TypeScreen(
             val person = result.person
             personMenu(
                 context, person,
-                onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()).let {} else onOpenPerson(person) },
+                onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(person.numbers.first(), sims.chosenFor(person))) else onOpenPerson(person) },
                 onText = { onOpenPerson(person) },
                 sims = sims,
             )
@@ -453,7 +454,7 @@ private fun TypeResult.title(): String = when (this) {
         is Action.OpenFor -> stringResource(R.string.do_open_for, action.app.name, action.minutes)
         is Action.CallNumber -> callLabel(action.number)
         is Action.SetTorch -> stringResource(if (action.on) R.string.do_torch_on else R.string.do_torch_off)
-        is Action.CallPerson -> callLabel(action.person.name)
+        is Action.CallPerson -> callLabel(action.person.name, action.person)
         is Action.TextPerson -> stringResource(R.string.text_person, action.person.name)
     }
     is TypeResult.Happening -> event.title.ifBlank { stringResource(R.string.event_untitled) }

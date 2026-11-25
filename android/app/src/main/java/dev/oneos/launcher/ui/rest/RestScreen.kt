@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.rest
 
+import dev.oneos.launcher.ui.LocalSims
+import dev.oneos.launcher.ui.toldIfNot
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.HoldAction
 import java.time.ZoneId
@@ -86,6 +88,7 @@ fun RestScreen(
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
 
+    val sims = LocalSims.current
     val card by viewModel.card.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val cardText = card?.let { card ->
@@ -118,7 +121,7 @@ fun RestScreen(
             headline = if (card is RestCard.UnreadText) stringResource(R.string.rest_text_headline, card.person.name) else sentence,
             quote = (card as? RestCard.UnreadText)?.sms?.body,
             primary = when (card) {
-                is RestCard.MissedCall -> callLabel(card.person.shortName())
+                is RestCard.MissedCall -> callLabel(card.person.shortName(), card.person)
                 is RestCard.UnreadText -> stringResource(R.string.rest_reply, card.person.shortName())
                 is RestCard.NextEvent -> stringResource(if (joinable) R.string.rest_join else R.string.rest_open_event)
                 is RestCard.Birthday -> stringResource(R.string.text_person, card.person.shortName())
@@ -130,7 +133,7 @@ fun RestScreen(
                     // Rule 2: the call starts only from the tap on "Call <name>". The permission is
                     // asked for in People, so without it the button opens the person there.
                     is RestCard.MissedCall ->
-                        if (callPermission.granted) viewModel.call(card.call.number).let {} else onOpenPerson(card.person)
+                        if (callPermission.granted) toldIfNot(context, viewModel.call(card.call.number, sims.chosenFor(card.person))) else onOpenPerson(card.person)
                     is RestCard.UnreadText -> onOpenPerson(card.person)
                     is RestCard.NextEvent -> if (!joinable || !viewModel.join(card.event)) viewModel.open(card.event).let {}
                     is RestCard.Birthday -> onOpenPerson(card.person)

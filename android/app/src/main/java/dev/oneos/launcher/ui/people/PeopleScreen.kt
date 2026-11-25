@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.ui.TextAction
+import dev.oneos.launcher.ui.toldIfNot
 import androidx.compose.ui.platform.LocalResources
 import dev.oneos.launcher.ui.HoldAction
 import dev.oneos.launcher.ui.roomForIcons
@@ -99,7 +101,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     // the person, where it is asked for.
     fun menu(person: Person) = personMenu(
         context, person,
-        onCall = { if (callPermission.granted) viewModel.call(person.numbers.first()) else viewModel.open(person) },
+        onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(person.numbers.first(), sims.chosenFor(person))) else viewModel.open(person) },
         onText = { viewModel.open(person) },
         onEdit = {
             val id = person.contactId
@@ -134,7 +136,15 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val callLog = rememberPermission(Manifest.permission.READ_CALL_LOG, onOpenAppSettings)
     val sms = rememberPermission(Manifest.permission.READ_SMS, onOpenAppSettings)
 
-    Text(stringResource(R.string.destination_people), style = theme.type.title)
+    val sharing by viewModel.sharing.collectAsStateWithLifecycle()
+    Text(stringResource(if (sharing == null) R.string.destination_people else R.string.share_who), style = theme.type.title)
+    // P-22: choosing anyone below puts this in their draft. Sending it is theirs to tap.
+    sharing?.let { text ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.share_text, text.replace('\n', ' ')), Modifier.weight(1f), color = theme.colors.muted, maxLines = 2)
+            TextAction(stringResource(R.string.share_cancel), glyph = Glyph.Cross) { viewModel.sharing.value = null }
+        }
+    }
     Row(
         Modifier.padding(top = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

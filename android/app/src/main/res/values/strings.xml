@@ -192,6 +192,17 @@
     </plurals>
     <string name="pause_not_now">Not now</string>
     <string name="pause_wait">Wait %1$d</string>
+    <string name="call_not_placed">That call was not placed.</string>
+    <string name="sim_use">Use %1$s for %2$s</string>
+    <string name="sim_any">Let Android choose the SIM for %1$s</string>
+    <string name="person_more">More</string>
+    <string name="person_less">Less</string>
+    <string name="email_to">Email %1$s</string>
+    <string name="no_mail_app">No mail app was found on this phone.</string>
+    <string name="person_birthday">Birthday on %1$s</string>
+    <string name="share_who">Who is it for?</string>
+    <string name="share_text">“%1$s”</string>
+    <string name="share_cancel">Cancel</string>
     <string name="setting_on">On</string>
     <string name="setting_off">Off</string>
     <string name="hours">%1$s to %2$s</string>

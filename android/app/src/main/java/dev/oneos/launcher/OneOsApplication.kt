@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
@@ -62,6 +63,9 @@ class OneOsApplication : Application() {
     val torch: Torch by lazy { AndroidTorch(this) }
     val sims: SimRepository by lazy { AndroidSimRepository(this, front) }
     val drafts by lazy { Drafts() }
+
+    /** P-22: text another app shared, until People takes it. In memory only. */
+    val shared = MutableStateFlow<String?>(null)
     val systemApps by lazy { SystemApps(this) }
     val widgets: WidgetsRepository by lazy { AndroidWidgetsRepository(this) }
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }

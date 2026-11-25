@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import android.widget.Toast
+import dev.oneos.launcher.domain.Person
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -28,6 +30,11 @@ fun withSim(context: Context, text: String, sim: Sim?): String =
  * the call goes out on, when Android has a default. When Android asks each time, it will ask.
  */
 @Composable
-fun callLabel(who: String): String {
-    return withSim(LocalContext.current, stringResource(R.string.call_person, who), LocalSims.current.forCalls)
+fun callLabel(who: String, person: Person? = null): String {
+    return withSim(LocalContext.current, stringResource(R.string.call_person, who), LocalSims.current.forCallsTo(person))
+}
+
+/** Says so when a call was not placed: no permission, or the SIM its button named could not be used. */
+fun toldIfNot(context: Context, placed: Boolean) {
+    if (!placed) Toast.makeText(context, R.string.call_not_placed, Toast.LENGTH_LONG).show()
 }

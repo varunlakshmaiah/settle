@@ -49,6 +49,8 @@ data class Settings(
     val quiet: Hours? = null,
     /** W-17: the ids of contacts whose notifications are never held. */
     val peopleThrough: Set<Long> = emptySet(),
+    /** P-24: contact id to the SIM for their calls and texts. */
+    val simFor: Map<Long, Int> = emptyMap(),
     /** N-9 */
     val profiles: Map<ProfileName, Profile> = emptyMap(),
     /** TH-12: the theme while Android's dark theme is on, or null for the same one. */
@@ -106,6 +108,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 favourites = preferences.getString("favourites", null).orEmpty().split(',').mapNotNull(String::toLongOrNull),
                 quiet = Hours.parse(preferences.getString("quiet", null)),
                 peopleThrough = preferences.getStringSet("peopleThrough", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
+                simFor = stored("sim.").mapNotNull { (id, sim) -> (id.toLongOrNull() ?: return@mapNotNull null) to (sim.toIntOrNull() ?: return@mapNotNull null) }.toMap(),
                 profiles = ProfileName.entries.mapNotNull { name -> Profile.decode(preferences.getString("profile." + name.name, null))?.let { name to it } }.toMap(),
                 darkTheme = ThemeName.entries.firstOrNull { it.name == preferences.getString("darkTheme", null) },
             )
@@ -126,6 +129,8 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("darkTheme", settings.darkTheme?.name)
             .putStringSet("paused", settings.paused)
             .putString("quiet", settings.quiet?.toString())
+            .apply { preferences.all.keys.filter { it.startsWith("sim.") }.forEach(::remove) }
+            .apply { settings.simFor.forEach { (id, sim) -> putString("sim.$id", sim.toString()) } }
             .putStringSet("peopleThrough", settings.peopleThrough.map(Long::toString).toSet())
             .apply { settings.profiles.forEach { (name, profile) -> putString("profile." + name.name, profile.encode()) } }
             .putString("favourites", settings.favourites.joinToString(","))

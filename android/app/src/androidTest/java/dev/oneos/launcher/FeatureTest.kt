@@ -1,5 +1,10 @@
 package dev.oneos.launcher
 
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
+import dev.oneos.launcher.domain.Sim
+import dev.oneos.launcher.domain.Sims
+import dev.oneos.launcher.ui.people.PeopleView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -151,5 +156,56 @@ class FeatureTest {
         ui.onNodeWithContentDescription("Brightness").performSemanticsAction(SemanticsActions.SetProgress) { it(40f) }
         assertEquals(40, level)
         assertNull(stored.quiet)
+    }
+
+    private fun openBen() {
+        val people = phone.people.apply { view.value = PeopleView.One(phone.ben) }
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Are we still on for Friday")
+    }
+
+    @Test fun theSimAButtonNamesIsTheSimThatIsUsed() {
+        phone.sims = Sims(listOf(Sim(1, 0, "Home"), Sim(2, 1, "Work")), callsOn = 1, textsOn = 1)
+        openBen()
+        ui.onNodeWithText("Call Ben · SIM 1").performClick()
+        ui.onNodeWithText("Use SIM 2 (Work) for Ben").performClick()
+        ui.onNodeWithText("Call Ben · SIM 2").performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("Hi")
+        ui.onNodeWithText("Send to Ben").performClick()
+        assertEquals(listOf("5550100002", "5550100002@2"), phone.placed)
+        assertEquals(listOf("5550100002@2" to "Hi"), phone.sent)
+        ui.onNodeWithText("Let Android choose the SIM for Ben").performClick()
+        ui.onNodeWithText("Call Ben · SIM 1").assertExists()
+    }
+
+    @Test fun sharedTextIsADraftAndIsNotSent() {
+        val people = phone.people
+        people.sharing.value = "A link to read"
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Who is it for?")
+        ui.onAllNodesWithText("Missed call").onFirst().performClick()
+        appears("A link to read")
+        assertTrue(phone.quiet)
+        assertEquals("A link to read", phone.drafts[phone.asha])
+        assertNull(people.sharing.value)
+        ui.onNodeWithText("Send to Asha").performClick()
+        assertEquals(1, phone.sent.size)
+    }
+
+    @Test fun sharedTextGoesAfterWhatWasHalfWritten() {
+        phone.drafts[phone.ben] = "Hello"
+        val people = phone.people
+        people.sharing.value = "and this"
+        people.open(phone.ben)
+        assertEquals("Hello\nand this", phone.drafts[phone.ben])
+    }
+
+    @Test fun detailsAreShownWhenAskedFor() {
+        openBen()
+        ui.onNodeWithText("Email asha@example.com").assertDoesNotExist()
+        ui.onNodeWithText("More").performClick()
+        ui.onNodeWithText("Email asha@example.com").assertExists()
+        ui.onNodeWithText("Birthday on 12 March").assertExists()
+        assertTrue(phone.quiet)
     }
 }

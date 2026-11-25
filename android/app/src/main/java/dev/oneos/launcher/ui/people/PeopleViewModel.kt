@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.data.ContactDetails
+import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.data.SettingsStore
 import dev.oneos.launcher.domain.Timeline
@@ -116,6 +118,11 @@ class PeopleViewModel(
     }
 
     fun open(person: Person, at: Long? = null) {
+        sharing.value?.let { text ->
+            // After what was already half-written, never instead of it.
+            drafts[person] = listOf(drafts[person], text).filter(String::isNotBlank).joinToString("\n")
+            sharing.value = null
+        }
         view.value = PeopleView.One(person, at)
     }
 
@@ -127,6 +134,7 @@ class PeopleViewModel(
         view.value = PeopleView.List
         query.value = ""
         dialled.value = ""
+        sharing.value = null
     }
 
     private fun chosen() = settings.settings.value?.favourites.orEmpty()
@@ -143,6 +151,18 @@ class PeopleViewModel(
     fun unchoose(person: Person) {
         settings.settings.value?.let { stored -> settings.set(stored.copy(favourites = stored.favourites.filter { it != person.contactId })) }
     }
+
+    /** P-24: the SIM for this person's calls and texts, or null for whatever Android uses. */
+    fun setSim(person: Person, sim: Sim?) {
+        val id = person.contactId ?: return
+        settings.settings.value?.let { settings.set(it.copy(simFor = if (sim == null) it.simFor - id else it.simFor + (id to sim.subscriptionId))) }
+    }
+
+    /** P-23 */
+    suspend fun details(person: Person): ContactDetails = person.contactId?.let { contacts.details(it) } ?: ContactDetails()
+
+    /** P-22: text shared from another app, until someone is chosen for it. */
+    val sharing = MutableStateFlow<String?>(null)
 
     /** W-17: names by contact id, for settings. */
     val names: StateFlow<Map<Long, String>> = contacts.contacts
@@ -161,10 +181,10 @@ class PeopleViewModel(
 
     suspend fun photo(person: Person) = contacts.photo(person)
 
-    fun call(number: String) = callLog.placeCall(number)
+    fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
     /** False when Android refused it at once, so what was typed is kept. */
-    fun send(number: String, text: String): Boolean = sms.send(number, text).also { accepted ->
+    fun send(number: String, text: String, sim: Sim? = null): Boolean = sms.send(number, text, sim).also { accepted ->
         failedFor.value = if (accepted) null else People.phoneKey(number)
     }
 
