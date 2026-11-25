@@ -198,10 +198,10 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
         LaunchedEffect(newest, access) { list.scrollToItem(0) }
         // Read at its top, the list stays at its top when a notification lands. Read further down, it stays put.
         val listed = remember { Ref<Any>() }
+        val toList = groups to people // read here, so a change in either runs the effect
         SideEffect {
-            val now = groups to people
-            if (listed.value != now && list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset)
-            listed.value = now
+            if (listed.value != toList && list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset)
+            listed.value = toList
         }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp), state = list) {
             items(people, key = { "person:" + it.person.numbers.first() }) { recent ->
