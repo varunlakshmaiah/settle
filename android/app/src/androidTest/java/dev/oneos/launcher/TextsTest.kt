@@ -147,6 +147,18 @@ class TextsTest {
         assertEquals(1, t.subscription)
     }
 
+    @Test fun theListOfRecentTextsHasTextsAndPictures() {
+        store.arrived(parts(who, "in the list"), 1)
+        val row = store.notice(Mms.notice(notice("N7", "/m1", from = other))!!, 1)!!
+        store.fetched(message("id-7", "and a picture", picture = true), row, store.waiting(row)!!)
+        val found = eventually {
+            var last = emptyList<Sms>()
+            runBlocking { withTimeoutOrNull(2_000) { texts.recent.collect { last = it } } }
+            last.map { it.body }.takeIf { "in the list" in it && "and a picture" in it }
+        }
+        assertNotNull(found)
+    }
+
     @Test fun aLongTextIsOneText() {
         store.arrived(parts(who, "first ", "second ", "third"), 1)
         assertEquals("first second third", thread().single().body)
@@ -263,7 +275,8 @@ class TextsTest {
     @Test fun aStoreThatRefusesIsNotASave() {
         shell("cmd role add-role-holder android.app.role.SMS $before 0")
         assertEquals(true, eventually { (!store.mine).takeIf { it } })
-        assertNull(store.arrived(parts(who, "refused"), 1))
+        // Android takes a moment to close the store. From then on nothing counts as saved.
+        assertEquals(true, eventually { (store.arrived(parts(who, "refused"), 1) == null).takeIf { it } })
         assertNull(store.notice(Mms.notice(notice("N6", "/m1"))!!, 1))
     }
 

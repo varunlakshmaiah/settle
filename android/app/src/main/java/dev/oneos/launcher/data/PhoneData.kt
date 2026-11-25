@@ -351,8 +351,6 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         )
     }
 
-    override val recent = front.share(observedSms(RECENT_LIMIT, null, null))
-
     override fun thread(numbers: List<String>): Flow<List<Sms>> {
         // The store keeps each address as it arrived, so match loosely here and exactly by key below.
         val keys = numbers.map(People::phoneKey).toSet()
@@ -380,6 +378,9 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
             .combine(pictureMessages.onStart { if (pictureMessages.replayCache.isEmpty()) emit(emptyList()) }) { texts, pictures ->
                 (texts + pictures).sortedByDescending { it.time }
             }
+
+    // After the picture messages it is put together with: properties are made in the order they are written.
+    override val recent = front.share(observedSms(RECENT_LIMIT, null, null))
 
     private class Details(val address: String, val words: String, val pictures: List<String>, val other: Boolean, val group: Boolean)
 

@@ -10,11 +10,17 @@ cd "$(dirname "$0")"
 export JAVA_HOME
 ADB="$(sed -n 's/^sdk.dir=//p' local.properties)/platform-tools/adb -s $1"
 ./gradlew -q assembleDebug assembleDebugAndroidTest
+$ADB logcat -b crash -c
 $ADB install -r -t app/build/outputs/apk/debug/app-debug.apk >/dev/null
 $ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >/dev/null
 $ADB shell input keyevent KEYCODE_WAKEUP
 $ADB shell wm dismiss-keyguard
 for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR RECORD_AUDIO; do $ADB shell pm grant dev.oneos.launcher android.permission.$p; done
+# The tests use made-up data. This is the launcher itself, with the phone's own. Looked at from the install on, since
+# Android opens its home app again at once, and after two crashes Settle shows its plain screen.
+$ADB shell am start -n dev.oneos.launcher/.LauncherActivity >/dev/null
+sleep 8
+if $ADB logcat -b crash -d | grep -q 'Process: dev.oneos.launcher'; then echo "the launcher crashes when it is opened" >&2; exit 1; fi
 RECORD=""
 [ "$2" = record ] && RECORD=1 && set -- "$1" -e record true -e class dev.oneos.launcher.ScreensTest || set -- "$1"
 shift
