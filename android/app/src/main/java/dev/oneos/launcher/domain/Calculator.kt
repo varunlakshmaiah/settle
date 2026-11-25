@@ -42,6 +42,9 @@ object Calculator {
         private var i = 0
         var usedOperator = false
 
+        /** Where the last per cent stands, to tell one by itself from one in a product. */
+        private var lone = -1..-1
+
         fun atEnd() = i == s.length
 
         private fun take(c: Char): Boolean = (i < s.length && s[i] == c).also { if (it) i++ }
@@ -49,11 +52,12 @@ object Calculator {
         fun expression(): BigDecimal {
             var left = term()
             while (true) {
-                left = when {
-                    take('+') -> left + term()
-                    take('-') -> left - term()
-                    else -> return left
-                }
+                val sign = if (take('+')) 1 else if (take('-')) -1 else return left
+                val from = i
+                val right = term()
+                // "1000*12+18%" adds eighteen per cent of what is before it, as a till does.
+                val added = if (lone == from..i) left.multiply(right) else right
+                left = if (sign > 0) left + added else left - added
                 usedOperator = true
             }
         }
@@ -88,9 +92,11 @@ object Calculator {
 
         // "20%" is 0.2, so "240*15%" is 36.
         private fun percent(): BigDecimal {
+            val from = i
             val value = atom()
             if (!take('%')) return value
             usedOperator = true
+            lone = from..i
             return value.divide(BigDecimal(100), MathContext.DECIMAL64)
         }
 

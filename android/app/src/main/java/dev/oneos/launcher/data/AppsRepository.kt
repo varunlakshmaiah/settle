@@ -1,5 +1,8 @@
 package dev.oneos.launcher.data
 
+import androidx.core.content.ContextCompat
+import android.content.IntentFilter
+import android.content.BroadcastReceiver
 import android.telecom.TelecomManager
 import android.content.ComponentName
 import android.content.Context
@@ -82,8 +85,16 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
             }
         }
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
+        // Names are in the phone's language, and nothing else says that it changed.
+        val language = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) { trySend(Unit) }
+        }
+        ContextCompat.registerReceiver(context, language, IntentFilter(Intent.ACTION_LOCALE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         send(Unit)
-        awaitClose { launcherApps.unregisterCallback(callback) }
+        awaitClose {
+            launcherApps.unregisterCallback(callback)
+            context.unregisterReceiver(language)
+        }
     }.conflate().map {
         icons.clear()
         launcherApps.profiles.flatMap { user ->

@@ -1,5 +1,10 @@
 package dev.oneos.launcher
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import android.os.SystemClock
 import dev.oneos.launcher.service.textTo
 import android.content.pm.ActivityInfo
@@ -47,7 +52,6 @@ import dev.oneos.launcher.ui.GestureHostState
 import dev.oneos.launcher.ui.currentMinute
 import dev.oneos.launcher.ui.theme.LocalOneTheme
 import dev.oneos.launcher.ui.theme.themeFor
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +65,7 @@ import dev.oneos.launcher.domain.PlacedWidget
 class LauncherActivity : ComponentActivity() {
 
     private val host = GestureHostState()
+    private var drawnOnce = false
     // P-25. Refused, Settle leaves Android's list of SMS apps again. Only on Android's own answer: for a moment after
     // "yes" Android still names the old app, and leaving the list then would give the role straight back.
     private val askForSms = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -162,9 +167,13 @@ class LauncherActivity : ComponentActivity() {
 
     private fun placeWidget() {
         val widget = adding ?: return
-        adding = null
         val store = (application as OneOsApplication).settings
-        store.settings.value?.let { store.set(it.copy(widgets = it.widgets + widget)) }
+        // Android may have made Settle again behind the widget's setup screen, and the settings be on their way.
+        lifecycleScope.launch {
+            val now = store.settings.filterNotNull().first()
+            adding = null
+            store.set(now.copy(widgets = now.widgets + widget))
+        }
     }
 
     // A widget's setup screen can be missing or closed to other apps. Then nothing is added (WG-2).
@@ -265,14 +274,20 @@ class LauncherActivity : ComponentActivity() {
                 WaitingViewModel(app.unanswered, app.notifications, app.callLog, app.sms, app.seen, app.torch, app.settings, app.drafts, app.apps)
             }
             // TH-1: a new theme, or a new Serif tone, fades in over about 200 ms with no restart.
-            Crossfade(theme, animationSpec = tween(200), label = "theme") { shown ->
+            // The screens themselves stay as they are, with their place and what is half typed.
+            val fade = remember(theme) { Animatable(if (drawnOnce) 0f else 1f) }
+            LaunchedEffect(theme) {
+                drawnOnce = true
+                fade.animateTo(1f, tween(200))
+            }
+            theme.let { shown ->
                 CompositionLocalProvider(
                     LocalOneTheme provides shown,
                     LocalSims provides sims.copy(chosen = stored.simFor),
                     LocalIndication provides remember(shown) { PressAndFocus(shown.colors.ink, shown.colors.ground) },
                 ) {
                     // On a very wide screen the whole stays this wide, in the middle. Lists keep a phone's width inside it.
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }, contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = 1200.dp).fillMaxHeight().clipToBounds()) {
                     GestureHost(
                         state = host,

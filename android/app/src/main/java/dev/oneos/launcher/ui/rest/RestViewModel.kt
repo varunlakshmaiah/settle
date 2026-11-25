@@ -57,7 +57,10 @@ class RestViewModel(
     /** The one item for the resting card, or null for none (R-2). Runs only while rest is on screen. */
     val card: StateFlow<RestCard?> = combine(unanswered, calendar.upcoming, minutes, notThese, birthdays) { waiting, events, now, skip, born ->
         val alarm = systemApps.nextAlarm()?.takeIf { it - now in 0..ALARM_WINDOW }
-        RestCardRanker.pick(waiting, Agenda.next(events, now, EVENT_WINDOW), alarm, skip, systemApps.lowBattery(), born)
+        val low = systemApps.lowBattery()
+        // Charged, the next low battery is a new one.
+        if (low == null) notThese.update { all -> all.filterNot { it is RestCard.BatteryLow }.toSet() }
+        RestCardRanker.pick(waiting, Agenda.upNext(events, now, EVENT_WINDOW), alarm, skip, low, born)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** R-3: show the next candidate. */
@@ -65,7 +68,7 @@ class RestViewModel(
 
     fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
-    fun open(event: CalendarEvent) = systemApps.openEvent(event.id)
+    fun open(event: CalendarEvent) = systemApps.openEvent(event)
 
     /** R-8 */
     fun join(event: CalendarEvent): Boolean = event.link?.let(systemApps::openLink) ?: false

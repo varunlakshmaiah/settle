@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.CalendarEvent
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import android.telephony.PhoneNumberUtils
@@ -315,8 +316,11 @@ class SystemApps(private val context: Context) {
             start(Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
 
     /** D-2: one event in the phone's calendar app. */
-    fun openEvent(id: Long): Boolean =
-        start(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id)))
+    fun openEvent(event: CalendarEvent): Boolean = start(
+        // Which occurrence it is, for one that repeats.
+        Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.id))
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
+    )
 
     /**
      * The system dialog that offers Settle as the home app (L-2), or null if it already is.

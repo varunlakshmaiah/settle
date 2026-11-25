@@ -214,7 +214,11 @@ fun SwipeRow(
         val gone = away
         if (gone != null && offset < 0) {
             val out = -offset > width / 3f || velocity < -flick
-            slide(if (out) -width.toFloat() else 0f) { if (out) gone.run() }
+            slide(if (out) -width.toFloat() else 0f) { if (out) {
+                gone.run()
+                // Something newer may have come into this row meanwhile.
+                offset = 0f
+            } }
             return
         }
         val open = if (offset > 0) rightSide.toFloat() else -leftSide.toFloat()

@@ -37,8 +37,11 @@ object Agenda {
      * The next timed event that starts within [within] milliseconds of [now], or one that has just
      * started and can still be joined, or null (R-2, R-8, D-1).
      */
-    fun next(events: List<CalendarEvent>, now: Long, within: Long): CalendarEvent? =
-        events.filter { !it.allDay && (it.begin > now && it.begin - now <= within || Meetings.joinable(it, now)) }.minByOrNull { it.begin }
+    fun next(events: List<CalendarEvent>, now: Long, within: Long): CalendarEvent? = upNext(events, now, within).firstOrNull()
+
+    /** All of them, the soonest first, so that one that was refused makes room (R-3). */
+    fun upNext(events: List<CalendarEvent>, now: Long, within: Long): List<CalendarEvent> =
+        events.filter { !it.allDay && (it.begin > now && it.begin - now <= within || Meetings.joinable(it, now)) }.sortedBy { it.begin }
 
     private fun CalendarEvent.allDayDates(): ClosedRange<LocalDate> {
         fun date(time: Long) = Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC).toLocalDate()

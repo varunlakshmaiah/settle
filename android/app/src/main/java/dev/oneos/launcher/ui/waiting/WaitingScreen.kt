@@ -294,7 +294,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         },
                         onSend = { number, text ->
                             if (!sendPermission.granted) onOpenPerson(recent.person).let { false }
-                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { failed = if (it) null else People.phoneKey(number) }
+                            else viewModel.send(number, text, sims.chosenFor(recent.person)).also { if (it) viewModel.answered(recent); failed = if (it) null else People.phoneKey(number) }
                         },
                         failed = failed == People.phoneKey(recent.number),
                     )
@@ -521,8 +521,10 @@ private fun PersonWaiting(
 private fun NoteRow(note: Note, drafts: Drafts, onReply: ((String) -> Boolean)?, onHold: () -> Unit, quiet: Boolean = false, whole: Boolean = false, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
-    var replying by rememberSaveable(note.key) { mutableStateOf(drafts[note.key].isNotEmpty()) }
-    val reply = drafts[note.key]
+    // One notification can be used for one chat after another: the words are for the one they were written to (rule 2).
+    val draftKey = note.key + "|" + note.title
+    var replying by rememberSaveable(draftKey) { mutableStateOf(drafts[draftKey].isNotEmpty()) }
+    val reply = drafts[draftKey]
     Column(Modifier.fillMaxWidth().background(theme.colors.ground)) {
         Rule()
         Row(
@@ -560,12 +562,12 @@ private fun NoteRow(note: Note, drafts: Drafts, onReply: ((String) -> Boolean)?,
             // Rule 2: the reply goes only from the tap on Send, a control that names the send and who it is to.
             ReplyBox(
                 reply,
-                onValueChange = { drafts[note.key] = it },
+                onValueChange = { drafts[draftKey] = it },
                 hint = stringResource(R.string.reply_to, note.title),
                 send = stringResource(R.string.send_to_person, note.title),
             ) {
                 if (onReply.invoke(reply.trim())) {
-                    drafts[note.key] = ""
+                    drafts[draftKey] = ""
                     replying = false
                 }
             }

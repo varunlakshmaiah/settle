@@ -97,7 +97,7 @@ class PeopleTest {
             contacts, listOf(missed("9000000001", 10)), listOf(unread("9000000002", 20), unread("9000000003", 30)), emptyMap(), 0,
         )
         val event = CalendarEvent(1, "Review", 100, 200, allDay = false)
-        val cards = RestCardRanker.candidates(waiting, event, 500)
+        val cards = RestCardRanker.candidates(waiting, listOf(event), 500)
         assertEquals(
             listOf("call Asha", "text Cy", "text Ben", "event Review", "alarm 500"),
             cards.map {
@@ -111,10 +111,10 @@ class PeopleTest {
                 }
             },
         )
-        assertEquals(cards[1], RestCardRanker.pick(waiting, event, 500, setOf(cards[0])))
-        assertEquals(RestCard.NextAlarm(500), RestCardRanker.pick(emptyList(), event, 500, setOf(RestCard.NextEvent(event))))
-        assertEquals(null, RestCardRanker.pick(waiting, event, 500, cards.toSet()))
-        assertEquals(null, RestCardRanker.pick(emptyList(), null, null, emptySet()))
+        assertEquals(cards[1], RestCardRanker.pick(waiting, listOf(event), 500, setOf(cards[0])))
+        assertEquals(RestCard.NextAlarm(500), RestCardRanker.pick(emptyList(), listOf(event), 500, setOf(RestCard.NextEvent(event))))
+        assertEquals(null, RestCardRanker.pick(waiting, listOf(event), 500, cards.toSet()))
+        assertEquals(null, RestCardRanker.pick(emptyList(), emptyList(), null, emptySet()))
     }
 
     @Test fun dialPadSuggestsContactsOnceThreeDigitsAreIn() {
@@ -126,9 +126,9 @@ class PeopleTest {
 
     @Test fun aLowBatteryComesAfterPeopleAndBeforeEvents() {
         val event = CalendarEvent(1, "Review", 100, 200, allDay = false)
-        val cards = RestCardRanker.candidates(emptyList(), event, 500, lowBattery = 10)
+        val cards = RestCardRanker.candidates(emptyList(), listOf(event), 500, lowBattery = 10)
         assertEquals(listOf(RestCard.BatteryLow(10), RestCard.NextEvent(event), RestCard.NextAlarm(500)), cards)
-        assertEquals(RestCard.NextEvent(event), RestCardRanker.pick(emptyList(), event, null, setOf(RestCard.BatteryLow(10)), 10))
+        assertEquals(RestCard.NextEvent(event), RestCardRanker.pick(emptyList(), listOf(event), null, setOf(RestCard.BatteryLow(10)), 10))
     }
 
     @Test fun favouritesAreStarredThenMostContactedContactsOnly() {

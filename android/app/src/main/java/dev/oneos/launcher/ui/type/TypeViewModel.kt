@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import java.time.ZoneOffset
 import dev.oneos.launcher.data.Settings
 import dev.oneos.launcher.data.withTheme
 import dev.oneos.launcher.domain.Days
@@ -271,7 +272,7 @@ internal fun typeResults(
         listOf(Action.CopyNumber(number), Action.CallNumber(number), Action.TextNumber(number)).map(TypeResult::Run)
     } else emptyList()
     // "+91 98765-43210" is a number, not a sum: digits split by a space are never a sum.
-    val calc = if (numberRows.isNotEmpty() && command is Command.Calculate && Regex("""\d\s+\d""").containsMatchIn(line)) emptyList() else commandRows
+    val calc = if (numberRows.isNotEmpty() && command is Command.Calculate && (Regex("""\d\s+\d""").containsMatchIn(line) || dashed(line))) emptyList() else commandRows
 
     // T-18: "yt cats" searches inside YouTube, when the first word names an app with a search screen.
     val searchRows = if (rest.isNotEmpty() && matchingApps.isEmpty() && (command == null || command is Command.Session)) {
@@ -301,12 +302,17 @@ internal fun typeResults(
         // One that was not added on purpose, only when nothing else has that name.
         .filter { it.pinned || matchingPeople.isEmpty() && apps.isEmpty() }.take(3).map { TypeResult.Shortcut(it) }
     // Enter runs the top row: a guess, or an app to open, stays under an app whose own name was typed ("phone pe").
-    val late = (guessed || command is Command.Open) && matchingApps.any { (Search.score(line, it.name) ?: 9) <= 3 }
+    val late = (guessed || command is Command.Open) && matchingApps.any { (Search.score(line, it.name) ?: 9) <= 3 } ||
+        // "google pay" is an app first, though "google" also searches.
+        (command is Command.WebSearch || command is Command.Map || command is Command.Note || command is Command.NewEvent) && matchingApps.any { Search.score(line, it.name) == 0 }
     val rows = listOfNotNull(alias?.let { TypeResult.Installed(it) }) + (if (named) emptyList() else themeRows) + linkRows + (if (late) emptyList() else calc) +
         numberRows + searchRows + snippetRows + matchingPeople.map(TypeResult::Contact) + apps + byOwnName + (if (named) themeRows else emptyList()) + (if (late) calc else emptyList())
     // "open cam" can find one app as a request and as a name. A row is listed once: the list's keys must differ.
     return rows.distinct()
 }
+
+// "080-12345678": a number as it is printed. "500-200" is a sum.
+private fun dashed(line: String) = Regex("""\d+(?:-\d+)+""").matches(line) && (line.count(Char::isDigit) >= 10 || line.startsWith("0") || line.startsWith("1800"))
 
 private const val DAY = 24L * 60 * 60 * 1000
 
@@ -477,7 +483,7 @@ class TypeViewModel(
     fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
     fun open(event: CalendarEvent) {
-        if (!systemApps.openEvent(event.id)) messages.tryEmit(Message(R.string.no_calendar_app))
+        if (!systemApps.openEvent(event)) messages.tryEmit(Message(R.string.no_calendar_app))
     }
 
     /** R-8 */
@@ -501,7 +507,7 @@ class TypeViewModel(
                 else messages.tryEmit(Message(R.string.no_clock_app))
             Action.ShowTimers -> if (!systemApps.showTimers()) messages.tryEmit(Message(R.string.no_clock_app))
             is Action.AddEvent -> {
-                val begin = action.date.atTime(action.time ?: LocalTime.MIDNIGHT).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                val begin = (action.time?.let { action.date.atTime(it).atZone(ZoneId.systemDefault()) } ?: action.date.atStartOfDay(ZoneOffset.UTC)).toInstant().toEpochMilli()
                 if (systemApps.addEvent(action.title, begin, allDay = action.time == null)) query.value = ""
                 else messages.tryEmit(Message(R.string.no_calendar_app))
             }

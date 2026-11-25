@@ -48,7 +48,7 @@ class OneNotificationListener : NotificationListenerService() {
         if (cameBack) snoozedUntil.update { it - sbn.key }
         // The mode first: working out what arrived asks Android two questions, wasted while holding is off.
         val rule = rule(now)
-        if (!cameBack && rule.any && Holding.shouldHold(arrival(sbn), rule.mode, now, rule.quiet)) {
+        if (!cameBack && rule.any && !summaryOfSome(sbn) && Holding.shouldHold(arrival(sbn), rule.mode, now, rule.quiet)) {
             // Android keeps it and posts it again, with its sound, when the time is up.
             val wait = Duration.between(now, Holding.nextDelivery(rule.mode, now, rule.quiet, rule.until)).toMillis()
             runCatching { snoozeNotification(sbn.key, wait) }
@@ -56,16 +56,28 @@ class OneNotificationListener : NotificationListenerService() {
             return
         }
         active.update { it + (sbn.key to sbn) }
-        if (cameBack || rule.any) refreshHeld()
+        if (cameBack) refreshHeld()
     }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
         active.update { it - sbn.key }
         // A snooze takes effect a moment after it is asked for. Its removal is when the held list is right.
-        if (rule(LocalDateTime.now()).any || snoozedUntil.value.isNotEmpty()) refreshHeld()
+        if (reason == REASON_SNOOZED || sbn.key in away) refreshHeld()
     }
 
-    private fun arrival(sbn: StatusBarNotification): Arrival {
+    // Holding a group's summary would take its messages away with it.
+    private fun summaryOfSome(sbn: StatusBarNotification): Boolean =
+        sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 &&
+            active.value.values.any { it.groupKey == sbn.groupKey && it.key != sbn.key && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+
+    private fun arrival(sbn: StatusBarNotification): Arrival = try {
+        read(sbn)
+    } catch (e: RuntimeException) {
+        // What cannot be read is not held.
+        Arrival(sbn.notification.category, ongoing = true, conversation = false, fromCoreApp = false)
+    }
+
+    private fun read(sbn: StatusBarNotification): Arrival {
         val notification = sbn.notification
         val dialer = getSystemService(TelecomManager::class.java)?.defaultDialerPackage
         val core = setOf("android", "com.android.systemui", packageName, dialer, Telephony.Sms.getDefaultSmsPackage(this))

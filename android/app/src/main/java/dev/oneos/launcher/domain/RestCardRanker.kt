@@ -22,7 +22,7 @@ object RestCardRanker {
      */
     fun candidates(
         unanswered: List<Recent>,
-        nextEvent: CalendarEvent?,
+        events: List<CalendarEvent>,
         nextAlarm: Long?,
         lowBattery: Int? = null,
         birthdays: List<Person> = emptyList(),
@@ -37,17 +37,19 @@ object RestCardRanker {
             people.filterIsInstance<RestCard.UnreadText>() +
             listOfNotNull(
                 lowBattery?.let(RestCard::BatteryLow),
-                nextEvent?.let(RestCard::NextEvent),
-            ) + birthdays.map(RestCard::Birthday) + listOfNotNull(nextAlarm?.let(RestCard::NextAlarm))
+            ) + events.map(RestCard::NextEvent) + birthdays.map(RestCard::Birthday) + listOfNotNull(nextAlarm?.let(RestCard::NextAlarm))
     }
 
     /** The first candidate the user has not answered "Not this" to (R-3), or null for no card. */
     fun pick(
         unanswered: List<Recent>,
-        nextEvent: CalendarEvent?,
+        events: List<CalendarEvent>,
         nextAlarm: Long?,
         notThese: Set<RestCard>,
         lowBattery: Int? = null,
         birthdays: List<Person> = emptyList(),
-    ): RestCard? = candidates(unanswered, nextEvent, nextAlarm, lowBattery, birthdays).firstOrNull { it !in notThese }
+    ): RestCard? = candidates(unanswered, events, nextAlarm, lowBattery, birthdays).firstOrNull { card ->
+        // Refused at 15, it is not a new one at 14.
+        card !in notThese && !(card is RestCard.BatteryLow && notThese.any { it is RestCard.BatteryLow })
+    }
 }

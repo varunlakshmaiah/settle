@@ -77,7 +77,7 @@ class RestFeaturesTest {
 
     @Test fun `a birthday comes after the next event and before the alarm`() {
         val asha = Person("Asha", listOf("1"))
-        val cards = RestCardRanker.candidates(emptyList(), call, 500, birthdays = listOf(asha))
+        val cards = RestCardRanker.candidates(emptyList(), listOf(call), 500, birthdays = listOf(asha))
         assertEquals(listOf(RestCard.NextEvent(call), RestCard.Birthday(asha), RestCard.NextAlarm(500)), cards)
     }
 

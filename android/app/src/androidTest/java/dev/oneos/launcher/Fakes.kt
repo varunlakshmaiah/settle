@@ -132,7 +132,7 @@ class Phone {
         override val dismissed = MutableStateFlow(emptyList<Note>())
         override fun reopen(note: Note): Boolean { reopened += note.title; return true }
         override fun heldUntil(now: LocalDateTime) = now
-        override fun reply(key: String, text: String): Boolean { replies += text; return true }
+        override fun reply(note: Note, text: String): Boolean { replies += text; return true }
         override fun media(key: String, command: MediaCommand) = Unit
     }
     val systemApps = SystemApps(InstrumentationRegistry.getInstrumentation().targetContext)

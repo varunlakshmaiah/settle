@@ -27,10 +27,10 @@ object HindiWords {
         val line = typed.map { c -> if (c in '०'..'९') '0' + (c - '०') else c }.joinToString("")
         timer.matchEntire(line)?.let { m -> return "timer ${m.groupValues[1]}${units.getValue(m.groupValues[2])}" }
         (alarm.matchEntire(line) ?: wake.matchEntire(line))?.let { m ->
-            // रात 12 is midnight, and रात 1 to 4 are the small hours.
+            // रात 12 is midnight, and रात 1 to 5 are the small hours.
             val half = when (m.groupValues[1]) {
                 "सुबह" -> "am"
-                "रात" -> if (m.groupValues[2].toInt().let { it == 12 || it in 1..4 }) "am" else "pm"
+                "रात" -> if (m.groupValues[2].toInt().let { it == 12 || it in 1..5 }) "am" else "pm"
                 "शाम" -> "pm"
                 else -> ""
             }

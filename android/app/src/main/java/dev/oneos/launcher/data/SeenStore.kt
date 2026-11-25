@@ -34,7 +34,7 @@ class PreferencesSeenStore(context: Context, scope: CoroutineScope) : SeenStore 
         scope.launch(Dispatchers.IO) {
             // Nothing older than a week counts as waiting, so an older mark does nothing and its number is dropped.
             val old = System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000
-            val stored = preferences.all.mapNotNull { (key, value) -> (value as? Long)?.let { key to it } }.toMap()
+            val stored = preferences.all.mapNotNull { (key, value) -> (value as? Long)?.let { key to minOf(it, System.currentTimeMillis()) } }.toMap()
             seen.update { stored.filterValues { time -> time >= old } + it }
             preferences.edit().apply { stored.filterValues { it < old }.keys.forEach(::remove) }.apply()
         }

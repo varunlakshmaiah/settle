@@ -23,8 +23,13 @@ object PlainWords {
         // Alarms
         Form("""(?:wake me(?: up)?|set(?: me)? an alarm|alarm) in (.+)""") { (d) -> duration(d)?.let { "alarm in $it" } },
         Form("""(?:wake me(?: up)?|set(?: me)? an alarm|make an alarm|alarm) (?:at|for|by) (.+)""") { (t) -> alarm(t) },
+        Form("""alarm (\d.*?) (?:in the )?(morning|afternoon|evening)""") { (t, part) -> alarm("$t in the $part") },
+        Form("""alarm (\d.*? (?:at night|tonight))""") { (t) -> alarm(t) },
         Form("""wake me(?: up)? (.+)""") { (t) -> alarm(t) },
         // Calendar
+        Form("""remind me (in \d{1,3} ?(?:m|mins?|minutes?|h|hrs?|hours?)|at .+?|tomorrow(?: at .+?)?|today(?: at .+?)?|on .+?) (?:to|about|that) (.+)""") { (time, what) ->
+            "event " + if (time.startsWith("in ", ignoreCase = true)) "$what $time" else when0("$what $time")
+        },
         Form("""remind me (?:to|about|that) (.+)""") { (what) -> "event " + when0(what) },
         Form("""(?:add|put|create|schedule|make|book)(?: an?)? (?:event|meeting|appointment|reminder)(?: called| for| about| to)? (.+)""") { (what) -> "event " + when0(what) },
         Form("""(?:add|put|schedule) (.+?) (?:to|in|on) (?:my |the )?calendar(?: (?:for |on )?(.+))?""") { (what, time) -> "event " + when0("$what $time".trim()) },
@@ -116,6 +121,8 @@ object PlainWords {
         Regex("""(\d{1,2}) and a half (?:minutes?|mins?)""").matchEntire(t)?.let { return (it.groupValues[1].toInt() * 60 + 30).toString() + "s" }
         Regex("""(?:an|(\d{1,2})) ?(?:hours?|hrs?|h),?(?: and)? (\d{1,2}) ?(?:minutes?|mins?|m)""").matchEntire(t)
             ?.let { return it.groupValues[1].ifEmpty { "1" } + "h" + it.groupValues[2].padStart(2, '0') }
+        Regex("""(\d{1,3}) ?(?:minutes?|mins?|m),?(?: and)? (\d{1,2}) ?(?:seconds?|secs?|s)""").matchEntire(t)
+            ?.let { return (it.groupValues[1].toInt() * 60 + it.groupValues[2].toInt()).toString() + "s" }
         Regex("""(\d{1,2}) ?(?:hours?|hrs?|h)""").matchEntire(t)?.let { return it.groupValues[1] + "h" }
         Regex("""(\d{1,4}) ?(?:minutes?|mins?|m)""").matchEntire(t)?.let { return it.groupValues[1] + " min" }
         Regex("""(\d{1,5}) ?(?:seconds?|secs?|s)""").matchEntire(t)?.let { return it.groupValues[1] + "s" }
@@ -137,8 +144,8 @@ object PlainWords {
             night = m.groupValues[3].isNotEmpty()
             t = m.groupValues[1]
         }
-        // At night, twelve is midnight and one to four are the small hours.
-        fun half(hour: Int) = if (night && (hour == 12 || hour in 1..4)) " am" else part
+        // At night, twelve is midnight and one to five are the small hours.
+        fun half(hour: Int) = if (night && (hour == 12 || hour in 1..5)) " am" else part
         past.matchEntire(t)?.let { m ->
             val minutes = when (m.groupValues[1]) { "half" -> 30; "quarter", "a quarter" -> 15; else -> m.groupValues[1].toInt() }
             val hour = m.groupValues[3].toInt()

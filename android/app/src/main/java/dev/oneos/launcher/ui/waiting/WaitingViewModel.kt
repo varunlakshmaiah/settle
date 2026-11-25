@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import kotlinx.coroutines.launch
 import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.data.at
 import kotlinx.coroutines.flow.first
@@ -48,8 +49,11 @@ class WaitingViewModel(
     val undo = Undo(viewModelScope)
 
     /** W-5: what is playing, or paused, if any app has a media notification up. */
-    val media: StateFlow<Note?> = notifications.notes.map { notes -> notes.firstOrNull { it.kind == NoteKind.Media } }
+    val media: StateFlow<Note?> = notifications.notes.map(::playing)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // The one that plays, though another was put up later.
+    private fun playing(notes: List<Note>) = notes.filter { it.kind == NoteKind.Media }.let { all -> all.firstOrNull { it.playing } ?: all.firstOrNull() }
 
     val access: StateFlow<Boolean> =
         notifications.access.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
@@ -67,7 +71,8 @@ class WaitingViewModel(
     val groups: StateFlow<List<Pair<String, List<Note>>>> = combine(notifications.notes, unanswered, undo.hidden) { notes, waiting, hidden ->
         val names = waiting.map { it.person.name }.toSet()
         val numbers = waiting.flatMap { it.person.numbers }.map(People::phoneKey).toSet()
-        notes.filterNot { it.id in hidden || it.kind == NoteKind.Media || it.kind != NoteKind.Other && (it.title in names || it.text in names || People.phoneKey(it.title) in numbers) }
+        val above = playing(notes)
+        notes.filterNot { it.id in hidden || it == above || it.kind != NoteKind.Other && it.kind != NoteKind.Media && (it.title in names || it.text in names || People.phoneKey(it.title) in numbers) }
             .groupBy { it.app }.toList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -82,7 +87,7 @@ class WaitingViewModel(
     fun reopen(note: Note): Boolean = notifications.reopen(note)
 
     /** W-9. False when the app has withdrawn the reply action, so the screen can say so. */
-    fun reply(note: Note, text: String): Boolean = notifications.reply(note.key, text)
+    fun reply(note: Note, text: String): Boolean = notifications.reply(note, text)
 
     fun open(note: Note) = notifications.open(note.key)
 
@@ -114,8 +119,21 @@ class WaitingViewModel(
     /** Swiping a person away: it stops waiting here, and stays untouched in the phone's own apps. */
     fun dismiss(recent: Recent) = undo.dismiss(Leaving(id(recent), recent.person.name) { markSeen(recent) })
 
-    private fun markSeen(recent: Recent) =
+    private fun markSeen(recent: Recent) {
         seenStore.markSeen(recent.person.numbers.map(People::phoneKey), recent.last.time)
+        answered(recent)
+    }
+
+    /** The phone's own notice of what was dismissed or answered here goes too, or it would come up in its place. */
+    fun answered(recent: Recent) {
+        val keys = recent.person.numbers.map(People::phoneKey).toSet()
+        viewModelScope.launch {
+            notifications.notes.first()
+                .filter { it.kind == NoteKind.Message || it.kind == NoteKind.MissedCall }
+                .filter { it.title == recent.person.name || it.text == recent.person.name || People.phoneKey(it.title) in keys }
+                .forEach(notifications::dismiss)
+        }
+    }
 
     fun heldUntil(now: LocalDateTime): LocalDateTime = notifications.heldUntil(now)
 

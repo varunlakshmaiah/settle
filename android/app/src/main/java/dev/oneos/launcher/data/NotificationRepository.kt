@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.service.notification.NotificationListenerService
 import dev.oneos.launcher.domain.People
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.Manifest
@@ -108,7 +109,7 @@ interface NotificationRepository {
      * W-9: sends [text] through the notification's own reply action, exactly as replying from
      * Android's shade would. Only ever called from a tap on a control that names the send (rule 2).
      */
-    fun reply(key: String, text: String): Boolean
+    fun reply(note: Note, text: String): Boolean
 
     /** W-5: play, pause or skip, sent to the app that posted the media notification. */
     fun media(key: String, command: MediaCommand)
@@ -119,7 +120,11 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     // Access is given in system settings, so it can only have changed while the launcher was away.
     override val access = front.resumes.map {
         val listeners = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
-        ComponentName(context, OneNotificationListener::class.java).flattenToString() in listeners.split(':')
+        val listener = ComponentName(context, OneNotificationListener::class.java)
+        (listener.flattenToString() in listeners.split(':')).also { given ->
+            // Some phones leave it unbound after an update or a clean-up, with the switch still on.
+            if (given && OneNotificationListener.connected == null) runCatching { NotificationListenerService.requestRebind(listener) }
+        }
     }.distinctUntilChanged()
 
     override val notes = OneNotificationListener.active.map { active -> active.values.toNotes() }
@@ -152,7 +157,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
         val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
         // A group's summary repeats what its children already say.
         return filter { listed(it) && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
-            .mapNotNull { sbn ->
+            .mapNotNull { sbn -> try {
                 val extras = sbn.notification.extras
                 val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
                 var text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
@@ -185,7 +190,9 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                         else -> NoteKind.Other
                     },
                 )
-            }
+            } catch (e: RuntimeException) {
+                null // before Android 13 an app's own kind of extra cannot be read by another
+            } }
             .sortedByDescending { it.time }
     }
 
@@ -246,8 +253,10 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
         OneNotificationListener.snoozedUntil.update { it + (note.key to at) }
     }
 
-    override fun reply(key: String, text: String): Boolean {
-        val notification = OneNotificationListener.active.value[key]?.notification ?: return false
+    override fun reply(note: Note, text: String): Boolean {
+        val notification = OneNotificationListener.active.value[note.key]?.notification ?: return false
+        // It may be about someone else by now.
+        if (notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty() != note.title) return false
         val action = replyAction(notification) ?: return false
         val inputs = action.remoteInputs
         val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }

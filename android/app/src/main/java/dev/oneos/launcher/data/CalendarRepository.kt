@@ -66,7 +66,9 @@ class AndroidCalendarRepository(private val context: Context, front: Front) : Ca
                 Instances.EVENT_ID, Instances.TITLE, Instances.BEGIN, Instances.END, Instances.ALL_DAY,
                 Instances.EVENT_LOCATION, Instances.DESCRIPTION,
             ),
-            "${Instances.VISIBLE} = 1", null, "${Instances.BEGIN} ASC",
+            "${Instances.VISIBLE} = 1 AND (${Instances.STATUS} IS NULL OR ${Instances.STATUS} != ${Instances.STATUS_CANCELED})" +
+                " AND (${Instances.SELF_ATTENDEE_STATUS} IS NULL OR ${Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED})",
+            null, "${Instances.BEGIN} ASC",
         )?.use { c ->
             while (c.moveToNext()) {
                 val place = c.getString(5).orEmpty()
