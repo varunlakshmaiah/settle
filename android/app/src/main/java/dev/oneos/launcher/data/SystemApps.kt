@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.os.UserHandle
 import android.content.pm.PackageManager
 import android.provider.Telephony
 import android.content.res.Configuration
@@ -67,8 +68,8 @@ class SystemApps(private val context: Context) {
     fun openCamera(): Boolean = start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
 
     /** T-10: Android's own "uninstall this app?" dialog. Nothing is removed until the user confirms there. */
-    fun uninstall(packageName: String): Boolean =
-        start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)))
+    fun uninstall(packageName: String, user: UserHandle): Boolean =
+        start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)).putExtra(Intent.EXTRA_USER, user))
 
     /** T-12: one page of Android's settings. */
     fun openSettingsPage(page: SettingsPage): Boolean {

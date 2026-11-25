@@ -79,6 +79,11 @@ class PeopleViewModel(
         }
             .whileShown()
 
+    /** The numbers of every call and text, newest first. */
+    val latest: StateFlow<List<String>> = combine(callLog.calls, sms.recent) { calls, texts ->
+        (calls.map { it.time to it.number } + texts.map { it.time to it.address }).sortedByDescending { it.first }.map { it.second }.distinct()
+    }.whileShown()
+
     val recents: StateFlow<List<Recent>> =
         combine(contacts.contacts, callLog.calls, sms.recent) { c, calls, texts -> People.recents(c, calls, texts) }
             .whileShown()

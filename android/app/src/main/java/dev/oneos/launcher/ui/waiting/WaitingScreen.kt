@@ -226,11 +226,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             listed.value = toList
         }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp).onFocusChanged { typing = it.hasFocus }, state = list) {
-            items(people, key = { "person:" + it.person.numbers.first() }) { recent ->
+            items(people, key = { "person:" + it.person.key }) { recent ->
                 val menu = personMenu(
-                    context, recent.person,
+                    context, recent.person, recent.number,
                     onCall = {
-                        if (callPermission.granted) toldIfNot(context, viewModel.call(recent.person.numbers.first(), sims.chosenFor(recent.person)))
+                        if (callPermission.granted) toldIfNot(context, viewModel.call(it, sims.chosenFor(recent.person)))
                         else onOpenPerson(recent.person)
                     },
                     onText = { onOpenPerson(recent.person) },

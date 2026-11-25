@@ -224,7 +224,7 @@ fun TypeScreen(
             val person = result.person
             personMenu(
                 context, person,
-                onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(person.numbers.first(), sims.chosenFor(person))) else onOpenPerson(person) },
+                onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(it, sims.chosenFor(person))) else onOpenPerson(person) },
                 onText = { onOpenPerson(person) },
                 sims = sims,
             )

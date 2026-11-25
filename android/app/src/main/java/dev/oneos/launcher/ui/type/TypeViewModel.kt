@@ -455,7 +455,7 @@ class TypeViewModel(
     fun showInfo(app: App) = apps.showInfo(app)
 
     fun uninstall(app: App) {
-        if (!systemApps.uninstall(app.component.packageName)) messages.tryEmit(Message(R.string.uninstall_failed, app.name))
+        if (!systemApps.uninstall(app.component.packageName, app.user)) messages.tryEmit(Message(R.string.uninstall_failed, app.name))
     }
 
     fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)

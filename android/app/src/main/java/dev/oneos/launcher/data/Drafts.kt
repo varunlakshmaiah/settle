@@ -1,7 +1,6 @@
 package dev.oneos.launcher.data
 
 import androidx.compose.runtime.mutableStateMapOf
-import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Person
 
 /** P-17: half-written texts and replies. In memory only (rule 3), so a restart clears them. */
@@ -9,7 +8,7 @@ class Drafts {
 
     private val texts = mutableStateMapOf<String, String>()
 
-    private fun key(person: Person) = People.phoneKey(person.numbers.first())
+    private fun key(person: Person) = person.key
 
     operator fun get(person: Person): String = get(key(person))
 

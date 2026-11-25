@@ -186,6 +186,12 @@ class TextsTest {
         assertEquals("one part failed", SmsStatus.Failed, thread().first { it.body == "In two parts" }.status)
     }
 
+    @Test fun aTextToANumberWithSpacesIsInItsConversation() {
+        store.sending("+1 555 017 7001", "with spaces", null)
+        assertEquals(listOf("with spaces"), thread().map { it.body })
+        context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "address = ?", arrayOf("+1 555 017 7001"))
+    }
+
     @Test fun onlyTheirTextsAreMarkedRead() {
         store.arrived(parts(who, "theirs"), 1)
         store.arrived(parts(other, "not theirs"), 1)

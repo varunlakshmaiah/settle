@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import dev.oneos.launcher.domain.People
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
@@ -146,21 +147,22 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
 fun personMenu(
     context: Context,
     person: Person,
-    onCall: () -> Unit,
+    number: String = person.numbers.first(),
+    onCall: (String) -> Unit,
     onText: () -> Unit,
     onEdit: (() -> Unit)? = null,
     extra: List<HoldAction> = emptyList(),
     sims: Sims = Sims(),
 ): HoldMenu {
     val name = person.shortName()
-    val number = person.numbers.first()
+    val dialable = People.dialable(number)
     return HoldMenu(
         person.name,
         listOfNotNull(
-            HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCallsTo(person)), Glyph.Phone, onCall),
-            HoldAction(context.getString(R.string.text_person, name), Glyph.Message, onText),
+            HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCallsTo(person)), Glyph.Phone) { onCall(number) }.takeIf { dialable },
+            HoldAction(context.getString(R.string.text_person, name), Glyph.Message, onText).takeIf { dialable },
             HoldAction(context.getString(R.string.copy_this, number), Glyph.Copy) { copyText(context, number) },
-            onEdit?.let {
+            onEdit?.takeIf { dialable || person.contactId != null }?.let {
                 if (person.contactId != null) HoldAction(context.getString(R.string.edit_contact), Glyph.EditPerson, it)
                 else HoldAction(context.getString(R.string.add_contact), Glyph.AddPerson, it)
             },

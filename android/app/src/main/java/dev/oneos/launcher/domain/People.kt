@@ -9,7 +9,10 @@ data class Person(
     val contactId: Long? = null,
     /** Where Android keeps the contact's small photo, or null if there is none. */
     val photo: String? = null,
-)
+) {
+    /** Tells people apart: two contacts can share a number. */
+    val key: String get() = contactId?.let { "contact:$it" } ?: People.phoneKey(numbers.first())
+}
 
 enum class CallType { Incoming, Outgoing, Missed, Declined }
 
@@ -65,7 +68,13 @@ sealed interface Event {
     }
 }
 
-data class Recent(val person: Person, val last: Event)
+data class Recent(val person: Person, val last: Event) {
+    /** The one of their numbers it is about. */
+    val number: String get() = when (last) {
+        is Event.Rang -> last.call.number
+        is Event.Text -> last.sms.address
+    }
+}
 
 /** Texts and calls, newest last, and whose they are. */
 data class Timeline(val person: Person? = null, val events: List<Event> = emptyList())
@@ -82,6 +91,18 @@ object People {
     fun phoneKey(number: String): String {
         val digits = number.filter(Char::isDigit)
         return if (digits.length >= 7) digits.takeLast(10) else number.trim().lowercase()
+    }
+
+    /** Whether [number] can be called or texted. Letters would be dialled as the digits of their keys: a stranger (rule 2). */
+    fun dialable(number: String): Boolean = number.any(Char::isDigit) && number.none(Char::isLetter)
+
+    /** A pattern that finds the number of [key] in a store however it was written. The exact match is made by key, afterwards. */
+    fun loosely(key: String): String = if (key.isNotEmpty() && key.all(Char::isDigit)) key.takeLast(7).toList().joinToString("%", "%", "%") else key
+
+    /** The number last used with [person], out of [latest], newest first; or their first. */
+    fun numberFor(person: Person, latest: List<String>): String {
+        val keys = person.numbers.map(::phoneKey).toSet()
+        return latest.firstOrNull { phoneKey(it) in keys } ?: person.numbers.first()
     }
 
     /** Texts and calls with one person in one list, newest last (P-2). */
@@ -107,7 +128,7 @@ object People {
             .map { (number, event) -> Recent(byKey[phoneKey(number)] ?: Person(number, listOf(number)), event) }
             // By number, not by how it was written: an unknown caller logged as "+91 98765 43210" and as
             // "9876543210" is one person.
-            .distinctBy { phoneKey(it.person.numbers.first()) }
+            .distinctBy { it.person.key }
             .take(limit)
     }
 
@@ -130,8 +151,9 @@ object People {
             is Event.Text -> last.sms.status == SmsStatus.Received && last.sms.unread
         }
         val keys = recent.person.numbers.map(::phoneKey)
-        waiting && recent.last.time >= since &&
-            keys.all { key -> key.length >= 7 && key.all(Char::isDigit) && (seen[key] ?: 0) < recent.last.time }
+        val own = phoneKey(recent.number)
+        waiting && recent.last.time >= since && own.length >= 7 && own.all(Char::isDigit) &&
+            keys.all { key -> (seen[key] ?: 0) < recent.last.time }
     }
 
     /**

@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.domain.Person
 import androidx.compose.ui.test.assertIsFocused
 import dev.oneos.launcher.ui.HoldAction
 import dev.oneos.launcher.domain.SmsStatus
@@ -297,6 +298,17 @@ class FeatureTest {
         ui.waitForIdle()
         ui.onNode(hasSetTextAction() and hasText("Half a rep")).assertIsFocused()
         assertEquals(at, ui.onNode(hasSetTextAction() and hasText("Half a rep")).fetchSemanticsNode().boundsInRoot.top, 2f)
+    }
+
+    @Test fun aSenderWithANameIsNeitherCalledNorAnswered() {
+        val bank = Person("AX-HDFCBK", listOf("AX-HDFCBK"))
+        phone.texts.value += Sms("AX-HDFCBK", 1_794_300_009_000L, "Your code is 482913", SmsStatus.Received, row = "content://sms/3")
+        val people = phone.people.apply { view.value = PeopleView.One(bank) }
+        ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
+        appears("Your code is 482913")
+        ui.onNodeWithText("AX-HDFCBK takes no calls or replies.").assertExists()
+        ui.onNode(hasText("Call", substring = true)).assertDoesNotExist()
+        ui.onNode(hasSetTextAction()).assertDoesNotExist()
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

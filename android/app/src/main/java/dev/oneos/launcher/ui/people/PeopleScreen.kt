@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.domain.People
 import java.time.LocalDateTime
 import dev.oneos.launcher.domain.Soon
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -118,9 +119,10 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     // G-8: a hold on anyone here offers the same things. Without the call permission, "Call" opens
     // the person, where it is asked for.
-    fun menu(person: Person) = personMenu(
-        context, person,
-        onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(person.numbers.first(), sims.chosenFor(person))) else viewModel.open(person) },
+    val latest by viewModel.latest.collectAsStateWithLifecycle()
+    fun menu(person: Person, number: String = People.numberFor(person, latest)) = personMenu(
+        context, person, number,
+        onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(it, sims.chosenFor(person))) else viewModel.open(person) },
         onText = { viewModel.open(person) },
         onEdit = {
             val id = person.contactId
@@ -141,9 +143,11 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
         sims = sims,
     )
     val hold: (Person) -> Unit = { show(menu(it)) }
+    // A row about a call or a text is about the number it came from.
+    val holdRecent: (Recent) -> Unit = { show(menu(it.person, it.number)) }
     // G-10: a swipe right on a row shows "Call" and "Text". A swipe left still leaves People (G-5).
     @Composable
-    fun Swipe(person: Person, row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person).actions.take(2), content = row)
+    fun Swipe(person: Person, number: String = People.numberFor(person, latest), row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person, number).actions.take(2), content = row)
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
@@ -206,8 +210,8 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                     color = theme.colors.muted,
                 )
             }
-            items(recents, key = { it.person.numbers.first() }) {
-                Swipe(it.person) { RecentRow(it, { hold(it.person) }, viewModel.draft(it.person)) { viewModel.open(it.person) } }
+            items(recents, key = { it.person.key }) {
+                Swipe(it.person, it.number) { RecentRow(it, { holdRecent(it) }, viewModel.draft(it.person)) { viewModel.open(it.person) } }
             }
             if (favourites.isEmpty() && recents.isEmpty() && contacts.granted && callLog.granted && sms.granted) item {
                 Text(
@@ -228,7 +232,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 )
             }
             itemsIndexed(foundTexts) { _, it ->
-                RecentRow(it, { hold(it.person) }) { viewModel.open(it.person, it.last.time) }
+                RecentRow(it, { holdRecent(it) }) { viewModel.open(it.person, it.last.time) }
             }
             if (found.isEmpty() && foundTexts.isEmpty()) item {
                 Text(

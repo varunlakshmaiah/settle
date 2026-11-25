@@ -58,7 +58,7 @@ class WaitingViewModel(
     val people: StateFlow<List<Recent>> = combine(unanswered, undo.hidden) { waiting, hidden -> waiting.filter { id(it) !in hidden } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private fun id(recent: Recent) = "person:${People.phoneKey(recent.person.numbers.first())}@${recent.last.time}"
+    private fun id(recent: Recent) = "person:${recent.person.key}@${recent.last.time}"
 
     /**
      * Everything else, grouped by app, the app with the newest notification first (W-3). The phone

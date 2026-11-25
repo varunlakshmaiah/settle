@@ -1,8 +1,6 @@
 package dev.oneos.launcher.service
 
 import android.telephony.SmsMessage
-import android.content.ClipboardManager
-import android.content.ClipData
 import android.app.Activity
 import android.app.PendingIntent
 import android.app.Service
@@ -155,7 +153,7 @@ class Fetch : BroadcastReceiver() {
 class CopyText : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val words = intent.getStringExtra(WORDS) ?: return
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, words))
+        dev.oneos.launcher.ui.copyText(context, words)
     }
 
     companion object {

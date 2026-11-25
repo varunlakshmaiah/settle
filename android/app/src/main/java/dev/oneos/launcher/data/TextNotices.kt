@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.Codes
+import android.os.Bundle
 import dev.oneos.launcher.service.CopyText
 import java.util.UUID
 import android.Manifest
@@ -68,13 +70,17 @@ class TextNotices(private val context: Context) {
                 .setContentIntent(PendingIntent.getActivity(context, (tag + id).hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 .setOnlyAlertOnce(once)
                 .setAutoCancel(tag == PERSON)
+                .addExtras(Bundle().apply { putString(WITH, with) })
                 .apply {
-                    if (only != null) {
-                        val copy = Intent(context, CopyText::class.java).putExtra(CopyText.WORDS, only)
+                    // W-8: a code, or the whole of what is nowhere else.
+                    val code = Codes.find(words)
+                    val copied = only ?: code
+                    if (copied != null) {
+                        val copy = Intent(context, CopyText::class.java).putExtra(CopyText.WORDS, copied)
                         addAction(
                             Notification.Action.Builder(
-                                null, context.getString(R.string.menu_copy_text),
-                                PendingIntent.getBroadcast(context, id, copy, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                                null, if (only != null) context.getString(R.string.menu_copy_text) else context.getString(R.string.copy_this, copied),
+                                PendingIntent.getBroadcast(context, (tag + id).hashCode(), copy, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
                             ).build(),
                         )
                     }
@@ -101,8 +107,8 @@ class TextNotices(private val context: Context) {
     companion object {
         private const val CHANNEL = "texts"
         private const val PERSON = "person"
-        private const val ONLY = "only"
-        private const val DRAFT = "draft"
+        const val ONLY = "only"
+        const val DRAFT = "draft"
 
         /** Who to open. A sender's name has no digits, so it is not a number a link could carry. */
         const val WITH = "with"

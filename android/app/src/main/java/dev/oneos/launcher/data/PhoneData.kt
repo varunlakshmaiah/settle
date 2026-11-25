@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.telephony.PhoneNumberUtils
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -174,7 +175,8 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
         context.contentResolver.query(
             Phone.CONTENT_URI,
             arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED, Phone.PHOTO_THUMBNAIL_URI),
-            null, null, null,
+            // The number the contact is set to use comes first.
+            null, null, "${Phone.IS_SUPER_PRIMARY} DESC, ${Phone.IS_PRIMARY} DESC",
         )?.use { c ->
             while (c.moveToNext()) {
                 val number = c.getString(2) ?: continue
@@ -289,8 +291,8 @@ class AndroidCallLogRepository(private val context: Context, front: Front) : Cal
             null, null, "${CallLog.Calls.DATE} DESC",
         )?.use { c ->
             while (c.moveToNext()) {
-                // Withheld numbers have no number to show or call back.
-                val number = c.getString(0)?.takeIf { it.isNotBlank() } ?: continue
+                // A withheld number has none to show or call back, and older phones write a negative one.
+                val number = c.getString(0)?.takeIf { it.isNotBlank() && !it.startsWith("-") } ?: context.getString(R.string.private_number)
                 val type = when (c.getInt(2)) {
                     CallLog.Calls.OUTGOING_TYPE -> CallType.Outgoing
                     CallLog.Calls.MISSED_TYPE -> CallType.Missed
@@ -309,7 +311,7 @@ class AndroidCallLogRepository(private val context: Context, front: Front) : Cal
     override fun placeCall(number: String, sim: Sim?): Boolean = try {
         val telecom = context.getSystemService(TelecomManager::class.java)
         val account = sim?.let { account(telecom, it) }
-        if (sim != null && account == null) false
+        if (!People.dialable(number) || sim != null && account == null) false
         else {
             telecom.placeCall(Uri.fromParts("tel", number, null), account?.let { Bundle().apply { putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) } })
             true
@@ -354,7 +356,7 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
     override fun thread(numbers: List<String>): Flow<List<Sms>> {
         // The store keeps each address as it arrived, so match loosely here and exactly by key below.
         val keys = numbers.map(People::phoneKey).toSet()
-        val patterns = keys.map { key -> if (key.all(Char::isDigit)) "%" + key.takeLast(7) else key }
+        val patterns = keys.map(People::loosely)
         val where = patterns.joinToString(" OR ") { "${Telephony.Sms.ADDRESS} LIKE ?" }
         return observedSms(THREAD_LIMIT, where, patterns.toTypedArray())
             .map { texts -> texts.filter { People.phoneKey(it.address) in keys } }
@@ -518,11 +520,14 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
 
     // Android records a sent text itself, unless Settle is the default SMS app: then that is Settle's to do (P-27).
     override fun send(number: String, text: String, sim: Sim?): Boolean {
-        if (!mine) return send(number, text, sim, row = null)
+        if (!People.dialable(number)) return false
+        // Without its spaces, so that it is found again.
+        val to = PhoneNumberUtils.stripSeparators(number)
+        if (!mine) return send(to, text, sim, row = null)
         work.launch {
-            val row = store.sending(number, text, sim?.subscriptionId)
+            val row = store.sending(to, text, sim?.subscriptionId)
             // With no row to show it on, the person's page says that it did not go.
-            if (!send(number, text, sim, row)) if (row != null) store.sent(row, ok = false) else sendFailures.tryEmit(People.phoneKey(number))
+            if (!send(to, text, sim, row)) if (row != null) store.sent(row, ok = false) else sendFailures.tryEmit(People.phoneKey(number))
         }
         return true
     }

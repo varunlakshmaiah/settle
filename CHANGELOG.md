@@ -7,6 +7,13 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - The resting card says the hour of tomorrow's alarm or event, not only the date (R-1).
 - Waiting does not move while a reply is being typed, or while it is read further down (W-1).
 - A double tap on "Clear all" no longer clears everything (W-4).
+- "Clear all" keeps Settle's own notices of what is saved nowhere else (P-26).
+- A sender with a name, such as a bank, has no Call and no reply: its letters would have been dialled as a stranger's number (rule 2).
+- A text to a number written with spaces is in its conversation (P-4).
+- Call on a row calls the number the row is about, and elsewhere the number last used or the contact's own first choice (rule 2, P-14).
+- Contacts that share a number are no longer merged, nor is a draft. A short second number no longer hides someone who is waiting. A withheld caller is listed as "Private number" (P-7, P-17, W-2).
+- As the default SMS app, a bank's code is in Waiting and its notice has "Copy" (W-8).
+- Uninstalling a work or cloned app names that one (T-10).
 
 ## Unreleased (branch `features/sms-app`)
 

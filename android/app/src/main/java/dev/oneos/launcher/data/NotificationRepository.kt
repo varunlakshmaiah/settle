@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.People
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.Manifest
 import dev.oneos.launcher.R
@@ -138,11 +139,17 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
         held.toNotes().map { it.copy(comesBack = until[it.key]) }
     }.flowOn(Dispatchers.Default)
 
+    private fun onlyCopy(sbn: StatusBarNotification) = sbn.packageName == context.packageName && (sbn.tag == TextNotices.ONLY || sbn.tag == TextNotices.DRAFT)
+
+    // Settle's own notices say what People and Waiting already do, but for senders with no number, and for what is nowhere else.
+    private fun listed(sbn: StatusBarNotification) = sbn.packageName != context.packageName || onlyCopy(sbn) ||
+        sbn.notification.extras.getString(TextNotices.WITH)?.let { !People.dialable(it) } == true
+
     private fun Collection<StatusBarNotification>.toNotes(): List<Note> {
         val smsApp = Telephony.Sms.getDefaultSmsPackage(context)
         val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
         // A group's summary repeats what its children already say.
-        return filter { it.packageName != context.packageName && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        return filter { listed(it) && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
             .mapNotNull { sbn ->
                 val extras = sbn.notification.extras
                 val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -166,12 +173,12 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                     canReply = replyAction(sbn.notification) != null,
                     full = full.ifEmpty { text },
                     packageName = sbn.packageName,
-                    buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer) emptyList()
+                    buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer || sbn.packageName == context.packageName) emptyList()
                     else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category, canCall(sbn.packageName)),
                     kind = when {
                         mediaSession(sbn.notification) != null -> NoteKind.Media
                         sbn.notification.category == Notification.CATEGORY_MISSED_CALL -> NoteKind.MissedCall
-                        sbn.packageName == smsApp -> NoteKind.Message
+                        sbn.packageName == smsApp && sbn.packageName != context.packageName -> NoteKind.Message
                         else -> NoteKind.Other
                     },
                 )
@@ -286,7 +293,11 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
 
     override fun dismissAll() {
         remember(OneNotificationListener.active.value.values.filter { it.isClearable }.sortedBy { it.postTime })
-        OneNotificationListener.connected?.cancelAllNotifications()
+        // Settle's own notices of what is kept nowhere else are not swept away with the rest (P-26).
+        OneNotificationListener.connected?.let { listener ->
+            val keys = OneNotificationListener.active.value.values.filter { it.isClearable && !onlyCopy(it) }.map { it.key }
+            listener.cancelNotifications(keys.toTypedArray())
+        }
     }
 
     override fun media(key: String, command: MediaCommand) {

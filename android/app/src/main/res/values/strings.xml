@@ -110,6 +110,8 @@
     <string name="rest_missed_call_day">%1$s called on %2$s.</string>
     <string name="rest_event_tomorrow">%1$s tomorrow at %2$s.</string>
     <string name="tomorrow_at">tomorrow at %1$s</string>
+    <string name="private_number">Private number</string>
+    <string name="no_reply_to">%1$s takes no calls or replies.</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">Reply to %1$s</string>
     <string name="rest_birthday">Today is %1$s\'s birthday.</string>

@@ -1,0 +1,51 @@
+package dev.oneos.launcher
+
+import dev.oneos.launcher.data.Drafts
+import dev.oneos.launcher.domain.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Faults an audit found on the night of 2026-11-26. */
+class NightFaultsTest {
+    private val home = "02212345678"
+    private val asha = Person("Asha", listOf(home, "9876500001"), contactId = 1)
+    private val ravi = Person("Ravi", listOf(home, "9876500002"), contactId = 2)
+    private fun missed(number: String, time: Long) = Call(number, time, CallType.Missed, 0, unread = true)
+
+    @Test fun `only a number can be called`() {
+        for (n in listOf("+91 98765-43210", "112", "*#06#", "(022) 1234")) assertTrue(n, People.dialable(n))
+        for (n in listOf("AX-HDFCBK", "VM-123456", "Private number", "")) assertFalse(n, People.dialable(n))
+    }
+
+    @Test fun `two people with one number between them are two`() {
+        val recents = People.recents(listOf(asha, ravi), listOf(missed("9876500001", 5), missed("9876500002", 4)), emptyList())
+        assertEquals(listOf("Asha", "Ravi"), recents.map { it.person.name })
+        val drafts = Drafts()
+        drafts[asha] = "for Asha"
+        assertEquals("", drafts[ravi])
+    }
+
+    @Test fun `a short second number does not hide someone`() {
+        val desk = Person("Desk", listOf("9876500003", "1402"), contactId = 3)
+        assertEquals(1, People.unanswered(listOf(desk), listOf(missed("9876500003", 5)), emptyList(), emptyMap(), 0).size)
+        assertEquals("a sender with letters is still no one waiting", 0,
+            People.unanswered(emptyList(), emptyList(), listOf(Sms("AX-HDFCBK", 5, "Hi", SmsStatus.Received, unread = true)), emptyMap(), 0).size)
+    }
+
+    @Test fun `a row calls the number it is about, and a person the number last used`() {
+        assertEquals("9876500001", Recent(asha, Event.Rang(missed("9876500001", 5))).number)
+        assertEquals("9876500001", People.numberFor(asha, listOf("111", "9876500001", home)))
+        assertEquals(home, People.numberFor(asha, listOf("111")))
+    }
+
+    @Test fun `a number is found however it was written`() {
+        // As SQLite's LIKE reads it.
+        val pattern = People.loosely("9876543210")
+        val like = Regex(pattern.replace("%", ".*"))
+        for (n in listOf("+91 98765 43210", "098765-43210", "9876543210", "98-76-54-32-10")) assertTrue(n, like.matches(n))
+        assertFalse(like.matches("9876543211"))
+        assertEquals("ax-hdfcbk", People.loosely("ax-hdfcbk"))
+    }
+}

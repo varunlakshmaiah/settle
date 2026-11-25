@@ -119,6 +119,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     val number = picked ?: People.lastUsed(person, timeline)
     // Opening someone counts as seeing what they sent, and so does being there when the next text lands.
     LaunchedEffect(person, timeline.lastOrNull()?.time) { viewModel.seen(person) }
+    val dialable = People.dialable(number)
     val others = person.numbers.filter { People.phoneKey(it) != People.phoneKey(number) }
     val shortName = person.shortName()
 
@@ -141,7 +142,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
         ) {
             Text(number, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
             // Rule 2: a call starts only from this tap, on a control that names the call.
-            PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName, person), glyph = Glyph.Phone) {
+            if (dialable) PrimaryButton(dev.oneos.launcher.ui.callLabel(shortName, person), glyph = Glyph.Phone) {
                 if (callPermission.granted) toldIfNot(context, viewModel.call(number, sims.chosenFor(person))) else askedToCall = true
             }
         }
@@ -175,7 +176,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
         // P-12: adding and editing happen in the phone's own contacts editor.
         val contactId = person.contactId
         FlowRow(Modifier.align(Alignment.Start), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp, glyph = if (contactId != null) Glyph.EditPerson else Glyph.AddPerson) {
+            if (dialable || contactId != null) TextAction(stringResource(if (contactId != null) R.string.edit_contact else R.string.add_contact), sidePadding = 0.dp, glyph = if (contactId != null) Glyph.EditPerson else Glyph.AddPerson) {
                 if (contactId != null) systemApps.editContact(contactId) else systemApps.addContact(number)
             }
             if (details != ContactDetails() || canChooseSim) {
@@ -246,7 +247,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
                 if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
                 when (event) {
                     // Only under the newest thing here, so one failed text cannot be sent twice.
-                    is Event.Text -> Bubble(event, showSim, viewModel, smsApp, shortName, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { index == 0 && !event.sms.isPictureMessage }) {
+                    is Event.Text -> Bubble(event, showSim, viewModel, smsApp, shortName, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { dialable && index == 0 && !event.sms.isPictureMessage }) {
                         if (sendPermission.granted) viewModel.send(number, event.sms.body, sims.chosenFor(person)) else askedToSend = true
                     }
                     is Event.Rang -> CallLine(event, showSim)
@@ -287,7 +288,9 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
             }
         }
     }
-    if (short) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // A bank or a shop that sends under a name takes no answer.
+    if (!dialable) Text(stringResource(R.string.no_reply_to, shortName), style = theme.type.label, color = theme.colors.muted)
+    else if (short) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         field(Modifier.weight(1f))
         send(Modifier)
     } else {

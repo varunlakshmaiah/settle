@@ -99,7 +99,7 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
                 show(
                     personMenu(
                         context, person,
-                        onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(person.numbers.first(), sims.chosenFor(person))) else viewModel.open(person) },
+                        onCall = { if (callPermission.granted) toldIfNot(context, viewModel.call(it, sims.chosenFor(person))) else viewModel.open(person) },
                         onText = { viewModel.open(person) },
                         sims = sims,
                     ),
