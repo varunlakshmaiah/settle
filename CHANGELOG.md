@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-11-25)
 
 Fixed, from the audit of 2026-11-25. Each has a test that failed first.
 
