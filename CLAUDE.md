@@ -74,7 +74,7 @@ cd android && ./gradlew installDebug       # install on the connected phone
 cd android && ./gradlew test               # unit tests
 cd android && ./gradlew assembleRelease    # signed release APK, shrunk by R8, see below
 cd android && ./gradlew lintDebug          # no errors expected
-cd android && ./device-tests.sh emulator-5554   # rule 2, features and 120 stored screens; refuses a phone
+cd android && ./device-tests.sh emulator-5554   # rule 2, features and 180 stored screens; refuses a phone
 ```
 
 The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.

@@ -1,5 +1,11 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.ui.personMenu
+import dev.oneos.launcher.ui.HoldMenuCard
+import dev.oneos.launcher.domain.Sims
+import dev.oneos.launcher.domain.Sim
+import dev.oneos.launcher.domain.SmsStatus
+import dev.oneos.launcher.domain.Sms
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -53,12 +59,22 @@ class ScreensTest {
         val person = phone.people.apply { view.value = PeopleView.One(phone.ben) }
         val waiting = phone.waiting
         val type = phone.type.apply { query.value = "ben" }
+        val dial = phone.people.apply { view.value = PeopleView.DialPad; dialled.value = "5550100" }
+        phone.texts.value += Sms("AX-HDFCBK", 1_794_300_009_000L, "Your code is 482913", SmsStatus.Received, unread = true, row = "content://sms/3")
+        val services = phone.people.apply { this.services.value = true }
+        val menu = personMenu(
+            InstrumentationRegistry.getInstrumentation().targetContext, phone.ben, onCall = {}, onText = {}, onEdit = {},
+            onCallOn = { _, _ -> }, sims = Sims(listOf(Sim(1, 0, "Home"), Sim(2, 1, "Work")), callsOn = 1, textsOn = 1),
+        )
         val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
             "rest" to { RestScreen(noon, rest, true, {}, {}, {}, {}, {}, {}) },
             "people" to { PeopleScreen(people, phone.systemApps) },
             "person" to { PeopleScreen(person, phone.systemApps) },
             "waiting" to { WaitingScreen(waiting, phone.systemApps, onOpenPerson = {}) },
             "type" to { TypeScreen(type, active = false, onFocus = {}, onOpenPerson = {}, onOpenAppSettings = {}, onOpenSettings = {}) },
+            "dialpad" to { PeopleScreen(dial, phone.systemApps) },
+            "services" to { PeopleScreen(services, phone.systemApps) },
+            "menu" to { HoldMenuCard(menu) {} },
             "settings" to { SettingsScreen(Settings(), noon, true, phone.systemApps, emptyList(), emptyMap(), {}, {}, {}, {}) },
         )
         var theme by mutableStateOf(ThemeName.Serif)

@@ -334,7 +334,7 @@ The eleven fonts are trimmed by `android/trim-fonts.py` to Latin and its signs, 
 
 ## Device tests (N-12)
 
-`android/device-tests.sh emulator-5554` installs the debug build and runs `androidTest` there. It refuses anything that is not an emulator. Gradle's `connectedAndroidTest` must not be used: it runs on every device attached, and a phone with the release would lose it. `Phone` in `Fakes.kt` is a made-up phone behind the repository interfaces that records anything that would have left it. `SafetyTest` is rule 2. `ScreensTest` compares the six main screens in ten themes at two text sizes with 120 stored pictures; a meant change is stored with `record`, and looked at first. A screen that can call or send gets a test there.
+`android/device-tests.sh emulator-5554` installs the debug build and runs `androidTest` there. It refuses anything that is not an emulator. Gradle's `connectedAndroidTest` must not be used: it runs on every device attached, and a phone with the release would lose it. `Phone` in `Fakes.kt` is a made-up phone behind the repository interfaces that records anything that would have left it. `SafetyTest` is rule 2. `ScreensTest` compares nine screens in ten themes at two text sizes with 180 stored pictures; a meant change is stored with `record`, and looked at first. A screen that can call or send gets a test there.
 
 A quick injected swipe (`adb shell input swipe ... 200`) is a poor test of the gestures: the emulator's slow frames drop the end of it and it always reports no speed, so it can stop short of where it was sent.
 
