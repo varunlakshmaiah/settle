@@ -66,7 +66,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd android && ./gradlew assembleDebug      # build
 cd android && ./gradlew installDebug       # install on the connected phone
 cd android && ./gradlew test               # unit tests
-cd android && ./gradlew assembleRelease    # signed release APK, see below
+cd android && ./gradlew assembleRelease    # signed release APK, shrunk by R8, see below
+cd android && ./gradlew lintDebug          # no errors expected
 ```
 
 The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.

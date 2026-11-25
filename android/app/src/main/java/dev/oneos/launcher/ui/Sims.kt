@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -28,6 +29,5 @@ fun withSim(context: Context, text: String, sim: Sim?): String =
  */
 @Composable
 fun callLabel(who: String): String {
-    val context = LocalContext.current
-    return withSim(context, context.getString(R.string.call_person, who), LocalSims.current.forCalls)
+    return withSim(LocalContext.current, stringResource(R.string.call_person, who), LocalSims.current.forCalls)
 }

@@ -264,6 +264,10 @@ How N-6 and safety rule 5 are met:
 2. Android has its own protection for a home app that keeps crashing. Seen on the API 37 emulator: after the second crash it shows "Settle keeps stopping", takes the home role away, and asks "Select a Home app" at the next Home press.
 3. `CrashGuard` is Settle's own layer. It records a time and a count when the process crashes. If there were two crashes within a minute, the next start shows a plain screen built from Android's own views, with none of Settle's screens, themes or data, offering "Try Settle again", "Home app settings" and "System settings".
 
+## Release builds
+
+A release is shrunk by R8 (`isMinifyEnabled`, `isShrinkResources`), with no keep rules of its own. That needs the larger heap in `gradle.properties`: with Gradle's default the build runs out of memory. A debug build is not shrunk, so a release must be looked at once by itself before it goes on a phone.
+
 ## Testing
 
 - Unit tests for `CommandParser`, `RestCardRanker`, `Search`, and SMS thread merging.

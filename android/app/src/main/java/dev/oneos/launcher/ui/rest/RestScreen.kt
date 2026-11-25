@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.ui.platform.LocalConfiguration
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.holdOnly
 import dev.oneos.launcher.ui.LocalHoldMenu
@@ -28,7 +29,6 @@ import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.RestLayout
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** The words of the resting card, the same in every theme. Each layout arranges them its own way. */
 class CardText(
@@ -69,7 +69,7 @@ fun RestScreen(
     onOpenSystemSettings: () -> Unit,
 ) {
     val context = LocalContext.current
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val clock = ClockText(
         hours = now.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH" else "h")),
         minutes = now.format(DateTimeFormatter.ofPattern("mm")),

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.ui.platform.LocalResources
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
@@ -87,6 +88,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val torchOn by viewModel.torchOn.collectAsStateWithLifecycle()
     val held by viewModel.held.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     // Moves "Held until ..." on when a delivery time passes with Waiting open.
     val now = currentMinute()
     val show = LocalHoldMenu.current
@@ -95,9 +97,9 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     fun noteMenu(note: Note, dismissable: Boolean) = HoldMenu(
         note.title.ifEmpty { note.app },
         listOfNotNull(
-            context.getString(R.string.menu_open) to { viewModel.open(note) },
-            (context.getString(R.string.menu_copy_text) to { copyText(context, note.text) }).takeIf { note.text.isNotEmpty() },
-            (context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(note) }).takeIf { dismissable },
+            resources.getString(R.string.menu_open) to { viewModel.open(note) },
+            (resources.getString(R.string.menu_copy_text) to { copyText(context, note.text) }).takeIf { note.text.isNotEmpty() },
+            (resources.getString(R.string.waiting_dismiss) to { viewModel.dismiss(note) }).takeIf { dismissable },
         ),
     )
     val dismissLabel = stringResource(R.string.waiting_dismiss)
@@ -153,7 +155,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         else onOpenPerson(recent.person)
                     },
                     onText = { onOpenPerson(recent.person) },
-                    extra = listOf(context.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
+                    extra = listOf(resources.getString(R.string.waiting_dismiss) to { viewModel.dismiss(recent) }),
                     sims = sims,
                 )
                 // G-10: a swipe right shows "Call" and "Text", a swipe left dismisses (W-4).

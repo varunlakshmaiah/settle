@@ -229,7 +229,6 @@
     <string name="uninstall_failed">Android would not open the uninstall screen for %1$s. Try from App info.</string>
     <string name="do_sum">%1$s = %2$s</string>
     <string name="copies_answer">Copies %1$s</string>
-    <string name="copied">Copied %1$s.</string>
     <string name="do_open_setting">Open %1$s settings</string>
     <string name="setting_wifi">Wi-Fi</string>
     <string name="setting_bluetooth">Bluetooth</string>
@@ -304,7 +303,6 @@
     <string name="setting_volume">Volume</string>
     <string name="settings_aliases">Short words for apps</string>
     <string name="settings_aliases_how">To add one, type the word in Type, hold the app, and choose “Make … open …”.</string>
-    <string name="settings_aliases_none">None yet.</string>
     <string name="alias_row">“%1$s” opens %2$s</string>
     <string name="settings_links">Quick links</string>
     <string name="settings_links_how">A word, and the link it opens. Put {query} in the link where the words typed after it should go, for example https://github.com/{query}.</string>

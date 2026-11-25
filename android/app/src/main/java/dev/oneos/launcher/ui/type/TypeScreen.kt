@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.ui.platform.LocalResources
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
 import dev.oneos.launcher.ui.RowChevron
@@ -75,8 +76,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.SettingsPage
 import dev.oneos.launcher.ui.QuietButton
@@ -110,11 +109,11 @@ fun TypeScreen(
     val list = rememberLazyListState()
 
     val context = LocalContext.current
+    val resources = LocalResources.current
     // Both are asked for where they are first needed: calls in People, the calendar here.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
     val askedForToday = query.trim().equals("today", ignoreCase = true)
-    val clipboard = LocalClipboardManager.current
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
 
@@ -128,10 +127,7 @@ fun TypeScreen(
             is Action.CallNumber ->
                 if (callPermission.granted) viewModel.call(action.number).let {}
                 else onOpenPerson(Person(action.number, listOf(action.number)))
-            is Action.CopyAnswer -> {
-                clipboard.setText(AnnotatedString(action.answer))
-                Toast.makeText(context, context.getString(R.string.copied, action.answer), Toast.LENGTH_SHORT).show()
-            }
+            is Action.CopyAnswer -> copyText(context, action.answer)
             Action.OpenSettings -> onOpenSettings()
             is Action.CopyEmoji -> copyText(context, action.emoji)
             is Action.CopySnippet -> copyText(context, action.text)
@@ -155,7 +151,7 @@ fun TypeScreen(
     fun aliasRow(app: App): List<Pair<String, () -> Unit>> {
         val word = query.trim()
         if (word.isEmpty() || word.contains(' ') || word.length > 20) return emptyList()
-        return listOf(context.getString(R.string.make_alias, word, app.name) to { viewModel.addAlias(word, app) })
+        return listOf(resources.getString(R.string.make_alias, word, app.name) to { viewModel.addAlias(word, app) })
     }
 
     // T-10, G-8: a hold on an app or a person shows what else can be done with it.
@@ -165,9 +161,9 @@ fun TypeScreen(
             HoldMenu(
                 app.name,
                 listOf(
-                    context.getString(R.string.menu_open) to { viewModel.open(app) },
-                    context.getString(R.string.app_info) to { viewModel.showInfo(app) },
-                    context.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
+                    resources.getString(R.string.menu_open) to { viewModel.open(app) },
+                    resources.getString(R.string.app_info) to { viewModel.showInfo(app) },
+                    resources.getString(R.string.uninstall_app, app.name) to { viewModel.uninstall(app) },
                 ) + aliasRow(app),
             )
         }
@@ -195,7 +191,7 @@ fun TypeScreen(
 
     // K-1, K-2: a short confirmation, or what went wrong.
     LaunchedEffect(viewModel) {
-        viewModel.messages.collect { Toast.makeText(context, context.getString(it.text, *it.args), Toast.LENGTH_SHORT).show() }
+        viewModel.messages.collect { Toast.makeText(context, resources.getString(it.text, *it.args), Toast.LENGTH_SHORT).show() }
     }
 
     LaunchedEffect(active) {

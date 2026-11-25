@@ -22,8 +22,13 @@ Fixed, from the audit of 2026-11-25. Each has a test that failed first.
 - A seen mark is dropped after eight days, since it does nothing after seven.
 - Declined calls say so, and blocked calls are not shown (P-16). Work apps carry Android's work badge (T-4).
 
+Added:
+
+- An app icon, with a themed version for Android 13 and later. Settle showed Android's blank one.
+
 Faster:
 
+- The release is shrunk: the APK goes from 21.5 MB to 4.4 MB, and memory in use from 63.6 MB to 49.2 MB on the emulator.
 - One reading of contacts, calls, texts, calendar and apps serves every screen. Each screen used to make its own. Nothing is read while Settle is behind other apps (N-1, N-4).
 - A letter typed is worked out once, not twice, and no longer asks Android about Do not disturb, rotation and the top app's shortcuts each time (N-2).
 

@@ -31,6 +31,13 @@ android {
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
 
+    // Unused code and resources are left out of a release, which makes it a fraction of the size and quicker to start.
+    buildTypes.getByName("release") {
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+    }
+
     buildFeatures {
         compose = true
     }

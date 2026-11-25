@@ -1,0 +1,4 @@
+<resources>
+    <!-- The app icon only. Screen colours come from OneTheme. -->
+    <color name="icon_ground">#EEF1EC</color>
+</resources>
