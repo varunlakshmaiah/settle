@@ -213,6 +213,8 @@
     <string name="lock_service_how">A double tap on the resting screen turns the screen off. Android allows this only to an accessibility service. This one is told nothing and can read nothing; it only presses the lock. Some banking apps object to any accessibility service being on.</string>
     <string name="lock_allow">Open accessibility settings</string>
     <string name="lock_not_allowed">Allow “Settle: turn the screen off” in Android\'s accessibility settings first.</string>
+    <string name="settings_rotate">Turn with the phone</string>
+    <string name="people_choose">Choose someone to see your texts and calls with them.</string>
     <string name="setting_on">On</string>
     <string name="setting_off">Off</string>
     <string name="hours">%1$s to %2$s</string>

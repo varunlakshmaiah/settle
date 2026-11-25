@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import android.content.pm.ActivityInfo
 import dev.oneos.launcher.data.AndroidSpeech
 import android.speech.RecognizerIntent
 import dev.oneos.launcher.data.at
@@ -205,6 +206,10 @@ class LauncherActivity : ComponentActivity() {
             val current = themeFor(name, settings.toneLock, now)
             // The same theme object until the theme or tone really changes, so nothing recomposes each minute.
             val theme = remember(current.name, current.colors) { current }
+            // N-11. The manifest keeps it upright until this is asked for.
+            SideEffect {
+                requestedOrientation = if (stored.rotate) ActivityInfo.SCREEN_ORIENTATION_USER else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
             // Status and navigation bar icons must stay readable on the theme's ground.
             SideEffect {
                 val lightGround = theme.colors.ground.luminance() > 0.5f
@@ -234,9 +239,9 @@ class LauncherActivity : ComponentActivity() {
                     LocalSims provides sims.copy(chosen = stored.simFor),
                     LocalIndication provides remember(shown) { PressAndFocus(shown.colors.ink, shown.colors.ground) },
                 ) {
-                    // On a tablet or an unfolded phone the screens keep a phone's width, in the middle.
+                    // On a very wide screen the whole stays this wide, in the middle. Lists keep a phone's width inside it.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 600.dp).fillMaxHeight().clipToBounds()) {
+                    Box(Modifier.widthIn(max = 1200.dp).fillMaxHeight().clipToBounds()) {
                     GestureHost(
                         state = host,
                         now = now,

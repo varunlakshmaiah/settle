@@ -51,6 +51,8 @@ data class Settings(
     val peopleThrough: Set<Long> = emptySet(),
     /** P-24: contact id to the SIM for their calls and texts. */
     val simFor: Map<Long, Int> = emptyMap(),
+    /** N-11: turn with the phone. */
+    val rotate: Boolean = false,
     /** R-10 */
     val doubleTapLock: Boolean = false,
     /** N-9 */
@@ -111,6 +113,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 quiet = Hours.parse(preferences.getString("quiet", null)),
                 peopleThrough = preferences.getStringSet("peopleThrough", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
                 simFor = stored("sim.").mapNotNull { (id, sim) -> (id.toLongOrNull() ?: return@mapNotNull null) to (sim.toIntOrNull() ?: return@mapNotNull null) }.toMap(),
+                rotate = preferences.getBoolean("rotate", false),
                 doubleTapLock = preferences.getBoolean("doubleTapLock", false),
                 profiles = ProfileName.entries.mapNotNull { name -> Profile.decode(preferences.getString("profile." + name.name, null))?.let { name to it } }.toMap(),
                 darkTheme = ThemeName.entries.firstOrNull { it.name == preferences.getString("darkTheme", null) },
@@ -134,6 +137,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("quiet", settings.quiet?.toString())
             .apply { preferences.all.keys.filter { it.startsWith("sim.") }.forEach(::remove) }
             .apply { settings.simFor.forEach { (id, sim) -> putString("sim.$id", sim.toString()) } }
+            .putBoolean("rotate", settings.rotate)
             .putBoolean("doubleTapLock", settings.doubleTapLock)
             .putStringSet("peopleThrough", settings.peopleThrough.map(Long::toString).toSet())
             .apply { settings.profiles.forEach { (name, profile) -> putString("profile." + name.name, profile.encode()) } }

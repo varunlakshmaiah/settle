@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.toldIfNot
 import dev.oneos.launcher.ui.Glyph
@@ -173,7 +174,7 @@ fun RestScreen(
         onDate = onToday,
         onHold = onHold,
     )
-    Box(
+    BoxWithConstraints(
         Modifier.fillMaxSize()
             .holdOnly(onLock, onHold)
             .semantics {
@@ -184,7 +185,8 @@ fun RestScreen(
                     CustomAccessibilityAction(systemLabel) { onOpenSystemSettings(); true }
             },
     ) {
-        when (OneTheme.current.variants.rest) {
+        if (maxWidth > maxHeight) WideRest(clock, cardText, hint)
+        else when (OneTheme.current.variants.rest) {
             RestLayout.Stacked -> StackedRest(clock, cardText, hint)
             RestLayout.CentredCard -> CentredCardRest(clock, cardText, hint)
             RestLayout.Panel -> PanelRest(clock, cardText, hint)

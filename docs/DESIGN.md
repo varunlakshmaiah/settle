@@ -352,6 +352,10 @@ Fields keep the ordinary outline or fill, so in the outlined themes a button and
 
 Off by default. When on, Android draws the phone's wallpaper behind the window and the resting screen covers it with the theme's `ground` at 60 per cent, so the theme still tints it. No other screen lets it through. The clock, card and hint are drawn as before; nothing is restyled for a picture. Contrast over an arbitrary picture cannot be promised, and the setting says so.
 
+## Wider than tall (N-11)
+
+One resting layout for all ten themes, `WideRest`, drawn from each theme's own colours, type, shape and hint: the date and the clock in one half, the item (in the theme's container, or bare in Serif) over the hint in the other. People is two halves from 720 dp. Every other screen keeps a phone's width, 600 dp, in the middle.
+
 ## Icons (TH-13)
 
 Added on 2026-11-25 at the owner's request. A row or a button that does something carries an icon beside its words, so it is found at a glance. The words always stay.

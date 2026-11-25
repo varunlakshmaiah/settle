@@ -165,6 +165,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | TH-1, TH-2 | Ten themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom; switch at once from settings |
 | TH-13 | Line icons beside the words of rows, menus and buttons, drawn in each theme's own line; none on the resting screen |
 | TH-12 | A second theme while Android's dark theme is on |
+| N-11 | Turns with the phone; People in two halves on a wide screen |
 | N-9 | Work and Evening profiles |
 | N-8 | Save settings to a file and read them back |
 | TH-11 | Garden (warm), Clear (largest text, for older eyes) and Bloom (soft pastels) |

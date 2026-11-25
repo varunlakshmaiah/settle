@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import dev.oneos.launcher.ui.toldIfNot
 import dev.oneos.launcher.ui.rememberTyped
 import kotlinx.coroutines.awaitCancellation
@@ -65,7 +69,17 @@ import dev.oneos.launcher.ui.theme.Text
 /** P-8: call a number that is not a contact. */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) {
+internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) = BoxWithConstraints(Modifier.weight(1f)) {
+    // N-11: on a screen too short for the keys, they scroll. Otherwise they sit at the bottom, under the thumb.
+    val short = maxHeight < 560.dp
+    Column(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()) {
+        Keys(viewModel, onOpenAppSettings, if (short) Modifier.height(12.dp) else Modifier.weight(1f))
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit, gap: Modifier) {
     val theme = OneTheme.current
     val number by viewModel.dialled.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
@@ -76,7 +90,7 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     val sims = LocalSims.current
     val context = LocalContext.current
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
-    Spacer(Modifier.weight(1f))
+    Spacer(gap)
     // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
     matches.forEach { person ->
         Rule()

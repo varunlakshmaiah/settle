@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.rest
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.displayCutout
@@ -339,5 +341,35 @@ internal fun PlainRest(clock: ClockText, card: CardText?, hint: @Composable () -
         ClockLine(clock, Modifier.padding(top = 6.dp))
         Box(Modifier.weight(1f).padding(top = 44.dp)) { card?.let { CardBody(it) } }
         hint()
+    }
+}
+
+/**
+ * N-11: wider than tall, in any theme. The date and the clock take one half, the item and the hint the
+ * other. One layout for all ten, from each theme's own colours, type, shape and hint.
+ */
+@Composable
+internal fun WideRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
+    val theme = OneTheme.current
+    RestFrame(horizontal = 28, top = 20, bottom = 12) {
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), color = theme.colors.muted)
+                ClockLine(clock, Modifier.padding(top = 6.dp))
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                    card?.let {
+                        val bare = theme.shape.containerStyle == ContainerStyle.Bare
+                        // It scrolls where the largest text leaves it no room.
+                        Box(
+                            (if (bare) Modifier else Modifier.fillMaxWidth().themedSurface(theme.shape.container).padding(20.dp))
+                                .verticalScroll(rememberScrollState()),
+                        ) { CardBody(it) }
+                    }
+                }
+                hint()
+            }
+        }
     }
 }

@@ -285,6 +285,10 @@ How N-6 and safety rule 5 are met:
 
 `RestFrame` pads for the system bars and the cutout, not the keyboard. It once used all of Android's safe insets, so Type's keyboard squeezed the resting screen underneath, and a clock that shrank to fit stayed small until the minute changed.
 
+## Width and rotation (N-11)
+
+The manifest keeps the activity upright, and `LauncherActivity` asks for the user's rotation only while the setting is on. Rotation is handled without making the activity again, so nothing half-done is lost. `GestureHost` may be up to 1,200 dp wide; `Readable` keeps its lists to 600.
+
 ## Plain words and speech (T-47, T-48)
 
 `PlainWords.command` turns a sentence into the typed command that means the same, and `CommandParser.parse` then reads that. So a sentence can do nothing a command cannot, and its row says the same. A sentence whose command means nothing is an ordinary search. `Speech` puts words in the field and nothing else. `AndroidSpeech` uses only `createOnDeviceSpeechRecognizer`; a phone without it hands over to its own speech screen.

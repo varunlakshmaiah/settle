@@ -413,6 +413,10 @@ Choose a tone to stay on it, or "Follow the time of day" to go back.
 
 "Show the hint" or "Hide the hint" on the resting screen.
 
+### Turn with the phone
+
+Off unless you turn it on. Then Settle follows the phone's rotation. Wider than tall, the resting screen puts the clock in one half and the item in the other. On a wide screen, such as a tablet or an unfolded phone, People shows the list and the person side by side.
+
 ### Double tap to turn the screen off
 
 Off unless you turn it on. Then a double tap on an empty part of the resting screen turns the screen off. Android allows that only to an accessibility service, which you switch on in Android's settings with the button there. Settle's is set to be told nothing and to read nothing. Some banking apps object to any accessibility service being on; if yours does, leave this off.

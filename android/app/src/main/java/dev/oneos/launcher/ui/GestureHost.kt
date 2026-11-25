@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.foundation.layout.widthIn
 import dev.oneos.launcher.service.LockService
 import dev.oneos.launcher.data.Speech
 import kotlinx.coroutines.flow.filterNotNull
@@ -335,8 +336,14 @@ fun GestureHost(
       CompositionLocalProvider(LocalHoldMenu provides { state.menu = it }, LocalWallpaper provides settings.wallpaper,
         LocalSwipeApps provides swipeApps, LocalSwipeWidgets provides widgetsAt,
       ) {
+        /** A phone's width in the middle of a wide screen, on a ground that hides what is underneath. */
         @Composable
-        fun Widgets() = WidgetsScreen(widgets, settings.widgets, { onSettingsChange(settings.copy(widgets = it)) }, onAddWidget)
+        fun Readable(content: @Composable () -> Unit) = Box(
+            Modifier.fillMaxSize().background(OneTheme.current.colors.ground),
+            contentAlignment = Alignment.TopCenter,
+        ) { Box(Modifier.widthIn(max = 600.dp)) { content() } }
+        @Composable
+        fun Widgets() = Readable { WidgetsScreen(widgets, settings.widgets, { onSettingsChange(settings.copy(widgets = it)) }, onAddWidget) }
         // A pause (T-45) and settings replace the screens, not cover them, so the keyboard and TalkBack see only them.
         val pausing = state.pause
         if (pausing != null) {
@@ -348,7 +355,7 @@ fun GestureHost(
         } else if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
             val names by peopleViewModel.names.collectAsStateWithLifecycle()
-            SettingsScreen(settings, now, access, systemApps, installed, names, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false })
+            Readable { SettingsScreen(settings, now, access, systemApps, installed, names, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false }) }
         } else {
             Box(Modifier.layer(Destination.Rest)) {
                 RestScreen(
@@ -373,7 +380,7 @@ fun GestureHost(
                 )
             }
             if (showType) Box(Modifier.layer(Destination.Type)) {
-                if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: TypeScreen(
+                if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: Readable { TypeScreen(
                     typeViewModel,
                     active = state.destination == Destination.Type,
                     onFocus = { typeFocused = it },
@@ -385,7 +392,7 @@ fun GestureHost(
                     onOpenPerson = openPerson,
                     onOpenAppSettings = systemApps::openAppSettings,
                     onOpenSettings = { state.settingsOpen = true },
-                )
+                ) }
             }
             if (showPeople) Box(Modifier.layer(Destination.People)) {
                 if (widgetsFor(Destination.People)) Widgets()
@@ -394,7 +401,7 @@ fun GestureHost(
             if (showWaiting) Box(Modifier.layer(Destination.Waiting)) {
                 if (widgetsFor(Destination.Waiting)) Widgets()
                 else appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name) }
-                    ?: WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson)
+                    ?: Readable { WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson) }
             }
             if (showCamera) Box(Modifier.layer(Destination.Camera)) {
                 if (widgetsFor(Destination.Camera)) Widgets()

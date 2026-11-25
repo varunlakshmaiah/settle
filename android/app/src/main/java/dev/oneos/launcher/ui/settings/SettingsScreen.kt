@@ -170,6 +170,11 @@ fun SettingsScreen(
                 }
             }
 
+            // N-11
+            item { Section(R.string.settings_rotate, Glyph.Rotate) }
+            item { Choice(stringResource(R.string.setting_off), chosen = !settings.rotate) { onChange(settings.copy(rotate = false)) } }
+            item { Choice(stringResource(R.string.setting_on), chosen = settings.rotate) { onChange(settings.copy(rotate = true)) } }
+
             // R-10
             item { Section(R.string.settings_lock, Glyph.Lock) }
             item { Choice(stringResource(R.string.setting_off), chosen = !settings.doubleTapLock) { onChange(settings.copy(doubleTapLock = false)) } }

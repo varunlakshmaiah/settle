@@ -11,6 +11,11 @@ import androidx.compose.ui.test.percentOffset
 import dev.oneos.launcher.data.Speech
 import dev.oneos.launcher.ui.rest.RestScreen
 import dev.oneos.launcher.ui.type.TypeScreen
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -264,6 +269,40 @@ class FeatureTest {
         ui.onRoot().performTouchInput { doubleClick(percentOffset(0.9f, 0.75f)) }
         ui.waitForIdle()
         assertEquals(1, locked)
+        assertTrue(phone.quiet)
+    }
+
+    @Test fun aWideRestKeepsEverythingInEveryTheme() {
+        var theme by mutableStateOf(ThemeName.Serif)
+        val rest = phone.rest
+        ui.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(900.dp, 400.dp))) {
+                phone.Themed(theme) { RestScreen(LocalDateTime.of(2026, 11, 11, 15, 6), rest, true, {}, {}, {}, {}, {}, {}) }
+            }
+        }
+        appears("Call Asha")
+        for (name in ThemeName.entries) {
+            theme = name
+            ui.waitForIdle()
+            for (text in listOf("Call Asha", "Not this", "Type", "Waiting", "People")) ui.onNodeWithText(text).assertIsDisplayed()
+        }
+    }
+
+    @Test fun onAWideScreenAPersonIsBesideTheList() {
+        val people = phone.people
+        ui.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(1000.dp, 700.dp))) {
+                phone.Themed { PeopleScreen(people, phone.systemApps) }
+            }
+        }
+        appears("Missed call")
+        ui.onNodeWithText("Choose someone to see your texts and calls with them.").assertIsDisplayed()
+        ui.onAllNodesWithText("Are we still on for Friday").onFirst().performClick()
+        appears("Call Ben")
+        ui.onNodeWithText("People").assertIsDisplayed()
+        ui.onNodeWithText("Dial pad").performClick()
+        appears("Enter a number to call")
+        ui.onNodeWithText("People").assertIsDisplayed()
         assertTrue(phone.quiet)
     }
 }
