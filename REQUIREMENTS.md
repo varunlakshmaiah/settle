@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.8 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
+| Status | Draft v0.9 (core scope, system-app hand-offs, ten themes, Type learns and does more, chat replies and held notifications moved in from Later) |
 | Date | 2026-11-10 |
 | Stage | Prototype 1: Android launcher, core phone functions only |
 | Related | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN.md](docs/DESIGN.md) |
@@ -16,6 +16,8 @@
 **What changed from v0.4:** two themes for bright daylight, Ticket and Plain, join the original five (section 5.11). L-5 and P-3 were also tightened during the build.
 
 **What changed from v0.5:** on 2026-11-11 the owner handed over the application for a night of unattended work, with the instruction to add features that fit the principles in section 3. Everything added is listed with its own ID: T-9 to T-15, P-13, P-14, W-8 to W-10, R-6, G-7 and N-7. Three items moved in from section 10 in a reduced form: timed sessions (T-14), replies to chat apps from their notifications (W-9), and held notifications (W-10). None of it has been run on a real phone.
+
+**What changed from v0.8:** on 2026-11-25 the owner asked for optimisation and more features. Added, each with its own ID and date: T-37 to T-44, P-16 to P-20, W-11 to W-15, R-7, R-8, D-3, N-8 and TH-12. K-1 takes seconds and hours. Two items moved in from section 10 in a reduced form: opening a contact's conversation in a chat app (P-20), and apps that are never held (W-15). None of it has been run on a real phone.
 
 ## 1. Vision
 
