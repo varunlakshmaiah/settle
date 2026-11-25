@@ -281,7 +281,8 @@ Below the people are your current notifications, grouped under each app's name.
 - **Tap** one to open it in its app.
 - **Copy a code.** When a notification holds a one-time code, a "Copy 482913" button is under it.
 - **Reply without opening the app.** When the app accepts typed replies, as most chat apps do, "Reply to Priya" is under the notification. It opens a field and "Send to Priya". The reply goes through the app itself, exactly as it would from Android's notification shade.
-- **Swipe it left** to dismiss it. Swipe it right for its buttons, such as "Copy text". It is dismissed in Android too. A notification an app marks as ongoing cannot be swiped.
+- **Swipe it left** to dismiss it. Swipe it right for its buttons, such as "Copy text". "Undo" shows at the bottom for six seconds, and only after that is it dismissed in Android. Leaving Waiting ends the wait. If a newer message arrives in the same notification meanwhile, it stays. A notification an app marks as ongoing cannot be swiped.
+- **Hold it** for more: "Show all of it" when there is more text than the row shows, the app's own buttons such as "Mark as read" (never one that calls), and when to see it again: in an hour, this evening or tomorrow morning. What you put off is listed under "Coming back".
 - **Clear all**, at the top right, dismisses everything that can be dismissed, and everyone waiting.
 
 Swiping a person away removes them from Waiting and from the resting card. Their messages and calls are untouched in your phone's own apps.
@@ -291,7 +292,7 @@ Swiping a person away removes them from Waiting and from the resting card. Their
 Off unless you turn it on in settings. When on, notifications that are not from people and not urgent are put away as they arrive and delivered together: on the hour, or at 9, 12, 3, 6 and 9.
 
 - Calls, messages, conversations, alarms, reminders, navigation, music and anything in progress always come through at once.
-- Waiting lists what is being held, under "Held until ...". Tap one to open it early.
+- Waiting lists what is being held, under "Held until ...". Tap one to open it early. Hold one for "Never hold ...", which lets that app through from then on. Settings lists those apps and removes them.
 - A held notification may still make a brief sound as it arrives. It sounds again when delivered.
 - There is no way to deliver the held ones early, other than turning holding off for what comes next.
 

@@ -198,6 +198,10 @@ As built in M3 (`service/OneNotificationListener.kt`, `data/NotificationReposito
 - **Seen marks** (`data/SeenStore.kt`): a phone number and a time, in the app's private preferences. This uses the platform's SharedPreferences, read off the main thread, not DataStore: it needed no new dependency. Settings (M5) should use the same unless it needs more.
 - **The resting card** is picked by `RestCardRanker` from the same list: missed calls, then unread texts, newest first. "Not this" is kept in memory only.
 - The one flow of people waiting is built in `OneOsApplication.unanswered` and shared by `RestViewModel` and `WaitingViewModel`.
+- **Undo** (W-11, `domain/Undo.kt`): a dismissal is hidden at once and done after six seconds (longer when the phone asks for more time for accessibility), or on leaving Waiting. What is hidden and dismissed is a key *and* its time, so a newer message under the same key is never taken with the old one.
+- **Putting off** (W-12) is Android's snooze. When each comes back is kept in memory, so after a restart the time is not shown.
+- **Buttons** (W-14) are found again by title when pressed, and only among those `NoteActions.offered` lets through.
+- A running notification with no words, as the API 37 clock app posts for a timer, shows as "In progress".
 - Sideways swipe-to-dismiss is `SwipeToDismiss` in `ui/Controls.kt`, with a TalkBack action of the same name.
 
 ## Permissions

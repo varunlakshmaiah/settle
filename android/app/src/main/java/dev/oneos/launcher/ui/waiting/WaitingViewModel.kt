@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.domain.HoldMode
+import dev.oneos.launcher.domain.Leaving
+import dev.oneos.launcher.domain.Undo
+import dev.oneos.launcher.data.SettingsStore
 import java.time.LocalDateTime
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,9 +31,13 @@ class WaitingViewModel(
     private val sms: SmsRepository,
     private val seenStore: SeenStore,
     private val torch: Torch,
+    private val settings: SettingsStore,
 ) : ViewModel() {
 
     val torchOn: StateFlow<Boolean> = torch.on
+
+    /** W-11: what was dismissed and can still be brought back. */
+    val undo = Undo(viewModelScope)
 
     /** W-5: what is playing, or paused, if any app has a media notification up. */
     val media: StateFlow<Note?> = notifications.notes.map { notes -> notes.firstOrNull { it.kind == NoteKind.Media } }
@@ -39,17 +47,19 @@ class WaitingViewModel(
         notifications.access.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     /** People first: missed calls and unread texts nobody has answered (W-2). */
-    val people: StateFlow<List<Recent>> =
-        unanswered.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val people: StateFlow<List<Recent>> = combine(unanswered, undo.hidden) { waiting, hidden -> waiting.filter { id(it) !in hidden } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private fun id(recent: Recent) = "person:${People.phoneKey(recent.person.numbers.first())}@${recent.last.time}"
 
     /**
      * Everything else, grouped by app, the app with the newest notification first (W-3). The phone
      * and messaging apps' own notifications about someone already listed under people are left out.
      */
-    val groups: StateFlow<List<Pair<String, List<Note>>>> = combine(notifications.notes, unanswered) { notes, waiting ->
+    val groups: StateFlow<List<Pair<String, List<Note>>>> = combine(notifications.notes, unanswered, undo.hidden) { notes, waiting, hidden ->
         val names = waiting.map { it.person.name }.toSet()
         val numbers = waiting.flatMap { it.person.numbers }.map(People::phoneKey).toSet()
-        notes.filterNot { it.kind == NoteKind.Media || it.kind != NoteKind.Other && (it.title in names || it.text in names || People.phoneKey(it.title) in numbers) }
+        notes.filterNot { it.id in hidden || it.kind == NoteKind.Media || it.kind != NoteKind.Other && (it.title in names || it.text in names || People.phoneKey(it.title) in numbers) }
             .groupBy { it.app }.toList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -62,18 +72,37 @@ class WaitingViewModel(
 
     fun open(note: Note) = notifications.open(note.key)
 
-    fun dismiss(note: Note) = notifications.dismiss(note.key)
+    fun dismiss(note: Note) = undo.dismiss(Leaving(note.id, note.title.ifEmpty { note.app }) { notifications.dismiss(note) })
+
+    /** W-12 */
+    fun snooze(note: Note, until: LocalDateTime) = notifications.snooze(note.key, until)
+
+    /** W-14 */
+    fun press(note: Note, button: String): Boolean = notifications.press(note.key, button)
+
+    /** Whether holding is on (W-10), and whether this app is never held (W-15). */
+    fun holding(): Boolean = settings.settings.value?.hold.let { it != null && it != HoldMode.Off }
+
+    fun neverHeld(note: Note): Boolean = note.packageName in settings.settings.value?.letThrough.orEmpty()
+
+    fun setNeverHeld(note: Note, never: Boolean) {
+        val current = settings.settings.value ?: return
+        settings.set(current.copy(letThrough = if (never) current.letThrough + note.packageName else current.letThrough - note.packageName))
+    }
 
     /** Swiping a person away: it stops waiting here, and stays untouched in the phone's own apps. */
-    fun dismiss(recent: Recent) =
+    fun dismiss(recent: Recent) = undo.dismiss(Leaving(id(recent), recent.person.name) { markSeen(recent) })
+
+    private fun markSeen(recent: Recent) =
         seenStore.markSeen(recent.person.numbers.map(People::phoneKey), recent.last.time)
 
     fun heldUntil(now: LocalDateTime): LocalDateTime = notifications.heldUntil(now)
 
     /** W-4: dismisses every notification that can be dismissed, and every person waiting. */
     fun clearAll() {
+        undo.finish()
         notifications.dismissAll()
-        people.value.forEach(::dismiss)
+        people.value.forEach(::markSeen)
     }
 
     fun media(note: Note, command: MediaCommand) = notifications.media(note.key, command)

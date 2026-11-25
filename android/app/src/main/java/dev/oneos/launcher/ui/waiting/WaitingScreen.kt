@@ -1,5 +1,14 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.runtime.snapshots.Snapshot
+import java.time.LocalDate
+import dev.oneos.launcher.ui.TextAction
+import dev.oneos.launcher.domain.Holding
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalResources
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.callLabel
@@ -94,14 +103,54 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
     // G-8: what a hold on a notification offers. A held one cannot be dismissed, only opened.
+    // W-13: the one notification whose whole text is shown.
+    var whole by rememberSaveable { mutableStateOf<String?>(null) }
     fun noteMenu(note: Note, dismissable: Boolean) = HoldMenu(
         note.title.ifEmpty { note.app },
         listOfNotNull(
             resources.getString(R.string.menu_open) to { viewModel.open(note) },
-            (resources.getString(R.string.menu_copy_text) to { copyText(context, note.text) }).takeIf { note.text.isNotEmpty() },
+            (resources.getString(R.string.menu_copy_text) to { copyText(context, note.full) }).takeIf { note.full.isNotEmpty() },
             (resources.getString(R.string.waiting_dismiss) to { viewModel.dismiss(note) }).takeIf { dismissable },
         ),
     )
+    // W-15: only while holding is on.
+    fun neverHold(note: Note): List<Pair<String, () -> Unit>> = when {
+        !viewModel.holding() -> emptyList()
+        viewModel.neverHeld(note) -> listOf(resources.getString(R.string.hold_again, note.app) to { viewModel.setNeverHeld(note, false) })
+        else -> listOf(resources.getString(R.string.hold_never, note.app) to { viewModel.setNeverHeld(note, true) })
+    }
+    // G-8: a hold also offers what a swipe has no room for (W-12 to W-15).
+    fun fullMenu(note: Note) = noteMenu(note, note.clearable).let { menu ->
+        HoldMenu(
+            menu.title,
+            menu.actions +
+                note.buttons.map { button ->
+                    button to { if (!viewModel.press(note, button)) Toast.makeText(context, R.string.note_button_gone, Toast.LENGTH_LONG).show() }
+                } +
+                listOfNotNull(
+                    when {
+                        whole == note.id -> resources.getString(R.string.note_show_less) to { whole = null }
+                        note.full != note.text || note.text.length > 80 -> resources.getString(R.string.note_show_all) to { whole = note.id }
+                        else -> null
+                    },
+                ) +
+                (if (!note.clearable) emptyList() else Holding.snoozeChoices(LocalDateTime.now()).mapIndexed { i, at ->
+                    when {
+                        i == 0 -> resources.getString(R.string.snooze_hour)
+                        at.toLocalDate() == LocalDate.now() -> resources.getString(R.string.snooze_today, clockTime(context, at))
+                        else -> resources.getString(R.string.snooze_tomorrow, clockTime(context, at))
+                    } to { viewModel.snooze(note, at) }
+                }) +
+                neverHold(note),
+        )
+    }
+    // W-11: Android is told only once the wait is over, and leaving Waiting ends it.
+    val leaving by viewModel.undo.last.collectAsStateWithLifecycle()
+    val patience = LocalAccessibilityManager.current
+    DisposableEffect(viewModel) {
+        viewModel.undo.wait = patience?.calculateRecommendedTimeoutMillis(6_000, containsText = true, containsControls = true) ?: 6_000
+        onDispose { viewModel.undo.finish() }
+    }
     val dismissLabel = stringResource(R.string.waiting_dismiss)
     // P-5: Android can report a text sent from here as failed a few seconds later.
     LaunchedEffect(viewModel) { viewModel.sendFailures.collect { Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show() } }
@@ -146,6 +195,10 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
         val list = rememberLazyListState()
         val newest = people.firstOrNull()?.last?.time
         LaunchedEffect(newest, access) { list.scrollToItem(0) }
+        // Read at its top, the list stays at its top when a notification lands. Read further down, it stays put.
+        remember(groups, people) {
+            Snapshot.withoutReadObservation { if (list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset) }
+        }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp), state = list) {
             items(people, key = { "person:" + it.person.numbers.first() }) { recent ->
                 val menu = personMenu(
@@ -222,12 +275,13 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         swipeRight = menu.actions.drop(1).filter { it.first != dismissLabel }.drawnAs(Glyph.Copy),
                         dismiss = (dismissLabel to { viewModel.dismiss(note) }).takeIf { note.clearable },
                     ) {
-                        NoteRow(note, onReply, { show(menu) }) { viewModel.open(note) }
+                        NoteRow(note, onReply, { show(fullMenu(note)) }, whole = whole == note.id) { viewModel.open(note) }
                     }
                 }
             }
             // W-10: what is being held, kept apart and quiet. It can be opened early, not delivered early.
-            if (held.isNotEmpty()) {
+            val (putOff, waitingTheirTime) = held.partition { it.comesBack != null || !viewModel.holding() }
+            if (waitingTheirTime.isNotEmpty()) {
                 item(key = "held") {
                     Text(
                         stringResource(R.string.waiting_held_until, clockTime(context, viewModel.heldUntil(now))),
@@ -236,7 +290,24 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         color = theme.colors.muted,
                     )
                 }
-                items(held, key = { "held:" + it.key }) { note ->
+                items(waitingTheirTime, key = { "held:" + it.key }) { note ->
+                    val menu = noteMenu(note, false)
+                    SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
+                        NoteRow(note, onReply = null, onHold = { show(HoldMenu(menu.title, menu.actions + neverHold(note))) }, quiet = true) { viewModel.open(note) }
+                    }
+                }
+            }
+            // W-12: what was asked to come back, and when. After a restart the time is not known.
+            if (putOff.isNotEmpty()) {
+                item(key = "putOff") {
+                    Text(
+                        stringResource(R.string.waiting_coming_back),
+                        Modifier.padding(top = 24.dp, bottom = 6.dp).asHeading(),
+                        style = theme.type.label,
+                        color = theme.colors.muted,
+                    )
+                }
+                items(putOff, key = { "putOff:" + it.key }) { note ->
                     val menu = noteMenu(note, false)
                     SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
                         NoteRow(note, onReply = null, onHold = { show(menu) }, quiet = true) { viewModel.open(note) }
@@ -245,6 +316,15 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             }
             if (access && people.isEmpty() && groups.isEmpty() && media == null && held.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
+            }
+        }
+        leaving?.let { gone ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.waiting_dismissed, gone.name), Modifier.weight(1f), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+                TextAction(stringResource(R.string.undo)) { viewModel.undo.undo() }
             }
         }
         // W-6: quick controls. Each label says what a tap will do.
@@ -313,7 +393,7 @@ private fun PersonWaiting(
  * [quiet] draws a held notification, which has neither.
  */
 @Composable
-private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> Unit, quiet: Boolean = false, onClick: () -> Unit) {
+private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> Unit, quiet: Boolean = false, whole: Boolean = false, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     var replying by rememberSaveable(note.key) { mutableStateOf(false) }
@@ -327,11 +407,16 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> U
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (note.title.isNotEmpty()) Text(note.title, color = if (quiet) theme.colors.muted else theme.colors.ink, maxLines = 1)
-                if (note.text.isNotEmpty()) {
-                    Text(note.text, style = theme.type.label, color = theme.colors.muted, maxLines = 2)
-                }
+                if (whole) Text(note.full, style = theme.type.label, color = theme.colors.muted)
+                else if (note.text.isNotEmpty()) Text(note.text, style = theme.type.label, color = theme.colors.muted, maxLines = 2)
             }
-            Text(if (quiet) note.app else timeLabel(context, note.time), style = theme.type.label, color = theme.colors.muted, maxLines = 1)
+            val back = note.comesBack
+            val aside = when {
+                back != null -> stringResource(R.string.with_sim, note.app, timeLabel(context, back))
+                quiet -> note.app
+                else -> timeLabel(context, note.time)
+            }
+            Text(aside, style = theme.type.label, color = theme.colors.muted, maxLines = 1)
             RowChevron()
         }
         if (quiet) return@Column

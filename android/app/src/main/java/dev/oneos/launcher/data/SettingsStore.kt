@@ -35,6 +35,8 @@ data class Settings(
     val widgets: List<PlacedWidget> = emptyList(),
     /** T-43: the keys of apps left out of the lists shown with nothing typed. */
     val hidden: Set<String> = emptySet(),
+    /** W-15: packages whose notifications are never held. */
+    val letThrough: Set<String> = emptySet(),
 )
 
 // Maps are kept one entry to a key, under a prefix, so no separator can clash with what was typed.
@@ -71,6 +73,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 snippets = stored("snippet."),
                 widgets = WidgetColumn.decode(preferences.getString("widgets", null)),
                 hidden = preferences.getStringSet("hidden", null).orEmpty().toSet(),
+                letThrough = preferences.getStringSet("letThrough", null).orEmpty().toSet(),
             )
         }
     }
@@ -85,6 +88,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putBoolean("wallpaper", settings.wallpaper)
             .putString("widgets", WidgetColumn.encode(settings.widgets))
             .putStringSet("hidden", settings.hidden)
+            .putStringSet("letThrough", settings.letThrough)
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()
     }

@@ -1,5 +1,12 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.R
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import java.time.ZoneId
+import android.telecom.TelecomManager
+import dev.oneos.launcher.domain.NoteButton
+import dev.oneos.launcher.domain.NoteActions
 import java.util.concurrent.ConcurrentHashMap
 import dev.oneos.launcher.domain.Holding
 import java.time.LocalDateTime
@@ -46,7 +53,17 @@ data class Note(
     val code: String? = null,
     /** True when the app that posted it accepts a typed reply through the notification (W-9). */
     val canReply: Boolean = false,
-)
+    /** All of the text, where [text] is the start of it (W-13). */
+    val full: String = text,
+    val packageName: String = "",
+    /** The app's own buttons that Settle offers (W-14). */
+    val buttons: List<String> = emptyList(),
+    /** When one the user put off comes back, in milliseconds, if that is known (W-12). */
+    val comesBack: Long? = null,
+) {
+    /** This notification as it is now. A newer message under the same [key] is another one. */
+    val id: String get() = "$key@$time"
+}
 
 interface NotificationRepository {
     /** Whether the user has given Settle notification access in system settings. */
@@ -58,7 +75,14 @@ interface NotificationRepository {
     /** Opens the notification in its app, as tapping it in Android's shade would (W-3). */
     fun open(key: String)
 
-    fun dismiss(key: String)
+    /** Dismisses [note], unless something newer has taken its place (W-11). */
+    fun dismiss(note: Note)
+
+    /** W-12: puts it away until [until], when Android posts it again. */
+    fun snooze(key: String, until: LocalDateTime)
+
+    /** W-14: presses the app's own button with this title. False when it has been withdrawn. */
+    fun press(key: String, button: String): Boolean
 
     /** Dismisses every notification that can be dismissed (W-4). */
     fun dismissAll()
@@ -92,17 +116,25 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
 
     override fun heldUntil(now: LocalDateTime): LocalDateTime = Holding.nextDelivery(OneNotificationListener.holdMode, now)
 
-    override val held = OneNotificationListener.held.map { it.toNotes() }.flowOn(Dispatchers.Default)
+    override val held = combine(OneNotificationListener.held, OneNotificationListener.snoozedUntil) { held, until ->
+        held.toNotes().map { it.copy(comesBack = until[it.key]) }
+    }.flowOn(Dispatchers.Default)
 
     private fun Collection<StatusBarNotification>.toNotes(): List<Note> {
         val smsApp = Telephony.Sms.getDefaultSmsPackage(context)
+        val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
         // A group's summary repeats what its children already say.
         return filter { it.packageName != context.packageName && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
             .mapNotNull { sbn ->
                 val extras = sbn.notification.extras
                 val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-                val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-                if (title.isEmpty() && text.isEmpty()) return@mapNotNull null
+                var text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+                val full = fullText(extras).ifEmpty { text }
+                if (title.isEmpty() && text.isEmpty()) {
+                    // A running timer can come with numbers the clock app draws itself and no words at all (5.8).
+                    val running = sbn.isOngoing && sbn.notification.contentIntent != null
+                    text = full.ifEmpty { if (running) context.getString(R.string.note_in_progress) else return@mapNotNull null }
+                }
                 Note(
                     key = sbn.key,
                     app = appName(sbn.packageName),
@@ -111,8 +143,12 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                     time = sbn.postTime,
                     clearable = sbn.isClearable,
                     playing = controller(sbn.notification)?.playbackState?.state == PlaybackState.STATE_PLAYING,
-                    code = Codes.find("$title. $text"),
+                    code = Codes.find("$title. $full"),
                     canReply = replyAction(sbn.notification) != null,
+                    full = full.ifEmpty { text },
+                    packageName = sbn.packageName,
+                    buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer) emptyList()
+                    else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category),
                     kind = when {
                         mediaSession(sbn.notification) != null -> NoteKind.Media
                         sbn.notification.category == Notification.CATEGORY_MISSED_CALL -> NoteKind.MissedCall
@@ -122,6 +158,38 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                 )
             }
             .sortedByDescending { it.time }
+    }
+
+    // W-13: the long form an app gives: a whole text, a list of lines, or the messages of a conversation.
+    private fun fullText(extras: Bundle): String {
+        extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.let { return it.toString() }
+        extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.let { return it.joinToString("\n") }
+        val messages = @Suppress("DEPRECATION") extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+        return messages.orEmpty().mapNotNull { (it as? Bundle)?.getCharSequence("text") }.joinToString("\n")
+    }
+
+    private fun buttons(notification: Notification): List<Pair<Notification.Action, NoteButton>> =
+        notification.actions.orEmpty().map { action ->
+            action to NoteButton(
+                title = action.title?.toString().orEmpty(),
+                calls = action.semanticAction == Notification.Action.SEMANTIC_ACTION_CALL,
+                typed = !action.remoteInputs.isNullOrEmpty(),
+            )
+        }
+
+    override fun press(key: String, button: String): Boolean {
+        val notification = OneNotificationListener.active.value[key]?.notification ?: return false
+        // Looked for again, since the app may have changed its buttons, and only among those offered.
+        val found = buttons(notification)
+        if (button !in NoteActions.offered(found.map { it.second }, notification.category)) return false
+        return found.first { it.second.title == button }.first.actionIntent?.let(::send) ?: false
+    }
+
+    override fun snooze(key: String, until: LocalDateTime) {
+        val listener = OneNotificationListener.connected ?: return
+        val at = until.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        OneNotificationListener.snoozedUntil.update { it + (key to at) }
+        listener.snoozeNotification(key, (at - System.currentTimeMillis()).coerceAtLeast(1_000))
     }
 
     override fun reply(key: String, text: String): Boolean {
@@ -148,23 +216,27 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
         val notification = (OneNotificationListener.active.value[key]
             ?: OneNotificationListener.held.value.firstOrNull { it.key == key })?.notification ?: return
         val intent = notification.contentIntent ?: return
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                // Android 14 and later only let a pending intent open a screen if the sender says so.
-                val options = ActivityOptions.makeBasic()
-                    .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
-                intent.send(context, 0, null, null, null, null, options.toBundle())
-            } else {
-                intent.send()
-            }
-        } catch (e: PendingIntent.CanceledException) {
-            return // The app withdrew it. The notification stays, so the user can dismiss it.
-        }
-        if (notification.flags and Notification.FLAG_AUTO_CANCEL != 0) dismiss(key)
+        // If the app withdrew it, the notification stays, so the user can dismiss it.
+        if (!send(intent)) return
+        if (notification.flags and Notification.FLAG_AUTO_CANCEL != 0) OneNotificationListener.connected?.cancelNotification(key)
     }
 
-    override fun dismiss(key: String) {
-        OneNotificationListener.connected?.cancelNotification(key)
+    private fun send(intent: PendingIntent): Boolean = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            // Android 14 and later only let a pending intent open a screen if the sender says so.
+            val options = ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+            intent.send(context, 0, null, null, null, null, options.toBundle())
+        } else {
+            intent.send()
+        }
+        true
+    } catch (e: PendingIntent.CanceledException) {
+        false
+    }
+
+    override fun dismiss(note: Note) {
+        if (OneNotificationListener.active.value[note.key]?.postTime == note.time) OneNotificationListener.connected?.cancelNotification(note.key)
     }
 
     override fun dismissAll() {

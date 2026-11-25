@@ -63,7 +63,12 @@ class OneOsApplication : Application() {
         super.onCreate()
         CrashGuard.install(this)
         // The listener can be started by Android with no screen open, so it is told here, not from a screen.
-        background.launch { settings.settings.collect { OneNotificationListener.holdMode = it?.hold ?: HoldMode.Off } }
+        background.launch {
+            settings.settings.collect {
+                OneNotificationListener.letThrough = it?.letThrough.orEmpty()
+                OneNotificationListener.holdMode = it?.hold ?: HoldMode.Off
+            }
+        }
     }
 
     /** People still waiting on an answer, for the resting card and for Waiting. */

@@ -16,6 +16,8 @@ data class Arrival(
     val conversation: Boolean,
     /** From the phone app, the SMS app, the clock, Android itself, or Settle. */
     val fromCoreApp: Boolean,
+    /** From an app the user never wants held (W-15). */
+    val letThrough: Boolean = false,
 )
 
 /**
@@ -34,7 +36,7 @@ object Holding {
 
     fun shouldHold(arrival: Arrival, mode: HoldMode, now: LocalDateTime): Boolean = when {
         mode == HoldMode.Off -> false
-        arrival.ongoing || arrival.conversation || arrival.fromCoreApp -> false
+        arrival.ongoing || arrival.conversation || arrival.fromCoreApp || arrival.letThrough -> false
         arrival.category in neverHeld -> false
         delivering(mode, now) -> false
         else -> true
@@ -51,6 +53,16 @@ object Holding {
                 if (today != null) hour.withHour(today) else hour.plusDays(1).withHour(threeHourly.first())
             }
         }
+    }
+
+    /** W-12: when a notification can be asked to come back: in an hour, this evening, tomorrow morning. */
+    fun snoozeChoices(now: LocalDateTime): List<LocalDateTime> {
+        val today = now.truncatedTo(ChronoUnit.DAYS)
+        return listOfNotNull(
+            now.truncatedTo(ChronoUnit.MINUTES).plusHours(1),
+            today.withHour(18).takeIf { now.hour < 17 },
+            today.plusDays(1).withHour(9),
+        )
     }
 
     private fun delivering(mode: HoldMode, now: LocalDateTime): Boolean =

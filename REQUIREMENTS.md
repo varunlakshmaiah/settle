@@ -214,6 +214,11 @@ The launcher does not request the camera permission and contains no camera code.
 | W-8 | A notification whose text holds a one-time code gets a "Copy 482913" button. The code is found on the phone by pattern and copied only on that tap, marked as sensitive. | P1 |
 | W-9 | A notification from an app that accepts typed replies (most chat apps) gets "Reply to <name>". That opens a field and "Send to <name>", which sends through the app's own reply action, exactly as replying from Android's notification shade does. Nothing is sent without the tap on Send. | P1 |
 | W-10 | Held notifications, off by default. When on, a notification that is not from a person and not urgent is held and delivered with the others at the next delivery time: on the hour, or at 9, 12, 3, 6 and 9. Calls, messages, conversations, alarms, reminders, navigation, media and anything in progress are never held. Waiting lists what is being held, and a held notification can be opened early. | P1 |
+| W-11 | A dismissed notification or person can be brought back with "Undo" for six seconds, shown at the bottom of Waiting. Until then nothing is dismissed in Android. Leaving Waiting ends the wait. A newer message in the same notification is never dismissed with the old one. "Clear all" still asks once and has no undo. Added 2026-11-25. | P1 |
+| W-12 | Holding a notification that can be dismissed offers to show it again in an hour, this evening at 6 (until 5), or tomorrow at 9. Android keeps it and posts it again. Waiting lists it under "Coming back". Added 2026-11-25. | P1 |
+| W-13 | Holding a notification with more text than its row shows offers "Show all of it". Codes (W-8) are looked for in all of it. Added 2026-11-25. | P1 |
+| W-14 | Holding a notification offers up to three of its app's own buttons ("Mark as read", "Archive"). Never one that calls, and none from the phone or messages app (rule 2). Added 2026-11-25. | P1 |
+| W-15 | While holding is on (W-10), holding a notification down offers "Never hold <app>". Settings lists those apps and removes them. Added 2026-11-25. | P1 |
 
 Unless holding is turned on (W-10), notifications arrive and sound as Android normally delivers them.
 
@@ -222,7 +227,7 @@ Known limits of W-9 and W-10, accepted:
 - A reply goes through whatever the app put on its notification. If the app withdraws it, the reply fails and the screen says so.
 - Android tells the launcher about a notification only after posting it, so a held notification may make a brief sound before it is put away. It sounds again when delivered.
 - A held notification cannot be delivered early, only opened early. Android offers no way to release one.
-- There is no list of chosen people or apps that are let through. The rule is by kind of notification only.
+- There is no list of chosen people who are let through. Apps can be (W-15).
 
 ### 5.8 Clock
 
@@ -234,7 +239,7 @@ Known limits of W-9 and W-10, accepted:
 | K-4 | The next alarm time, as reported by Android, is a candidate for the resting card. | P1 |
 | K-5 | If the clock app does not support silent setting, the command opens it with the values filled in. | P1 |
 
-Ringing, snoozing and stopping are handled by the clock app. Its running timers and alarms appear in Waiting as ordinary notifications. The launcher schedules nothing itself.
+Ringing, snoozing and stopping are handled by the clock app. Its running timers and alarms appear in Waiting as ordinary notifications, as "In progress" when the clock app gives them no words. The launcher schedules nothing itself.
 
 ### 5.9 Calendar
 
@@ -355,7 +360,7 @@ Not part of prototype 1. Listed so the design leaves room for them.
 - **AI router:** requests in plain language, routed to a tool by a model, with a "Needs your OK" step for anything that sends or changes data.
 - **MCP gateway:** cloud services reached through MCP servers, with results drawn as panels.
 - **Chat apps:** fuller integration where a service offers an official API. Replies from notifications are now W-9, and opening a contact's conversation in its app is P-20.
-- **Held notifications, further:** choosing people and apps that are always let through. The basic holding is now W-10.
+- **Held notifications, further:** choosing people who are always let through. The basic holding is now W-10, and choosing apps is W-15.
 - **Timed sessions, further:** closing or blocking the app when the time is up. Opening an app with a timer is now T-14.
 - **Device owner mode:** real app blocking and single-app pinning on a dedicated phone.
 - **Other devices:** a Mac shell and a minimal Linux image. A shared web UI layer would be reconsidered then.

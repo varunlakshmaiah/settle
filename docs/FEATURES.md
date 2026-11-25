@@ -128,6 +128,11 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | W-8 | One-time codes get a "Copy" button |
 | W-9 | Reply to chat apps' notifications |
 | W-10 | Held notifications, delivered at set times; calls, messages and alarms never held |
+| W-11 | Undo a dismissal for six seconds |
+| W-12 | Put a notification off: an hour, this evening, tomorrow morning |
+| W-13 | Show all of a long notification |
+| W-14 | An app's own buttons, never one that calls |
+| W-15 | Apps that are never held |
 
 ## Camera
 

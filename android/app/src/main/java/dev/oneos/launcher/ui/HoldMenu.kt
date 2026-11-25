@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import dev.oneos.launcher.domain.Sims
 import android.os.PersistableBundle
 import android.content.ClipData
@@ -98,6 +100,8 @@ fun HoldMenuCard(menu: HoldMenu, onDismiss: () -> Unit) {
                 .themedSurface(theme.shape.container, raised = true)
                 // A tap on the card's own title or edge must not close it.
                 .pointerInput(Unit) { detectTapGestures {} }
+                // A long menu in the largest font is taller than the screen.
+                .verticalScroll(rememberScrollState())
                 .padding(vertical = 6.dp),
         ) {
             Text(

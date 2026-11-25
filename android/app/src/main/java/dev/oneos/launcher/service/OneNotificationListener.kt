@@ -35,8 +35,11 @@ class OneNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val now = LocalDateTime.now()
+        // W-12: one that was asked to come back has come back, and is not held again.
+        val cameBack = sbn.key in snoozedUntil.value
+        if (cameBack) snoozedUntil.update { it - sbn.key }
         // The mode first: working out what arrived asks Android two questions, wasted while holding is off.
-        if (holdMode != HoldMode.Off && Holding.shouldHold(arrival(sbn), holdMode, now)) {
+        if (!cameBack && holdMode != HoldMode.Off && Holding.shouldHold(arrival(sbn), holdMode, now)) {
             // Android keeps it and posts it again, with its sound, when the time is up.
             val wait = Duration.between(now, Holding.nextDelivery(holdMode, now)).toMillis()
             runCatching { snoozeNotification(sbn.key, wait) }
@@ -44,13 +47,13 @@ class OneNotificationListener : NotificationListenerService() {
             return
         }
         active.update { it + (sbn.key to sbn) }
-        if (holdMode != HoldMode.Off) refreshHeld()
+        if (cameBack || holdMode != HoldMode.Off) refreshHeld()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         active.update { it - sbn.key }
         // A snooze takes effect a moment after it is asked for. Its removal is when the held list is right.
-        if (holdMode != HoldMode.Off) refreshHeld()
+        if (holdMode != HoldMode.Off || snoozedUntil.value.isNotEmpty()) refreshHeld()
     }
 
     private fun arrival(sbn: StatusBarNotification): Arrival {
@@ -63,6 +66,7 @@ class OneNotificationListener : NotificationListenerService() {
             conversation = notification.extras.getString(Notification.EXTRA_TEMPLATE)?.contains("MessagingStyle") == true,
             // The clock is recognised by its alarm category. Its package name differs from phone to phone.
             fromCoreApp = sbn.packageName in core,
+            letThrough = sbn.packageName in letThrough,
         )
     }
 
@@ -76,6 +80,13 @@ class OneNotificationListener : NotificationListenerService() {
 
         /** Notifications being held until the next delivery time. */
         val held = MutableStateFlow<List<StatusBarNotification>>(emptyList())
+
+        /** W-12: what the user asked to see again, and when, in milliseconds. In memory only. */
+        val snoozedUntil = MutableStateFlow<Map<String, Long>>(emptyMap())
+
+        /** W-15: packages never held. Set from the user's settings. */
+        @Volatile
+        var letThrough: Set<String> = emptySet()
 
         /** Set from the user's settings. Off until they are read. */
         @Volatile

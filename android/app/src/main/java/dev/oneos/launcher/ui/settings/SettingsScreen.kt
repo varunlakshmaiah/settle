@@ -215,6 +215,12 @@ fun SettingsScreen(
                 )
             }
 
+            // W-15: apps chosen from Waiting; here they can only be seen and removed.
+            items(settings.letThrough.sorted(), key = { "through:$it" }) { name ->
+                val label = apps.firstOrNull { it.component.packageName == name }?.name ?: name
+                Entry(stringResource(R.string.hold_never_row, label), label) { onChange(settings.copy(letThrough = settings.letThrough - name)) }
+            }
+
             item { Section(R.string.settings_favourites) }
             item {
                 Explained(R.string.settings_favourites_how) {

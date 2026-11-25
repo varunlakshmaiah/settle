@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 (2026-11-25)
+
+Fixed:
+
+- A running timer from the newest clock app did not show in Waiting, because it has no words (5.8).
+- A notification that landed while Waiting was open went above the top of the screen (W-1).
+- A long hold menu could run off the screen in the largest font (G-8).
+
+Added:
+
+- Undo for a dismissed notification or person (W-11).
+- Put a notification off for an hour, to this evening or to tomorrow morning (W-12).
+- Show all of a long notification, and find codes anywhere in it (W-13, W-8).
+- An app's own buttons, never one that calls (W-14).
+- Apps that are never held (W-15).
+
 ## 0.6.0 (2026-11-25)
 
 - A half-written text is kept while you are away, and Recent says "Draft" (P-17).
