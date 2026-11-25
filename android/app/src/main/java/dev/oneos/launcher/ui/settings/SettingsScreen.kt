@@ -1,5 +1,13 @@
 package dev.oneos.launcher.ui.settings
 
+import androidx.compose.ui.platform.LocalContext
+import java.util.Date
+import java.time.ZoneId
+import java.time.LocalDate
+import android.text.format.DateFormat
+import dev.oneos.launcher.domain.ProfileName
+import dev.oneos.launcher.domain.Profile
+import dev.oneos.launcher.domain.Hours
 import dev.oneos.launcher.ui.roomForIcons
 import androidx.compose.ui.text.style.TextAlign
 import dev.oneos.launcher.ui.iconSize
@@ -67,6 +75,7 @@ fun SettingsScreen(
     notificationAccess: Boolean,
     systemApps: SystemApps,
     apps: List<App>,
+    names: Map<Long, String>,
     onChange: (Settings) -> Unit,
     onSave: () -> Unit,
     onRead: () -> Unit,
@@ -77,6 +86,8 @@ fun SettingsScreen(
     // G-9: the swipe whose choices are open, one at a time.
     var choosing by remember { mutableStateOf<HintEntry?>(null) }
     var choosingDark by remember { mutableStateOf(false) }
+    var choosingQuiet by remember { mutableStateOf(false) }
+    var choosingProfile by remember { mutableStateOf<ProfileName?>(null) }
     Column(
         Modifier
             .fillMaxSize()
@@ -256,6 +267,25 @@ fun SettingsScreen(
                 )
             }
 
+            // W-16
+            item {
+                StateRow(stringResource(R.string.settings_quiet), settings.quiet?.let { hoursText(it) } ?: stringResource(R.string.setting_off), attention = false, glyph = Glyph.Moon) {
+                    choosingQuiet = !choosingQuiet
+                }
+            }
+            if (choosingQuiet) {
+                item { Choice(stringResource(R.string.setting_off), chosen = settings.quiet == null) { onChange(settings.copy(quiet = null)) } }
+                item { Choice(stringResource(R.string.setting_on), chosen = settings.quiet != null) { onChange(settings.copy(quiet = settings.quiet ?: Hours(22, 7))) } }
+                settings.quiet?.let { quiet -> item { HoursRows(quiet) { onChange(settings.copy(quiet = it)) } } }
+                item { Text(stringResource(R.string.settings_quiet_how), Modifier.padding(vertical = 10.dp), color = theme.colors.muted) }
+            }
+
+            // W-17: people chosen from People
+            items(settings.peopleThrough.sorted(), key = { "person:$it" }) { id ->
+                val label = names[id] ?: stringResource(R.string.unknown_contact)
+                Entry(stringResource(R.string.hold_never_row, label), label) { onChange(settings.copy(peopleThrough = settings.peopleThrough - id)) }
+            }
+
             // W-15: apps chosen from Waiting; here they can only be seen and removed.
             items(settings.letThrough.sorted(), key = { "through:$it" }) { name ->
                 val label = apps.firstOrNull { it.component.packageName == name }?.name ?: name
@@ -266,6 +296,42 @@ fun SettingsScreen(
             item {
                 Explained(R.string.settings_favourites_how) {
                     QuietButton(stringResource(R.string.open_contacts), glyph = Glyph.Person) { systemApps.openContacts() }
+                }
+            }
+
+            // N-9
+            item { Section(R.string.settings_profiles, Glyph.Briefcase) }
+            item { Text(stringResource(R.string.settings_profiles_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }
+            ProfileName.entries.forEach { name ->
+                val profile = settings.profiles[name] ?: Profile.default(name)
+                fun set(changed: Profile) = onChange(settings.copy(profiles = settings.profiles + (name to changed)))
+                item(key = "profile:$name") {
+                    StateRow(
+                        stringResource(if (name == ProfileName.Work) R.string.profile_work else R.string.profile_evening),
+                        if (profile.on) hoursText(profile.hours) else stringResource(R.string.setting_off),
+                        attention = false,
+                        glyph = if (name == ProfileName.Work) Glyph.Briefcase else Glyph.Sunset,
+                    ) { choosingProfile = if (choosingProfile == name) null else name }
+                }
+                if (choosingProfile == name) item(key = "profileOpen:$name") {
+                    Column {
+                        Choice(stringResource(R.string.setting_off), chosen = !profile.on) { set(profile.copy(on = false)) }
+                        Choice(stringResource(R.string.setting_on), chosen = profile.on) { set(profile.copy(on = true)) }
+                        HoursRows(profile.hours) { set(profile.copy(hours = it)) }
+                        Choice(stringResource(R.string.profile_weekdays), chosen = profile.weekdays) { set(profile.copy(weekdays = true)) }
+                        Choice(stringResource(R.string.profile_every_day), chosen = !profile.weekdays) { set(profile.copy(weekdays = false)) }
+                        Explained(R.string.profile_take_how) {
+                            QuietButton(stringResource(R.string.profile_take), glyph = Glyph.Download) {
+                                set(profile.copy(on = true, theme = settings.theme.name, hold = settings.hold, hidden = settings.hidden))
+                            }
+                        }
+                        Text(
+                            stringResource(R.string.profile_has, profile.theme ?: stringResource(R.string.dark_theme_same), stringResource(holdLabel(profile.hold)), profile.hidden.size),
+                            Modifier.padding(bottom = 12.dp),
+                            style = theme.type.label,
+                            color = theme.colors.muted,
+                        )
+                    }
                 }
             }
 
@@ -324,6 +390,21 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Garden -> R.string.theme_garden
     ThemeName.Clear -> R.string.theme_clear
     ThemeName.Bloom -> R.string.theme_bloom
+}
+
+@Composable
+private fun hoursText(hours: Hours): String = stringResource(R.string.hours, hourText(hours.from), hourText(hours.to))
+
+/** An hour of the day as the phone writes times. */
+@Composable
+private fun hourText(hour: Int): String =
+    DateFormat.getTimeFormat(LocalContext.current).format(Date.from(LocalDate.now().atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant()))
+
+/** When a stretch starts and ends. Each tap moves it on by an hour. */
+@Composable
+private fun HoursRows(hours: Hours, onChange: (Hours) -> Unit) = Column {
+    StateRow(stringResource(R.string.hours_from), hourText(hours.from), attention = false, glyph = Glyph.Clock) { onChange(hours.copy(from = (hours.from + 1) % 24)) }
+    StateRow(stringResource(R.string.hours_to), hourText(hours.to), attention = false, glyph = Glyph.Clock) { onChange(hours.copy(to = (hours.to + 1) % 24)) }
 }
 
 private fun holdLabel(mode: HoldMode): Int = when (mode) {

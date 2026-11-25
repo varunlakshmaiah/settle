@@ -283,6 +283,10 @@ How N-6 and safety rule 5 are met:
 
 `RestFrame` pads for the system bars and the cutout, not the keyboard. It once used all of Android's safe insets, so Type's keyboard squeezed the resting screen underneath, and a clock that shrank to fit stayed small until the minute changed.
 
+## By the hour (W-16, N-9)
+
+`Hours` is a stretch of the day that may pass midnight. `Settings.at(now)` lays the profile of the hour over what is stored. Only what shows or holds uses it: the theme in `LauncherActivity`, `OneNotificationListener.rule`, and the hidden apps in Type, worked out each time Type is arrived at. Every change is made to what is stored, so leaving a profile's hours brings it back. Nothing is scheduled: each is worked out when it is looked at, and held notifications come back by Android's own snooze.
+
 ## Pausing (T-45)
 
 `TypeViewModel.opening` is the one way an app is opened from Settle: rows, shortcuts, searches inside an app, sessions and swipes. An app in `Settings.paused` becomes a `Pausing` there instead, which `GestureHost` shows in place of the screens. The count for today is in its own preferences file, forgotten with the day.

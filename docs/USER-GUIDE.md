@@ -308,6 +308,16 @@ Off unless you turn it on in settings. When on, notifications that are not from 
 - A held notification may still make a brief sound as it arrives. It sounds again when delivered.
 - There is no way to deliver the held ones early, other than turning holding off for what comes next.
 
+### Quiet hours
+
+Off unless you turn them on in settings, under "Hold notifications". Between the hours you choose, everything that can wait is held, whether holding is on or not, and arrives when they end. Calls, messages, conversations and alarms still come through.
+
+**Never held:** hold a person in People for "Never hold their notifications". A notification whose title is their name then comes through at once.
+
+### Recently dismissed
+
+Once you have dismissed something, "Recently dismissed" is at the end of Waiting. It lists the last twenty and opens them again while their app allows it. Restarting the phone clears it.
+
 ### What is playing
 
 While music or a podcast is playing, Waiting shows what it is, with **Previous**, **Pause** or **Play**, and **Next**.
@@ -318,6 +328,7 @@ At the bottom:
 
 - **Turn the torch on** (or off).
 - **Volume** opens Android's volume panel.
+- **Brightness** is a slider above them. The first time there is a "Brightness" button instead, which asks Android to let Settle modify system settings.
 
 ### Notification access
 
@@ -406,6 +417,14 @@ A page for widgets from your other apps, such as a clock, your calendar or what 
 
 Apps you chose never to hold, from Waiting, are listed here with a button to remove each.
 
+### Profiles
+
+**Work** and **Evening**, each off until you turn it on. Set the theme, holding and hidden apps the way a profile should have them, open it and tap "Take what is set now". Between its hours, on weekdays or every day, it takes over, and afterwards things go back to what you set. The apps it hides are hidden besides your own. Work comes first when both have the hour.
+
+### Pause before opening
+
+Shown once you have given an app a pause in Type. "Remove" beside one takes it away.
+
 ### Hidden apps
 
 Shown once you have hidden an app in Type. "Remove" beside one puts it back in the list.
@@ -488,4 +507,4 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
 - **Chat messages can be answered from Waiting but do not appear in People.** People shows SMS and calls only.
 - **A timed session does not close the app** when the timer rings.
-- **Not built:** voice, an AI assistant, a brightness slider (`brightness 30` sets it).
+- **Not built:** voice, an AI assistant, a model that understands anything you type.

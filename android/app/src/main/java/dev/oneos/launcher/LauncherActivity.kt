@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.data.at
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -177,8 +178,10 @@ class LauncherActivity : ComponentActivity() {
 
         setContent {
             // Nothing is drawn for the few milliseconds before the stored settings are read.
-            val settings = app.settings.settings.collectAsStateWithLifecycle().value ?: return@setContent
+            val stored = app.settings.settings.collectAsStateWithLifecycle().value ?: return@setContent
             val now = currentMinute()
+            // N-9: with the profile of this hour laid over them. Only for showing: changes are made to what is stored.
+            val settings = stored.at(now)
             // TH-12: another theme while Android's dark theme is on, if one was chosen.
             val name = if (isSystemInDarkTheme()) settings.darkTheme ?: settings.theme else settings.theme
             val current = themeFor(name, settings.toneLock, now)
@@ -224,7 +227,7 @@ class LauncherActivity : ComponentActivity() {
                         restViewModel = restViewModel,
                         waitingViewModel = waitingViewModel,
                         systemApps = systemApps,
-                        settings = settings,
+                        settings = stored,
                         onSettingsChange = app.settings::set,
                         widgets = app.widgets,
                         onAddWidget = ::addWidget,

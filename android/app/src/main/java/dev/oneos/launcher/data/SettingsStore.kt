@@ -1,5 +1,9 @@
 package dev.oneos.launcher.data
 
+import java.time.LocalDateTime
+import dev.oneos.launcher.domain.ProfileName
+import dev.oneos.launcher.domain.Profile
+import dev.oneos.launcher.domain.Hours
 import android.content.Context
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.domain.PlacedWidget
@@ -41,6 +45,12 @@ data class Settings(
     val paused: Set<String> = emptySet(),
     /** P-21: the ids of contacts chosen as favourites, in their order. */
     val favourites: List<Long> = emptyList(),
+    /** W-16: null for none. */
+    val quiet: Hours? = null,
+    /** W-17: the ids of contacts whose notifications are never held. */
+    val peopleThrough: Set<Long> = emptySet(),
+    /** N-9 */
+    val profiles: Map<ProfileName, Profile> = emptyMap(),
     /** TH-12: the theme while Android's dark theme is on, or null for the same one. */
     val darkTheme: ThemeName? = null,
 )
@@ -49,6 +59,18 @@ data class Settings(
 internal val maps = listOf<Pair<String, (Settings) -> Map<String, String>>>(
     "swipe." to Settings::swipeApps, "alias." to Settings::aliases, "link." to Settings::links, "snippet." to Settings::snippets,
 )
+
+/** N-9: the settings as they are at [now], with the profile whose hours these are laid over them. */
+fun Settings.at(now: LocalDateTime): Settings {
+    val profile = ProfileName.entries.firstNotNullOfOrNull { name -> profiles[name]?.takeIf { it.active(now) } } ?: return this
+    val theme = ThemeName.entries.firstOrNull { it.name == profile.theme }
+    return copy(
+        theme = theme ?: this.theme,
+        darkTheme = if (theme != null) null else darkTheme,
+        hold = profile.hold,
+        hidden = hidden + profile.hidden,
+    )
+}
 
 interface SettingsStore {
     /** Null until the stored settings have been read, which takes a few milliseconds at start. */
@@ -82,6 +104,9 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 letThrough = preferences.getStringSet("letThrough", null).orEmpty().toSet(),
                 paused = preferences.getStringSet("paused", null).orEmpty().toSet(),
                 favourites = preferences.getString("favourites", null).orEmpty().split(',').mapNotNull(String::toLongOrNull),
+                quiet = Hours.parse(preferences.getString("quiet", null)),
+                peopleThrough = preferences.getStringSet("peopleThrough", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
+                profiles = ProfileName.entries.mapNotNull { name -> Profile.decode(preferences.getString("profile." + name.name, null))?.let { name to it } }.toMap(),
                 darkTheme = ThemeName.entries.firstOrNull { it.name == preferences.getString("darkTheme", null) },
             )
         }
@@ -100,6 +125,9 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putStringSet("letThrough", settings.letThrough)
             .putString("darkTheme", settings.darkTheme?.name)
             .putStringSet("paused", settings.paused)
+            .putString("quiet", settings.quiet?.toString())
+            .putStringSet("peopleThrough", settings.peopleThrough.map(Long::toString).toSet())
+            .apply { settings.profiles.forEach { (name, profile) -> putString("profile." + name.name, profile.encode()) } }
             .putString("favourites", settings.favourites.joinToString(","))
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }
             .apply()

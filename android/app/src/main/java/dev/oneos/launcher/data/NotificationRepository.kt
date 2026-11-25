@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.Manifest
 import dev.oneos.launcher.R
 import kotlinx.coroutines.flow.update
@@ -88,6 +89,12 @@ interface NotificationRepository {
     /** Dismisses every notification that can be dismissed (W-4). */
     fun dismissAll()
 
+    /** W-18: the last ones dismissed in Settle, newest first. In memory only. */
+    val dismissed: Flow<List<Note>>
+
+    /** Opens one of [dismissed]. False when its app has taken it back. */
+    fun reopen(note: Note): Boolean
+
     /** Notifications being held until the next delivery time (W-10), newest first. */
     val held: Flow<List<Note>>
 
@@ -115,7 +122,17 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     override val notes = OneNotificationListener.active.map { active -> active.values.toNotes() }
         .flowOn(Dispatchers.Default)
 
-    override fun heldUntil(now: LocalDateTime): LocalDateTime = Holding.nextDelivery(OneNotificationListener.holdMode, now)
+    private val gone = MutableStateFlow<List<StatusBarNotification>>(emptyList())
+
+    override val dismissed = gone.map { it.toNotes() }.flowOn(Dispatchers.Default)
+
+    private fun remember(some: List<StatusBarNotification>) =
+        gone.update { old -> (some.reversed() + old).distinctBy { it.key }.take(20) }
+
+    override fun reopen(note: Note): Boolean =
+        gone.value.firstOrNull { it.key == note.key && it.postTime == note.time }?.notification?.contentIntent?.let(::send) ?: false
+
+    override fun heldUntil(now: LocalDateTime): LocalDateTime = OneNotificationListener.rule(now).let { Holding.nextDelivery(it.mode, now, it.quiet) }
 
     override val held = combine(OneNotificationListener.held, OneNotificationListener.snoozedUntil) { held, until ->
         held.toNotes().map { it.copy(comesBack = until[it.key]) }
@@ -263,10 +280,12 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     }
 
     override fun dismiss(note: Note) {
+        if (current(note) != null) remember(listOfNotNull(OneNotificationListener.active.value[note.key]))
         if (current(note) != null) OneNotificationListener.connected?.cancelNotification(note.key)
     }
 
     override fun dismissAll() {
+        remember(OneNotificationListener.active.value.values.filter { it.isClearable }.sortedBy { it.postTime })
         OneNotificationListener.connected?.cancelAllNotifications()
     }
 

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.service
 
+import dev.oneos.launcher.domain.Hours
 import java.util.concurrent.ConcurrentHashMap
 import android.app.Notification
 import android.provider.Telephony
@@ -13,6 +14,11 @@ import java.time.Duration
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+
+/** What holds notifications at one time: a mode, and quiet hours (W-10, W-16). */
+data class HoldRule(val mode: HoldMode, val quiet: Hours?) {
+    val any: Boolean get() = mode != HoldMode.Off || quiet != null
+}
 
 /**
  * Android binds this once the user gives Settle notification access. It keeps the current
@@ -41,21 +47,22 @@ class OneNotificationListener : NotificationListenerService() {
         val cameBack = away.remove(sbn.key)
         if (cameBack) snoozedUntil.update { it - sbn.key }
         // The mode first: working out what arrived asks Android two questions, wasted while holding is off.
-        if (!cameBack && holdMode != HoldMode.Off && Holding.shouldHold(arrival(sbn), holdMode, now)) {
+        val rule = rule(now)
+        if (!cameBack && rule.any && Holding.shouldHold(arrival(sbn), rule.mode, now, rule.quiet)) {
             // Android keeps it and posts it again, with its sound, when the time is up.
-            val wait = Duration.between(now, Holding.nextDelivery(holdMode, now)).toMillis()
+            val wait = Duration.between(now, Holding.nextDelivery(rule.mode, now, rule.quiet)).toMillis()
             runCatching { snoozeNotification(sbn.key, wait) }
             refreshHeld()
             return
         }
         active.update { it + (sbn.key to sbn) }
-        if (cameBack || holdMode != HoldMode.Off) refreshHeld()
+        if (cameBack || rule.any) refreshHeld()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         active.update { it - sbn.key }
         // A snooze takes effect a moment after it is asked for. Its removal is when the held list is right.
-        if (holdMode != HoldMode.Off || snoozedUntil.value.isNotEmpty()) refreshHeld()
+        if (rule(LocalDateTime.now()).any || snoozedUntil.value.isNotEmpty()) refreshHeld()
     }
 
     private fun arrival(sbn: StatusBarNotification): Arrival {
@@ -68,7 +75,8 @@ class OneNotificationListener : NotificationListenerService() {
             conversation = notification.extras.getString(Notification.EXTRA_TEMPLATE)?.contains("MessagingStyle") == true,
             // The clock is recognised by its alarm category. Its package name differs from phone to phone.
             fromCoreApp = sbn.packageName in core,
-            letThrough = sbn.packageName in letThrough,
+            letThrough = sbn.packageName in letThrough ||
+                notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() in letThroughNames,
         )
     }
 
@@ -98,9 +106,13 @@ class OneNotificationListener : NotificationListenerService() {
         @Volatile
         var letThrough: Set<String> = emptySet()
 
-        /** Set from the user's settings. Off until they are read. */
+        /** W-17: the names of people never held. In memory only: the settings keep their contact ids. */
         @Volatile
-        var holdMode: HoldMode = HoldMode.Off
+        var letThroughNames: Set<String> = emptySet()
+
+        /** How to hold at a time, from the user's settings. Nothing is held until they are read. */
+        @Volatile
+        var rule: (LocalDateTime) -> HoldRule = { HoldRule(HoldMode.Off, null) }
 
         /** The bound service, for dismissing. Null while there is no notification access. */
         @Volatile

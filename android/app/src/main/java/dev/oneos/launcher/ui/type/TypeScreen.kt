@@ -232,6 +232,7 @@ fun TypeScreen(
 
     LaunchedEffect(active) {
         if (active) {
+            viewModel.arrived()
             focus.requestFocus()
             keyboard?.show()
         } else {

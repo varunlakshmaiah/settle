@@ -1,5 +1,12 @@
 package dev.oneos.launcher
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import dev.oneos.launcher.service.HoldRule
+import dev.oneos.launcher.data.at
 import dev.oneos.launcher.data.Drafts
 import dev.oneos.launcher.data.Front
 import dev.oneos.launcher.data.AndroidSimRepository
@@ -65,12 +72,21 @@ class OneOsApplication : Application() {
         super.onCreate()
         CrashGuard.install(this)
         // The listener can be started by Android with no screen open, so it is told here, not from a screen.
+        followNames()
         background.launch {
             settings.settings.collect {
                 OneNotificationListener.letThrough = it?.letThrough.orEmpty()
-                OneNotificationListener.holdMode = it?.hold ?: HoldMode.Off
+                OneNotificationListener.rule = { now -> it?.at(now).let { at -> HoldRule(at?.hold ?: HoldMode.Off, at?.quiet) } }
             }
         }
+    }
+
+    // W-17: the names of those chosen, as their contacts give them, and only while anyone is.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun followNames() = background.launch {
+        settings.settings.map { it?.peopleThrough.orEmpty() }.distinctUntilChanged().flatMapLatest { ids ->
+            if (ids.isEmpty()) flowOf(emptySet()) else contacts.contacts.map { all -> all.filter { it.contactId in ids }.map { it.name }.toSet() }
+        }.collect { OneNotificationListener.letThroughNames = it }
     }
 
     /** People still waiting on an answer, for the resting card and for Waiting. */

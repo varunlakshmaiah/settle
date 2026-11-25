@@ -4,6 +4,8 @@
 
 Features:
 
+- Quiet hours (W-16), people never held (W-17), recently dismissed (W-18) and a brightness slider (W-7).
+- Work and Evening profiles (N-9).
 - Pause before opening an app (T-45), and how often it was opened today (T-49).
 - Choose favourites in Settle (P-21).
 - Tap the clock for alarms and the date for today's events (R-9).

@@ -320,7 +320,8 @@ fun GestureHost(
             }
         } else if (state.settingsOpen) {
             val access by waitingViewModel.access.collectAsStateWithLifecycle()
-            SettingsScreen(settings, now, access, systemApps, installed, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false })
+            val names by peopleViewModel.names.collectAsStateWithLifecycle()
+            SettingsScreen(settings, now, access, systemApps, installed, names, onSettingsChange, onSaveSettings, onReadSettings, onClose = { state.settingsOpen = false })
         } else {
             Box(Modifier.layer(Destination.Rest)) {
                 RestScreen(

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.data.SettingsStore
 import dev.oneos.launcher.domain.Timeline
 import dev.oneos.launcher.data.Drafts
@@ -141,6 +142,21 @@ class PeopleViewModel(
 
     fun unchoose(person: Person) {
         settings.settings.value?.let { stored -> settings.set(stored.copy(favourites = stored.favourites.filter { it != person.contactId })) }
+    }
+
+    /** W-17: names by contact id, for settings. */
+    val names: StateFlow<Map<Long, String>> = contacts.contacts
+        .map { all -> all.mapNotNull { person -> person.contactId?.let { it to person.name } }.toMap() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Whether anything can be held at all, so whether it is worth offering. */
+    fun holding(): Boolean = settings.settings.value?.let { it.hold != HoldMode.Off || it.quiet != null || it.profiles.values.any { p -> p.on && p.hold != HoldMode.Off } } ?: false
+
+    fun neverHeld(person: Person): Boolean = person.contactId in settings.settings.value?.peopleThrough.orEmpty()
+
+    fun setNeverHeld(person: Person, never: Boolean) {
+        val id = person.contactId ?: return
+        settings.settings.value?.let { settings.set(it.copy(peopleThrough = if (never) it.peopleThrough + id else it.peopleThrough - id)) }
     }
 
     suspend fun photo(person: Person) = contacts.photo(person)

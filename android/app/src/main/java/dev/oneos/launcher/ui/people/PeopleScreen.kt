@@ -110,6 +110,12 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
             HoldAction(resources.getString(R.string.favourite_first), Glyph.ArrowUp) { viewModel.choose(person, first = true) },
             if (viewModel.isChosen(person)) HoldAction(resources.getString(R.string.favourite_remove), Glyph.StarOff) { viewModel.unchoose(person) }
             else HoldAction(resources.getString(R.string.favourite_add), Glyph.Star) { viewModel.choose(person, first = false) },
+            // W-17
+            when {
+                !viewModel.holding() -> null
+                viewModel.neverHeld(person) -> HoldAction(resources.getString(R.string.hold_person_again), Glyph.Hourglass) { viewModel.setNeverHeld(person, false) }
+                else -> HoldAction(resources.getString(R.string.hold_person_never), Glyph.Bell) { viewModel.setNeverHeld(person, true) }
+            },
         ),
         sims = sims,
     )

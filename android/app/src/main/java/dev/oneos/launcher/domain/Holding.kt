@@ -34,16 +34,23 @@ object Holding {
 
     private val threeHourly = listOf(9, 12, 15, 18, 21)
 
-    fun shouldHold(arrival: Arrival, mode: HoldMode, now: LocalDateTime): Boolean = when {
-        mode == HoldMode.Off -> false
+    /** [quiet] holds as any mode does while it lasts, with holding on or off (W-16). */
+    fun shouldHold(arrival: Arrival, mode: HoldMode, now: LocalDateTime, quiet: Hours? = null): Boolean = when {
+        mode == HoldMode.Off && quiet?.has(now) != true -> false
         arrival.ongoing || arrival.conversation || arrival.fromCoreApp || arrival.letThrough -> false
         arrival.category in neverHeld -> false
-        delivering(mode, now) -> false
+        delivering(mode, now) && quiet?.has(now) != true -> false
         else -> true
     }
 
     /** When the next batch is let through: the top of the next hour, or the next of 9, 12, 15, 18 and 21. */
-    fun nextDelivery(mode: HoldMode, now: LocalDateTime): LocalDateTime {
+    fun nextDelivery(mode: HoldMode, now: LocalDateTime, quiet: Hours? = null): LocalDateTime {
+        if (quiet?.has(now) == true) return quiet.end(now)
+        // A delivery that would fall in the quiet hours waits for them to end.
+        return nextByMode(mode, now).let { if (quiet?.has(it) == true) quiet.end(it) else it }
+    }
+
+    private fun nextByMode(mode: HoldMode, now: LocalDateTime): LocalDateTime {
         val hour = now.truncatedTo(ChronoUnit.HOURS)
         return when (mode) {
             HoldMode.Off -> now

@@ -167,6 +167,8 @@ class SystemApps(private val context: Context) {
     fun setRotation(on: Boolean): Boolean = canChangeSystemSettings() &&
         Settings.System.putInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
 
+    fun brightness(): Int = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128) * 100 / 255
+
     /** Turns automatic brightness off, so the level set stays. */
     fun setBrightness(percent: Int): Boolean = canChangeSystemSettings() &&
         Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL) &&

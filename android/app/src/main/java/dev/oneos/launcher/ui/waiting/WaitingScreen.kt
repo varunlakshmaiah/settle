@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.ui.Slider
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.foundation.Image
@@ -103,6 +105,8 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     val media by viewModel.media.collectAsStateWithLifecycle()
     val torchOn by viewModel.torchOn.collectAsStateWithLifecycle()
     val held by viewModel.held.collectAsStateWithLifecycle()
+    val dismissed by viewModel.dismissed.collectAsStateWithLifecycle()
+    var showDismissed by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val resources = LocalResources.current
     // Moves "Held until ..." on when a delivery time passes with Waiting open.
@@ -312,6 +316,24 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                     }
                 }
             }
+            // W-18: asked for, so the screen stays empty when nothing is waiting.
+            if (dismissed.isNotEmpty()) {
+                item(key = "dismissed") {
+                    TextAction(
+                        if (showDismissed) stringResource(R.string.dismissed_hide) else stringResource(R.string.dismissed_show, dismissed.size),
+                        Modifier.padding(top = 20.dp),
+                        sidePadding = 0.dp,
+                        glyph = Glyph.History,
+                    ) { showDismissed = !showDismissed }
+                }
+                if (showDismissed) items(dismissed, key = { "dismissed:" + it.id }) { note ->
+                    NoteRow(note, viewModel.drafts, onReply = null, onHold = {
+                        show(HoldMenu(note.title.ifEmpty { note.app }, listOf(HoldAction(resources.getString(R.string.menu_copy_text), Glyph.Copy) { copyText(context, note.full) })))
+                    }, quiet = true) {
+                        if (!viewModel.reopen(note)) Toast.makeText(context, R.string.dismissed_gone, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
             if (access && people.isEmpty() && groups.isEmpty() && media == null && held.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.waiting_empty), Modifier.padding(vertical = 16.dp), color = theme.colors.muted)
             }
@@ -325,11 +347,24 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 TextAction(stringResource(R.string.undo), glyph = Glyph.Undo) { viewModel.undo.undo() }
             }
         }
+        // W-7: while "Modify system settings" is allowed. Until then there is a button that asks for it.
+        var brightness by remember { mutableStateOf<Int?>(null) }
+        LifecycleResumeEffect(systemApps) {
+            brightness = if (systemApps.canChangeSystemSettings()) systemApps.brightness() else null
+            onPauseOrDispose {}
+        }
+        brightness?.let { percent ->
+            Slider(percent, stringResource(R.string.brightness), Glyph.Sun, Modifier.padding(top = 8.dp)) {
+                brightness = it
+                systemApps.setBrightness(it)
+            }
+        }
         // W-6: quick controls. Each label says what a tap will do.
         ButtonRow(Modifier.padding(top = 12.dp)) {
             QuietButton(stringResource(if (torchOn) R.string.do_torch_off else R.string.do_torch_on), glyph = Glyph.Torch) {
                 viewModel.setTorch(!torchOn)
             }
+            if (brightness == null) QuietButton(stringResource(R.string.brightness), glyph = Glyph.Sun, onClick = systemApps::openChangeSystemSettings)
             QuietButton(stringResource(R.string.open_volume), glyph = Glyph.Volume, onClick = systemApps::showVolumePanel)
         }
     }

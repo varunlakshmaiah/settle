@@ -140,6 +140,10 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | W-12 | Put a notification off: an hour, this evening, tomorrow morning |
 | W-13 | Show all of a long notification |
 | W-14 | An app's own buttons, never one that calls |
+| W-7 | Brightness slider |
+| W-16 | Quiet hours |
+| W-17 | People who are never held |
+| W-18 | Recently dismissed, in memory only |
 | W-15 | Apps that are never held |
 
 ## Camera
@@ -155,6 +159,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | TH-1, TH-2 | Ten themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom; switch at once from settings |
 | TH-13 | Line icons beside the words of rows, menus and buttons, drawn in each theme's own line; none on the resting screen |
 | TH-12 | A second theme while Android's dark theme is on |
+| N-9 | Work and Evening profiles |
 | N-8 | Save settings to a file and read them back |
 | TH-11 | Garden (warm), Clear (largest text, for older eyes) and Bloom (soft pastels) |
 | TH-4 | Serif changes tone with the time of day, or locks to one |

@@ -1,5 +1,10 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -307,6 +312,56 @@ private fun SwipeButtons(actions: List<HoldAction>, modifier: Modifier, onTap: (
         actions.forEachIndexed { index, action ->
             if (index == 0) PrimaryButton(action.label, Modifier.weight(1f, fill = false)) { onTap(action.run) }
             else QuietButton(action.label, Modifier.weight(1f, fill = false)) { onTap(action.run) }
+        }
+    }
+}
+
+/** A level from 0 to 100, set by a tap or a drag along it. For TalkBack it is an adjustable value named [label]. */
+@Composable
+fun Slider(percent: Int, label: String, glyph: Glyph, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+    val theme = OneTheme.current
+    val change by rememberUpdatedState(onChange)
+    var width by remember { mutableIntStateOf(1) }
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Glyph(glyph, theme.colors.ink, size = iconSize(theme.type.body))
+        Canvas(
+            Modifier
+                .weight(1f)
+                .height(48.dp)
+                .onSizeChanged { width = it.width }
+                .semantics {
+                    contentDescription = label
+                    progressBarRangeInfo = ProgressBarRangeInfo(percent.toFloat(), 0f..100f)
+                    setProgress { change(it.roundToInt().coerceIn(0, 100)); true }
+                }
+                .pointerInput(Unit) {
+                    var last = -1
+                    fun at(x: Float) {
+                        val now = (x / width * 100).roundToInt().coerceIn(0, 100)
+                        if (now != last) change(now)
+                        last = now
+                    }
+                    awaitEachGesture {
+                        // Taken from the first touch, so dragging along it never turns into leaving the screen.
+                        val down = awaitFirstDown()
+                        down.consume()
+                        at(down.position.x)
+                        horizontalDrag(down.id) { touch ->
+                            at(touch.position.x)
+                            touch.consume()
+                        }
+                    }
+                },
+        ) {
+            val y = size.height / 2
+            val x = size.width * percent / 100f
+            val cap = if (theme.shape.icon.round) StrokeCap.Round else StrokeCap.Butt
+            drawLine(theme.colors.muted, Offset(0f, y), Offset(size.width, y), 2.dp.toPx(), cap)
+            drawLine(theme.colors.accent, Offset(0f, y), Offset(x, y), 6.dp.toPx(), cap)
+            val r = 10.dp.toPx()
+            val thumb = x.coerceIn(r, (size.width - r).coerceAtLeast(r))
+            if (theme.shape.icon.round) drawCircle(theme.colors.accent, r, Offset(thumb, y))
+            else drawRect(theme.colors.accent, Offset(thumb - r, y - r), Size(2 * r, 2 * r))
         }
     }
 }

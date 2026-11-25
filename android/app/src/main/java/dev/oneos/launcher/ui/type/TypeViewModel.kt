@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.type
 
+import dev.oneos.launcher.domain.ProfileName
+import java.time.LocalDateTime
+import dev.oneos.launcher.data.at
 import dev.oneos.launcher.domain.Chance
 import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.domain.daysText
@@ -314,6 +317,11 @@ class TypeViewModel(
         if (line.isNotEmpty()) recent.value = (listOf(line) + recent.value.filter { it != line }).take(5)
     }
 
+    // Ticks each time Type is arrived at, since what is hidden depends on the hour.
+    private val arrivals = MutableStateFlow(0)
+
+    fun arrived() { arrivals.value++ }
+
     /** Every launchable app, A to Z, for choosing what a swipe opens (G-9). */
     val installed: StateFlow<List<App>> = apps.apps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val messages = MutableSharedFlow<Message>(extraBufferCapacity = 1)
@@ -336,7 +344,6 @@ class TypeViewModel(
             aliases = stored?.aliases.orEmpty(),
             links = stored?.links.orEmpty(),
             snippets = stored?.snippets.orEmpty(),
-            hidden = stored?.hidden.orEmpty(),
             searchable = searchable,
             dndOn = systemApps::dndOn,
             rotationOn = systemApps::rotationOn,
@@ -348,9 +355,11 @@ class TypeViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val results: StateFlow<TypeList> = combine(
-        combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, recent, ::Triple),
+        combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, recent, arrivals) { q, extra, lines, _ -> Triple(q, extra, lines) },
     ) { (allApps, counts), people, events, torchOn, (q, extra, lines) ->
-        val found = typeResults(q, allApps, counts, people, events, torchOn, extras = extra)
+        // N-9: a profile can hide more, by the hour.
+        val hidden = settings.settings.value?.at(LocalDateTime.now())?.hidden.orEmpty()
+        val found = typeResults(q, allApps, counts, people, events, torchOn, extras = extra.copy(hidden = hidden))
         TypeList(q, if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent, Glyph.History) } + found else found)
     }
         // T-19: the shortcuts of the best-matching app go straight under it.
@@ -470,8 +479,10 @@ class TypeViewModel(
             is Action.SearchWeb -> if (!systemApps.searchWeb(action.words)) messages.tryEmit(Message(R.string.no_browser))
             is Action.FindApp -> if (!systemApps.findApp(action.words)) messages.tryEmit(Message(R.string.no_app_store))
             is Action.SetTheme -> settings.settings.value?.let {
-                // TH-12: the theme that is showing is the one that changes.
-                settings.set(if (it.darkTheme != null && systemApps.darkThemeOn()) it.copy(darkTheme = action.theme) else it.copy(theme = action.theme))
+                // TH-12, N-9: the theme that is showing is the one that changes.
+                val now = LocalDateTime.now()
+                val profile = ProfileName.entries.firstOrNull { name -> it.profiles[name]?.active(now) == true }?.takeIf { name -> it.profiles[name]?.theme != null }
+                settings.set(if (profile != null) it.copy(profiles = it.profiles + (profile to it.profiles.getValue(profile).copy(theme = action.theme.name))) else if (it.darkTheme != null && systemApps.darkThemeOn()) it.copy(darkTheme = action.theme) else it.copy(theme = action.theme))
             }
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.data.at
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.oneos.launcher.data.AppsRepository
@@ -73,6 +74,12 @@ class WaitingViewModel(
     val held: StateFlow<List<Note>> =
         notifications.held.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** W-18 */
+    val dismissed: StateFlow<List<Note>> =
+        notifications.dismissed.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun reopen(note: Note): Boolean = notifications.reopen(note)
+
     /** W-9. False when the app has withdrawn the reply action, so the screen can say so. */
     fun reply(note: Note, text: String): Boolean = notifications.reply(note.key, text)
 
@@ -91,7 +98,7 @@ class WaitingViewModel(
     fun press(note: Note, button: String): Boolean = notifications.press(note, button)
 
     /** Whether holding is on (W-10), and whether this app is never held (W-15). */
-    fun holding(): Boolean = settings.settings.value?.hold.let { it != null && it != HoldMode.Off }
+    fun holding(): Boolean = settings.settings.value?.at(LocalDateTime.now())?.let { it.hold != HoldMode.Off || it.quiet != null } ?: false
 
     fun neverHeld(note: Note): Boolean = note.packageName in settings.settings.value?.letThrough.orEmpty()
 

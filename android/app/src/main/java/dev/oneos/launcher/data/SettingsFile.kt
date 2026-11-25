@@ -1,5 +1,8 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.ProfileName
+import dev.oneos.launcher.domain.Profile
+import dev.oneos.launcher.domain.Hours
 import dev.oneos.launcher.domain.HoldMode
 import java.io.StringReader
 import java.io.StringWriter
@@ -27,6 +30,8 @@ object SettingsFile {
         p["wallpaper"] = settings.wallpaper.toString()
         maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> p[prefix + key] = value } }
         settings.hidden.forEach { p["hidden.$it"] = "" }
+        p["quiet"] = settings.quiet?.toString().orEmpty()
+        settings.profiles.forEach { (name, profile) -> p["profile." + name.name] = profile.encode() }
         settings.paused.forEach { p["paused.$it"] = "" }
         settings.letThrough.forEach { p["through.$it"] = "" }
         return StringWriter().also { p.store(it, "Settle settings") }.toString()
@@ -57,6 +62,8 @@ object SettingsFile {
             links = under("link.") + onto.links,
             snippets = under("snippet.") + onto.snippets,
             hidden = onto.hidden + under("hidden.").keys,
+            quiet = p.getProperty("quiet").let { if (it == null) onto.quiet else Hours.parse(it) },
+            profiles = ProfileName.entries.mapNotNull { name -> Profile.decode(p.getProperty("profile." + name.name))?.let { name to it } }.toMap() + onto.profiles,
             paused = onto.paused + under("paused.").keys,
             letThrough = onto.letThrough + under("through.").keys,
         )

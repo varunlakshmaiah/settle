@@ -1,6 +1,8 @@
 package dev.oneos.launcher
 
+import android.content.ComponentName
 import android.net.Uri
+import android.os.Process
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.ImageBitmap
@@ -28,6 +30,8 @@ class Phone {
     val sent = mutableListOf<Pair<String, String>>()
     val replies = mutableListOf<String>()
     val pressed = mutableListOf<String>()
+    val reopened = mutableListOf<String>()
+    val opened = mutableListOf<String>()
     val shown = mutableListOf<HoldMenu>()
 
     val asha = Person("Asha Rao", listOf("5550100001"), starred = true, contactId = 1)
@@ -66,10 +70,11 @@ class Phone {
         override val settings = MutableStateFlow<Settings?>(Settings())
         override fun set(settings: Settings) { this.settings.value = settings }
     }
+    val app = App("Madeup Game", ComponentName("made.up", "Game"), Process.myUserHandle())
     val apps = object : AppsRepository {
-        override val apps = flowOf(emptyList<App>())
+        override val apps = flowOf(listOf(app))
         override suspend fun icon(app: App): ImageBitmap? = null
-        override fun launch(app: App) = Unit
+        override fun launch(app: App) { opened += app.name }
         override fun showInfo(app: App) = Unit
         override suspend fun searchable() = emptySet<String>()
         override suspend fun shortcuts(app: App) = emptyList<AppShortcut>()
@@ -93,11 +98,13 @@ class Phone {
         override val access = flowOf(true)
         override val notes = flowOf(this@Phone.notes)
         override fun open(key: String) = Unit
-        override fun dismiss(note: Note) = Unit
+        override fun dismiss(note: Note) { dismissed.value = listOf(note) + dismissed.value }
         override fun snooze(note: Note, until: LocalDateTime) = Unit
         override fun press(note: Note, button: String): Boolean { pressed += button; return true }
         override fun dismissAll() = Unit
         override val held = flowOf(emptyList<Note>())
+        override val dismissed = MutableStateFlow(emptyList<Note>())
+        override fun reopen(note: Note): Boolean { reopened += note.title; return true }
         override fun heldUntil(now: LocalDateTime) = now
         override fun reply(key: String, text: String): Boolean { replies += text; return true }
         override fun media(key: String, command: MediaCommand) = Unit
