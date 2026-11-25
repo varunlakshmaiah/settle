@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.ui.focus.onFocusChanged
+import dev.oneos.launcher.ui.people.soonLabel
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
@@ -195,32 +197,35 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
             // Cleared notifications cannot be brought back, so "Clear all" asks once with the number.
             val clearable = people.size + groups.sumOf { group -> group.second.count { it.clearable } }
             var confirmClear by remember { mutableStateOf(false) }
+            var armed by remember { mutableStateOf(false) }
             LaunchedEffect(confirmClear, clearable) {
-                if (confirmClear) { delay(4_000); confirmClear = false }
+                // The question comes up under the finger: a second tap of a double tap is not an answer.
+                armed = false
+                if (confirmClear) { delay(400); armed = true; delay(patience?.calculateRecommendedTimeoutMillis(4_000, containsText = true, containsControls = true) ?: 4_000); confirmClear = false }
             }
             if (clearable > 0) {
                 QuietButton(
                     if (confirmClear) stringResource(R.string.waiting_clear_confirm, clearable)
                     else stringResource(R.string.waiting_clear_all),
                 ) {
-                    if (confirmClear) viewModel.clearAll()
-                    confirmClear = !confirmClear
+                    if (confirmClear && armed) viewModel.clearAll()
+                    if (!confirmClear || armed) confirmClear = !confirmClear
                 }
             }
         }
         // The list fills in after the screen appears, and new arrivals go on top. Without this the
         // list would hold its place and leave them above the fold.
         val list = rememberLazyListState()
-        val newest = people.firstOrNull()?.last?.time
-        LaunchedEffect(newest, access) { list.scrollToItem(0) }
+        // Nothing moves while something in the list is being typed in: a tap must not land on someone else (rule 2).
+        var typing by remember { mutableStateOf(false) }
         // Read at its top, the list stays at its top when a notification lands. Read further down, it stays put.
         val listed = remember { Ref<Any>() }
         val toList = groups to people // read here, so a change in either runs the effect
         SideEffect {
-            if (listed.value != toList && list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset)
+            if (listed.value != toList && !typing && list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset)
             listed.value = toList
         }
-        LazyColumn(Modifier.weight(1f).padding(top = 8.dp), state = list) {
+        LazyColumn(Modifier.weight(1f).padding(top = 8.dp).onFocusChanged { typing = it.hasFocus }, state = list) {
             items(people, key = { "person:" + it.person.numbers.first() }) { recent ->
                 val menu = personMenu(
                     context, recent.person,
@@ -492,7 +497,7 @@ private fun NoteRow(note: Note, drafts: Drafts, onReply: ((String) -> Boolean)?,
             }
             val back = note.comesBack
             val aside = when {
-                back != null -> stringResource(R.string.with_sim, note.app, timeLabel(context, back))
+                back != null -> stringResource(R.string.with_sim, note.app, soonLabel(back, LocalDateTime.now()))
                 quiet -> note.app
                 else -> timeLabel(context, note.time)
             }

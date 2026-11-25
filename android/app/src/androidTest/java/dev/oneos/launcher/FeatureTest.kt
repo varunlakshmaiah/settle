@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import androidx.compose.ui.test.assertIsFocused
 import dev.oneos.launcher.ui.HoldAction
 import dev.oneos.launcher.domain.SmsStatus
 import dev.oneos.launcher.domain.Sms
@@ -265,6 +266,37 @@ class FeatureTest {
         assertEquals(0, asked)
         ui.onNodeWithText("Make Settle the default SMS app").performClick()
         assertEquals(1, asked)
+    }
+
+    @Test fun aDoubleTapDoesNotClearEverything() {
+        val waiting = phone.waiting
+        ui.setContent { phone.Themed { WaitingScreen(waiting, phone.systemApps, onOpenPerson = {}) } }
+        appears("Clear all")
+        ui.mainClock.autoAdvance = false
+        val button = ui.onNodeWithText("Clear all")
+        button.performClick()
+        ui.mainClock.advanceTimeBy(150)
+        ui.onNode(hasText("clear all", substring = true, ignoreCase = true)).performClick()
+        ui.mainClock.advanceTimeBy(150)
+        assertEquals(0, phone.cleared)
+        ui.mainClock.advanceTimeBy(700)
+        ui.onNode(hasText("clear all", substring = true, ignoreCase = true)).performClick()
+        ui.mainClock.advanceTimeBy(150)
+        assertEquals(1, phone.cleared)
+    }
+
+    @Test fun aReplyStaysPutWhenSomeoneElseArrives() {
+        val waiting = phone.waiting
+        ui.setContent { phone.Themed { WaitingScreen(waiting, phone.systemApps, onOpenPerson = {}) } }
+        appears("Asha Rao")
+        val field = ui.onAllNodes(hasSetTextAction()).onFirst()
+        field.performTextInput("Half a rep")
+        ui.waitForIdle()
+        val at = field.fetchSemanticsNode().boundsInRoot.top
+        ui.runOnIdle { phone.someoneElse() }
+        ui.waitForIdle()
+        ui.onNode(hasSetTextAction() and hasText("Half a rep")).assertIsFocused()
+        assertEquals(at, ui.onNode(hasSetTextAction() and hasText("Half a rep")).fetchSemanticsNode().boundsInRoot.top, 2f)
     }
 
     @Test fun sharedTextIsADraftAndIsNotSent() {

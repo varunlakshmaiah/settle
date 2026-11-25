@@ -33,6 +33,7 @@ class Phone {
     val replies = mutableListOf<String>()
     val pressed = mutableListOf<String>()
     var simWorks = true
+    var cleared = 0
     var smsApp = false
     val read = mutableListOf<String>()
     val deleted = mutableListOf<String>()
@@ -117,7 +118,7 @@ class Phone {
         override fun dismiss(note: Note) { dismissed.value = listOf(note) + dismissed.value }
         override fun snooze(note: Note, until: LocalDateTime) = Unit
         override fun press(note: Note, button: String): Boolean { pressed += button; return true }
-        override fun dismissAll() = Unit
+        override fun dismissAll() { cleared++ }
         override val held = flowOf(emptyList<Note>())
         override val dismissed = MutableStateFlow(emptyList<Note>())
         override fun reopen(note: Note): Boolean { reopened += note.title; return true }
@@ -126,7 +127,9 @@ class Phone {
         override fun media(key: String, command: MediaCommand) = Unit
     }
     val systemApps = SystemApps(InstrumentationRegistry.getInstrumentation().targetContext)
-    val unanswered = flowOf(listOf(Recent(asha, Event.Rang(callList[0])), Recent(ben, Event.Text(textList[0]))))
+    val unanswered = MutableStateFlow(listOf(Recent(asha, Event.Rang(callList[0])), Recent(ben, Event.Text(textList[0]))))
+
+    fun someoneElse() { unanswered.value = listOf(Recent(cy, Event.Rang(Call(cy.numbers[0], old + 9000, CallType.Missed, 0, unread = true)))) + unanswered.value }
     val drafts = Drafts()
 
     val people get() = PeopleViewModel(contacts, callLog, sms, seen, drafts, settings, unanswered)

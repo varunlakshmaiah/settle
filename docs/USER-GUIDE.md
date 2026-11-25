@@ -85,7 +85,7 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
 
 ## 4. Moving around
 
-- **Swipe** from anywhere on the resting screen. The screen follows your finger. Let go after a quick flick, or after dragging about a third of the way, and it carries on. Let go sooner and it returns.
+- **Swipe** from anywhere on the resting screen. The screen follows your finger. Let go after a quick flick, or after dragging about a fifth of the way, and it carries on. Let go sooner and it returns.
 - **Swipe back** the way you came to return to the resting screen.
 - **Back** returns to the resting screen. On the resting screen it does nothing.
 - **Home** returns to the resting screen from anywhere.
@@ -116,7 +116,7 @@ Each label in the hint is also a button. Tapping "Type" does the same as swiping
 
 Inside a scrolling list, a swipe scrolls the list. To leave the screen by swiping, start the swipe when the list is already at its end: the top of the list in Type, the bottom in Waiting.
 
-Press and hold does nothing. It is reserved for voice, which is not part of this prototype.
+Press and hold on an empty part of the resting screen opens its menu, with settings and the way back to another launcher.
 
 ## 5. Type: search and commands
 

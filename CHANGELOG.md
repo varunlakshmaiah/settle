@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (branch `features/night`)
+
+From research on other launchers and an audit of this one (`docs/night-2026-11-26.md`). On the emulator only.
+
+- The resting card says the hour of tomorrow's alarm or event, not only the date (R-1).
+- Waiting does not move while a reply is being typed, or while it is read further down (W-1).
+- A double tap on "Clear all" no longer clears everything (W-4).
+
 ## Unreleased (branch `features/sms-app`)
 
 Settle can be the phone's default SMS app (P-25 to P-31). It is not until the user asks in settings and agrees in Android's own dialog; before that Settle is not even in Android's list of SMS apps.

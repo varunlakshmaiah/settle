@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.people
 
+import java.time.LocalDateTime
+import dev.oneos.launcher.domain.Soon
 import androidx.compose.foundation.layout.BoxWithConstraints
 import dev.oneos.launcher.ui.TextAction
 import dev.oneos.launcher.ui.toldIfNot
@@ -301,6 +303,18 @@ internal fun callLabel(type: CallType): Int = when (type) {
     CallType.Incoming -> R.string.call_incoming
     CallType.Outgoing -> R.string.call_outgoing
     CallType.Declined -> R.string.call_declined
+}
+
+/** The time, with its day when that is not today: "tomorrow at 6:30". For what is still to come. */
+@Composable
+internal fun soonLabel(time: Long, now: LocalDateTime): String {
+    val context = LocalContext.current
+    val clock = DateFormat.getTimeFormat(context).format(Date(time))
+    return when (Soon.of(time, now)) {
+        Soon.Today -> clock
+        Soon.Tomorrow -> stringResource(R.string.tomorrow_at, clock)
+        Soon.Other -> DateUtils.formatDateTime(context, time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH)
+    }
 }
 
 /** The time for today, the date for any other day. */

@@ -1,5 +1,9 @@
 package dev.oneos.launcher.ui.rest
 
+import java.util.Date
+import android.text.format.DateUtils
+import dev.oneos.launcher.ui.people.soonLabel
+import dev.oneos.launcher.domain.Soon
 import androidx.compose.foundation.layout.BoxWithConstraints
 import dev.oneos.launcher.ui.LocalSims
 import dev.oneos.launcher.ui.toldIfNot
@@ -100,14 +104,15 @@ fun RestScreen(
         val waiting = card is RestCard.MissedCall || card is RestCard.UnreadText
         val sentence = when (card) {
             is RestCard.MissedCall ->
-                stringResource(R.string.rest_missed_call, card.person.name, timeLabel(context, card.call.time))
+                stringResource(if (DateUtils.isToday(card.call.time)) R.string.rest_missed_call else R.string.rest_missed_call_day, card.person.name, timeLabel(context, card.call.time))
             is RestCard.UnreadText -> stringResource(R.string.rest_text, card.person.name, card.sms.body)
             is RestCard.NextEvent -> stringResource(
-                R.string.rest_event,
+                // One that is already on may have begun yesterday: its time is enough.
+                if (Soon.of(card.event.begin, now) == Soon.Tomorrow) R.string.rest_event_tomorrow else R.string.rest_event,
                 card.event.title.ifBlank { stringResource(R.string.event_untitled) },
-                timeLabel(context, card.event.begin),
+                DateFormat.getTimeFormat(context).format(Date(card.event.begin)),
             )
-            is RestCard.NextAlarm -> stringResource(R.string.rest_alarm, timeLabel(context, card.time))
+            is RestCard.NextAlarm -> stringResource(R.string.rest_alarm, soonLabel(card.time, now))
             is RestCard.Birthday -> stringResource(R.string.rest_birthday, card.person.name)
             is RestCard.BatteryLow -> stringResource(R.string.rest_battery, card.percent)
         }
