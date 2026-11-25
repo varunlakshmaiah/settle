@@ -1,6 +1,7 @@
 package dev.oneos.launcher.ui.waiting
 
-import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.node.Ref
+import androidx.compose.runtime.SideEffect
 import java.time.LocalDate
 import dev.oneos.launcher.ui.TextAction
 import dev.oneos.launcher.domain.Holding
@@ -196,8 +197,11 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
         val newest = people.firstOrNull()?.last?.time
         LaunchedEffect(newest, access) { list.scrollToItem(0) }
         // Read at its top, the list stays at its top when a notification lands. Read further down, it stays put.
-        remember(groups, people) {
-            Snapshot.withoutReadObservation { if (list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset) }
+        val listed = remember { Ref<Any>() }
+        SideEffect {
+            val now = groups to people
+            if (listed.value != now && list.firstVisibleItemIndex == 0) list.requestScrollToItem(0, list.firstVisibleItemScrollOffset)
+            listed.value = now
         }
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp), state = list) {
             items(people, key = { "person:" + it.person.numbers.first() }) { recent ->
