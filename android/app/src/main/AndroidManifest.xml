@@ -143,6 +143,10 @@
             android:exported="false"
             android:process=":messages" />
         <receiver
+            android:name=".service.CopyText"
+            android:exported="false"
+            android:process=":messages" />
+        <receiver
             android:name=".service.SmsSent"
             android:exported="false"
             android:process=":messages">

@@ -244,6 +244,15 @@ class FeatureTest {
         assertTrue(phone.quiet)
     }
 
+    @Test fun aFailedPictureMessageIsNotSentAgainAsWords() {
+        phone.texts.value += Sms(phone.ben.numbers[0], 1_794_300_009_000L, "Picture", SmsStatus.Failed, row = "content://mms/7", pictures = listOf("content://mms/part/1"), wordless = true, group = true)
+        openBen()
+        ui.onNodeWithText("Not sent").assertExists()
+        ui.onNodeWithText("Sent to a group").assertExists()
+        ui.onNodeWithText("Send again to Ben").assertDoesNotExist()
+        assertTrue(phone.quiet)
+    }
+
     @Test fun whatChangesIsSaidBeforeTheRoleIsAsked() {
         var asked = 0
         ui.setContent {

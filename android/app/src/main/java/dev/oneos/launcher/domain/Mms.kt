@@ -1,5 +1,7 @@
 package dev.oneos.launcher.domain
 
+import java.nio.charset.CharacterCodingException
+import java.nio.ByteBuffer
 import java.nio.charset.Charset
 
 /** That a picture message is waiting at [location] on the operator's server (P-28). Times are in seconds. */
@@ -12,7 +14,17 @@ data class MmsNotice(
     val subject: String,
 )
 
-class MmsPart(val type: String, val charset: Charset?, val name: String?, val contentId: String?, val location: String?, val data: ByteArray)
+class MmsPart(val type: String, val charset: Charset?, val name: String?, val contentId: String?, val location: String?, val data: ByteArray) {
+    /** Its words. In a charset nobody knows, as UTF-8 where that fits and byte for byte otherwise, so nothing is lost. */
+    val text: String get() = String(data, charset ?: if (isUtf8(data)) Charsets.UTF_8 else Charsets.ISO_8859_1)
+}
+
+private fun isUtf8(bytes: ByteArray) = try {
+    Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)) // refuses what does not fit
+    true
+} catch (e: CharacterCodingException) {
+    false
+}
 
 class MmsMessage(
     val from: String,
@@ -25,7 +37,7 @@ class MmsMessage(
     val contentType: String,
     val parts: List<MmsPart>,
 ) {
-    val words: String get() = parts.filter { it.type == "text/plain" }.joinToString("\n") { String(it.data, it.charset ?: Charsets.UTF_8) }.trim('\uFEFF')
+    val words: String get() = parts.filter { it.type == "text/plain" }.joinToString("\n") { it.text }.trim('\uFEFF')
 }
 
 /**
@@ -37,6 +49,9 @@ object Mms {
     /** The one answer Settle sends: the message [transactionId] announced was fetched. */
     fun fetched(transactionId: String): ByteArray =
         byteArrayOf(0x8C.toByte(), 0x83.toByte(), 0x98.toByte()) + transactionId.toByteArray() + byteArrayOf(0, 0x8D.toByte(), 0x92.toByte(), 0x95.toByte(), 0x81.toByte())
+
+    /** Whether it says it is a notice, whether or not the rest of it can be read. */
+    fun isNotice(pdu: ByteArray): Boolean = pdu.size > 2 && pdu[0] == 0x8C.toByte() && pdu[1] == 0x82.toByte()
 
     fun notice(pdu: ByteArray, now: Long = System.currentTimeMillis() / 1000): MmsNotice? = whole {
         val h = Headers(Reader(pdu), now)
@@ -147,8 +162,9 @@ object Mms {
         fun textBytes(): ByteArray {
             if (peek() == 127) at++ // quoted, since it starts with a byte over 127
             val start = at
-            while (byte() != 0) Unit
-            return b.copyOfRange(start, at - 1)
+            while (at < end && b[at] != 0.toByte()) at++
+            // Some operators leave the last one open.
+            return b.copyOfRange(start, at).also { if (at < end) at++ }
         }
 
         fun text(): String = String(textBytes())
@@ -230,6 +246,12 @@ object Mms {
         2026L -> named("Big5")
         113L -> named("GBK")
         2025L -> named("GB2312")
+        in 5L..12L -> named("ISO-8859-${number - 3}")
+        in 2250L..2258L -> named("windows-${number - 1000}")
+        18L -> named("EUC-JP")
+        36L, 38L -> named("EUC-KR")
+        39L -> named("ISO-2022-JP")
+        2084L -> named("KOI8-R")
         else -> null
     }
 

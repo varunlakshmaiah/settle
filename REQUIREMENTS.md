@@ -206,10 +206,10 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-25 | Settle can be the phone's default SMS app. It is not until the user asks in settings and agrees in Android's own dialog. The row there says first what changes: RCS chats stop, since Android gives them to no other app, and Settle is then what saves and announces texts. Any other app can be chosen again at any time, and finds every text in the phone's own store. Added 2026-11-25 (open decision 3). | P1 |
 | P-26 | As the default SMS app, an arriving text is saved in the phone's own store before anything else is done, in a process of its own so that a fault in a screen cannot lose it. Then it is announced, with the person's name. One that cannot be saved is shown in full in its notification, never dropped. A text is never held (W-10). | P0 once P-25 |
 | P-27 | As the default SMS app, a sent text is recorded as sending, then as sent or as not sent. | P0 once P-25 |
-| P-28 | A picture message appears in its person's timeline with its words and its pictures. As the default SMS app, the notice of one is stored before it is fetched, so that one Settle cannot fetch or read can still be fetched by another messaging app. Android does the fetching. While roaming it waits for a tap on "Get it". Sending pictures is not built. A message to a group is shown as one, and a reply goes to its sender only, as it says. | P1 |
+| P-28 | A picture message appears in its person's timeline with its words and its pictures. As the default SMS app, the notice of one is stored before it is fetched, so that one Settle cannot fetch or read can still be fetched by another messaging app. Android does the fetching. While roaming it waits for a tap on "Get it". Sending pictures is not built. A message to a group is shown as one, and a reply goes to its sender only, as it says. In the phone's store it is kept with its sender, since Settle does not know the phone's own number: another SMS app then shows it there and not in the group. | P1 |
 | P-29 | As the default SMS app, a text that has been seen is marked read in the phone's store. | P1 |
 | P-30 | As the default SMS app, a hold on a text can delete it, after a second tap that says so. | P1 |
-| P-31 | A link to text a number opens that person with the words as a draft. "Reply with message" on an incoming call becomes a draft and a notification that says it is not sent yet (rule 2). | P1 |
+| P-31 | A link to text a number opens that person with the words as a draft. "Reply with message" on an incoming call is sent by the phone app itself, as before. Where a phone app leaves it to the SMS app, it becomes a draft and a notification that says it is not sent yet (rule 2). | P1 |
 
 Known limits, accepted for the prototype:
 
@@ -384,7 +384,7 @@ Defaults are in place so work is not blocked. Change them here when decided.
 | 1 | App package name | `dev.oneos.launcher` |
 | 2 | How favourites are chosen | Starred contacts, topped up with most contacted, editable in settings |
 | 3 | Should the launcher become the default SMS app later, to show multimedia messages and manage read state? | Yes, decided by the owner on 2026-11-25 (P-25 to P-31). It is not to be given the role on a phone in daily use before it has been tried with a spare one. |
-| 10 | May "Reply with message" on an incoming call send at once, from the tap in the phone app? | No: it becomes a draft, since rule 2 asks for a control of Settle's own that names the send. |
+| 10 | Where a phone app leaves "Reply with message" to the SMS app, may Settle send it at once? | No: it becomes a draft, since rule 2 asks for a control of Settle's own that names the send. Android's own phone app does not ask Settle. |
 | 4 | What press-and-hold does until voice exists | Nothing |
 | 5 | Default theme | Serif |
 | 6 | Should the gesture hint fade after the first week? | Stays until turned off |

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
@@ -30,5 +31,5 @@ class Front(private val scope: CoroutineScope) {
     fun onStop(): Boolean = started.updateAndGet { it - 1 } == 0
 
     /** One reading of [flow] for every screen that shows it, kept for a moment after the last one goes. */
-    fun <T> share(flow: Flow<T>): Flow<T> = flow.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    fun <T> share(flow: Flow<T>): SharedFlow<T> = flow.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 }

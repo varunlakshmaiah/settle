@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.service.CopyText
+import java.util.UUID
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -19,42 +21,69 @@ class TextNotices(private val context: Context) {
 
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    /** One notification a person. [saved] false: the words are nowhere else, and it says so. */
-    fun arrived(from: String, words: String, saved: Boolean) =
-        if (saved) show(from, name(from), words, id = key(from))
-        else show(from, context.getString(R.string.text_not_saved, name(from)), words, id = words.hashCode())
+    /** One notification a person. With [saved] false the words are nowhere else: it has all of them, and a tap does not take it away. */
+    fun arrived(from: String, words: String, saved: Boolean) {
+        if (saved) show(from, name(from), words, PERSON, key(from))
+        // Android cuts the words of one notification at 1,024 letters.
+        else words.chunked(1_000).ifEmpty { listOf("") }.forEach { show(from, context.getString(R.string.text_not_saved, name(from)), it, ONLY, next(), only = words) }
+    }
 
+    /** A flash message is for reading and is not kept. */
+    fun flash(from: String, words: String) = show(from, name(from), words, ONLY, next(), only = words)
+
+    /**
+     * Announced before it is fetched, so that one which never comes was still said. The fetched one takes its place, and
+     * makes no second sound while the first is there.
+     */
     fun picture(from: String, fetched: Boolean, words: String = "") = show(
         from, name(from),
         if (fetched) words.ifBlank { context.getString(R.string.text_picture) } else context.getString(R.string.text_picture_waiting),
-        id = key(from),
+        PERSON, key(from), once = fetched,
     )
 
+    /** One that cannot be read at all: not even who it is from. */
+    fun unreadable() = show("", context.getString(R.string.text_picture), context.getString(R.string.picture_unreadable), ONLY, next())
+
     /** P-31 */
-    fun notSent(to: String, words: String) = show(to, context.getString(R.string.respond_not_sent, name(to)), words, id = key(to) + 1, draft = words)
+    fun notSent(to: String, words: String) = show(to, context.getString(R.string.respond_not_sent, name(to)), words, DRAFT, key(to), draft = words)
 
-    /** Their conversation was opened. */
-    fun seen(numbers: List<String>) = numbers.forEach { manager.cancel(key(it)) }
+    /** Their conversation was opened. What is nowhere else stays. */
+    fun seen(numbers: List<String>) = numbers.forEach { manager.cancel(PERSON, key(it)) }
 
-    private fun show(with: String, title: String, words: String, id: Int, draft: String = "") {
+    private fun show(with: String, title: String, words: String, tag: String, id: Int, draft: String = "", only: String? = null, once: Boolean = false) {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.texts_channel), NotificationManager.IMPORTANCE_HIGH),
         )
         val open = Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", with, null), context, LauncherActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("sms_body", draft)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(WITH, with).putExtra("sms_body", draft)
         manager.notify(
-            id,
+            tag, id,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_text_notice)
                 .setContentTitle(title)
                 .setContentText(words)
                 .setStyle(Notification.BigTextStyle().bigText(words))
                 .setCategory(Notification.CATEGORY_MESSAGE)
-                .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-                .setAutoCancel(true)
+                // The tag as well as the person: a draft and an arrived text are not one intent.
+                .setContentIntent(PendingIntent.getActivity(context, (tag + id).hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                .setOnlyAlertOnce(once)
+                .setAutoCancel(tag == PERSON)
+                .apply {
+                    if (only != null) {
+                        val copy = Intent(context, CopyText::class.java).putExtra(CopyText.WORDS, only)
+                        addAction(
+                            Notification.Action.Builder(
+                                null, context.getString(R.string.menu_copy_text),
+                                PendingIntent.getBroadcast(context, id, copy, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                            ).build(),
+                        )
+                    }
+                }
                 .build(),
         )
     }
+
+    private fun next() = UUID.randomUUID().hashCode()
 
     private fun key(number: String) = People.phoneKey(number).hashCode()
 
@@ -69,7 +98,13 @@ class TextNotices(private val context: Context) {
         }
     }
 
-    private companion object {
-        const val CHANNEL = "texts"
+    companion object {
+        private const val CHANNEL = "texts"
+        private const val PERSON = "person"
+        private const val ONLY = "only"
+        private const val DRAFT = "draft"
+
+        /** Who to open. A sender's name has no digits, so it is not a number a link could carry. */
+        const val WITH = "with"
     }
 }

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import dev.oneos.launcher.domain.MmsPart
 import android.app.role.RoleManager
 import android.os.Build
 import android.content.ContentUris
@@ -64,10 +65,23 @@ class MessageStore(private val context: Context) {
         },
     )
 
-    /** One part of a text went, or did not. Once one part failed the text has failed, whatever comes after. */
+    /**
+     * One part of a text went, or did not. Once one part failed the text has failed, whatever comes after. Only what was
+     * on its way out is touched: the store uses the number of a deleted row again, perhaps for a text that arrived.
+     */
     fun sent(row: Uri, ok: Boolean) {
         val type = if (ok) Sms.MESSAGE_TYPE_SENT else Sms.MESSAGE_TYPE_FAILED
-        quietly { store.update(row, ContentValues().apply { put(Sms.TYPE, type) }, "${Sms.TYPE} != ?", arrayOf(Sms.MESSAGE_TYPE_FAILED.toString())) }
+        again { store.update(row, ContentValues().apply { put(Sms.TYPE, type) }, "${Sms.TYPE} IN (${Sms.MESSAGE_TYPE_SENT}, ${Sms.MESSAGE_TYPE_OUTBOX}, ${Sms.MESSAGE_TYPE_QUEUED})", null) }
+    }
+
+    /** Android's report can be lost, as when the phone restarts. After ten minutes a text that has not gone is not sent. */
+    fun failStale(now: Long = System.currentTimeMillis()) {
+        if (mine) quietly {
+            store.update(
+                Sms.CONTENT_URI, ContentValues().apply { put(Sms.TYPE, Sms.MESSAGE_TYPE_FAILED) },
+                "${Sms.TYPE} IN (${Sms.MESSAGE_TYPE_OUTBOX}, ${Sms.MESSAGE_TYPE_QUEUED}) AND ${Sms.DATE} < ?", arrayOf((now - 10 * 60_000).toString()),
+            )
+        }
     }
 
     /** P-28: whether [notice] is here already. The operator sends it again until it is told the message was fetched. */
@@ -104,23 +118,26 @@ class MessageStore(private val context: Context) {
         }
     }
 
-    /** P-28: keeps a fetched message in place of its notice. False leaves the notice, so it can be fetched again. */
-    fun fetched(message: MmsMessage, notice: Uri, waiting: Waiting): Boolean {
+    enum class Kept { New, Known, No }
+
+    /** P-28: keeps a fetched message in place of its notice. [Kept.No] leaves the notice, so it can be fetched again. */
+    fun fetched(message: MmsMessage, notice: Uri, waiting: Waiting): Kept {
         val known = message.messageId.isNotEmpty() && quietly {
             store.query(Mms.CONTENT_URI, arrayOf(Mms._ID), "${Mms.MESSAGE_TYPE} = $MESSAGE AND ${Mms.MESSAGE_ID} = ?", arrayOf(message.messageId), null)?.use { it.count > 0 }
         } == true
-        if (!known && !keep(message, waiting)) return false
+        if (!known && !keep(message, waiting)) return Kept.No
         quietly { store.delete(notice, null, null) }
-        return true
+        return if (known) Kept.Known else Kept.New
     }
 
+    // In the box for drafts, which nothing shows, until every part is there. Then one change makes it a message that
+    // arrived and gives it its id, so what is left when the phone dies in the middle is never taken for the whole of it.
     private fun keep(message: MmsMessage, waiting: Waiting): Boolean {
         val from = message.from.ifEmpty { waiting.from }
         val row = insert(
-            Mms.Inbox.CONTENT_URI,
+            Mms.Draft.CONTENT_URI,
             ContentValues().apply {
                 put(Mms.MESSAGE_TYPE, MESSAGE)
-                put(Mms.MESSAGE_ID, message.messageId)
                 put(Mms.TRANSACTION_ID, waiting.transactionId)
                 put(Mms.CONTENT_TYPE, message.contentType)
                 put(Mms.MMS_VERSION, 0x12)
@@ -132,14 +149,25 @@ class MessageStore(private val context: Context) {
         address(row, from, FROM)
         message.to.forEach { address(row, it, TO) }
         message.cc.forEach { address(row, it, CC) }
-        val whole = message.parts.withIndex().all { (n, part) -> part(row, n, part) }
-        // Half a message would look like the whole of it.
+        val whole = message.parts.withIndex().all { (n, part) -> part(row, n, part) } && again {
+            store.update(
+                row,
+                ContentValues().apply {
+                    put(Mms.MESSAGE_BOX, Mms.MESSAGE_BOX_INBOX)
+                    put(Mms.MESSAGE_ID, message.messageId)
+                    put(Mms.READ, 0)
+                    put(Mms.SEEN, 0)
+                },
+                null, null,
+            ).takeIf { it > 0 }
+        } != null
         if (!whole) quietly { store.delete(row, null, null) }
         return whole
     }
 
-    private fun part(message: Uri, place: Int, part: dev.oneos.launcher.domain.MmsPart): Boolean {
-        val words = part.type.startsWith("text/") || part.type == "application/smil"
+    private fun part(message: Uri, place: Int, part: MmsPart): Boolean {
+        // The store keeps these as words. Everything else, a contact card among them, it keeps as a file.
+        val words = part.type == "text/plain" || part.type == "application/smil"
         val row = insert(
             message.buildUpon().appendPath("part").build(),
             ContentValues().apply {
@@ -150,7 +178,7 @@ class MessageStore(private val context: Context) {
                 put(Mms.Part.NAME, part.name)
                 if (words) {
                     put(Mms.Part.CHARSET, UTF_8)
-                    put(Mms.Part.TEXT, String(part.data, part.charset ?: Charsets.UTF_8))
+                    put(Mms.Part.TEXT, part.text)
                 }
             },
         ) ?: return false
@@ -210,10 +238,13 @@ class MessageStore(private val context: Context) {
         )
     }
 
+    // Android answers an insert it refuses with row 0, as if it had been made.
+    private fun insert(into: Uri, values: ContentValues): Uri? = again { store.insert(into, values)?.takeIf { ContentUris.parseId(it) > 0 } }
+
     // A store that is busy or was just restarted is asked again: what is not saved here is lost.
-    private fun insert(into: Uri, values: ContentValues): Uri? {
+    private fun <T> again(work: () -> T?): T? {
         repeat(3) { attempt ->
-            quietly { store.insert(into, values) }?.let { return it }
+            quietly(work)?.let { return it }
             if (attempt < 2) Thread.sleep(300)
         }
         return null

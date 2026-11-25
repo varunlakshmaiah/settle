@@ -1,6 +1,8 @@
 package dev.oneos.launcher
 
+import android.app.NotificationManager
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -19,12 +21,12 @@ import dev.oneos.launcher.domain.Sms
 import dev.oneos.launcher.domain.SmsStatus
 import dev.oneos.launcher.service.Fetch
 import dev.oneos.launcher.service.RespondService
+import dev.oneos.launcher.service.textTo
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,7 +64,8 @@ class TextsTest {
     }
 
     @Before fun take() {
-        before = shell("cmd role get-role-holders android.app.role.SMS").trim()
+        // A run that was cut short leaves the role with Settle.
+        before = shell("cmd role get-role-holders android.app.role.SMS").trim().takeIf { it != context.packageName } ?: "com.google.android.apps.messaging"
         apps.offersSms = true
         // Android takes a moment to see that Settle now has what the role needs.
         val taken = eventually {
@@ -75,11 +78,9 @@ class TextsTest {
 
     @After fun giveBack() {
         clean()
-        if (before != context.packageName) {
-            shell("cmd role add-role-holder android.app.role.SMS $before 0")
-            eventually { (!store.mine).takeIf { it } }
-            apps.offersSms = false
-        }
+        shell("cmd role add-role-holder android.app.role.SMS $before 0")
+        eventually { (!store.mine).takeIf { it } }
+        apps.offersSms = false
     }
 
     private fun clean() {
@@ -128,7 +129,12 @@ class TextsTest {
         parts.forEach { (h, d) -> uint(h.size); uint(d.size); write(h); write(d) }
     })!!
 
-    private fun thread(number: String = who): List<Sms> = runBlocking { withTimeout(10_000) { texts.thread(listOf(number)).first() } }
+    // Texts come first and pictures after, so the list is read once it has settled.
+    private fun thread(number: String = who): List<Sms> = runBlocking {
+        var last = emptyList<Sms>()
+        withTimeoutOrNull(1_200) { texts.thread(listOf(number)).collect { last = it } }
+        last
+    }
 
     // ---- texts
 
@@ -218,7 +224,11 @@ class TextsTest {
 
     @Test fun aFetchedMessageTakesThePlaceOfItsNotice() = runBlocking {
         val row = store.notice(Mms.notice(notice("N2", "/m1"))!!, 1)!!
-        assertTrue(store.fetched(message("id-2", "Look", picture = true, card = true, group = true), row, store.waiting(row)!!))
+        assertEquals(MessageStore.Kept.New, store.fetched(message("id-2", "Look", picture = true, card = true, group = true), row, store.waiting(row)!!))
+        // The card's own bytes are there, for an app that can show it.
+        val id = ContentUris.parseId(Uri.parse(thread().single().row))
+        val card = context.contentResolver.query(Uri.parse("content://mms/$id/part"), arrayOf("_id"), "ct = 'text/x-vcard'", null, null)!!.use { c -> c.moveToFirst(); c.getLong(0) }
+        assertEquals("BEGIN:VCARD", String(context.contentResolver.openInputStream(Uri.parse("content://mms/part/$card"))!!.use { it.readBytes() }))
         val shown = thread().single()
         assertEquals("Look", shown.body)
         assertEquals(1, shown.pictures.size)
@@ -235,9 +245,65 @@ class TextsTest {
     @Test fun oneMessageTwiceIsOneMessage() {
         for (n in 1..2) {
             val row = store.notice(Mms.notice(notice("N3-$n", "/m1"))!!, 1)!!
-            assertTrue(store.fetched(message("id-3", "Once", picture = false), row, store.waiting(row)!!))
+            assertEquals(if (n == 1) MessageStore.Kept.New else MessageStore.Kept.Known, store.fetched(message("id-3", "Once", picture = false), row, store.waiting(row)!!))
         }
         assertEquals(1, thread().size)
+    }
+
+    @Test fun aHalfSavedMessageIsNotTheWholeOfIt() {
+        // As it is left when the phone dies in the middle: in the store, without the mark that says it is whole.
+        context.contentResolver.insert(Telephony.Mms.Draft.CONTENT_URI, ContentValues().apply { put("m_type", 132); put("thread_id", Telephony.Threads.getOrCreateThreadId(context, who)); put("date", System.currentTimeMillis() / 1000) })
+        assertTrue("not shown", thread().isEmpty())
+        val row = store.notice(Mms.notice(notice("N5", "/m1"))!!, 1)!!
+        assertEquals(MessageStore.Kept.New, store.fetched(message("id-5", "Whole", picture = true), row, store.waiting(row)!!))
+        assertEquals("Whole", thread().single().body)
+        context.contentResolver.delete(Telephony.Mms.Draft.CONTENT_URI, "thread_id = ?", arrayOf(Telephony.Threads.getOrCreateThreadId(context, who).toString()))
+    }
+
+    @Test fun aStoreThatRefusesIsNotASave() {
+        shell("cmd role add-role-holder android.app.role.SMS $before 0")
+        assertEquals(true, eventually { (!store.mine).takeIf { it } })
+        assertNull(store.arrived(parts(who, "refused"), 1))
+        assertNull(store.notice(Mms.notice(notice("N6", "/m1"))!!, 1))
+    }
+
+    @Test fun aReportTouchesOnlyWhatWasSent() {
+        val arrived = store.arrived(parts(who, "theirs"), 1)!!
+        store.sent(arrived, ok = false)
+        assertEquals(SmsStatus.Received, thread().single().status)
+    }
+
+    @Test fun oneThatNeverWentIsNotSendingForEver() {
+        val row = store.sending(who, "stuck", null)!!
+        store.failStale(now = System.currentTimeMillis() + 5 * 60_000)
+        assertEquals("give it time", SmsStatus.Sending, thread().single().status)
+        store.failStale(now = System.currentTimeMillis() + 20 * 60_000)
+        assertEquals(SmsStatus.Failed, thread().single().status)
+        assertNotNull(row)
+    }
+
+    @Test fun whatIsNowhereElseIsNotReplaced() {
+        val notices = context.getSystemService(NotificationManager::class.java)
+        fun titles() = notices.activeNotifications.map { it.notification.extras.getCharSequence("android.text").toString() }
+        TextNotices(context).arrived(who, "y".repeat(2_500), saved = false)
+        TextNotices(context).arrived(who, "another", saved = false)
+        TextNotices(context).flash(who, "flash")
+        TextNotices(context).notSent("9876543210", "draft one")
+        TextNotices(context).notSent("9876543211", "draft two")
+        TextNotices(context).arrived("9876543211", "a text", saved = true)
+        TextNotices(context).arrived(who, "a text too", saved = true)
+        val all = eventually { titles().takeIf { it.size >= 8 } }.orEmpty()
+        for (text in listOf("another", "flash", "draft one", "draft two", "a text", "a text too")) assertTrue(text, text in all)
+        assertEquals("all of a long one", 2_500, all.filter { it.startsWith("yy") }.sumOf { it.length })
+        TextNotices(context).seen(listOf(who))
+        Thread.sleep(500)
+        assertTrue("another" in titles() && "flash" in titles() && "a text too" !in titles())
+        notices.cancelAll()
+    }
+
+    @Test fun aSenderWithNoDigitsCanBeOpened() {
+        assertEquals(listOf("VM-HDFCBK") to "", textTo(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", "VM-HDFCBK", null)).putExtra(TextNotices.WITH, "VM-HDFCBK")))
+        assertNull(textTo(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", "VM-HDFCBK", null))))
     }
 
     @Test fun aPictureWithNoWordsSaysSo() {

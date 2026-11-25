@@ -47,7 +47,10 @@ data class Sms(
     val waiting: Boolean = false,
     /** Sent to others as well. */
     val group: Boolean = false,
-)
+) {
+    /** P-28. Never sent again as words. */
+    val isPictureMessage: Boolean get() = row.startsWith("content://mms")
+}
 
 /** One entry in a person's timeline: a text or a call. */
 sealed interface Event {

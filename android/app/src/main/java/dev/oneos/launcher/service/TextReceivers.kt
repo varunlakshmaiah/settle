@@ -1,5 +1,8 @@
 package dev.oneos.launcher.service
 
+import android.telephony.SmsMessage
+import android.content.ClipboardManager
+import android.content.ClipData
 import android.app.Activity
 import android.app.PendingIntent
 import android.app.Service
@@ -47,10 +50,8 @@ class SmsArrived : BroadcastReceiver() {
         work {
             val store = MessageStore(context)
             val from = parts.first().displayOriginatingAddress.orEmpty()
-            // A flash message is for reading and not for keeping.
-            val flash = parts.first().messageClass == android.telephony.SmsMessage.MessageClass.CLASS_0
-            val saved = !flash && store.arrived(parts, intent.subscription()) != null
-            TextNotices(context).arrived(from, store.text(parts), saved = saved || flash)
+            if (parts.first().messageClass == SmsMessage.MessageClass.CLASS_0) TextNotices(context).flash(from, store.text(parts))
+            else TextNotices(context).arrived(from, store.text(parts), saved = store.arrived(parts, intent.subscription()) != null)
         }
     }
 }
@@ -59,51 +60,56 @@ class SmsArrived : BroadcastReceiver() {
 class MmsArrived : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.WAP_PUSH_DELIVER_ACTION) return
+        val bytes = intent.getByteArrayExtra("data") ?: return
         // Reports of delivery come this way too, and are not notices.
-        val notice = intent.getByteArrayExtra("data")?.let { Mms.notice(it) } ?: return
+        if (!Mms.isNotice(bytes)) return
+        val notice = Mms.notice(bytes)
         work {
+            val notices = TextNotices(context)
+            if (notice == null) return@work notices.unreadable()
             val store = MessageStore(context)
             if (store.has(notice)) return@work
             val row = store.notice(notice, intent.subscription())
-            // Fetching costs data, which abroad is the user's to spend.
-            val roaming = context.getSystemService(TelephonyManager::class.java)?.isNetworkRoaming == true
-            if (row == null || roaming || !Fetch.start(context, row)) TextNotices(context).picture(notice.from, fetched = false)
+            // Said now, whatever becomes of the fetching. The fetched one takes its place.
+            notices.picture(notice.from, fetched = false)
+            if (row != null && !roaming(context, intent.subscription())) Fetch.start(context, row)
         }
     }
+
+    // Fetching costs data, which abroad is the user's to spend. Asked of the SIM it is on.
+    private fun roaming(context: Context, subscription: Int): Boolean =
+        context.getSystemService(TelephonyManager::class.java)?.let { if (subscription < 0) it else it.createForSubscriptionId(subscription) }?.isNetworkRoaming == true
 }
 
 /** Fetches a picture message when asked to, and takes it in when Android has it. */
 class Fetch : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val row = intent.data ?: return
+        val at = intent.data ?: return
         when (intent.action) {
-            GET -> work { if (!start(context, row)) tell(context, row) }
+            GET -> work { start(context, at) }
             GOT -> {
                 val ok = resultCode == Activity.RESULT_OK
-                val from = intent.getStringExtra(PDU)?.let(Uri::parse) ?: return
+                val row = intent.getStringExtra(ROW)?.let(Uri::parse) ?: return
                 work {
                     val store = MessageStore(context)
-                    val message = PduProvider.take(from)?.takeIf { ok }?.let(Mms::message)
+                    val message = PduProvider.take(at)?.takeIf { ok }?.let(Mms::message) ?: return@work
                     // One at a time: asked for twice, it comes twice, and is kept once.
-                    val waiting = synchronized(Fetch) { store.waiting(row)?.takeIf { message != null && store.fetched(message, row, it) } }
-                    if (waiting != null && message != null) {
-                        TextNotices(context).picture(message.from.ifEmpty { waiting.from }, fetched = true, words = message.words)
-                        answer(context, waiting)
-                    } else tell(context, row)
+                    val (waiting, kept) = synchronized(Fetch) { store.waiting(row)?.let { it to store.fetched(message, row, it) } } ?: return@work
+                    if (kept == MessageStore.Kept.New) TextNotices(context).picture(message.from.ifEmpty { waiting.from }, fetched = true, words = message.words)
+                    if (kept != MessageStore.Kept.No) answer(context, waiting)
                 }
             }
         }
-    }
-
-    private fun tell(context: Context, row: Uri) {
-        MessageStore(context).waiting(row)?.let { TextNotices(context).picture(it.from, fetched = false) }
     }
 
     /** Tells the operator it was fetched, so it is not announced again. Nothing depends on the answer arriving. */
     private fun answer(context: Context, waiting: MessageStore.Waiting) {
         val pdu = PduProvider.offer(authority(context), Mms.fetched(waiting.transactionId))
         try {
-            manager(context, waiting.subscription).sendMultimediaMessage(context, pdu, waiting.location, null, null)
+            val manager = manager(context, waiting.subscription)
+            // To the operator's server, unless it asks for the address the message came from.
+            val where = waiting.location.takeIf { manager.carrierConfigValues?.getBoolean(SmsManager.MMS_CONFIG_NOTIFY_WAP_MMSC_ENABLED) == true }
+            manager.sendMultimediaMessage(context, pdu, where, null, null)
         } catch (e: RuntimeException) {
             // announced again, and known by its id
         }
@@ -112,27 +118,29 @@ class Fetch : BroadcastReceiver() {
     companion object {
         private const val GET = "dev.oneos.launcher.MMS_GET"
         private const val GOT = "dev.oneos.launcher.MMS_GOT"
-        private const val PDU = "pdu"
+        private const val ROW = "row"
 
         private fun authority(context: Context) = context.packageName + ".pdu"
 
         /** From a tap on "Get it", in another process. */
         fun ask(context: Context, row: Uri) = context.sendBroadcast(Intent(GET, row, context, Fetch::class.java))
 
-        /** False when it could not even be asked for. */
-        fun start(context: Context, row: Uri): Boolean {
-            val waiting = MessageStore(context).waiting(row) ?: return true
+        /** What could not be asked for stays as it is, announced and waiting. */
+        fun start(context: Context, row: Uri) {
+            val waiting = MessageStore(context).waiting(row) ?: return
             val into = PduProvider.expect(authority(context))
-            return try {
+            try {
+                // Known by where it goes, so that two fetches of one message are two.
                 val got = PendingIntent.getBroadcast(
-                    context, 0, Intent(GOT, row, context, Fetch::class.java).putExtra(PDU, into.toString()),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    context, 0, Intent(GOT, into, context, Fetch::class.java).putExtra(ROW, row.toString()),
+                    PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
                 )
-                manager(context, waiting.subscription).downloadMultimediaMessage(context, waiting.location, into, null, got)
-                true
+                val manager = manager(context, waiting.subscription)
+                // Some operators leave the end of the address for the phone to fill in.
+                val open = waiting.location.endsWith('=') && manager.carrierConfigValues?.getBoolean(SmsManager.MMS_CONFIG_APPEND_TRANSACTION_ID) == true
+                manager.downloadMultimediaMessage(context, if (open) waiting.location + waiting.transactionId else waiting.location, into, null, got)
             } catch (e: RuntimeException) {
-                PduProvider.take(into)
-                false
+                PduProvider.forget(into)
             }
         }
 
@@ -140,6 +148,18 @@ class Fetch : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 context.getSystemService(SmsManager::class.java).let { if (subscription < 0) it else it.createForSubscriptionId(subscription) }
             } else @Suppress("DEPRECATION") if (subscription < 0) SmsManager.getDefault() else SmsManager.getSmsManagerForSubscriptionId(subscription)
+    }
+}
+
+/** "Copy text" on a notification whose words are nowhere else. */
+class CopyText : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val words = intent.getStringExtra(WORDS) ?: return
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, words))
+    }
+
+    companion object {
+        const val WORDS = "words"
     }
 }
 
@@ -158,12 +178,17 @@ class SmsSent : BroadcastReceiver() {
 
 /** P-31: whom another app wants a text written to, and the words. Reading what any app put in can throw. */
 internal fun textTo(intent: Intent): Pair<List<String>, String>? = try {
-    intent.data?.encodedSchemeSpecificPart?.let { textLink(it, intent.getStringExtra("sms_body") ?: intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()) }
+    // From Settle's own notification: whoever sent it, with digits in their name or without.
+    intent.getStringExtra(TextNotices.WITH)?.takeIf { it.isNotBlank() && it.length < 40 }?.let { listOf(it) to intent.getStringExtra("sms_body").orEmpty().take(2_000) }
+        ?: intent.data?.encodedSchemeSpecificPart?.let { textLink(it, intent.getStringExtra("sms_body") ?: intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()) }
 } catch (e: RuntimeException) {
     null
 }
 
-/** P-31: "Reply with message" on an incoming call. Rule 2: it becomes a draft, and is not sent from here. */
+/**
+ * P-31: "Reply with message" on an incoming call, from a phone app that leaves it to the SMS app. Most, as Android's own,
+ * send it themselves. Rule 2: here it becomes a draft, and is not sent.
+ */
 class RespondService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 

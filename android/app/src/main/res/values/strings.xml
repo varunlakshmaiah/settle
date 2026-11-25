@@ -232,7 +232,10 @@
     <string name="texts_other_app">Choose another SMS app</string>
     <string name="texts_channel">Texts</string>
     <string name="texts_one_at_a_time">Settle texts one person at a time.</string>
-    <string name="text_not_saved">From %1$s, not saved: copy it before you dismiss this</string>
+    <string name="text_not_saved">From %1$s, not saved</string>
+    <string name="text_group_sent">Sent to a group</string>
+    <string name="picture_unreadable">One arrived that Settle could not read.</string>
+    <string name="texts_choose_there">Android did not ask. Choose Settle under SMS app.</string>
     <string name="text_picture">Picture</string>
     <string name="text_picture_waiting">Picture message, not fetched yet</string>
     <string name="text_other">Holds something Settle cannot show</string>

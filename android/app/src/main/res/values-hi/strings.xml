@@ -232,7 +232,10 @@
     <string name="texts_other_app">दूसरा SMS ऐप चुनें</string>
     <string name="texts_channel">मैसेज</string>
     <string name="texts_one_at_a_time">Settle एक बार में एक ही व्यक्ति को मैसेज करता है।</string>
-    <string name="text_not_saved">%1$s से, सेव नहीं हुआ: हटाने से पहले कॉपी कर लें</string>
+    <string name="text_not_saved">%1$s से, सेव नहीं हुआ</string>
+    <string name="text_group_sent">ग्रुप को भेजा गया</string>
+    <string name="picture_unreadable">एक आया जिसे Settle पढ़ नहीं सका।</string>
+    <string name="texts_choose_there">Android ने नहीं पूछा। SMS ऐप में Settle चुनें।</string>
     <string name="text_picture">तस्वीर</string>
     <string name="text_picture_waiting">तस्वीर वाला मैसेज, अभी डाउनलोड नहीं हुआ</string>
     <string name="text_other">इसमें कुछ ऐसा है जिसे Settle नहीं दिखा सकता</string>

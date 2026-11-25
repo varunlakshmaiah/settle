@@ -13,6 +13,7 @@ Built on 2026-11-25 on the branch `features/sms-app`, at the owner's request. **
 | Saved whole, sent states, read state for the right person only, deleting one and no other, notices once, pictures, groups, duplicates | `TextsTest`, on the emulator's real store |
 | A picture message fetched by Android's own service, kept, and answered to the operator; one cut short keeps its notice and can be asked for again | `TextsTest` with a server on the Mac and the `enabledMMS` override |
 | Damaged and random picture messages: 150,000 of them, none crashes | `MmsTest` |
+| An independent review's eighteen findings | Tests that catch the faults planted back (row 0, a late report, an empty contact card, a lost notice), and by reading |
 | A link with a draft, a link for two people, a sent text recorded as sent, a picture in a conversation | By hand |
 | "Reply with message" becomes a notification and nothing is sent | `TextsTest` |
 
@@ -29,7 +30,8 @@ Have Google Messages on it, and a second phone to write from.
 - [ ] A blocked number (Android's own list): nothing arrives.
 - [ ] A picture message arrives, with and without words; from a group; with a video; mobile data off, then "Get it"; while roaming.
 - [ ] Delete one. Open Google Messages: it is gone there, and the others are not.
-- [ ] Reject a call with "Reply with message": nothing is sent until you send it.
+- [ ] Reject a call with "Reply with message": the phone app sends it, and it is in the conversation. (Or, where the phone app leaves it to Settle, a notification says it is not sent.)
+- [ ] Choose "Don't ask again" in Android's dialog, refuse, and ask again: Settle says where to choose it.
 - [ ] Make Google Messages the default again: every text, picture message, read state and unfetched notice is there. RCS comes back.
 - [ ] Uninstall Settle while it has the role: Android gives it back, and texts arrive.
 - [ ] A day of use with nothing missing, against the second phone.

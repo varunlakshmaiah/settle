@@ -143,12 +143,10 @@ class PeopleViewModel(
             ?: Person(number, listOf(number))
     }
 
-    /** P-30: only as the default SMS app. */
-    fun canDelete(text: Sms): Boolean = sms.mine && text.row.isNotEmpty()
+    /** P-30, P-28: only the default SMS app deletes and fetches. */
+    val smsApp: Boolean get() = sms.mine
 
     fun delete(text: Sms) { viewModelScope.launch { sms.delete(text) } }
-
-    fun canFetch(text: Sms): Boolean = sms.mine && text.waiting
 
     fun fetch(text: Sms) = sms.fetch(text)
 

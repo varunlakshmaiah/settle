@@ -1,5 +1,7 @@
 package dev.oneos.launcher.data
 
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
@@ -138,7 +140,6 @@ private fun <T> Context.observed(
     permission: String,
     uri: Uri,
     front: Front,
-    alsoAt: Uri? = null,
     query: () -> List<T>,
 ): Flow<List<T>> = front.resumes
     .map { checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }
@@ -149,7 +150,6 @@ private fun <T> Context.observed(
                 override fun onChange(selfChange: Boolean) { trySend(Unit) }
             }
             contentResolver.registerContentObserver(uri, true, observer)
-            alsoAt?.let { contentResolver.registerContentObserver(it, true, observer) }
             send(Unit)
             awaitClose { contentResolver.unregisterContentObserver(observer) }
         }.conflate().transform {
@@ -372,10 +372,14 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         }
     }
 
-    private fun observedSms(limit: Int, where: String?, args: Array<String>?) =
-        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front, alsoAt = Telephony.MmsSms.CONTENT_URI) {
-            (texts(limit, where, args) + pictures()).sortedByDescending { it.time }
-        }
+    private val pictureMessages = front.share(context.observed(Manifest.permission.READ_SMS, Telephony.MmsSms.CONTENT_URI, front) { pictures() })
+
+    // Texts are not held back by the picture messages, which take longer to read the first time.
+    private fun observedSms(limit: Int, where: String?, args: Array<String>?): Flow<List<Sms>> =
+        context.observed(Manifest.permission.READ_SMS, Telephony.Sms.CONTENT_URI, front) { texts(limit, where, args) }
+            .combine(pictureMessages.onStart { if (pictureMessages.replayCache.isEmpty()) emit(emptyList()) }) { texts, pictures ->
+                (texts + pictures).sortedByDescending { it.time }
+            }
 
     private class Details(val address: String, val words: String, val pictures: List<String>, val other: Boolean, val group: Boolean)
 
@@ -405,7 +409,10 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
                 }
                 here += id
                 val subject = c.getString(6).orEmpty().let { String(it.toByteArray(Charsets.ISO_8859_1)) }
-                val held = details[id]?.takeIf { !waiting } ?: read(id, subject, status).also { if (!waiting) details[id] = it }
+                // Another SMS app can still be writing a new one, and nothing tells when it is done.
+                val fresh = System.currentTimeMillis() - c.getLong(1) * 1000 < 60_000
+                val held = details[id] ?: read(id, subject, status).let { if (fresh && it.address.isEmpty()) { Thread.sleep(700); read(id, subject, status) } else it }
+                    .also { if (!waiting && !fresh && it.address.isNotEmpty()) details[id] = it }
                 if (held.address.isEmpty()) continue
                 found += Sms(
                     held.address, c.getLong(1) * 1000,
@@ -438,12 +445,15 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
             }
         }
         val address = if (status == SmsStatus.Received) addresses.firstOrNull { it.first == MessageStore.FROM }?.second.orEmpty() else to.firstOrNull().orEmpty()
-        return Details(address, words.filter { it.isNotBlank() }.joinToString("\n"), pictures, other, to.size > 1)
+        // More than anyone sends on purpose are named and not drawn.
+        return Details(address, words.filter { it.isNotBlank() }.joinToString("\n"), pictures.take(MOST_PICTURES), other || pictures.size > MOST_PICTURES, to.size > 1)
     }
 
     private val store = MessageStore(context)
     private val notices by lazy { TextNotices(context) }
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init { work.launch { store.failStale() } }
 
     override val mine: Boolean get() = store.mine
 
@@ -463,12 +473,16 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
             // Its size first: a photo from a camera would fill memory many times over.
             val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             context.contentResolver.openInputStream(from)?.use { BitmapFactory.decodeStream(it, null, size) }
-            val smaller = BitmapFactory.Options().apply { inSampleSize = (maxOf(size.outWidth, size.outHeight) / PICTURE_SIZE).takeHighestOneBit().coerceAtLeast(1) }
+            var scale = 1
+            while (maxOf(size.outWidth, size.outHeight) / scale > PICTURE_SIZE) scale *= 2
+            val smaller = BitmapFactory.Options().apply { inSampleSize = scale }
             context.contentResolver.openInputStream(from)?.use { BitmapFactory.decodeStream(it, null, smaller) }?.asImageBitmap()
         } catch (e: IOException) {
             null
         } catch (e: RuntimeException) {
             null
+        } catch (e: OutOfMemoryError) {
+            null // anyone can send one made to do this
         }
     }
 
@@ -506,7 +520,8 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         if (!mine) return send(number, text, sim, row = null)
         work.launch {
             val row = store.sending(number, text, sim?.subscriptionId)
-            if (!send(number, text, sim, row) && row != null) store.sent(row, ok = false)
+            // With no row to show it on, the person's page says that it did not go.
+            if (!send(number, text, sim, row)) if (row != null) store.sent(row, ok = false) else sendFailures.tryEmit(People.phoneKey(number))
         }
         return true
     }
@@ -527,10 +542,8 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         )
         manager.sendMultipartTextMessage(number, null, parts, ArrayList(parts.map { sent }), null)
         true
-    } catch (e: SecurityException) {
-        false
-    } catch (e: IllegalArgumentException) {
-        false
+    } catch (e: RuntimeException) {
+        false // not allowed, not a number, or the phone's own part is starting again
     }
 
     private companion object {
@@ -541,7 +554,9 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
         const val SEARCH_LIMIT = 20
         const val PICTURE_LIMIT = 200
 
+        const val MOST_PICTURES = 10
+
         /** About as wide as a bubble on the sharpest screens. */
-        const val PICTURE_SIZE = 1_000
+        const val PICTURE_SIZE = 1_300
     }
 }

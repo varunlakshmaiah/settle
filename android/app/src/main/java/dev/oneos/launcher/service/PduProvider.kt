@@ -25,8 +25,8 @@ class PduProvider : ContentProvider() {
         val key = uri.lastPathSegment ?: return null
         val (read, write) = ParcelFileDescriptor.createPipe()
         if ('w' in mode) {
-            val into = coming[key]
-            if (into == null) { read.close(); write.close(); return null }
+            // Made here too: this process may have been started again since it was asked for.
+            val into = coming.computeIfAbsent(key) { CompletableFuture() }
             thread {
                 val bytes = ByteArrayOutputStream()
                 try {
@@ -82,6 +82,8 @@ class PduProvider : ContentProvider() {
         } catch (e: java.util.concurrent.TimeoutException) {
             null
         }
+
+        fun forget(uri: Uri) { coming.remove(uri.lastPathSegment.orEmpty()) }
 
         fun offer(authority: String, bytes: ByteArray): Uri {
             val key = UUID.randomUUID().toString()

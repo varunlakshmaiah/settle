@@ -87,6 +87,22 @@ class MmsTest {
         assertEquals("Trip é", Mms.message(message(plain, extra = subject))!!.subject)
     }
 
+    @Test fun `no charset loses letters`() {
+        fun words(charset: Int, bytes: ByteArray) = Mms.message(message(part(Bytes().b(0x04, 0x83, 0x81, 0x01, charset).get(), bytes)))!!.words
+        assertEquals("Č", words(5, byteArrayOf(0xC8.toByte()))) // ISO-8859-2
+        assertEquals("й", words(8, byteArrayOf(0xD9.toByte()))) // ISO-8859-5
+        assertEquals("한", words(38, byteArrayOf(0xC7.toByte(), 0xD1.toByte()))) // EUC-KR
+        assertEquals("one nobody knows, kept byte for byte", "a\u00E9", words(201, byteArrayOf('a'.code.toByte(), 0xE9.toByte())))
+        assertEquals("one nobody knows that is UTF-8 all the same", "é", words(201, "é".toByteArray()))
+    }
+
+    @Test fun `a notice whose last word is not closed is still a notice`() {
+        assertEquals("http://10.0.2.2:8080/m1", Mms.notice(notice().dropLast(1).toByteArray())!!.location)
+        assertTrue(Mms.isNotice(notice()))
+        assertTrue("even one that cannot be read", Mms.isNotice(notice().copyOf(9)))
+        assertTrue(!Mms.isNotice(message(plain)) && !Mms.isNotice(ByteArray(0)))
+    }
+
     @Test fun `a message to a group`() {
         val m = Mms.message(message(plain, extra = Bytes().b(0x97).text("+15550100003/TYPE=PLMN").b(0x82).text("+15550100001").get()))!!
         assertEquals(listOf("+15550199999", "+15550100003"), m.to)

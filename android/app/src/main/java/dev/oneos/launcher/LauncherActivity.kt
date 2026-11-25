@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import android.os.SystemClock
 import dev.oneos.launcher.service.textTo
 import android.content.pm.ActivityInfo
 import dev.oneos.launcher.data.AndroidSpeech
@@ -63,12 +64,23 @@ class LauncherActivity : ComponentActivity() {
     // P-25. Refused, Settle leaves Android's list of SMS apps again. Only on Android's own answer: for a moment after
     // "yes" Android still names the old app, and leaving the list then would give the role straight back.
     private val askForSms = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode != RESULT_OK) (application as OneOsApplication).systemApps.offersSms = false
+        val systemApps = (application as OneOsApplication).systemApps
+        when {
+            it.resultCode == RESULT_OK -> Unit
+            // Answered before anyone could: "Don't ask again" was chosen once. Then it is chosen in Android's own list.
+            SystemClock.elapsedRealtime() - askedForSms < 700 -> {
+                Toast.makeText(this, R.string.texts_choose_there, Toast.LENGTH_LONG).show()
+                systemApps.openDefaultApps()
+            }
+            else -> systemApps.offersSms = false
+        }
     }
+    private var askedForSms = 0L
 
     private fun becomeSmsApp() {
         val systemApps = (application as OneOsApplication).systemApps
         systemApps.offersSms = true
+        askedForSms = SystemClock.elapsedRealtime()
         try {
             systemApps.smsRoleRequest()?.let(askForSms::launch) ?: run { systemApps.offersSms = false }
         } catch (e: ActivityNotFoundException) {

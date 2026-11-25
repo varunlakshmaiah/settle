@@ -293,11 +293,11 @@ Tap "Make Settle the default SMS app" and agree in Android's dialog, which also 
 
 As the default SMS app:
 
-- **Each text is announced** with the person's name. A tap opens them. If a text could not be saved, its notification says so and has all of it: copy it before you dismiss it.
+- **Each text is announced** with the person's name. A tap opens them. If a text could not be saved, its notification says so, has all of it and a "Copy text" button, and stays until you dismiss it.
 - **Opening someone marks their texts read**, for every app.
 - **Hold a text** and choose "Delete this text", then "Delete it for good".
-- **Picture messages** come by themselves. While roaming, or when one could not be fetched, tap "Get it". A message sent to a group says so, and a reply goes to its sender only.
-- **"Reply with message" on an incoming call** does not send at once. A notification says it is not sent yet, and a tap on it opens the person with the words ready.
+- **Picture messages** come by themselves. While roaming, or when one could not be fetched, tap "Get it". A message sent to a group says so, and a reply goes to its sender only. If you go back to another SMS app, it is in the conversation with its sender.
+- **"Reply with message" on an incoming call** is sent by the phone app, as before. A phone app that leaves it to Settle gets a draft: a notification says it is not sent yet, and a tap on it opens the person with the words ready.
 
 Pictures and group messages that arrived in another app are shown in People whether or not Settle is the default.
 
