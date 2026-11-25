@@ -19,6 +19,8 @@
 
 **What changed from v0.8:** on 2026-11-25 the owner asked for optimisation and more features. Added, each with its own ID and date: T-37 to T-44, P-16 to P-20, W-11 to W-15, R-7, R-8, D-3, N-8 and TH-12. K-1 takes seconds and hours. Two items moved in from section 10 in a reduced form: opening a contact's conversation in a chat app (P-20), and apps that are never held (W-15). None of it has been run on a real phone.
 
+**What changed from v0.10:** on 2026-11-25 the owner decided open decision 3: Settle may be the default SMS app. Added: P-25 to P-31, an exception to rule 3 for the phone's own message store, and open decision 10. Rule 1 (no network) and rule 2 (explicit actions) are unchanged.
+
 **What changed from v0.9:** on 2026-11-25 the owner asked for three lists of work, all of them: features (A), quality (B) and larger changes (C). Added: T-45 to T-48, W-16 to W-18, W-7 built, P-21 to P-24, P-11 built, R-9, R-10, TH-13, N-9 to N-12. Moved in from section 10 in a reduced form: voice (T-48, on the phone's own recogniser), plain-language requests (T-47, by local patterns and no model), people who are always let through (W-17). Not built: the default SMS role (open decision 3), because a fault there loses messages and picture messages cannot be tested on an emulator. Rule 1 (no internet) is unchanged.
 
 ## 1. Vision
@@ -40,7 +42,7 @@ The long-term direction is one interface for any device, with requests understoo
 | Alarms and timers | Typed commands set them in the phone's own clock app. |
 | Calendar | Read-only: the next event on the resting card and a `today` list. |
 
-The stock Phone, Messages, Camera and Clock apps stay installed and keep working. The launcher never takes the default phone or SMS role, so nothing is lost if the launcher misbehaves.
+The stock Phone, Messages, Camera and Clock apps stay installed and keep working. The launcher never takes the default phone role. It can be the default SMS app only when the user makes it so (P-25). Until then nothing is lost if the launcher misbehaves.
 
 **Out of scope for now:** see section 10. In short: no AI, no voice, no network features, no chat-app integration, no notification batching, no app time limits.
 
@@ -201,11 +203,18 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-22 | Text shared from another app to Settle asks whom it is for and becomes that person's draft. It is never sent without the tap on Send (rule 2). Added 2026-11-25. | P1 |
 | P-23 | A contact's page shows their email addresses, postal addresses and birthday from their contact, opened in the phone's mail and maps apps. Read when the page opens, never stored. Added 2026-11-25. | P2 |
 | P-24 | On a phone with two SIMs in use, a person's page can set which SIM their calls and texts use. Every call control there names that SIM (P-15). Stored by contact id. Offered from Android 11, since before it a call cannot be given a SIM. Built for P-11 on 2026-11-25. | P1 |
+| P-25 | Settle can be the phone's default SMS app. It is not until the user asks in settings and agrees in Android's own dialog. The row there says first what changes: RCS chats stop, since Android gives them to no other app, and Settle is then what saves and announces texts. Any other app can be chosen again at any time, and finds every text in the phone's own store. Added 2026-11-25 (open decision 3). | P1 |
+| P-26 | As the default SMS app, an arriving text is saved in the phone's own store before anything else is done, in a process of its own so that a fault in a screen cannot lose it. Then it is announced, with the person's name. One that cannot be saved is shown in full in its notification, never dropped. A text is never held (W-10). | P0 once P-25 |
+| P-27 | As the default SMS app, a sent text is recorded as sending, then as sent or as not sent. | P0 once P-25 |
+| P-28 | A picture message appears in its person's timeline with its words and its pictures. As the default SMS app, the notice of one is stored before it is fetched, so that one Settle cannot fetch or read can still be fetched by another messaging app. Android does the fetching. While roaming it waits for a tap on "Get it". Sending pictures is not built. A message to a group is shown as one, and a reply goes to its sender only, as it says. | P1 |
+| P-29 | As the default SMS app, a text that has been seen is marked read in the phone's store. | P1 |
+| P-30 | As the default SMS app, a hold on a text can delete it, after a second tap that says so. | P1 |
+| P-31 | A link to text a number opens that person with the words as a draft. "Reply with message" on an incoming call becomes a draft and a notification that says it is not sent yet (rule 2). | P1 |
 
 Known limits, accepted for the prototype:
 
-- Only SMS is shown. RCS chats and multimedia messages kept by the phone's messaging app do not appear.
-- The launcher is not the default SMS or phone app, so it cannot delete messages or mark them read for other apps. It tracks "seen" itself. A text that lands while its conversation is open counts as seen.
+- RCS chats do not appear. Android gives them to no other app.
+- Unless it is the default SMS app (P-25), the launcher cannot delete messages or mark them read for other apps. It tracks "seen" itself. A text that lands while its conversation is open counts as seen.
 
 ### 5.6 Capture (camera)
 
@@ -336,7 +345,7 @@ These are requirements, not guidelines.
 
 1. **No network.** The app does not declare the internet permission. Fonts and all assets are bundled.
 2. **Explicit actions only.** A call is placed or an SMS sent only from a tap on a control labelled with the action and the person. One exception, at the owner's request on 2026-11-14: the call button a swipe shows on a row (G-10) is a phone icon, with the person's name on the row beside it and "Call <name>" as its spoken label. Typed commands show what they will do and run only when chosen.
-3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up. Nothing Settle stores goes to a cloud backup or to a new phone.
+3. **Data stays put.** Contacts, messages, call history and notifications are read from the system and never copied off the phone, logged, or written to files that are backed up. Nothing Settle stores goes to a cloud backup or to a new phone. The one thing written is what Android asks of the default SMS app (P-25): texts, in the phone's own message store.
 4. **Least permission.** A permission is requested only when its screen is first used. Every screen degrades to a clear explanation without its permission.
 5. **Escape route.** L-5 works in every build, including when a screen crashes.
 
@@ -374,7 +383,8 @@ Defaults are in place so work is not blocked. Change them here when decided.
 |---|---|---|
 | 1 | App package name | `dev.oneos.launcher` |
 | 2 | How favourites are chosen | Starred contacts, topped up with most contacted, editable in settings |
-| 3 | Should the launcher become the default SMS app later, to show multimedia messages and manage read state? | No. Revisit after M2 on a real phone. |
+| 3 | Should the launcher become the default SMS app later, to show multimedia messages and manage read state? | Yes, decided by the owner on 2026-11-25 (P-25 to P-31). It is not to be given the role on a phone in daily use before it has been tried with a spare one. |
+| 10 | May "Reply with message" on an incoming call send at once, from the tap in the phone app? | No: it becomes a draft, since rule 2 asks for a control of Settle's own that names the send. |
 | 4 | What press-and-hold does until voice exists | Nothing |
 | 5 | Default theme | Serif |
 | 6 | Should the gesture hint fade after the first week? | Stays until turned off |

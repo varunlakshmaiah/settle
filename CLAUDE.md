@@ -85,7 +85,7 @@ Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Co
 
 1. The manifest never declares the internet permission. No dependency that needs network access at run time.
 2. A call is placed or an SMS sent only from an explicit tap on a control labelled with the action and the person. The one exception is the phone icon a swipe shows on a row that names the person (G-10, changed at the owner's request on 2026-11-14). Never from a gesture alone, never automatically, never in a test against a real number without being asked.
-3. Contacts, messages, call history and notification contents are never logged, never written to disk by the app, and never included in crash output.
+3. Contacts, messages, call history and notification contents are never logged, never written to disk by the app, and never included in crash output. One exception (P-25): as the default SMS app, texts are written to the phone's own message store, and nowhere else.
 4. Each permission is requested only when its screen is first used. Every screen must still render, with an explanation, when its permission is refused.
 5. The escape route to Android's home-app settings (`L-5`) must work in every build.
 6. Nothing from "Later" (section 10) is built without the requirements being updated first.
