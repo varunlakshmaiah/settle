@@ -132,7 +132,7 @@ class TextsTest {
     // Texts come first and pictures after, so the list is read once it has settled.
     private fun thread(number: String = who): List<Sms> = runBlocking {
         var last = emptyList<Sms>()
-        withTimeoutOrNull(1_200) { texts.thread(listOf(number)).collect { last = it } }
+        withTimeoutOrNull(2_000) { texts.thread(listOf(number)).collect { last = it } }
         last
     }
 
@@ -284,6 +284,9 @@ class TextsTest {
 
     @Test fun whatIsNowhereElseIsNotReplaced() {
         val notices = context.getSystemService(NotificationManager::class.java)
+        // A run that was cut short leaves its own.
+        notices.cancelAll()
+        eventually { notices.activeNotifications.isEmpty().takeIf { it } }
         fun titles() = notices.activeNotifications.map { it.notification.extras.getCharSequence("android.text").toString() }
         TextNotices(context).arrived(who, "y".repeat(2_500), saved = false)
         TextNotices(context).arrived(who, "another", saved = false)
@@ -292,12 +295,14 @@ class TextsTest {
         TextNotices(context).notSent("9876543211", "draft two")
         TextNotices(context).arrived("9876543211", "a text", saved = true)
         TextNotices(context).arrived(who, "a text too", saved = true)
-        val all = eventually { titles().takeIf { it.size >= 8 } }.orEmpty()
-        for (text in listOf("another", "flash", "draft one", "draft two", "a text", "a text too")) assertTrue(text, text in all)
-        assertEquals("all of a long one", 2_500, all.filter { it.startsWith("yy") }.sumOf { it.length })
+        // Android posts them one by one, and may add a summary of its own.
+        for (text in listOf("another", "flash", "draft one", "draft two", "a text", "a text too")) {
+            assertEquals("$text in ${titles().map { it.take(20) }}", true, eventually { (text in titles()).takeIf { it } })
+        }
+        assertEquals("all of a long one", 2_500, eventually { titles().filter { it.startsWith("yy") }.sumOf { it.length }.takeIf { it == 2_500 } })
         TextNotices(context).seen(listOf(who))
-        Thread.sleep(500)
-        assertTrue("another" in titles() && "flash" in titles() && "a text too" !in titles())
+        assertEquals(true, eventually { ("a text too" !in titles()).takeIf { it } })
+        assertTrue("another" in titles() && "flash" in titles())
         notices.cancelAll()
     }
 

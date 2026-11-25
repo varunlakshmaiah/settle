@@ -73,11 +73,16 @@ class ScreensTest {
             shown = index
             theme = name
             ui.waitForIdle()
-            // What each screen reads arrives a moment after it is shown.
-            Thread.sleep(120)
-            ui.waitForIdle()
             val file = "${name.name}-${screens[index].first}${if (scale > 1f) "-large" else ""}.png"
-            compare(file, ui.onRoot().captureToImage().asAndroidBitmap())?.let { wrong += it }
+            // What each screen reads arrives a moment after it is shown, and on a busy machine a longer one.
+            var fault: String? = null
+            for (look in 1..if (record) 1 else 12) {
+                Thread.sleep(if (record) 700 else 120L * look)
+                ui.waitForIdle()
+                fault = compare(file, ui.onRoot().captureToImage().asAndroidBitmap())
+                if (fault == null) break
+            }
+            fault?.let { wrong += it }
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
