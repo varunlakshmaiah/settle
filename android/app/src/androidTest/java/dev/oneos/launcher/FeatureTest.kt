@@ -5,6 +5,12 @@ import androidx.compose.ui.test.performTextInput
 import dev.oneos.launcher.domain.Sim
 import dev.oneos.launcher.domain.Sims
 import dev.oneos.launcher.ui.people.PeopleView
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.percentOffset
+import dev.oneos.launcher.data.Speech
+import dev.oneos.launcher.ui.rest.RestScreen
+import dev.oneos.launcher.ui.type.TypeScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,6 +22,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -66,8 +73,8 @@ class FeatureTest {
         settings()
         find("Quiet hours")
         ui.onNodeWithText("Quiet hours").performClick()
-        find("On")
-        ui.onNodeWithText("On").performClick()
+        find("Between these hours everything that can wait is held, and arrives when they end. Calls, messages and alarms still come through.")
+        ui.onAllNodesWithText("On").onLast().performClick()
         assertEquals(Hours(22, 7), stored.quiet)
         find("From")
         ui.onNodeWithText("From").performClick()
@@ -206,6 +213,57 @@ class FeatureTest {
         ui.onNodeWithText("More").performClick()
         ui.onNodeWithText("Email asha@example.com").assertExists()
         ui.onNodeWithText("Birthday on 12 March").assertExists()
+        assertTrue(phone.quiet)
+    }
+
+    private class FakeSpeech(override val onThisPhone: Boolean = true) : Speech {
+        var words: (String) -> Unit = {}
+        var end: (Boolean) -> Unit = {}
+        var listening = false
+        var handed = 0
+        override fun listen(onWords: (String) -> Unit, onEnd: (Boolean) -> Unit): Boolean { words = onWords; end = onEnd; listening = true; return true }
+        override fun stop() { listening = false }
+        override fun handOver(): Boolean { handed++; return true }
+    }
+
+    @Test fun whatIsSpokenIsTypedAndNothingRuns() {
+        val speech = FakeSpeech()
+        val type = phone.type
+        ui.setContent { phone.Themed { TypeScreen(type, active = true, onFocus = {}, onOpenPerson = {}, speech = speech, onOpenAppSettings = {}, onOpenSettings = {}) } }
+        ui.onNodeWithContentDescription("Speak").performClick()
+        ui.onNodeWithContentDescription("Stop listening").assertExists()
+        ui.runOnIdle { speech.words("call"); speech.words("call asha"); speech.end(true) }
+        appears("Call Asha Rao")
+        assertEquals("call asha", type.query.value)
+        assertTrue("it is a row to choose, not a call", phone.quiet)
+        ui.onNodeWithContentDescription("Clear text").performClick()
+        ui.onNodeWithContentDescription("Speak").performClick()
+        ui.onNodeWithContentDescription("Stop listening").performClick()
+        assertFalse(speech.listening)
+    }
+
+    @Test fun aPhoneThatCannotListenHandsOver() {
+        val speech = FakeSpeech(onThisPhone = false)
+        ui.setContent { phone.Themed { TypeScreen(phone.type, active = true, onFocus = {}, onOpenPerson = {}, speech = speech, onOpenAppSettings = {}, onOpenSettings = {}) } }
+        ui.onNodeWithContentDescription("Speak").performClick()
+        assertEquals(1, speech.handed)
+        assertFalse(speech.listening)
+    }
+
+    @Test fun twoTapsLockOnlyWhenAsked() {
+        var locked = 0
+        var on by mutableStateOf(false)
+        val rest = phone.rest
+        ui.setContent {
+            phone.Themed { RestScreen(LocalDateTime.of(2026, 11, 11, 12, 0), rest, true, {}, {}, {}, {}, {}, {}, onLock = if (on) ({ locked++ }) else null) }
+        }
+        ui.onRoot().performTouchInput { doubleClick(percentOffset(0.9f, 0.75f)) }
+        assertEquals(0, locked)
+        on = true
+        ui.waitForIdle()
+        ui.onRoot().performTouchInput { doubleClick(percentOffset(0.9f, 0.75f)) }
+        ui.waitForIdle()
+        assertEquals(1, locked)
         assertTrue(phone.quiet)
     }
 }

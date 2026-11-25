@@ -30,6 +30,9 @@ sealed interface Command {
     data class Left(val chance: Chance) : Command
     data class Note(val words: String) : Command
 
+    /** T-47: an app asked for by name. */
+    data class Open(val app: String) : Command
+
     /** T-32 */
     data class Media(val key: MediaKey) : Command
     data class PlayFromSearch(val words: String) : Command
@@ -92,6 +95,7 @@ object CommandParser {
     private val map = Regex("""(?:map|navigate\s+to|navigate|directions\s+to)\s+(\S.*)""")
     private val event = Regex("""(?:event|add event|new event|meeting|remind me|reminder)\s+(\S.*)""")
     private val note = Regex("""note\s+(\S.*)""")
+    private val open = Regex("""open\s+(\S.*)""")
     private val playSearch = Regex("""play\s+(\S.*)""")
     private val brightness = Regex("""brightness\s+(\d{1,3})\s*%?""")
     private val emoji = Regex("""(?::|emoji\s+)(\S.*)""")
@@ -163,7 +167,11 @@ object CommandParser {
         "previous song" to Command.Media(MediaKey.Previous),
     )
 
-    fun parse(text: String, now: ZonedDateTime = ZonedDateTime.now()): Command? {
+    /** T-47: in plain words, or as a command. A request that means nothing as a command is an ordinary search. */
+    fun parse(text: String, now: ZonedDateTime = ZonedDateTime.now()): Command? =
+        PlainWords.command(text)?.let { exact(it, now) } ?: exact(text, now)
+
+    private fun exact(text: String, now: ZonedDateTime): Command? {
         // Letter by letter: "İ" lower-cased as a string becomes two, and then [label] would cut in the wrong place.
         val line = tidy(text).map(Char::lowercaseChar).joinToString("")
         words[line]?.let { return it }
@@ -198,6 +206,7 @@ object CommandParser {
             val percent = match.groupValues[1].toInt()
             return if (percent in 0..100) Command.Brightness(percent) else null
         }
+        open.matchEntire(line)?.let { return Command.Open(it.groupValues[1]) }
         Chance.parse(tidy(text))?.let { return Command.Left(it) }
         note.matchEntire(line)?.let { return Command.Note(label(text, it.groups[1])) }
         event.matchEntire(line)?.let { match -> return newEvent(label(text, match.groups[1]), now.toLocalDate()) }

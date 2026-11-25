@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.type
 
+import androidx.compose.runtime.DisposableEffect
+import dev.oneos.launcher.data.Speech
 import dev.oneos.launcher.ui.toldIfNot
 import java.security.SecureRandom
 import dev.oneos.launcher.domain.Chance
@@ -106,6 +108,8 @@ fun TypeScreen(
     active: Boolean,
     onFocus: (Boolean) -> Unit,
     onOpenPerson: (Person) -> Unit,
+    onDraft: (Person, String) -> Unit = { person, _ -> onOpenPerson(person) },
+    speech: Speech? = null,
     onOpenAppSettings: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -126,6 +130,27 @@ fun TypeScreen(
     val askedForEvents = query.trim().lowercase() in setOf("today", "tomorrow", "agenda")
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
+    // T-48: asked for on the first tap of the microphone, and only where the phone can listen by itself.
+    val micPermission = rememberPermission(Manifest.permission.RECORD_AUDIO, onOpenAppSettings)
+    var listening by remember { mutableStateOf(false) }
+    DisposableEffect(speech) { onDispose { speech?.stop() } }
+    val listen = {
+        when {
+            speech == null -> Unit
+            listening -> { speech.stop(); listening = false }
+            !speech.onThisPhone -> { if (!speech.handOver()) Toast.makeText(context, R.string.speech_none, Toast.LENGTH_LONG).show() }
+            !micPermission.granted -> micPermission.request()
+            else -> {
+                listening = speech.listen(
+                    onWords = { viewModel.query.value = it },
+                    onEnd = { heard ->
+                        listening = false
+                        if (!heard) Toast.makeText(context, R.string.speech_nothing, Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
+        }
+    }
 
     fun go(result: TypeResult) = when (result) {
         is TypeResult.Run -> when (val action = result.action) {
@@ -133,7 +158,7 @@ fun TypeScreen(
             // Without the permission, the row opens the person in People, where it is asked for.
             is Action.CallPerson ->
                 if (callPermission.granted) toldIfNot(context, viewModel.call(action.number, sims.chosenFor(action.person))) else onOpenPerson(action.person)
-            is Action.TextPerson -> onOpenPerson(action.person)
+            is Action.TextPerson -> if (action.words.isEmpty()) onOpenPerson(action.person) else onDraft(action.person, action.words)
             is Action.CallNumber ->
                 if (callPermission.granted) toldIfNot(context, viewModel.call(action.number))
                 else onOpenPerson(Person(action.number, listOf(action.number)))
@@ -294,7 +319,7 @@ fun TypeScreen(
                     Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
                             Text(
-                                stringResource(R.string.type_placeholder),
+                                stringResource(if (listening) R.string.speech_listening else R.string.type_placeholder),
                                 style = theme.type.headline,
                                 color = theme.colors.muted,
                                 maxLines = 2,
@@ -304,7 +329,19 @@ fun TypeScreen(
                     }
                 },
             )
-            if (query.isNotEmpty()) {
+            if (speech != null && (query.isEmpty() || listening)) {
+                val micLabel = stringResource(if (listening) R.string.speech_stop else R.string.speech_start)
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clickable(role = Role.Button, onClick = listen)
+                        .semantics { contentDescription = micLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Glyph(Glyph.Mic, if (listening) theme.colors.accent else theme.colors.muted, size = 22.dp)
+                }
+            }
+            if (query.isNotEmpty() && !listening) {
                 val clearLabel = stringResource(R.string.type_clear)
                 Box(
                     Modifier
@@ -480,7 +517,7 @@ private fun TypeResult.detail(): String? = when (this) {
         is Action.SearchIn -> stringResource(R.string.in_app, action.app.name)
         is Action.OpenLink -> action.url
         is Action.CallPerson -> action.number
-        is Action.TextPerson -> stringResource(R.string.opens_conversation)
+        is Action.TextPerson -> if (action.words.isEmpty()) stringResource(R.string.opens_conversation) else stringResource(R.string.share_text, action.words)
         is Action.CopyAnswer -> stringResource(R.string.copies_answer, action.answer)
         is Action.SearchWeb -> stringResource(R.string.in_your_browser)
         is Action.FindApp -> stringResource(R.string.in_your_app_store)

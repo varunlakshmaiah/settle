@@ -44,6 +44,9 @@ class SystemApps(private val context: Context) {
         start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
     }
 
+    /** R-10: Android's accessibility settings, where the lock service is allowed. */
+    fun openAccessibility() { start(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+
     /** The system page where the user gives Settle notification access (W-1). */
     fun openNotificationAccess() {
         val listener = ComponentName(context, OneNotificationListener::class.java).flattenToString()

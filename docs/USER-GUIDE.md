@@ -188,6 +188,25 @@ Details:
 - **`search` and `map`** pass what you typed to another app, which does the looking up. Settle itself still cannot use the internet.
 - **An app name and a number of minutes** (up to 180) opens the app with a timer running in your clock app. When the timer rings, the time is up; Settle does not close the app. The row is offered only when what you typed is not itself an app's name.
 
+### In plain words
+
+Many requests can be typed or spoken as you would say them. They show the same row as the command, and nothing happens until you choose it. It is done with patterns on the phone: there is no model, and nothing is sent anywhere.
+
+| Say or type | It means |
+|---|---|
+| "Set a timer for ten minutes", "timer for half an hour" | `timer 10 min`, `timer 30 min` |
+| "Wake me at half past six", "set an alarm for six thirty every weekday" | `alarm 6:30`, repeating if you say so |
+| "Remind me to call the bank tomorrow at 5pm" | A new event for that time, in your calendar app |
+| "What do I have tomorrow?", "show me my calendar for this week" | `tomorrow`, `agenda` |
+| "How many days until Christmas?", "what time is it in Tokyo" | The answer |
+| "What is fifteen percent of 240", "how many km in a mile" | The answer |
+| "Text Priya I am late", "tell Priya that I'm late" | Opens Priya with those words as a draft. It is sent only when you tap Send |
+| "Phone Priya", "open camera", "take me to city market", "turn on the torch" | `call`, the app, `map`, `torch` |
+
+### Speaking
+
+Tap the microphone beside the field and speak; tap it again to stop. The words appear as if you had typed them. Nothing runs by itself. The first time, Settle asks for the microphone. Your phone's own recogniser listens on the phone, and no sound is kept. A phone without one opens its own speech screen instead, which may use the internet; Settle does not.
+
 ### Answers, shortcuts and switches
 
 Everything here works without the internet. Answers appear as a row like a sum: tap it, or press Enter, to copy the answer.
@@ -394,6 +413,10 @@ Choose a tone to stay on it, or "Follow the time of day" to go back.
 
 "Show the hint" or "Hide the hint" on the resting screen.
 
+### Double tap to turn the screen off
+
+Off unless you turn it on. Then a double tap on an empty part of the resting screen turns the screen off. Android allows that only to an accessibility service, which you switch on in Android's settings with the button there. Settle's is set to be told nothing and to read nothing. Some banking apps object to any accessibility service being on; if yours does, leave this off.
+
 ### Swipes
 
 Each of the four swipes opens its own screen: up for Type, right for People, down for Waiting, left for the camera. Under **Swipes**, tap a swipe to give it an app instead, for example the clock or a music app. The list shows "(built in)" for the swipe's own screen; choose that to set it back. The gesture hint then names the app, and the swipe opens it the moment it is made, as the left swipe opens the camera.
@@ -512,4 +535,4 @@ Each screen explains what it needs and offers a button. People, Waiting and `tod
 - **The stacked Serif clock shows no am or pm** on a phone set to 12-hour time.
 - **Chat messages can be answered from Waiting but do not appear in People.** People shows SMS and calls only.
 - **A timed session does not close the app** when the timer rings.
-- **Not built:** voice, an AI assistant, a model that understands anything you type.
+- **Not built:** an AI assistant, a model that understands anything you type.

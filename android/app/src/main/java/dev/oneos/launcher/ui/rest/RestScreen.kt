@@ -84,6 +84,8 @@ fun RestScreen(
     onOpenSystemSettings: () -> Unit,
     onAlarms: () -> Unit = {},
     onToday: () -> Unit = {},
+    /** R-10: null while a double tap does nothing. */
+    onLock: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -173,7 +175,7 @@ fun RestScreen(
     )
     Box(
         Modifier.fillMaxSize()
-            .holdOnly(onHold)
+            .holdOnly(onLock, onHold)
             .semantics {
                 customActions = destinations.map { (label, destination) ->
                     CustomAccessibilityAction(label) { onGo(destination); true }

@@ -67,11 +67,12 @@ fun Modifier.holdable(onHold: (() -> Unit)?, onClick: () -> Unit): Modifier = co
 
 /** A hold on something that a tap does nothing to, such as a message or the resting screen. */
 @Composable
-fun Modifier.holdOnly(onHold: () -> Unit): Modifier {
+fun Modifier.holdOnly(onDoubleTap: (() -> Unit)? = null, onHold: () -> Unit): Modifier {
     val current by rememberUpdatedState(onHold)
+    val twice by rememberUpdatedState(onDoubleTap)
     val haptics = LocalHapticFeedback.current
-    return pointerInput(Unit) {
-        detectTapGestures(onLongPress = {
+    return pointerInput(onDoubleTap != null) {
+        detectTapGestures(onDoubleTap = if (onDoubleTap == null) null else { _ -> twice?.invoke() }, onLongPress = {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             current()
         })

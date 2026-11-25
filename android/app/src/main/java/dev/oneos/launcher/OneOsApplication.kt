@@ -66,6 +66,9 @@ class OneOsApplication : Application() {
 
     /** P-22: text another app shared, until People takes it. In memory only. */
     val shared = MutableStateFlow<String?>(null)
+
+    /** T-48: words from the phone's own speech screen, until Type takes them. In memory only. */
+    val spoken = MutableStateFlow<String?>(null)
     val systemApps by lazy { SystemApps(this) }
     val widgets: WidgetsRepository by lazy { AndroidWidgetsRepository(this) }
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }

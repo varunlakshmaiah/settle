@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import dev.oneos.launcher.service.LockService
+import dev.oneos.launcher.data.Speech
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import dev.oneos.launcher.ui.type.PauseScreen
@@ -196,6 +198,8 @@ fun GestureHost(
     widgets: WidgetsRepository,
     onAddWidget: (WidgetOffer) -> Unit,
     shared: MutableStateFlow<String?>,
+    spoken: MutableStateFlow<String?>,
+    speech: Speech,
     onSaveSettings: () -> Unit,
     onReadSettings: () -> Unit,
 ) {
@@ -263,6 +267,14 @@ fun GestureHost(
             state.destination = Destination.People
             peopleViewModel.close()
             peopleViewModel.sharing.value = text
+        }
+    }
+    LaunchedEffect(spoken) {
+        spoken.filterNotNull().collect { words ->
+            spoken.value = null
+            typeViewModel.query.value = words
+            builtIn = Destination.Type
+            state.destination = Destination.Type
         }
     }
     LaunchedEffect(typeViewModel) { typeViewModel.pauses.collect { state.pause = it } }
@@ -349,6 +361,9 @@ fun GestureHost(
                     onOpenSettings = { state.settingsOpen = true },
                     onOpenHomeSettings = systemApps::openHomeSettings,
                     onOpenSystemSettings = systemApps::openSystemSettings,
+                    onLock = if (!settings.doubleTapLock) null else ({
+                        if (!LockService.lock()) Toast.makeText(context, R.string.lock_not_allowed, Toast.LENGTH_LONG).show()
+                    }),
                     onAlarms = { if (!systemApps.showAlarms()) Toast.makeText(context, R.string.no_clock_app, Toast.LENGTH_LONG).show() },
                     onToday = {
                         typeViewModel.query.value = "today"
@@ -362,6 +377,11 @@ fun GestureHost(
                     typeViewModel,
                     active = state.destination == Destination.Type,
                     onFocus = { typeFocused = it },
+                    onDraft = { person, words ->
+                        peopleViewModel.sharing.value = words
+                        openPerson(person)
+                    },
+                    speech = speech,
                     onOpenPerson = openPerson,
                     onOpenAppSettings = systemApps::openAppSettings,
                     onOpenSettings = { state.settingsOpen = true },

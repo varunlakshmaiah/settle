@@ -88,7 +88,8 @@ sealed interface Action {
     data class CallNumber(val number: String) : Action
     data class SetTorch(val on: Boolean) : Action
     data class CallPerson(val person: Person, val number: String = person.numbers.first()) : Action
-    data class TextPerson(val person: Person) : Action
+    /** [words] becomes their draft. It is sent only from their page (rule 2). */
+    data class TextPerson(val person: Person, val words: String = "") : Action
 }
 
 enum class AppGroup { New, Often, All }
@@ -205,7 +206,8 @@ internal fun typeResults(
                         .map { TypeResult.Run(Action.CallPerson(person, it)) }
                 }
             }
-        is Command.Text -> matches(command.name, people).map { TypeResult.Run(Action.TextPerson(it)) }
+        is Command.Text -> textRows(q, command.name, people)
+        is Command.Open -> Search.rank(command.app, allApps, opens, App::name).filter { (Search.score(command.app, it.name) ?: 9) <= 2 }.take(3).map { TypeResult.Installed(it) }
         Command.Today ->
             Agenda.today(events, now, ZoneId.systemDefault()).map { TypeResult.Happening(it) }
         Command.Tomorrow -> Agenda.on(today.plusDays(1), events, ZoneId.systemDefault()).map { TypeResult.Happening(it) }
@@ -286,6 +288,21 @@ internal fun typeResults(
 }
 
 private const val DAY = 24L * 60 * 60 * 1000
+
+// "text priya": the people who match. "text priya I am late": the longest start of it that is someone, and
+// the rest as the words to send. [typed] keeps the capitals [name] has lost.
+private fun textRows(typed: String, name: String, people: List<Person>): List<TypeResult> {
+    matches(name, people).ifEmpty { null }?.let { found -> return found.map { TypeResult.Run(Action.TextPerson(it)) } }
+    val words = name.split(' ')
+    for (n in words.size - 1 downTo 1) {
+        val found = Search.rank(words.take(n).joinToString(" "), people, name = Person::name)
+            .filter { (Search.score(words.take(n).joinToString(" "), it.name) ?: 9) <= 1 }.take(3)
+        val rest = words.drop(n).joinToString(" ")
+        val said = typed.trim().let { line -> line.takeLast(rest.length).takeIf { it.equals(rest, ignoreCase = true) } ?: rest }
+        if (found.isNotEmpty()) return found.map { TypeResult.Run(Action.TextPerson(it, said)) }
+    }
+    return emptyList()
+}
 
 // A few at most: "call a" should not fill the screen with Call buttons.
 private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)

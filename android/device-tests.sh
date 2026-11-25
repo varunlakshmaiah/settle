@@ -14,7 +14,7 @@ $ADB install -r -t app/build/outputs/apk/debug/app-debug.apk >/dev/null
 $ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >/dev/null
 $ADB shell input keyevent KEYCODE_WAKEUP
 $ADB shell wm dismiss-keyguard
-for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR; do $ADB shell pm grant dev.oneos.launcher android.permission.$p; done
+for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR RECORD_AUDIO; do $ADB shell pm grant dev.oneos.launcher android.permission.$p; done
 [ "$2" = record ] && set -- "$1" -e record true || set -- "$1"
 shift
 # Settle is the emulator's home app: installing it starts it again, and the two must not overlap.

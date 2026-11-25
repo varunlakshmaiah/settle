@@ -23,6 +23,10 @@
     <!-- T-31: rotation and brightness. Given by the user on Android's own page, only when first asked for. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
+    <!-- T-48: asked for on the first tap of the microphone. The phone's own on-device recogniser listens, once. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <!-- Package visibility for the app list (T-4). Manifest only, no prompt. -->
     <queries>
         <intent>
@@ -32,6 +36,10 @@
         <!-- T-18: apps that have a search screen, so "yt cats" can search inside YouTube. -->
         <intent>
             <action android:name="android.intent.action.SEARCH" />
+        </intent>
+        <!-- T-48: the phone's speech recogniser. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
@@ -78,6 +86,20 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <!-- R-10. Android binds this only after the user allows it in accessibility settings. It is told nothing. -->
+        <service
+            android:name=".service.LockService"
+            android:exported="true"
+            android:label="@string/lock_service"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lock_service" />
         </service>
     </application>
 </manifest>

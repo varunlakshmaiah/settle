@@ -22,6 +22,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | R-2, R-3 | One card with the single most relevant item: missed call, unread text, low battery, event within two hours, alarm within twelve hours. One action and "Not this" |
 | R-4 | Gesture hint naming the four swipes, in the theme's style; can be hidden |
 | R-5 | No app icons, badges or counts |
+| R-10 | Double tap to turn the screen off |
 | R-9 | Tap the clock for alarms, the date for today's events |
 | R-7 | A contact's birthday today on the card |
 | R-8, D-3 | "Join the meeting" on the card and in event lists; an event's place on the map |
@@ -82,6 +83,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-7, K-1 to K-5 | `timer 10`, `timer 1h30`, `alarm 6:30` set silently in the clock app; `alarms` opens the list |
 | T-37 | `alarm in 20 min`, `alarm 6:30 weekdays gym` |
 | T-40 | `tomorrow` and `agenda` (seven days) |
+| T-47 | Requests in plain words, understood on the phone |
+| T-48 | Speak into Type, on the phone's own recogniser |
 | T-46 | `coin`, `dice`, `pick`, `password`, `note`, `sqrt`, more settings words |
 | TH-7 | A theme's name switches to it |
 | T-33 | Labelled timers and alarms, `stopwatch`, `event lunch fri 1pm` |

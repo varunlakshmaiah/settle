@@ -219,8 +219,10 @@ Requested when first needed (L-6). Verify each against current Android documenta
 | Waiting | Notification access (special access, granted in settings) |
 | Calendar | Read calendar (asked from the `today` results in Type) |
 | Brightness (P2) | Modify system settings (special access) |
+| Type, speaking | Record audio (asked on the first tap of the microphone) |
+| Rest, double tap | An accessibility service that receives nothing (special access, off by default) |
 
-The manifest must not declare the internet permission (safety rule 1). It also declares no camera, microphone, storage or exact-alarm permission in this prototype.
+The manifest must not declare the internet permission (safety rule 1). It also declares no camera, storage or exact-alarm permission. The microphone is declared for T-48 and asked for on its first tap.
 
 SMS and call-log permissions are restricted on the Play Store. That does not matter for a sideloaded build.
 
@@ -282,6 +284,14 @@ How N-6 and safety rule 5 are met:
 ## Rest and the keyboard
 
 `RestFrame` pads for the system bars and the cutout, not the keyboard. It once used all of Android's safe insets, so Type's keyboard squeezed the resting screen underneath, and a clock that shrank to fit stayed small until the minute changed.
+
+## Plain words and speech (T-47, T-48)
+
+`PlainWords.command` turns a sentence into the typed command that means the same, and `CommandParser.parse` then reads that. So a sentence can do nothing a command cannot, and its row says the same. A sentence whose command means nothing is an ordinary search. `Speech` puts words in the field and nothing else. `AndroidSpeech` uses only `createOnDeviceSpeechRecognizer`; a phone without it hands over to its own speech screen.
+
+## Turning the screen off (R-10)
+
+`LockService` is an accessibility service whose configuration names no events and no window content (`dumpsys accessibility` shows no event types and no capabilities), so Android tells it nothing. It only calls `GLOBAL_ACTION_LOCK_SCREEN`.
 
 ## Which SIM (P-24)
 

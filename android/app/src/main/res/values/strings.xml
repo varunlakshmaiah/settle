@@ -203,6 +203,16 @@
     <string name="share_who">Who is it for?</string>
     <string name="share_text">“%1$s”</string>
     <string name="share_cancel">Cancel</string>
+    <string name="speech_start">Speak</string>
+    <string name="speech_stop">Stop listening</string>
+    <string name="speech_listening">Listening</string>
+    <string name="speech_nothing">Nothing was heard. Tap the microphone to try again.</string>
+    <string name="speech_none">This phone has nothing that listens.</string>
+    <string name="settings_lock">Double tap to turn the screen off</string>
+    <string name="lock_service">Settle: turn the screen off</string>
+    <string name="lock_service_how">A double tap on the resting screen turns the screen off. Android allows this only to an accessibility service. This one is told nothing and can read nothing; it only presses the lock. Some banking apps object to any accessibility service being on.</string>
+    <string name="lock_allow">Open accessibility settings</string>
+    <string name="lock_not_allowed">Allow “Settle: turn the screen off” in Android\'s accessibility settings first.</string>
     <string name="setting_on">On</string>
     <string name="setting_off">Off</string>
     <string name="hours">%1$s to %2$s</string>

@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui.settings
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.oneos.launcher.service.LockService
 import androidx.compose.ui.platform.LocalContext
 import java.util.Date
 import java.time.ZoneId
@@ -168,7 +170,21 @@ fun SettingsScreen(
                 }
             }
 
-            // W-10: off unless asked for.
+            // R-10
+            item { Section(R.string.settings_lock, Glyph.Lock) }
+            item { Choice(stringResource(R.string.setting_off), chosen = !settings.doubleTapLock) { onChange(settings.copy(doubleTapLock = false)) } }
+            item { Choice(stringResource(R.string.setting_on), chosen = settings.doubleTapLock) { onChange(settings.copy(doubleTapLock = true)) } }
+            if (settings.doubleTapLock) item {
+                var allowed by remember { mutableStateOf(LockService.allowed) }
+                LifecycleResumeEffect(Unit) {
+                    allowed = LockService.allowed
+                    onPauseOrDispose {}
+                }
+                Explained(R.string.lock_service_how) {
+                    if (!allowed) QuietButton(stringResource(R.string.lock_allow), glyph = Glyph.Shield, onClick = systemApps::openAccessibility)
+                }
+            }
+
             // G-9: each swipe leads to its own screen unless given an app.
             item { Section(R.string.settings_swipes, Glyph.Swipe) }
             item { Text(stringResource(R.string.settings_swipes_how), Modifier.padding(bottom = 10.dp), color = theme.colors.muted) }

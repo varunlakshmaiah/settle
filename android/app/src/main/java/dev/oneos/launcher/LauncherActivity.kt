@@ -1,5 +1,7 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.data.AndroidSpeech
+import android.speech.RecognizerIntent
 import dev.oneos.launcher.data.at
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -84,6 +86,21 @@ class LauncherActivity : ComponentActivity() {
     // N-8. Here and not in the settings screen, which closes while Android's file chooser is in front.
     private val saveTo = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri -> uri?.let(::saveSettings) }
     private val readFrom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(::readSettings) }
+
+    // T-48, on a phone that cannot listen by itself. The words come back as if typed.
+    private val speak = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { (application as OneOsApplication).spoken.value = it }
+    }
+    private val speech by lazy {
+        AndroidSpeech(this) {
+            try {
+                speak.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM))
+                true
+            } catch (e: ActivityNotFoundException) {
+                false
+            }
+        }
+    }
 
     private fun choose(open: () -> Unit) = try {
         open()
@@ -233,6 +250,8 @@ class LauncherActivity : ComponentActivity() {
                         widgets = app.widgets,
                         onAddWidget = ::addWidget,
                         shared = app.shared,
+                        spoken = app.spoken,
+                        speech = speech,
                         onSaveSettings = { choose { saveTo.launch("settle-settings.txt") } },
                         onReadSettings = { choose { readFrom.launch(arrayOf("*/*")) } },
                     )
