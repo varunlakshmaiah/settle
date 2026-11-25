@@ -199,9 +199,9 @@ class SystemApps(private val context: Context) {
     }
 
     /** K-1: starts a timer in the phone's clock app, without opening it where the clock app allows (K-5). */
-    fun setTimer(minutes: Int, label: String = ""): Boolean = start(
+    fun setTimer(seconds: Int, label: String = ""): Boolean = start(
         Intent(AlarmClock.ACTION_SET_TIMER)
-            .putExtra(AlarmClock.EXTRA_LENGTH, minutes * 60)
+            .putExtra(AlarmClock.EXTRA_LENGTH, seconds)
             .apply { if (label.isNotEmpty()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
     )

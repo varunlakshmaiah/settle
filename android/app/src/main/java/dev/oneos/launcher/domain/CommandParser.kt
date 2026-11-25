@@ -13,7 +13,7 @@ enum class MediaKey { Play, Pause, Next, Previous }
 /** What a line typed into Type asks for, when it is a command and not a search (T-7, T-11 to T-14). */
 sealed interface Command {
     /** [label] names the timer or alarm in the clock app (T-33). */
-    data class Timer(val minutes: Int, val label: String = "") : Command
+    data class Timer(val seconds: Int, val label: String = "") : Command
     data class Alarm(val hour: Int, val minute: Int, val label: String = "") : Command
 
     /** T-33: the clock app's timers, where its stopwatch also is. */
@@ -68,7 +68,11 @@ sealed interface Command {
  */
 object CommandParser {
 
-    private val timer = Regex("""timer\s+(\d{1,4})\s*(?:m|min|mins|minutes?)?(?:\s+(\S.*))?""")
+    // Hours (with minutes, "1h30" or "1 hour 20 min"), seconds, or minutes, which need no unit. Then a label.
+    private val timer = Regex(
+        """timer\s+(?:(\d{1,2})\s*(?:h|hrs?|hours?)(?:(\d{1,2})|\s*(\d{1,2})\s*(?:m|mins?|minutes?))?""" +
+            """|(\d{1,5})\s*(?:s|secs?|seconds?)|(\d{1,4})\s*(?:m|mins?|minutes?)?)(?:\s+(\S.*))?""",
+    )
     private val alarm = Regex("""alarm\s+(\d{1,2})(?:[:.]?(\d{2}))?\s*(am|pm)?(?:\s+(\D.*))?""")
     private val person = Regex("""(call|text)\s+(\S.*)""")
     private val web = Regex("""(?:search|web|google)\s+(\S.*)""")
@@ -130,12 +134,14 @@ object CommandParser {
     )
 
     fun parse(text: String, now: ZonedDateTime = ZonedDateTime.now()): Command? {
-        val line = text.trim().lowercase().replace(Regex("\\s+"), " ")
+        // Letter by letter: "İ" lower-cased as a string becomes two, and then [label] would cut in the wrong place.
+        val line = tidy(text).map(Char::lowercaseChar).joinToString("")
         words[line]?.let { return it }
         emoji.matchEntire(line)?.let { return Command.Emoji(it.groupValues[1]) }
         timer.matchEntire(line)?.let { match ->
-            val minutes = match.groupValues[1].toInt()
-            return if (minutes in 1..24 * 60) Command.Timer(minutes, label(text, match.groups[2])) else null
+            fun number(group: Int) = match.groupValues[group].toIntOrNull() ?: 0
+            val seconds = number(1) * 3600 + (number(2) + number(3) + number(5)) * 60 + number(4)
+            return if (seconds in 1..24 * 3600) Command.Timer(seconds, label(text, match.groups[6])) else null
         }
         alarm.matchEntire(line)?.let { match ->
             val (hourText, minuteText, half) = match.destructured
@@ -171,11 +177,12 @@ object CommandParser {
         return null
     }
 
+    private fun tidy(text: String) = text.trim().replace(Regex("\\s+"), " ")
+
     // The words as typed, not lower-cased: a label or a title keeps its capitals.
     private fun label(text: String, group: MatchGroup?): String {
         if (group == null) return ""
-        val typed = text.trim().replace(Regex("\\s+"), " ")
-        return typed.substring(group.range.first, group.range.last + 1).trim()
+        return tidy(text).substring(group.range).trim()
     }
 
     /** "lunch fri 1pm": the time and day come off the end, the rest is the title. */

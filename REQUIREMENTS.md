@@ -107,7 +107,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 |---|---|---|
 | T-1 | Opens with the keyboard up and the input focused. | P0 |
 | T-2 | Typing shows results under the input, which sits at the top of the screen: commands first, then contacts, then apps. When both contacts and apps match, commands and contacts fill the top half of the screen and apps the bottom half, each scrolling on its own. | P0 |
-| T-3 | App and contact matching is local, instant, and tolerant of typos and partial names. | P0 |
+| T-3 | App and contact matching is local, instant, and tolerant of typos, partial names and missing accents (`zoe` finds Zoë). | P0 |
 | T-4 | Every installed, launchable app is listed with its real icon and name, and the list stays current. | P0 |
 | T-5 | Enter runs the top result. Tapping any result runs it. | P0 |
 | T-6 | With an empty input, shows all apps in alphabetical order. | P0 |
@@ -115,7 +115,7 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-8 | Selecting a contact opens that person in People. | P0 |
 | T-9 | Type learns. Among equally good matches, the app opened most often from Type comes first. With an empty input, up to four apps opened most come first under "Often opened", then all apps from A to Z. Only an app's identifier and a count are stored, on the phone. | P1 |
 | T-10 | Holding an app's row offers "Open", "App info" and "Uninstall" in the hold menu (G-8). Both open Android's own screens; nothing is removed without Android's confirmation. | P1 |
-| T-11 | A typed sum (`12*7`, `(3+4.5)/2`, `240*15%`) shows its answer as a row. Choosing it copies the answer. | P1 |
+| T-11 | A typed sum (`12*7`, `(3+4.5)/2`, `240*15%`) shows its answer as a row. Choosing it copies the answer. The whole part of an answer is never rounded. | P1 |
 | T-12 | A typed settings word (`wifi`, `bluetooth`, `battery`, `display`, `sound`, `storage`, `location`, `flight mode`, `date`, `accessibility`) opens that page of Android's settings. | P1 |
 | T-13 | `search <words>` hands the words to the phone's browser, and `map <place>` hands the place to the phone's maps app. The launcher itself still has no internet permission and sends nothing anywhere. | P1 |
 | T-14 | `<app> <minutes>` (for example `youtube 20`) opens the app and starts a timer for that long in the clock app. Up to 180 minutes. The row is offered only when the whole line is not itself an app's name. | P1 |
@@ -211,7 +211,7 @@ Known limits of W-9 and W-10, accepted:
 
 | ID | Requirement | Priority |
 |---|---|---|
-| K-1 | `timer 10` starts a 10 minute timer in the phone's clock app without opening it, and confirms with a short message. | P1 |
+| K-1 | `timer 10` starts a 10 minute timer in the phone's clock app without opening it, and confirms with a short message. Seconds and hours need their unit: `timer 45s`, `timer 1h30`, `timer 1 hour 20 min`. Up to 24 hours. Before 2026-11-25 `timer 30 seconds` started 30 minutes. | P1 |
 | K-2 | `alarm 6:30` sets an alarm in the phone's clock app without opening it, and confirms with a short message. | P1 |
 | K-3 | Typing `alarms` opens the clock app's alarm list. | P1 |
 | K-4 | The next alarm time, as reported by Android, is a candidate for the resting card. | P1 |

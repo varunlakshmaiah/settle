@@ -1,6 +1,7 @@
 package dev.oneos.launcher.domain
 
 import java.math.BigDecimal
+import java.math.MathContext
 
 /** T-22: "5 km in mi", "70 f to c", "2 cups in ml". Pure Kotlin. */
 object Units {
@@ -80,7 +81,10 @@ object Units {
             if (a.kind != b.kind) return null
             value * a.factor / b.factor
         }
-        return Answers.show(BigDecimal(result).round(java.math.MathContext(6))) + " " + to
+        if (!result.isFinite()) return null
+        // Six digits, but never fewer than the whole part has: 1234567 m is not 1234570 m.
+        val exact = BigDecimal(result)
+        return Answers.show(exact.round(MathContext(maxOf(6, exact.precision() - exact.scale())))) + " " + to
     }
 
     private fun unit(name: String): Unit? = units[name] ?: units[name.removeSuffix("s")] ?: units[name.removeSuffix("es")]

@@ -112,7 +112,7 @@
     <string name="reason_restricted_settings">If Android says the setting is restricted, open Settle app info, tap the menu at the top right and choose “Allow restricted settings”. Then come back and try again.</string>
     <string name="open_app_info">Open Settle app info</string>
 
-    <string name="do_start_timer">Start a timer for %1$d min</string>
+    <string name="do_start_timer">Start a timer for %1$s</string>
     <string name="do_set_alarm">Set an alarm for %1$02d:%2$02d</string>
     <string name="open_alarms">Open the alarm list</string>
     <string name="do_open_photos">Open photos</string>
@@ -120,7 +120,7 @@
     <string name="do_torch_off">Turn the torch off</string>
     <string name="in_clock_app">In the clock app</string>
     <string name="opens_conversation">Opens the conversation</string>
-    <string name="timer_set">Timer started for %1$d min.</string>
+    <string name="timer_set">Timer started for %1$s.</string>
     <string name="alarm_set">Alarm set for %1$02d:%2$02d.</string>
     <string name="no_clock_app">No clock app was found on this phone.</string>
     <string name="no_photos_app">No photos app was found on this phone.</string>

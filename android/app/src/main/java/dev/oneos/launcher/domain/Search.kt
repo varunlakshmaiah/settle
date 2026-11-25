@@ -1,29 +1,45 @@
 package dev.oneos.launcher.domain
 
+import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
+
 /** Local matching over names, tolerant of partial names and typos (T-3). Pure Kotlin. */
 object Search {
 
+    private val accents = Regex("[\\u0300-\\u036f]")
     private val wordBreak = Regex("[^\\p{L}\\p{N}]+")
     private val camelBreak = Regex("(?<=\\p{Ll})(?=\\p{Lu})")
 
+    /** A name taken apart once, since every letter typed is matched against every name. */
+    private class Name(val whole: String, val words: List<String>, val initials: String)
+
+    // In memory only. Names change rarely; the limit is there so renamed and removed ones do not pile up.
+    private val names = ConcurrentHashMap<String, Name>()
+
+    private fun prepared(text: String): Name = names[text] ?: run {
+        val plain = plain(text)
+        val whole = plain.lowercase()
+        if (names.size > 10_000) names.clear()
+        Name(whole, whole.split(wordBreak).filter { it.isNotEmpty() }, initials(plain)).also { names[text] = it }
+    }
+
     /** How well [query] matches [name]. Lower is better, null is no match. */
-    fun score(query: String, name: String): Int? {
-        val q = query.trim().lowercase()
-        val n = name.lowercase()
-        if (q.isEmpty() || n.startsWith(q)) return 0
-        val words = n.split(wordBreak).filter { it.isNotEmpty() }
-        if (words.any { it.startsWith(q) }) return 1
+    fun score(query: String, name: String): Int? = score(plain(query.trim()).lowercase(), prepared(name))
+
+    private fun score(q: String, name: Name): Int? {
+        if (q.isEmpty() || name.whole.startsWith(q)) return 0
+        if (name.words.any { it.startsWith(q) }) return 1
         // T-17: initials, "gm" for Google Maps and "yt" for YouTube.
-        if (q.length >= 2 && initials(name).startsWith(q)) return 1
-        if (q in n) return 2
+        if (q.length >= 2 && name.initials.startsWith(q)) return 1
+        if (q in name.whole) return 2
         // Short text gets no typo allowance: one edit in three letters matches almost anything.
         val allowedTypos = when {
             q.length < 4 -> 0
             q.length < 7 -> 1
             else -> 2
         }
-        if (allowedTypos > 0 && (words + n).any { typosAgainstStart(q, it) <= allowedTypos }) return 3
-        if (isSubsequence(q, n)) return 4
+        if (allowedTypos > 0 && (name.words.any { closeToStart(q, it, allowedTypos) } || closeToStart(q, name.whole, allowedTypos))) return 3
+        if (isSubsequence(q, name.whole)) return 4
         return null
     }
 
@@ -34,10 +50,15 @@ object Search {
      */
     fun <T> rank(query: String, items: List<T>, weight: (T) -> Int = { 0 }, name: (T) -> String): List<T> {
         val weighted = query.isNotBlank()
-        return items.mapNotNull { item -> score(query, name(item))?.let { it to item } }
+        val q = plain(query.trim()).lowercase()
+        return items.mapNotNull { item -> score(q, prepared(name(item)))?.let { it to item } }
             .sortedWith(compareBy({ it.first }, { if (weighted) -weight(it.second) else 0 }, { name(it.second).lowercase() }))
             .map { it.second }
     }
+
+    /** Without its accents, so "zoe" finds Zoë. Only Latin-style marks go: the vowel signs of other scripts are letters. */
+    private fun plain(text: String): String =
+        if (text.all { it.code < 0x80 }) text else Normalizer.normalize(text, Normalizer.Form.NFD).replace(accents, "")
 
     private fun initials(name: String): String =
         name.split(wordBreak).flatMap { it.split(camelBreak) }.filter { it.isNotEmpty() }.joinToString("") { it.take(1).lowercase() }
@@ -48,19 +69,29 @@ object Search {
         return i == q.length
     }
 
-    /** Fewest edits (insert, delete, replace, swap neighbours) turning [q] into some start of [word]. */
-    private fun typosAgainstStart(q: String, word: String): Int {
-        val w = word.take(q.length + 2)
-        val d = Array(q.length + 1) { IntArray(w.length + 1) }
-        for (i in 0..q.length) d[i][0] = i
-        for (j in 0..w.length) d[0][j] = j
-        for (i in 1..q.length) for (j in 1..w.length) {
-            val cost = if (q[i - 1] == w[j - 1]) 0 else 1
-            d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
-            if (i > 1 && j > 1 && q[i - 1] == w[j - 2] && q[i - 2] == w[j - 1]) {
-                d[i][j] = minOf(d[i][j], d[i - 2][j - 2] + 1)
+    /** Whether at most [allowed] edits (insert, delete, replace, swap neighbours) turn [q] into some start of [word]. */
+    private fun closeToStart(q: String, word: String, allowed: Int): Boolean {
+        val length = minOf(word.length, q.length + 2)
+        var before = IntArray(length + 1)
+        var last = IntArray(length + 1) { it }
+        var row = IntArray(length + 1)
+        for (i in 1..q.length) {
+            row[0] = i
+            var least = i
+            for (j in 1..length) {
+                val cost = if (q[i - 1] == word[j - 1]) 0 else 1
+                var edits = minOf(last[j] + 1, row[j - 1] + 1, last[j - 1] + cost)
+                if (i > 1 && j > 1 && q[i - 1] == word[j - 2] && q[i - 2] == word[j - 1]) edits = minOf(edits, before[j - 2] + 1)
+                row[j] = edits
+                least = minOf(least, edits)
             }
+            // A later row can be one better than the row before last, through a swap, and no more.
+            if (least > allowed && last.min() > allowed) return false
+            val spare = before
+            before = last
+            last = row
+            row = spare
         }
-        return d[q.length].min()
+        return last.min() <= allowed
     }
 }

@@ -12,7 +12,8 @@ object Calculator {
      */
     fun evaluate(text: String): String? {
         val input = text.replace('×', '*').replace('÷', '/').replace('−', '-').replace(",", "").filterNot(Char::isWhitespace)
-        if (input.isEmpty() || input.none { it in "+-*/^%" } || input.none(Char::isDigit)) return null
+        // Nobody types a sum this long, and one pasted deep in brackets would overflow the stack.
+        if (input.length > 200 || input.none { it in "+-*/^%" } || input.none(Char::isDigit)) return null
         if (input.any { !(it.isDigit() || it in "+-*/^%.()") }) return null
         val parser = Parser(input)
         val value = try {
@@ -22,10 +23,16 @@ object Calculator {
         } catch (e: NumberFormatException) {
             null
         } ?: return null
-        return value.round(MathContext(12)).stripTrailingZeros().let {
-            if (it.scale() < 0) it.setScale(0) else it
-        }.toPlainString()
+        return show(value, 12)
     }
+
+    /**
+     * [value] with at least [digits] digits. Its whole part is never rounded: a rounded whole number
+     * looks exact and is wrong.
+     */
+    internal fun show(value: BigDecimal, digits: Int): String =
+        value.round(MathContext(maxOf(digits, value.precision() - value.scale() + 2))).stripTrailingZeros()
+            .let { if (it.scale() < 0) it.setScale(0) else it }.toPlainString()
 
     /** A small recursive-descent parser: sums of products of powers of signed numbers and brackets. */
     private class Parser(private val s: String) {
@@ -53,7 +60,7 @@ object Calculator {
             while (true) {
                 left = when {
                     take('*') -> left * power()
-                    take('/') -> left.divide(power(), MathContext.DECIMAL64)
+                    take('/') -> left.divide(power(), MathContext.DECIMAL128)
                     else -> return left
                 }
                 usedOperator = true
@@ -64,9 +71,10 @@ object Calculator {
             val base = unary()
             if (!take('^')) return base
             usedOperator = true
-            val exponent = power().toBigIntegerExact().toInt()
-            if (exponent !in -64..64) throw ArithmeticException("too large")
-            return if (exponent >= 0) base.pow(exponent) else BigDecimal.ONE.divide(base.pow(-exponent), MathContext.DECIMAL64)
+            // Exactly: a plain conversion wraps round, and 2^4294967296 would come out as 1.
+            val exponent = power().intValueExact()
+            if (exponent !in -64..64 || base.precision() * 64 > 10_000) throw ArithmeticException("too large")
+            return if (exponent >= 0) base.pow(exponent) else BigDecimal.ONE.divide(base.pow(-exponent), MathContext.DECIMAL128)
         }
 
         private fun unary(): BigDecimal = when {

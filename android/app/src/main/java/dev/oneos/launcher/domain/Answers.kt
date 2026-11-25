@@ -5,6 +5,7 @@ import java.math.MathContext
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.Month
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -33,13 +34,13 @@ object Answers {
     private val whatPercent = Regex("""($NUM) is what ?% of ($NUM)""")
 
     private fun percent(line: String): String? {
-        percentOf.matchEntire(line)?.let { m -> return show(num(m, 1) * num(m, 2) / HUNDRED) }
+        percentOf.matchEntire(line)?.let { m -> return show(hundredth(num(m, 1) * num(m, 2))) }
         tip.matchEntire(line)?.let { m ->
-            val tip = num(m, 1) * num(m, 2) / HUNDRED
+            val tip = hundredth(num(m, 1) * num(m, 2))
             return "${show(tip)}, total ${show(num(m, 2) + tip)}"
         }
         plusPercent.matchEntire(line)?.let { m ->
-            val change = num(m, 1) * num(m, 3) / HUNDRED
+            val change = hundredth(num(m, 1) * num(m, 3))
             return show(if (m.groupValues[2] == "+") num(m, 1) + change else num(m, 1) - change)
         }
         whatPercent.matchEntire(line)?.let { m ->
@@ -153,16 +154,19 @@ object Answers {
     private const val NUM = """-?\d[\d,]*(?:\.\d+)?"""
     private val HUNDRED = BigDecimal(100)
 
+    // Not "/ 100": Kotlin's division keeps the scale of what it divides, so 750 / 100 would be 8.
+    private fun hundredth(value: BigDecimal) = value.movePointLeft(2)
+
     private fun num(m: MatchResult, group: Int) = BigDecimal(m.groupValues[group].replace(",", ""))
 
     internal fun show(value: BigDecimal): String =
-        value.round(MathContext(10)).stripTrailingZeros().let { if (it.scale() < 0) it.setScale(0) else it }.toPlainString()
+        Calculator.show(value, 10)
 }
 
 /** Days and times as people type them. Day first: "25/12" is the 25th of December. */
 object Dates {
 
-    private val months = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+    private val months = Month.entries.map { it.name.lowercase() }
     private val dayMonth = Regex("""(\d{1,2})(?:st|nd|rd|th)? ([a-z]{3,9})\.?(?: (\d{4}))?""")
     private val monthDay = Regex("""([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?""")
     private val numeric = Regex("""(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}))?""")
@@ -190,11 +194,9 @@ object Dates {
             ?: return null
         if (month == null) return null
         if (year.isNotEmpty()) return of(year.toInt(), month, day.toInt())
-        val date = of(today.year, month, day.toInt()) ?: return null
-        return when {
-            future && date.isBefore(today) -> date.plusYears(1)
-            !future && date.isAfter(today) -> date.minusYears(1)
-            else -> date
+        // The nearest year that has the day: the 29th of February can be up to eight years away.
+        return (if (future) 0..8 else 0 downTo -8).firstNotNullOfOrNull { years ->
+            of(today.year + years, month, day.toInt())?.takeIf { if (future) !it.isBefore(today) else !it.isAfter(today) }
         }
     }
 
@@ -213,7 +215,9 @@ object Dates {
         return if (hour in 0..23 && minute in 0..59) LocalTime.of(hour, minute) else null
     }
 
-    private fun month(name: String): Int? = months.indexOfFirst { name.startsWith(it) }.takeIf { it >= 0 }?.plus(1)
+    // "mar" and "march", but not "marbles".
+    private fun month(name: String): Int? =
+        months.indexOfFirst { it.startsWith(name) }.takeIf { it >= 0 }?.plus(1)
 
     private fun of(year: Int, month: Int, day: Int): LocalDate? = runCatching { LocalDate.of(year, month, day) }.getOrNull()
 }

@@ -31,6 +31,7 @@ import dev.oneos.launcher.domain.Agenda
 import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Command
 import dev.oneos.launcher.domain.CommandParser
+import dev.oneos.launcher.domain.durationText
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.Search
 import dev.oneos.launcher.domain.SettingsPage
@@ -46,7 +47,7 @@ import kotlinx.coroutines.flow.stateIn
 
 /** What a command row will do when chosen. The row's text says exactly this (T-7, rule 2). */
 sealed interface Action {
-    data class StartTimer(val minutes: Int, val label: String = "") : Action
+    data class StartTimer(val seconds: Int, val label: String = "") : Action
     data class SetAlarm(val hour: Int, val minute: Int, val label: String = "") : Action
     data object ShowTimers : Action
     data class AddEvent(val title: String, val date: LocalDate, val time: LocalTime?) : Action
@@ -152,7 +153,7 @@ internal fun typeResults(
     val line = q.trim().lowercase().replace(Regex("\\s+"), " ")
     val command = CommandParser.parse(q, ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()))
     val commandRows: List<TypeResult> = when (command) {
-        is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.minutes, command.label)))
+        is Command.Timer -> listOf(TypeResult.Run(Action.StartTimer(command.seconds, command.label)))
         is Command.Alarm -> listOf(TypeResult.Run(Action.SetAlarm(command.hour, command.minute, command.label)))
         Command.Timers -> listOf(TypeResult.Run(Action.ShowTimers))
         is Command.NewEvent -> listOf(TypeResult.Run(Action.AddEvent(command.title, command.date, command.time)))
@@ -351,7 +352,7 @@ class TypeViewModel(
     fun run(action: Action) {
         when (action) {
             is Action.StartTimer ->
-                if (systemApps.setTimer(action.minutes, action.label)) done(Message(R.string.timer_set, action.minutes))
+                if (systemApps.setTimer(action.seconds, action.label)) done(Message(R.string.timer_set, durationText(action.seconds)))
                 else messages.tryEmit(Message(R.string.no_clock_app))
             is Action.SetAlarm ->
                 if (systemApps.setAlarm(action.hour, action.minute, action.label)) done(Message(R.string.alarm_set, action.hour, action.minute))
@@ -388,7 +389,7 @@ class TypeViewModel(
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
                 // The timer first, so it is running by the time the app is in front.
-                if (systemApps.setTimer(action.minutes)) messages.tryEmit(Message(R.string.timer_set, action.minutes))
+                if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, durationText(action.minutes * 60)))
                 open(action.app)
             }
             is Action.CallPerson, is Action.TextPerson, is Action.CallNumber, is Action.CopyAnswer, Action.OpenSettings,

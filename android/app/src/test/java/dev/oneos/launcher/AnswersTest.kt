@@ -82,8 +82,8 @@ class AnswersTest {
     }
 
     @Test fun newCommands() {
-        assertEquals(Command.Timer(10, "tea"), parse("timer 10 tea"))
-        assertEquals(Command.Timer(10), parse("timer 10 min"))
+        assertEquals(Command.Timer(600, "tea"), parse("timer 10 tea"))
+        assertEquals(Command.Timer(600), parse("timer 10 min"))
         assertEquals(Command.Alarm(6, 30, "Gym"), parse("alarm 6:30 Gym"))
         assertEquals(Command.Timers, parse("stopwatch"))
         assertEquals(Command.Media(MediaKey.Pause), parse("pause"))

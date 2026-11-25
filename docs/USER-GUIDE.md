@@ -146,6 +146,7 @@ Type a command in full. It appears at the top as a row that says exactly what it
 | Type | The row says | What happens when you choose it |
 |---|---|---|
 | `timer 10` | Start a timer for 10 min | Starts a 10 minute timer in your clock app |
+| `timer 45s`, `timer 1h30` | Start a timer for 45 s, or 1 h 30 min | Seconds and hours need their unit. Up to 24 hours |
 | `alarm 6:30` | Set an alarm for 06:30 | Sets the alarm in your clock app |
 | `alarms` | Open the alarm list | Opens your clock app's alarms |
 | `today` | Today's events | Lists today's calendar events; tap one to open it |

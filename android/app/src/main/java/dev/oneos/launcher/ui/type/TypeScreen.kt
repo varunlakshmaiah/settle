@@ -70,8 +70,7 @@ import dev.oneos.launcher.domain.MediaKey
 import dev.oneos.launcher.ui.copyText
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
-import dev.oneos.launcher.domain.Command
-import dev.oneos.launcher.domain.CommandParser
+import dev.oneos.launcher.domain.durationText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.mutableStateOf
@@ -114,7 +113,7 @@ fun TypeScreen(
     // Both are asked for where they are first needed: calls in People, the calendar here.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val calendarPermission = rememberPermission(Manifest.permission.READ_CALENDAR, onOpenAppSettings)
-    val askedForToday = CommandParser.parse(query) == Command.Today
+    val askedForToday = query.trim().equals("today", ignoreCase = true)
     val clipboard = LocalClipboardManager.current
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
@@ -357,7 +356,7 @@ private fun TypeResult.isApp() = this is TypeResult.Installed || this is TypeRes
 @Composable
 private fun TypeResult.title(): String = when (this) {
     is TypeResult.Run -> when (action) {
-        is Action.StartTimer -> stringResource(R.string.do_start_timer, action.minutes)
+        is Action.StartTimer -> stringResource(R.string.do_start_timer, durationText(action.seconds))
         is Action.SetAlarm -> stringResource(R.string.do_set_alarm, action.hour, action.minute)
         Action.ShowTimers -> stringResource(R.string.open_timers)
         is Action.AddEvent -> stringResource(R.string.do_add_event, action.title)

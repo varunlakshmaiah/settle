@@ -20,8 +20,8 @@ class CommandsTest {
     private fun parse(text: String) = CommandParser.parse(text)
 
     @Test fun timerTakesMinutes() {
-        assertEquals(Command.Timer(10), parse("timer 10"))
-        assertEquals(Command.Timer(5), parse("  Timer 5 min "))
+        assertEquals(Command.Timer(600), parse("timer 10"))
+        assertEquals(Command.Timer(300), parse("  Timer 5 min "))
         assertNull(parse("timer"))
         assertNull(parse("timer 0"))
         assertNull(parse("timer 5000"))
@@ -84,7 +84,7 @@ class CommandsTest {
         assertEquals(Command.Session("you tube", 20), parse("you tube 20 min"))
         // Not sessions: too long, or one of the other commands.
         assertNull(parse("office 365"))
-        assertEquals(Command.Timer(10), parse("timer 10"))
+        assertEquals(Command.Timer(600), parse("timer 10"))
         assertEquals(Command.Alarm(7, 0), parse("alarm 7"))
         assertEquals(Command.Call("911"), parse("call 911"))
     }
