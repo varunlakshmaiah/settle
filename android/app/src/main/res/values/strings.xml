@@ -118,11 +118,10 @@
     <string name="open_address">Open %1$s</string>
     <string name="show_number">Show %1$s in People</string>
     <string name="menu_forward">Forward this text</string>
-    <string name="text_or_save">Text or save %1$s</string>
-    <string name="pin_from">%1$s would like to add this. It will be found in Type by its name.</string>
+    <string name="text_or_save">Open %1$s</string>
+    <string name="pin_from">%1$s wants to add this to Type.</string>
     <string name="pin_add">Add to Type</string>
     <string name="pin_remove">Remove %1$s from Type</string>
-    <string name="pause_for">Open with a %1$d-minute timer</string>
     <string name="battery_now">%1$d%%</string>
     <string name="clear_from">Clear %1$d from %2$s</string>
     <string name="notification_settings_for">Notification settings for %1$s</string>
@@ -132,15 +131,18 @@
     <string name="block">Block %1$s</string>
     <string name="block_sure">Block calls and texts from %1$s</string>
     <string name="block_there">The number is copied. Add it here.</string>
-    <string name="delete_texts">Delete texts with %1$s</string>
+    <string name="delete_texts">Delete all texts with %1$s</string>
     <plurals name="delete_texts_sure">
         <item quantity="one">Delete %1$d text for good</item>
         <item quantity="other">Delete %1$d texts for good</item>
     </plurals>
     <string name="mark_read">Mark as read</string>
     <string name="texts_channel_services">Texts from services</string>
-    <string name="texts_channel_offers">Offers</string>
-    <string name="text_parts">%1$d texts</string>
+    <string name="texts_channel_offers">Texts with offers</string>
+    <string name="text_parts">Sends as %1$d texts</string>
+    <string name="block_elsewhere">Copy %1$s and open blocked numbers</string>
+    <string name="blocked">Blocked</string>
+    <string name="block_failed">Android did not block it.</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">Reply to %1$s</string>
     <string name="rest_birthday">Today is %1$s\'s birthday.</string>
@@ -259,7 +261,7 @@
     <string name="coin_heads">Heads</string>
     <string name="coin_tails">Tails</string>
     <string name="settings_texts">Texts</string>
-    <string name="texts_how">Settle can be the phone’s default SMS app. Then it saves and announces your texts, shows which are read, can delete them, and shows picture messages. Before you choose it: RCS chats in Google Messages stop, because Android gives them to no other app. Settle sends words to one person at a time. It does not send pictures or group messages. You can choose another app again at any time, and it will find your texts.</string>
+    <string name="texts_how">RCS chats in Google Messages stop while Settle is the default SMS app, because Android gives them to no other app. Settle then saves and announces your texts, and can delete them. It does not send pictures or group messages.</string>
     <string name="texts_make">Make Settle the default SMS app</string>
     <string name="texts_is">Settle is the default SMS app. RCS chats are off while it is. Texts are kept in the phone’s own store, where any SMS app you choose later will find them.</string>
     <string name="texts_allow_notices">Allow notifications for texts</string>
@@ -268,7 +270,7 @@
     <string name="texts_one_at_a_time">Settle texts one person at a time.</string>
     <string name="text_not_saved">From %1$s, not saved</string>
     <string name="text_group_sent">Sent to a group</string>
-    <string name="picture_unreadable">One arrived that Settle could not read.</string>
+    <string name="picture_unreadable">A picture message arrived that Settle could not read.</string>
     <string name="texts_choose_there">Android did not ask. Choose Settle under SMS app.</string>
     <string name="text_picture">Picture</string>
     <string name="text_picture_waiting">Picture message, not fetched yet</string>
@@ -278,7 +280,7 @@
     <string name="picture_getting">Getting the picture message…</string>
     <string name="respond_not_sent">Text to %1$s, not sent yet</string>
     <string name="menu_delete_text">Delete this text</string>
-    <string name="menu_delete_sure">Delete it for good</string>
+    <string name="menu_delete_sure">Delete this text for good</string>
     <string name="setting_on">On</string>
     <string name="setting_off">Off</string>
     <string name="hours">%1$s to %2$s</string>

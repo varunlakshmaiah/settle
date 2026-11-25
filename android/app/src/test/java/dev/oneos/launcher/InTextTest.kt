@@ -58,4 +58,8 @@ class InTextTest {
         assertEquals("track.example.com", InText.host("https://track.example.com/a?b"))
         assertEquals("xn--pypal-4ve.com", InText.host("https://p\u0430ypal.com/a"))
     }
+
+    @Test fun `a number written in pairs is whole`() {
+        for (n in listOf("06 12 34 56 78", "+33 6 12 34 56 78", "044 668 18 00", "22 6160 6161")) assertEquals(listOf(n), InText.find("Call $n").numbers)
+    }
 }

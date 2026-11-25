@@ -229,7 +229,7 @@ class FeatureTest {
         }
         assertEquals(listOf("Copy text", "Forward this text", "Delete this text"), held().map { it.label })
         ui.runOnIdle { phone.shown.last().actions.last().run() }
-        assertEquals("asked again, and not done", listOf("Delete it for good"), phone.shown.last().actions.map { it.label })
+        assertEquals("asked again, and not done", listOf("Delete this text for good"), phone.shown.last().actions.map { it.label })
         assertTrue(phone.deleted.isEmpty())
         ui.runOnIdle { phone.shown.last().actions.single().run() }
         ui.waitUntil(5_000) { phone.deleted == listOf("Are we still on for Friday") }
@@ -273,7 +273,7 @@ class FeatureTest {
             }
         }
         ui.onNode(hasScrollAction()).performScrollToNode(hasText("Make Settle the default SMS app"))
-        ui.onNode(hasText("RCS chats in Google Messages stop", substring = true)).assertExists()
+        ui.onNode(hasText("RCS chats in Google Messages stop while", substring = true)).assertExists()
         assertEquals(0, asked)
         ui.onNodeWithText("Make Settle the default SMS app").performClick()
         assertEquals(1, asked)
@@ -397,17 +397,6 @@ class FeatureTest {
         assertEquals(listOf("Trains"), phone.opened)
     }
 
-    @Test fun aPauseCanEndInATimer() {
-        var minutes = 0
-        ui.mainClock.autoAdvance = false
-        ui.setContent { phone.Themed { PauseScreen(Pausing("Madeup Game", 3, openFor = { minutes = it }) {}) {} } }
-        ui.mainClock.advanceTimeByFrame()
-        ui.onNodeWithText("Open with a 10-minute timer").assertDoesNotExist()
-        repeat(6) { ui.mainClock.advanceTimeBy(1_000) }
-        ui.onNodeWithText("Open with a 10-minute timer").performClick()
-        assertEquals(10, minutes)
-    }
-
     @Test fun aHindiNameIsFoundInEnglishLetters() {
         for ((typed, name) in listOf("priya" to "प्रिया शर्मा", "maa" to "माँ", "amit" to "अमित", "deepak" to "दीपक", "sharma" to "प्रिया शर्मा", "krishna" to "कृष्णा")) {
             assertTrue("$typed $name", (Search.score(typed, name) ?: 9) <= 1)
@@ -418,25 +407,26 @@ class FeatureTest {
 
     @Test fun blockingAndDeletingTakeASecondTap() {
         phone.smsApp = true
+        phone.texts.value += Sms("5550100077", 1_794_300_009_000L, "Stranger text", SmsStatus.Received, row = "content://sms/5")
         val people = phone.people
         ui.setContent { phone.Themed { PeopleScreen(people, phone.systemApps) } }
         appears("Are we still on for Friday")
-        fun run(label: String) {
-            ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
+        fun run(label: String, row: String = "Are we still on for Friday") {
+            ui.onNodeWithText(row).performTouchInput { longClick() }
             ui.waitForIdle()
             val before = phone.shown.size
             ui.runOnIdle { phone.shown.last().actions.first { it.label == label }.run() }
             ui.waitUntil(5_000) { phone.shown.size > before }
         }
-        run("Block 5550100002")
+        run("Block 5550100077", "Stranger text")
         assertTrue(phone.blocked.isEmpty())
         ui.runOnIdle { phone.shown.last().actions.single().run() }
-        ui.waitUntil(5_000) { phone.blocked == listOf("5550100002") }
-        run("Delete texts with Ben")
+        ui.waitUntil(5_000) { phone.blocked == listOf("5550100077") }
+        run("Delete all texts with Ben")
         assertEquals("Delete 1 text for good", phone.shown.last().actions.single().label)
         ui.runOnIdle { phone.shown.last().actions.single().run() }
         ui.waitUntil(5_000) { phone.texts.value.none { it.address == "5550100002" } }
-        assertEquals("no one else's", 1, phone.texts.value.size)
+        assertEquals("no one else's", 2, phone.texts.value.size)
         assertTrue(phone.quiet)
     }
 
@@ -455,10 +445,10 @@ class FeatureTest {
     @Test fun aLongTextSaysHowManyItIs() {
         phone.drafts[phone.ben] = "नमस्ते ".repeat(12)
         openBen()
-        appears("2 texts")
+        appears("Sends as 2 texts")
         ui.runOnIdle { phone.drafts[phone.ben] = "Short" }
         ui.waitForIdle()
-        ui.onNodeWithText("2 texts").assertDoesNotExist()
+        ui.onNodeWithText("Sends as 2 texts").assertDoesNotExist()
         ui.onNodeWithText("Send to Ben").assertIsDisplayed()
     }
 

@@ -118,11 +118,10 @@
     <string name="open_address">%1$s खोलें</string>
     <string name="show_number">%1$s को “लोग” में दिखाएँ</string>
     <string name="menu_forward">यह मैसेज आगे भेजें</string>
-    <string name="text_or_save">%1$s को मैसेज करें या सेव करें</string>
-    <string name="pin_from">%1$s इसे जोड़ना चाहता है। यह “टाइप” में नाम से मिलेगा।</string>
+    <string name="text_or_save">%1$s खोलें</string>
+    <string name="pin_from">%1$s इसे टाइप में जोड़ना चाहता है।</string>
     <string name="pin_add">टाइप में जोड़ें</string>
     <string name="pin_remove">%1$s को टाइप से हटाएँ</string>
-    <string name="pause_for">%1$d मिनट के टाइमर के साथ खोलें</string>
     <string name="battery_now">%1$d%%</string>
     <string name="clear_from">%2$s के %1$d हटाएँ</string>
     <string name="notification_settings_for">%1$s की नोटिफ़िकेशन सेटिंग</string>
@@ -132,15 +131,18 @@
     <string name="block">%1$s को ब्लॉक करें</string>
     <string name="block_sure">%1$s के कॉल और मैसेज ब्लॉक करें</string>
     <string name="block_there">नंबर कॉपी हो गया। यहाँ जोड़ें।</string>
-    <string name="delete_texts">%1$s के साथ के मैसेज मिटाएँ</string>
+    <string name="delete_texts">%1$s के साथ के सारे मैसेज मिटाएँ</string>
     <plurals name="delete_texts_sure">
         <item quantity="one">%1$d मैसेज हमेशा के लिए मिटाएँ</item>
         <item quantity="other">%1$d मैसेज हमेशा के लिए मिटाएँ</item>
     </plurals>
     <string name="mark_read">पढ़ा हुआ करें</string>
     <string name="texts_channel_services">सेवाओं के मैसेज</string>
-    <string name="texts_channel_offers">ऑफ़र</string>
-    <string name="text_parts">%1$d मैसेज</string>
+    <string name="texts_channel_offers">ऑफ़र वाले मैसेज</string>
+    <string name="text_parts">%1$d मैसेज बनकर जाएगा</string>
+    <string name="block_elsewhere">%1$s कॉपी करें और ब्लॉक किए नंबर खोलें</string>
+    <string name="blocked">ब्लॉक किया गया</string>
+    <string name="block_failed">Android ने ब्लॉक नहीं किया।</string>
     <string name="rest_text">%1$s: %2$s</string>
     <string name="rest_reply">%1$s को जवाब दें</string>
     <string name="rest_birthday">आज %1$s का जन्मदिन है।</string>
@@ -259,7 +261,7 @@
     <string name="coin_heads">चित</string>
     <string name="coin_tails">पट</string>
     <string name="settings_texts">मैसेज</string>
-    <string name="texts_how">Settle को फ़ोन का डिफ़ॉल्ट SMS ऐप बनाया जा सकता है। तब वही आपके मैसेज सेव करता और बताता है, पढ़े हुए दिखाता है, उन्हें मिटा सकता है और तस्वीर वाले मैसेज दिखाता है। चुनने से पहले जान लें: Google Messages की RCS चैट बंद हो जाती हैं, क्योंकि Android उन्हें किसी और ऐप को नहीं देता। Settle एक बार में एक ही व्यक्ति को शब्द भेजता है। तस्वीर और ग्रुप मैसेज नहीं भेजता। आप कभी भी दूसरा ऐप फिर से चुन सकते हैं, और उसे आपके मैसेज मिल जाएँगे।</string>
+    <string name="texts_how">जब तक Settle डिफ़ॉल्ट SMS ऐप है, Google Messages की RCS चैट बंद रहती हैं, क्योंकि Android उन्हें किसी और ऐप को नहीं देता। तब Settle आपके मैसेज सेव करता और बताता है, और उन्हें मिटा सकता है। वह तस्वीर या ग्रुप मैसेज नहीं भेजता।</string>
     <string name="texts_make">Settle को डिफ़ॉल्ट SMS ऐप बनाएँ</string>
     <string name="texts_is">Settle डिफ़ॉल्ट SMS ऐप है। इस दौरान RCS चैट बंद रहती हैं। मैसेज फ़ोन में ही सेव रहते हैं, जहाँ बाद में चुना गया कोई भी SMS ऐप उन्हें देख सकेगा।</string>
     <string name="texts_allow_notices">मैसेज के नोटिफ़िकेशन की अनुमति दें</string>
@@ -268,7 +270,7 @@
     <string name="texts_one_at_a_time">Settle एक बार में एक ही व्यक्ति को मैसेज करता है।</string>
     <string name="text_not_saved">%1$s से, सेव नहीं हुआ</string>
     <string name="text_group_sent">ग्रुप को भेजा गया</string>
-    <string name="picture_unreadable">एक आया जिसे Settle पढ़ नहीं सका।</string>
+    <string name="picture_unreadable">तस्वीर वाला एक मैसेज आया जिसे Settle पढ़ नहीं सका।</string>
     <string name="texts_choose_there">Android ने नहीं पूछा। SMS ऐप में Settle चुनें।</string>
     <string name="text_picture">तस्वीर</string>
     <string name="text_picture_waiting">तस्वीर वाला मैसेज, अभी डाउनलोड नहीं हुआ</string>
@@ -278,7 +280,7 @@
     <string name="picture_getting">तस्वीर वाला मैसेज डाउनलोड हो रहा है…</string>
     <string name="respond_not_sent">%1$s के लिए मैसेज, अभी भेजा नहीं गया</string>
     <string name="menu_delete_text">यह मैसेज मिटाएँ</string>
-    <string name="menu_delete_sure">हमेशा के लिए मिटाएँ</string>
+    <string name="menu_delete_sure">यह मैसेज हमेशा के लिए मिटाएँ</string>
     <string name="setting_on">चालू</string>
     <string name="setting_off">बंद</string>
     <string name="hours">%1$s से %2$s</string>

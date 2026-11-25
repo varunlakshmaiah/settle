@@ -201,17 +201,26 @@ class MessageStore(private val context: Context) {
         pictures.filter { People.phoneKey(from(it)) in keys }.forEach { id -> quietly { store.update(ContentUris.withAppendedId(Mms.CONTENT_URI, id), read, null, null) } }
     }
 
-    /** P-39: every text and picture message with these numbers, by the exact number and never by thread. */
+    /** P-39: what a conversation with these numbers shows, each by its exact number and never by thread. Drafts are not in it. */
     fun with(numbers: List<String>): List<Uri> {
-        val keys = numbers.map(People::phoneKey).toSet()
+        fun theirs(address: String) = numbers.any { People.same(it, address) }
         val texts = quietly {
-            store.query(Sms.CONTENT_URI, arrayOf(Sms._ID, Sms.ADDRESS), null, null, null)?.use { c ->
-                buildList { while (c.moveToNext()) if (People.phoneKey(c.getString(1).orEmpty()) in keys) add(ContentUris.withAppendedId(Sms.CONTENT_URI, c.getLong(0))) }
+            store.query(Sms.CONTENT_URI, arrayOf(Sms._ID, Sms.ADDRESS), "${Sms.TYPE} != ${Sms.MESSAGE_TYPE_DRAFT}", null, null)?.use { c ->
+                buildList { while (c.moveToNext()) if (theirs(c.getString(1).orEmpty())) add(ContentUris.withAppendedId(Sms.CONTENT_URI, c.getLong(0))) }
             }
         }.orEmpty()
         val pictures = quietly {
-            store.query(Mms.CONTENT_URI, arrayOf(Mms._ID), null, null, null)?.use { c -> buildList { while (c.moveToNext()) add(c.getLong(0)) } }
-        }.orEmpty().filter { People.phoneKey(from(it)) in keys }.map { ContentUris.withAppendedId(Mms.CONTENT_URI, it) }
+            store.query(Mms.CONTENT_URI, arrayOf(Mms._ID, Mms.MESSAGE_BOX), "${Mms.MESSAGE_TYPE} IN (128, $NOTICE, $MESSAGE)", null, null)
+                ?.use { c -> buildList { while (c.moveToNext()) add(c.getLong(0) to c.getInt(1)) } }
+        }.orEmpty().filter { (id, box) ->
+            val all = addresses(id)
+            when (box) {
+                Mms.MESSAGE_BOX_INBOX -> all.any { it.first == FROM && theirs(it.second) }
+                // Sent to a group, it is others' as well.
+                Mms.MESSAGE_BOX_DRAFTS -> false
+                else -> all.filter { it.first == TO || it.first == CC }.let { to -> to.size == 1 && theirs(to[0].second) }
+            }
+        }.map { ContentUris.withAppendedId(Mms.CONTENT_URI, it.first) }
         return texts + pictures
     }
 

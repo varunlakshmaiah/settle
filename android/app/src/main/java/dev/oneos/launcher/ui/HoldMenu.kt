@@ -189,11 +189,11 @@ fun personMenu(
         listOfNotNull(
             HoldAction(withSim(context, context.getString(R.string.call_person, name), sims.forCallsTo(person)), Glyph.Phone) { onCall(number) }.takeIf { dialable },
             HoldAction(context.getString(R.string.text_person, name), Glyph.Message, onText).takeIf { dialable },
-            HoldAction(context.getString(R.string.copy_this, number), Glyph.Copy) { copyText(context, number) },
-            // P-36: this once, on the other SIM. Below Android 11 a call cannot be given one.
+            // P-36: this once, on the other SIM. Where Android asks each time, the plain call already asks. Below Android 11 a call cannot be given one.
             onCallOn?.takeIf { dialable && sims.several && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R }?.let { on ->
-                sims.all.firstOrNull { it != sims.forCallsTo(person) }?.let { sim -> HoldAction(withSim(context, context.getString(R.string.call_person, name), sim), Glyph.Sim) { on(number, sim) } }
+                sims.forCallsTo(person)?.let { usual -> sims.all.firstOrNull { it != usual } }?.let { sim -> HoldAction(withSim(context, context.getString(R.string.call_person, name), sim), Glyph.Sim) { on(number, sim) } }
             },
+            HoldAction(context.getString(R.string.copy_this, number), Glyph.Copy) { copyText(context, number) },
             onEdit?.takeIf { dialable || person.contactId != null }?.let {
                 if (person.contactId != null) HoldAction(context.getString(R.string.edit_contact), Glyph.EditPerson, it)
                 else HoldAction(context.getString(R.string.add_contact), Glyph.AddPerson, it)

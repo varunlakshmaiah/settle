@@ -116,11 +116,11 @@ interface SmsRepository {
     /** Recent texts to and from these numbers, newest first. */
     fun thread(numbers: List<String>, limit: Int = 300): Flow<List<Sms>>
 
-    /** P-39: how many texts there are with these numbers. */
-    suspend fun count(numbers: List<String>): Int
+    /** P-39: every text there is with these numbers, as rows of the store. */
+    suspend fun rows(numbers: List<String>): List<String>
 
     /** P-39: only ever called from a tap that says how many. */
-    suspend fun deleteAll(numbers: List<String>)
+    suspend fun deleteAll(rows: List<String>, numbers: List<String>)
 
     /** P-40: adds to Android's own list. False when Settle may not, and the user is sent there instead. */
     suspend fun block(number: String): Boolean
@@ -479,9 +479,15 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
 
     override suspend fun delete(sms: Sms): Boolean = withContext(Dispatchers.IO) { mine && sms.row.isNotEmpty() && store.delete(Uri.parse(sms.row)) }
 
-    override suspend fun count(numbers: List<String>): Int = withContext(Dispatchers.IO) { store.with(numbers).size }
+    override suspend fun rows(numbers: List<String>): List<String> = withContext(Dispatchers.IO) { store.with(numbers).map { it.toString() } }
 
-    override suspend fun deleteAll(numbers: List<String>) = withContext(Dispatchers.IO) { if (mine) store.with(numbers).forEach { store.delete(it) } }
+    override suspend fun deleteAll(rows: List<String>, numbers: List<String>): Unit = withContext(Dispatchers.IO) {
+        // Those that were counted, and none that came since.
+        if (mine) {
+            rows.forEach { store.delete(Uri.parse(it)) }
+            notices.seen(numbers)
+        }
+    }
 
     override suspend fun block(number: String): Boolean = withContext(Dispatchers.IO) {
         try {

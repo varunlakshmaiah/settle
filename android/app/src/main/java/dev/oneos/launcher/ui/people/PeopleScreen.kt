@@ -141,7 +141,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
         },
         // P-21
         extra = if (person.contactId == null) emptyList() else listOfNotNull(
-            HoldAction(resources.getString(R.string.favourite_first), Glyph.ArrowUp) { viewModel.choose(person, first = true) },
+            HoldAction(resources.getString(R.string.favourite_first), Glyph.ArrowUp) { viewModel.choose(person, first = true) }.takeIf { viewModel.isChosen(person) },
             if (viewModel.isChosen(person)) HoldAction(resources.getString(R.string.favourite_remove), Glyph.StarOff) { viewModel.unchoose(person) }
             else HoldAction(resources.getString(R.string.favourite_add), Glyph.Star) { viewModel.choose(person, first = false) },
             // W-17
@@ -155,19 +155,21 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     ).let { menu ->
         val name = person.shortName()
         menu.copy(actions = menu.actions + listOfNotNull(
-            // P-40: a second tap says what it does. Where Settle may not, Android's own list opens with the number copied.
-            HoldAction(resources.getString(R.string.block, number), Glyph.BellOff) {
+            // P-40: for a number that is nobody's. Where Settle may not block, it says what it does instead.
+            if (person.contactId != null || !People.dialable(number)) null
+            else if (!smsApp) HoldAction(resources.getString(R.string.block_elsewhere, number), Glyph.BellOff) {
+                copyText(context, number)
+                Toast.makeText(context, if (systemApps.openBlocked()) R.string.block_there else R.string.block_failed, Toast.LENGTH_LONG).show()
+            } else HoldAction(resources.getString(R.string.block, number), Glyph.BellOff) {
                 show(HoldMenu(person.name, listOf(HoldAction(resources.getString(R.string.block_sure, number), Glyph.BellOff) {
-                    viewModel.block(number) {
-                        copyText(context, number)
-                        if (systemApps.openBlocked()) Toast.makeText(context, R.string.block_there, Toast.LENGTH_LONG).show()
-                    }
+                    viewModel.block(number) { done -> Toast.makeText(context, if (done) R.string.blocked else R.string.block_failed, Toast.LENGTH_LONG).show() }
                 })))
             },
             // P-39
             HoldAction(resources.getString(R.string.delete_texts, name), Glyph.Bin) {
-                viewModel.countTexts(person) { n ->
-                    show(HoldMenu(person.name, listOf(HoldAction(resources.getQuantityString(R.plurals.delete_texts_sure, n, n), Glyph.Bin) { viewModel.deleteTexts(person) })))
+                viewModel.findTexts(person) { rows ->
+                    val n = rows.size
+                    if (n > 0)                     show(HoldMenu(person.name, listOf(HoldAction(resources.getQuantityString(R.plurals.delete_texts_sure, n, n), Glyph.Bin) { viewModel.deleteTexts(person, rows) })))
                 }
             }.takeIf { smsApp && person.numbers.isNotEmpty() },
         ))
@@ -177,7 +179,7 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
     val holdRecent: (Recent) -> Unit = { show(menu(it.person, it.number)) }
     // G-10: a swipe right on a row shows "Call" and "Text". A swipe left still leaves People (G-5).
     @Composable
-    fun Swipe(person: Person, number: String = People.numberFor(person, latest), row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person, number).actions.take(2), content = row)
+    fun Swipe(person: Person, number: String = People.numberFor(person, latest), row: @Composable () -> Unit) = SwipeRow(swipeRight = menu(person, number).actions.take(if (People.dialable(number)) 2 else 1), content = row)
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()

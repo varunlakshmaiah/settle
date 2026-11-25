@@ -289,7 +289,7 @@ Hold a text to copy a code in it, open a web address, or look at a number in Peo
 
 ### Services
 
-Recents lists people. Banks, shops and short codes are apart: tap "Services" beside "Recent", and "People" to come back. A row with something new has a small mark. Search finds services by name too, and a typed number that is nobody's gets a row that opens its own page, as it does on the dial pad ("Text or save").
+Recents lists people. Banks, shops and short codes are apart: tap "Services" beside "Recent", and "People" to come back. A row with something new has a small mark. Search finds services by name too, and a typed number that is nobody's gets a row that opens its own page, as it does on the dial pad ("Open ...").
 
 ### Sharing to a person
 
@@ -317,7 +317,7 @@ Pictures and group messages that arrived in another app are shown in People whet
 
 ### Blocking, deleting and older texts
 
-Hold a person to block their number. A second tap says what it does. As the default SMS app Settle adds it to Android's own list; otherwise that list opens, with the number copied. As the default SMS app, a hold can also delete every text with them, after a tap that says how many; calls stay. "Earlier texts" at the top of a conversation reads further back.
+Hold a number that is not in your contacts to block it. As the default SMS app Settle adds it to Android's own list after a second tap; otherwise the row copies the number and opens that list. As the default SMS app, a hold can also delete every text with them, after a tap that says how many; calls stay. "Earlier texts" at the top of a conversation reads further back.
 
 With two SIMs, the same hold offers the call on the other SIM, this once.
 

@@ -231,9 +231,11 @@ class TextsTest {
         store.arrived(parts(who, "one"), 1)
         store.arrived(parts(who, "two"), 1)
         store.arrived(parts(other, "stays"), 1)
-        assertEquals(2, texts.count(listOf(who)))
-        texts.deleteAll(listOf(who))
-        assertTrue(thread().isEmpty())
+        val counted = texts.rows(listOf(who))
+        assertEquals(2, counted.size)
+        store.arrived(parts(who, "came since"), 1)
+        texts.deleteAll(counted, listOf(who))
+        assertEquals(listOf("came since"), thread().map { it.body })
         assertEquals(listOf("stays"), thread(other).map { it.body })
     }
 

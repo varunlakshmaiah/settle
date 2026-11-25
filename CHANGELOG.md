@@ -21,7 +21,6 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - Any typed number has a page to call, text or save it from; search finds senders by name (P-35).
 - Web apps and shortcuts can be added, and are found in Type by their names (T-50).
 - Work and second-profile apps say so (T-51); `battery` says its level (T-53); Hindi names are found in English letters (T-54).
-- A pause can end in a ten-minute timer (T-52).
 - A hold on an app's name in Waiting clears it or opens its notification settings (W-19).
 - Block a number, delete a conversation, read earlier texts, one call on the other SIM (P-36, P-38 to P-40).
 - The phone's own dialler is offered for emergency numbers and codes (P-37).
@@ -30,6 +29,8 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - From an independent review of the above: Call uses the contact's own number and not one that ends alike; no menu row has focus when a keyboard opens it; a number in a text ends where it ends; an address in a text cannot hide where it leads; short codes keep their conversation; "New" does not come back after a week; only-copy notices survive clearing one app; and eight smaller ones (rule 2, P-26, P-32 to P-35, T-50).
 - The tick comes where letting go will act (G-7); Back leans the screen before it goes (Android 14 on); edge swipes work on rest (G-11).
 - Numbers say Mobile or Work where a person has several (P-14); a long text says how many it is (P-42); a hold on a call copies its number.
+- Trimmed after a critic counted what had been added: a person's hold menu is shorter and never offers to block a contact, "Block" says what it really does, offered shortcuts give way to apps and people, the dial pad keeps room for Call, plainer words. A timer on the pause screen was taken out again.
+- Twelve findings of a second review: numbers in pairs stay whole, letters after a number are not an extension, deleting takes only what was counted and only that exact number, a notice keeps its newest text and its code, and a failed reply is always said (P-5, P-32, P-39, P-41).
 
 ## Unreleased (branch `features/sms-app`)
 

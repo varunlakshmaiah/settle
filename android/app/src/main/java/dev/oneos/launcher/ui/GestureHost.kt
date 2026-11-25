@@ -1,10 +1,7 @@
 package dev.oneos.launcher.ui
 
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -130,8 +127,12 @@ class GestureHostState {
     /** G-7: dragged far enough from rest that letting go goes there. */
     var crossed by mutableStateOf(false)
 
+    /** While Back is being drawn nothing else moves the screen. */
+    var leaning by mutableStateOf(false)
+
     /** Back is being drawn and not yet let go: the screen leans a little towards rest (Android 14 on). */
     fun lean(progress: Float) {
+        leaning = true
         if (destination != Destination.Rest && !dragging) offset = position(destination) * (1f - 0.15f * progress.coerceIn(0f, 1f))
     }
 
@@ -259,8 +260,8 @@ fun GestureHost(
     val scrollConnection = remember(state) { HostScrollConnection(state) }
 
     // Restarting on a new drag cancels the animation, so the screen never fights the finger.
-    LaunchedEffect(state.destination, state.dragging, state.settingsOpen) {
-        if (state.dragging) return@LaunchedEffect
+    LaunchedEffect(state.destination, state.dragging, state.settingsOpen, state.leaning) {
+        if (state.dragging || state.leaning) return@LaunchedEffect
         state.animateToDestination()
         // T-15: keys reach rest only while something there has focus, and leaving Type clears it.
         if (state.destination == Destination.Rest && !state.settingsOpen) restFocus.requestFocus()
@@ -335,14 +336,13 @@ fun GestureHost(
         state.crossed = false
     }
     // L-4: Back returns to rest, and does nothing on rest.
-    val backScope = rememberCoroutineScope()
     PredictiveBackHandler { progress ->
         try {
             progress.collect { state.lean(it.progress) }
             state.destination = Destination.Rest
-        } catch (e: CancellationException) {
-            backScope.launch { state.animateToDestination() }
-            throw e
+        } finally {
+            // Let go or thought better of: the screen goes where it belongs, as after a drag.
+            state.leaning = false
         }
     }
 
@@ -441,7 +441,7 @@ fun GestureHost(
                 )
                 // G-11: Back does nothing on rest, so a swipe that starts at the very edge, at the height of a thumb, is Settle's.
                 // Android gives up no more than 200 dp of each edge.
-                if (state.destination == Destination.Rest && !state.dragging) for (edge in listOf(Alignment.CenterStart, Alignment.CenterEnd)) {
+                if (state.destination == Destination.Rest && !state.dragging && state.menu == null) for (edge in listOf(Alignment.CenterStart, Alignment.CenterEnd)) {
                     Box(Modifier.align(edge).size(40.dp, 200.dp).systemGestureExclusion())
                 }
             }

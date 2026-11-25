@@ -297,7 +297,9 @@ internal fun typeResults(
     val apps = matchingApps.filter { it != alias }.map { TypeResult.Installed(it) }
     // T-50: a shortcut by its own name, after the apps. Those that were added on purpose come first.
     val byOwnName = if (line.length < 2) emptyList() else extras.shortcuts.mapNotNull { s -> Search.score(line, s.label)?.takeIf { it <= if (s.pinned) 2 else 1 }?.let { it to s } }
-        .sortedWith(compareBy({ !it.second.pinned }, { it.first })).map { it.second }.distinctBy { it.label to it.app.key }.take(4).map { TypeResult.Shortcut(it) }
+        .sortedWith(compareBy({ !it.second.pinned }, { it.first })).map { it.second }.distinctBy { it.label to it.app.key }
+        // One that was not added on purpose, only when nothing else has that name.
+        .filter { it.pinned || matchingPeople.isEmpty() && apps.isEmpty() }.take(3).map { TypeResult.Shortcut(it) }
     // Enter runs the top row: a guess, or an app to open, stays under an app whose own name was typed ("phone pe").
     val late = (guessed || command is Command.Open) && matchingApps.any { (Search.score(line, it.name) ?: 9) <= 3 }
     val rows = listOfNotNull(alias?.let { TypeResult.Installed(it) }) + (if (named) emptyList() else themeRows) + linkRows + (if (late) emptyList() else calc) +
@@ -330,7 +332,7 @@ private fun textRows(typed: String, command: Command.Text, people: List<Person>)
 private fun matches(name: String, people: List<Person>) = Search.rank(name, people, name = Person::name).take(3)
 
 /** T-45: what is about to open, how often it was opened today, and opening it. */
-class Pausing(val name: String, val openedToday: Int, val openFor: ((Int) -> Unit)? = null, val open: () -> Unit)
+class Pausing(val name: String, val openedToday: Int, val open: () -> Unit)
 
 /** A short confirmation or failure to show the user: a string resource and what goes into it. */
 class Message(val text: Int, vararg val args: Any)
@@ -432,12 +434,9 @@ class TypeViewModel(
     val pauses = MutableSharedFlow<Pausing>(extraBufferCapacity = 1)
 
     // Every way of opening an app goes through here, so a pause cannot be missed by one of them.
-    private fun opening(app: App, timed: Boolean = false, start: () -> Unit) {
+    private fun opening(app: App, start: () -> Unit) {
         val open = { usage.opened(app.key); start() }
-        if (app.key in settings.settings.value?.paused.orEmpty()) pauses.tryEmit(
-            // T-52: not for one that was asked for with a time already.
-            Pausing(app.name, usage.openedToday(app.key), openFor = if (timed) null else ({ minutes -> systemApps.setTimer(minutes * 60, app.name); open() }), open = open),
-        ) else open()
+        if (app.key in settings.settings.value?.paused.orEmpty()) pauses.tryEmit(Pausing(app.name, usage.openedToday(app.key), open)) else open()
     }
 
     fun open(app: App) = opening(app) { apps.launch(app) }
@@ -537,7 +536,7 @@ class TypeViewModel(
             is Action.OpenMap -> if (!systemApps.openMap(action.place)) messages.tryEmit(Message(R.string.no_maps_app))
             is Action.OpenFor -> {
                 // The timer first, so it is running by the time the app is in front. Not before a pause ends (T-45).
-                opening(action.app, timed = true) {
+                opening(action.app) {
                     if (systemApps.setTimer(action.minutes * 60)) messages.tryEmit(Message(R.string.timer_set, Length(action.minutes * 60)))
                     apps.launch(action.app)
                 }

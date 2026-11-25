@@ -55,10 +55,19 @@ class TextNotices(private val context: Context) {
     fun seen(numbers: List<String>) = numbers.forEach { manager.cancel(PERSON, key(it)) }
 
     private fun show(with: String, title: String, words: String, tag: String, id: Int, draft: String = "", only: String? = null, once: Boolean = false) {
+        // Those still there from them, so that a second text does not hide the first.
+        val before = if (tag != PERSON) emptyList() else manager.activeNotifications.firstOrNull { it.tag == tag && it.id == id }
+            ?.notification?.extras?.getStringArrayList(LINES).orEmpty()
+            // A fetched picture takes the place of its notice, and of nothing else.
+            .let { if (once) it - context.getString(R.string.text_picture_waiting) else it }
+        // The newest whole: Android cuts what is past 1,024 letters, at the end.
+        val lines = ArrayList((before + words).takeLast(5))
+        while (lines.size > 1 && lines.sumOf { it.length + 1 } > 1_000) lines.removeAt(0)
+        val code = lines.lastOrNull { Codes.find(it) != null }?.let(Codes::find)
         // P-41: what is from a person, from a service, and an offer can be told apart in Android's own settings. A code is never quiet.
         val channel = when {
             tag != PERSON || People.dialable(with) && with.count(Char::isDigit) >= 7 || with != title -> CHANNEL
-            with.endsWith("-P", ignoreCase = true) && Codes.find(words) == null -> OFFERS
+            with.endsWith("-P", ignoreCase = true) && code == null -> OFFERS
             else -> SERVICES
         }
         manager.createNotificationChannel(
@@ -68,10 +77,6 @@ class TextNotices(private val context: Context) {
                 else -> NotificationChannel(OFFERS, context.getString(R.string.texts_channel_offers), NotificationManager.IMPORTANCE_LOW)
             },
         )
-        // Those still there from them, so that a second text does not hide the first.
-        val before = if (tag != PERSON || once) emptyList() else manager.activeNotifications.firstOrNull { it.tag == tag && it.id == id }
-            ?.notification?.extras?.getStringArrayList(LINES).orEmpty()
-        val lines = ArrayList((before + words).takeLast(5))
         val open = Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", with, null), context, LauncherActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(WITH, with).putExtra("sms_body", draft)
         manager.notify(
@@ -97,7 +102,6 @@ class TextNotices(private val context: Context) {
                         ).build(),
                     )
                     // W-8: a code, or the whole of what is nowhere else.
-                    val code = Codes.find(words)
                     val copied = only ?: code
                     if (copied != null) {
                         val copy = Intent(context, CopyText::class.java).putExtra(CopyText.WORDS, copied)

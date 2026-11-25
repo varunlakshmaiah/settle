@@ -217,19 +217,19 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     }
 
     // The SIM is named on each line only when this person's calls and texts use more than one (P-15).
-    val showSim = timeline.mapNotNull {
+    val showSim = remember(timeline, sims) { timeline.mapNotNull {
         when (it) {
             is Event.Text -> sims.ofText(it.sms.subscription)
             is Event.Rang -> sims.ofCall(it.call.account)
         }
-    }.distinct().size > 1
+    }.distinct().size > 1 }
     // Newest at the bottom, and the list opens there.
     val list = rememberLazyListState()
     // P-19: opened from a text that was searched for, the list goes to it once it is there.
     var found by remember(person, at) { mutableStateOf(at == null) }
     // P-38: as many as were asked for came, so there are probably more.
     val far by viewModel.reach.collectAsStateWithLifecycle()
-    val further = timeline.count { it is Event.Text } >= far
+    val further = remember(timeline, far) { far < MOST_TEXTS && timeline.count { it is Event.Text && !it.sms.isPictureMessage } >= far }
     LaunchedEffect(timeline, at) {
         val index = timeline.asReversed().indexOfFirst { it.time == at }
         if (!found && index >= 0) {

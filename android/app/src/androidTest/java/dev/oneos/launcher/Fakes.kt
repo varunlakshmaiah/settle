@@ -79,8 +79,8 @@ class Phone {
         override fun fetch(sms: Sms) { fetched += sms.row }
         override suspend fun picture(uri: String): ImageBitmap? = null
         override suspend fun search(words: String) = textList.filter { words in it.body }
-        override suspend fun count(numbers: List<String>) = texts.value.count { it.address in numbers }
-        override suspend fun deleteAll(numbers: List<String>) { texts.value = texts.value.filter { it.address !in numbers } }
+        override suspend fun rows(numbers: List<String>) = texts.value.filter { it.address in numbers }.map { it.row }
+        override suspend fun deleteAll(rows: List<String>, numbers: List<String>) { texts.value = texts.value.filter { it.row.isEmpty() || it.row !in rows } }
         override suspend fun block(number: String): Boolean { blocked += number; return true }
         override fun thread(numbers: List<String>, limit: Int) = texts.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
         override fun send(number: String, text: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to text; return sendWorks }

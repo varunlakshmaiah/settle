@@ -39,8 +39,10 @@ class InText(val code: String?, val links: List<String>, val numbers: List<Strin
         private fun alone(found: String): String {
             var parts = found.trim().split(Regex("[ -]+")).filter { it.isNotEmpty() }
             fun digits(p: List<String>) = p.sumOf { it.count(Char::isDigit) }
-            while (parts.size > 1 && parts.last().count(Char::isDigit) <= 2 && digits(parts.dropLast(1)) >= 8) parts = parts.dropLast(1)
-            while (parts.size > 1 && !parts.first().startsWith("+") && parts.first().count(Char::isDigit) <= 2 && digits(parts.drop(1)) >= 8) parts = parts.drop(1)
+            // Only of a run too long to be one number. Some are written in pairs, and those are whole.
+            val most = if (found.trim().startsWith("+")) 13 else 10
+            while (parts.size > 1 && digits(parts) > most && parts.last().count(Char::isDigit) <= 2 && digits(parts.dropLast(1)) >= 8) parts = parts.dropLast(1)
+            while (parts.size > 1 && digits(parts) > most && !parts.first().startsWith("+") && parts.first().count(Char::isDigit) <= 2 && digits(parts.drop(1)) >= 8) parts = parts.drop(1)
             val start = found.indexOf(parts.first())
             // As it was written, between the parts that are left.
             var at = start

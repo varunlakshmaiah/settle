@@ -67,4 +67,14 @@ class NightFaultsTest {
         drafts[saved] = ""
         assertEquals("", drafts[saved])
     }
+
+    @Test fun `words after a number are not an extension`() {
+        for (n in listOf("1-800-555-HELP", "1800 266 BANK")) assertFalse(n, People.dialable(n))
+        assertEquals("the extension is not part of who it is", People.phoneKey("+1 555 123 4567"), People.phoneKey("+1 555 123 4567 ext 12"))
+    }
+
+    @Test fun `one country's number is not another's when it is about deleting`() {
+        assertTrue(People.same("+91 98765 43210", "098765 43210"))
+        assertFalse(People.same("+91 98765 43210", "+1 987 654 3210"))
+    }
 }

@@ -174,9 +174,9 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | T-47 | A request in plain words is understood by local patterns and shown as the same row as its command: "wake me at half past six", "set a timer for ten minutes", "remind me to call the bank tomorrow at 5pm", "how many days until christmas". Nothing runs until its row is chosen. It stays under an app whose own name was typed, never offers to call someone whose name was not, and never changes the words of a message or a note. No model and no network. Added 2026-11-25. | P1 |
 | T-48 | A microphone beside the field listens once and puts the words in it, as if typed. It uses the phone's own on-device recogniser and the microphone permission, asked for on the first tap; a phone without one hands over to its own speech screen. Nothing runs until a row is chosen, and no sound is kept. Added 2026-11-25. | P1 |
 | T-49 | An app's hold menu says how often it was opened from Settle today. Only a count per app and the day are stored. Added 2026-11-25. | P2 |
-| T-50 | Another app may ask to add a shortcut, such as a web app. Settle names it and asks; added, it is found in Type by its own name, with its own picture, and a hold removes it. Shortcuts that apps offer are found by their names too, after the apps. Added 2026-11-26. | P1 |
+| T-50 | Another app may ask to add a shortcut, such as a web app. Settle names it and asks; added, it is found in Type by its own name, with its own picture, and a hold removes it. Shortcuts that apps offer are found by their names too, when no app or person has that name. Added 2026-11-26. | P1 |
 | T-51 | An app from a work or second profile says so in words, as Android names it. Added 2026-11-26. | P1 |
-| T-52 | Once a pause has passed, the app can be opened with a ten-minute timer in the clock app. Added 2026-11-26. | P2 |
+| T-52 | Withdrawn the night it was added: a timer offered by the pause screen. It repeated T-14 and moved the buttons it stood under. | |
 | T-53 | The row for `battery` says its level. Added 2026-11-26. | P2 |
 | T-54 | A name in another script is also found as it sounds in English letters (Android 10 on). Added 2026-11-26. | P1 |
 | T-43 | Holding an app offers "Hide from the list". A hidden app leaves the lists shown with nothing typed and is still found by typing its name. Settings lists hidden apps and brings them back. | P1 |
@@ -220,11 +220,11 @@ Press and hold is reserved for voice (section 10) and does nothing in this proto
 | P-33 | Recents lists people. Senders with a name or a short number are apart, under "Services", a word that is there only when there are any. Added 2026-11-26. | P1 |
 | P-34 | A row in Recents whose call or text is new has the theme's attention mark. No count. Added 2026-11-26. | P1 |
 | P-35 | A number that is nobody's, typed in search or on the dial pad, has a page to call, text or save it from. Search also finds senders by name. Added 2026-11-26. | P1 |
-| P-36 | With two SIMs in use, a hold on a person, and the dial pad, also offer this one call on the other SIM, named on the control (Android 11 on). Added 2026-11-26. | P1 |
+| P-36 | With two SIMs in use, and one of them Android's choice, a hold on a person, and the dial pad, also offer this one call on the other SIM, named on the control (Android 11 on). Added 2026-11-26. | P1 |
 | P-37 | The dial pad offers the phone's own dialler, with the number in it, for an emergency number, a code with * or #, and when calling is not allowed. Nothing is dialled from Settle. Added 2026-11-26. | P0 |
-| P-38 | A conversation can be read further back, three hundred texts at a time, and a text found by searching is gone to however old it is. Added 2026-11-26. | P1 |
-| P-39 | As the default SMS app, a hold on a person can delete all texts with them, after a second tap that says how many. By their exact numbers, never by thread. Calls stay. Added 2026-11-26. | P1 |
-| P-40 | A hold on a person can block their number, after a second tap that says what that does: on Android's own list as the default SMS app, and otherwise by opening that list with the number copied. Added 2026-11-26. | P1 |
+| P-38 | A conversation can be read further back, three hundred texts at a time up to six thousand, and so far a text found by searching is gone to. Added 2026-11-26. | P1 |
+| P-39 | As the default SMS app, a hold on a person can delete all texts with them, after a second tap that says how many. By their exact numbers, never by thread, and none that came since they were counted. Calls stay. Added 2026-11-26. | P1 |
+| P-40 | A hold on a number that is nobody's can block it. As the default SMS app it goes on Android's own list, after a second tap that says what that does. Otherwise the row says what it does: copies the number and opens that list. Added 2026-11-26. | P1 |
 | P-41 | As the default SMS app: texts from people, from services and offers have their own notification kinds, an offer is quiet unless it holds a code, several from one person are kept together, Do not disturb knows the person, and a notification can be marked read. Added 2026-11-26. | P1 |
 | P-42 | Where a text will be charged as more than one, the number of texts is said beside Send. Nothing is said for one. Added 2026-11-26. | P2 |
 

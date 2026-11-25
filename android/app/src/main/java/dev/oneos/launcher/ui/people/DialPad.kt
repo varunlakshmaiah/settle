@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.ui.platform.LocalDensity
 import dev.oneos.launcher.data.SystemApps
 import dev.oneos.launcher.ui.withSim
 import android.widget.Toast
@@ -77,7 +78,7 @@ import dev.oneos.launcher.ui.theme.Text
 @Composable
 internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) = BoxWithConstraints(Modifier.weight(1f)) {
     // N-11: on a screen too short for the keys, they scroll. Otherwise they sit at the bottom, under the thumb.
-    val short = maxHeight < 560.dp
+    val short = maxHeight < 760.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()) {
         Keys(viewModel, onOpenAppSettings, if (short) Modifier.height(12.dp) else Modifier.weight(1f))
     }
@@ -99,7 +100,9 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
     Spacer(gap)
     // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
-    matches.forEach { person ->
+    // A whole number is not a name being looked for.
+    val shown = if (number.count(Char::isDigit) >= 7) matches.take(1) else matches
+    shown.forEach { person ->
         Rule()
         Column(
             Modifier.fillMaxWidth().holdable({
@@ -119,7 +122,7 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
         }
     }
     // P-35: a number that is nobody's yet has a page too, to text or save it from.
-    if (People.dialable(number) && number.count(Char::isDigit) >= 7 && matches.none { p -> p.numbers.any { People.phoneKey(it) == People.phoneKey(number) } }) {
+    if (People.dialable(number) && number.count(Char::isDigit) >= 7 && matches.isEmpty()) {
         TextAction(stringResource(R.string.text_or_save, number), sidePadding = 0.dp, glyph = Glyph.Message) { viewModel.openNumber(number) }
     }
     if (matches.isNotEmpty()) Rule()
@@ -240,7 +243,7 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
         if (callPermission.granted) toldIfNot(context, viewModel.call(number)) else askedToCall = true
     }
     // P-36
-    if (sims.several && number.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) sims.all.firstOrNull { it != sims.forCalls }?.let { sim ->
+    if (sims.several && number.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) sims.forCalls?.let { usual -> sims.all.firstOrNull { it != usual } }?.let { sim ->
         QuietButton(withSim(context, stringResource(R.string.call_person, number), sim), Modifier.fillMaxWidth().padding(top = 8.dp), glyph = Glyph.Sim) {
             if (callPermission.granted) toldIfNot(context, viewModel.call(number, sim)) else askedToCall = true
         }

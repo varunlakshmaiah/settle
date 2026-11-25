@@ -129,7 +129,7 @@ class PeopleViewModel(
     /** P-38: how far back the open conversation is read. */
     val reach = MutableStateFlow(300)
 
-    fun earlier() { if (reach.value < 6_000) reach.value += 300 }
+    fun earlier() { if (reach.value < MOST_TEXTS) reach.value += 300 }
 
     val timeline: StateFlow<Timeline> = combine(view, reach, ::Pair).flatMapLatest { (v, far) ->
         if (v !is PeopleView.One) flowOf(Timeline())
@@ -178,12 +178,12 @@ class PeopleViewModel(
     fun delete(text: Sms) { viewModelScope.launch { sms.delete(text) } }
 
     /** P-39 */
-    fun countTexts(person: Person, then: (Int) -> Unit) { viewModelScope.launch { then(sms.count(person.numbers)) } }
+    fun findTexts(person: Person, then: (List<String>) -> Unit) { viewModelScope.launch { then(sms.rows(person.numbers)) } }
 
-    fun deleteTexts(person: Person) { viewModelScope.launch { sms.deleteAll(person.numbers) } }
+    fun deleteTexts(person: Person, rows: List<String>) { viewModelScope.launch { sms.deleteAll(rows, person.numbers) } }
 
     /** P-40 */
-    fun block(number: String, otherwise: () -> Unit) { viewModelScope.launch { if (!sms.block(number)) otherwise() } }
+    fun block(number: String, then: (Boolean) -> Unit) { viewModelScope.launch { then(sms.block(number)) } }
 
     fun fetch(text: Sms) = sms.fetch(text)
 
@@ -257,3 +257,6 @@ class PeopleViewModel(
     private fun <T> Flow<List<T>>.whileShown(): StateFlow<List<T>> =
         flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }
+
+/** P-38: as far back as a conversation is read. */
+internal const val MOST_TEXTS = 6_000

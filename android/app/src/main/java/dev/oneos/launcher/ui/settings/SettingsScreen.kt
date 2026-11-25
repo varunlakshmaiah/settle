@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.settings
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import dev.oneos.launcher.data.withTheme
 import dev.oneos.launcher.data.profileAt
 import androidx.compose.ui.platform.LocalConfiguration
@@ -339,9 +340,13 @@ fun SettingsScreen(
                     }
                     QuietButton(stringResource(R.string.texts_other_app), glyph = Glyph.Message) { systemApps.openDefaultApps() }
                 } else Explained(R.string.texts_how) {
-                    QuietButton(stringResource(R.string.texts_make), glyph = Glyph.Message, onClick = onBecomeSmsApp)
-                    Text(stringResource(R.string.reason_restricted_settings), color = theme.colors.muted)
-                    QuietButton(stringResource(R.string.open_app_info), glyph = Glyph.Info, onClick = systemApps::openAppSettings)
+                    // What to do when Android refuses, only once it has been asked and this is still here.
+                    var asked by rememberSaveable { mutableStateOf(false) }
+                    QuietButton(stringResource(R.string.texts_make), glyph = Glyph.Message) { asked = true; onBecomeSmsApp() }
+                    if (asked) {
+                        Text(stringResource(R.string.reason_restricted_settings), color = theme.colors.muted)
+                        QuietButton(stringResource(R.string.open_app_info), glyph = Glyph.Info, onClick = systemApps::openAppSettings)
+                    }
                 }
             }
 

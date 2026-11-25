@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import androidx.compose.runtime.rememberUpdatedState
 import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.ui.roomForIcons
 import androidx.compose.ui.platform.LocalDensity
@@ -183,7 +184,14 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
     // P-5: Android can report a text sent from here as failed a few seconds later.
     // Said where the text was written, and there until it is written on.
     var failed by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(viewModel) { viewModel.sendFailures.collect { failed = it } }
+    val listed by rememberUpdatedState(people)
+    LaunchedEffect(viewModel) {
+        viewModel.sendFailures.collect { key ->
+            failed = key
+            // Answered, they have left the list, and there is no row to say it on.
+            if (listed.none { People.phoneKey(it.number) == key }) Toast.makeText(context, R.string.send_failed, Toast.LENGTH_LONG).show()
+        }
+    }
     // These are asked for in People. Without one, the button here opens the person there.
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, systemApps::openAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, systemApps::openAppSettings)

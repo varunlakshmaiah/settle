@@ -105,7 +105,7 @@ object People {
      * treated as one. Use libphonenumber-style parsing if that ever matters.
      */
     fun phoneKey(number: String): String {
-        val digits = number.filter(Char::isDigit)
+        val digits = dialled(number).filter(Char::isDigit)
         return if (digits.length >= 7) digits.takeLast(10) else number.trim().lowercase()
     }
 
@@ -113,11 +113,16 @@ object People {
      * Whether [number] can be called or texted. A name's letters would be dialled as the digits of their keys: a
      * stranger (rule 2). An extension after a whole number is not a name.
      */
-    fun dialable(number: String): Boolean =
-        if (number.none(Char::isLetter)) number.any(Char::isDigit) else dialled(number).count(Char::isDigit) >= 7
+    fun dialable(number: String): Boolean = dialled(number).let { n -> n.none(Char::isLetter) && n.any(Char::isDigit) }
+
+    private val extension = Regex("""\s*[,;]?\s*(?:extn?\.?|x)\s*\d{1,6}\s*$""", RegexOption.IGNORE_CASE)
 
     /** The part of [number] that is dialled: without its extension. */
-    fun dialled(number: String): String = number.takeWhile { !it.isLetter() }.trim()
+    fun dialled(number: String): String = number.replace(extension, "").takeIf { n -> n.none(Char::isLetter) && n.count(Char::isDigit) >= 7 }?.trim() ?: number
+
+    /** Whether the two are one number, for what cannot be undone: the same ten digits, and no other country's. */
+    fun same(a: String, b: String): Boolean = phoneKey(a) == phoneKey(b) &&
+        (!a.trim().startsWith("+") || !b.trim().startsWith("+") || a.filter(Char::isDigit) == b.filter(Char::isDigit))
 
     /** A pattern that finds the number of [key] in a store however it was written. The exact match is made by key, afterwards. */
     fun loosely(key: String): String = if (key.length >= 7 && key.all(Char::isDigit)) key.takeLast(7).toList().joinToString("%", "%", "%") else key
