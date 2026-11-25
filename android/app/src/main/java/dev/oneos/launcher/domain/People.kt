@@ -52,6 +52,9 @@ sealed interface Event {
 
 data class Recent(val person: Person, val last: Event)
 
+/** Texts and calls, newest last, and whose they are. */
+data class Timeline(val person: Person? = null, val events: List<Event> = emptyList())
+
 /** How calls, texts and contacts are put together for People. Pure Kotlin. */
 object People {
 
@@ -72,6 +75,13 @@ object People {
         return (calls.filter { phoneKey(it.number) in keys }.map(Event::Rang) +
             texts.filter { phoneKey(it.address) in keys }.map(Event::Text))
             .sortedBy { it.time }
+    }
+
+    /** The number last used with [person], or their first. Never a number that is not theirs (rule 2). */
+    fun lastUsed(person: Person, timeline: List<Event>): String {
+        val keys = person.numbers.map(::phoneKey).toSet()
+        return timeline.map { if (it is Event.Text) it.sms.address else (it as Event.Rang).call.number }
+            .lastOrNull { phoneKey(it) in keys } ?: person.numbers.first()
     }
 
     /** The latest call or text with each person, newest first (P-7). */

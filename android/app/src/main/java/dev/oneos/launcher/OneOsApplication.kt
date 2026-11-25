@@ -1,5 +1,6 @@
 package dev.oneos.launcher
 
+import dev.oneos.launcher.data.Drafts
 import dev.oneos.launcher.data.Front
 import dev.oneos.launcher.data.AndroidSimRepository
 import dev.oneos.launcher.data.SimRepository
@@ -53,6 +54,7 @@ class OneOsApplication : Application() {
     val calendar: CalendarRepository by lazy { AndroidCalendarRepository(this, front) }
     val torch: Torch by lazy { AndroidTorch(this) }
     val sims: SimRepository by lazy { AndroidSimRepository(this, front) }
+    val drafts by lazy { Drafts() }
     val systemApps by lazy { SystemApps(this) }
     val widgets: WidgetsRepository by lazy { AndroidWidgetsRepository(this) }
     val seen: SeenStore by lazy { PreferencesSeenStore(this, background) }

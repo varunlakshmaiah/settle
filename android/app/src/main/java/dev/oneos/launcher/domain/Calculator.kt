@@ -16,15 +16,17 @@ object Calculator {
         if (input.length > 200 || input.none { it in "+-*/^%" } || input.none(Char::isDigit)) return null
         if (input.any { !(it.isDigit() || it in "+-*/^%.()") }) return null
         val parser = Parser(input)
-        val value = try {
-            parser.expression().takeIf { parser.atEnd() && parser.usedOperator }
+        return try {
+            parser.expression().takeIf { parser.atEnd() && parser.usedOperator && size(it) <= 100 }?.let { show(it, 12) }
         } catch (e: ArithmeticException) {
             null // division by zero, or a power too large to be worth showing
         } catch (e: NumberFormatException) {
             null
-        } ?: return null
-        return show(value, 12)
+        }
     }
+
+    /** How many digits it takes to write [value] out, on whichever side of the point is longer. */
+    private fun size(value: BigDecimal): Int = maxOf(value.precision() - value.scale(), value.scale() - value.precision())
 
     /**
      * [value] with at least [digits] digits. Its whole part is never rounded: a rounded whole number
@@ -73,7 +75,7 @@ object Calculator {
             usedOperator = true
             // Exactly: a plain conversion wraps round, and 2^4294967296 would come out as 1.
             val exponent = power().intValueExact()
-            if (exponent !in -64..64 || base.precision() * 64 > 10_000) throw ArithmeticException("too large")
+            if (exponent !in -64..64 || maxOf(base.precision(), size(base)) > 200) throw ArithmeticException("too large")
             return if (exponent >= 0) base.pow(exponent) else BigDecimal.ONE.divide(base.pow(-exponent), MathContext.DECIMAL128)
         }
 

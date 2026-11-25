@@ -1,5 +1,6 @@
 package dev.oneos.launcher.service
 
+import java.util.concurrent.ConcurrentHashMap
 import android.app.Notification
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
@@ -35,8 +36,9 @@ class OneNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val now = LocalDateTime.now()
-        // W-12: one that was asked to come back has come back, and is not held again.
-        val cameBack = sbn.key in snoozedUntil.value
+        // Android posts one that was held or put off only when its time is up. It is not held again (W-12),
+        // and the list of held ones is out of date, whatever the mode is by now.
+        val cameBack = away.remove(sbn.key)
         if (cameBack) snoozedUntil.update { it - sbn.key }
         // The mode first: working out what arrived asks Android two questions, wasted while holding is off.
         if (!cameBack && holdMode != HoldMode.Off && Holding.shouldHold(arrival(sbn), holdMode, now)) {
@@ -72,6 +74,10 @@ class OneNotificationListener : NotificationListenerService() {
 
     private fun refreshHeld() {
         held.value = runCatching { snoozedNotifications.toList() }.getOrDefault(emptyList())
+        away += held.value.map { it.key }
+        // One its app took back while it was put off never comes back to be taken out of the list.
+        val overdue = System.currentTimeMillis() - 60_000
+        snoozedUntil.update { all -> all.filterValues { it > overdue } }
     }
 
     companion object {
@@ -80,6 +86,10 @@ class OneNotificationListener : NotificationListenerService() {
 
         /** Notifications being held until the next delivery time. */
         val held = MutableStateFlow<List<StatusBarNotification>>(emptyList())
+
+        // Every key seen held or put off, until it is posted. Not the held list itself: when several come back
+        // together, posting the first takes the rest off that list before they are posted.
+        private val away = ConcurrentHashMap.newKeySet<String>()
 
         /** W-12: what the user asked to see again, and when, in milliseconds. In memory only. */
         val snoozedUntil = MutableStateFlow<Map<String, Long>>(emptyMap())

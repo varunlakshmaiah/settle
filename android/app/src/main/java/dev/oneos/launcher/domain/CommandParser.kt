@@ -151,7 +151,8 @@ object CommandParser {
         }
         alarmIn.matchEntire(line)?.let { match ->
             // An alarm rings on a whole minute. Rounded up, so it is never sooner than asked.
-            val at = now.plusSeconds((seconds(match) ?: return null) + 59L)
+            // A whole day away would ring today, since an alarm has no date.
+            val at = now.plusSeconds((seconds(match)?.takeIf { it <= 24 * 3600 - 60 } ?: return null) + 59L)
             return Command.Alarm(at.hour, at.minute, label(text, match.groups[6]))
         }
         alarm.matchEntire(line)?.let { match ->
@@ -198,18 +199,20 @@ object CommandParser {
     private fun days(words: String): Pair<Set<DayOfWeek>, String> {
         val days = sortedSetOf<DayOfWeek>()
         val parts = words.split(' ', ',').filter { it.isNotEmpty() }
+        var every = false
         val rest = parts.dropWhile { part ->
             val word = part.lowercase()
-            val named = when (word) {
-                "daily", "everyday" -> DayOfWeek.entries
-                "weekdays" -> DayOfWeek.entries.take(5)
-                "weekends" -> DayOfWeek.entries.drop(5)
+            val named = when (if (every) "every $word" else word) {
+                "daily", "everyday", "every day" -> DayOfWeek.entries
+                "weekdays", "every weekday" -> DayOfWeek.entries.take(5)
+                "weekends", "every weekend" -> DayOfWeek.entries.drop(5)
                 else -> DayOfWeek.entries.filter { day ->
                     val name = day.name.lowercase()
                     word == name || word == name.take(3) || word == name + "s"
                 }
             }
             days += named
+            every = word == "every"
             named.isNotEmpty() || word in setOf("on", "every", "and")
         }
         // "alarm 6:30 on the dot" names no day, so its words are all label.

@@ -106,7 +106,8 @@ fun TypeScreen(
 ) {
     val theme = OneTheme.current
     val query by viewModel.query.collectAsStateWithLifecycle()
-    val results by viewModel.results.collectAsStateWithLifecycle()
+    val listed by viewModel.results.collectAsStateWithLifecycle()
+    val results = listed.rows
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -248,6 +249,15 @@ fun TypeScreen(
     ) {
         Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             var field by rememberTyped(viewModel.query)
+            var enteredLine by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(enteredLine, listed, field.text) {
+                val line = enteredLine ?: return@LaunchedEffect
+                if (line != field.text) enteredLine = null
+                else if (line == listed.line) {
+                    enteredLine = null
+                    listed.rows.firstOrNull()?.let(::open)
+                }
+            }
             BasicTextField(
                 value = field,
                 onValueChange = {
@@ -264,7 +274,8 @@ fun TypeScreen(
                     imeAction = ImeAction.Go,
                 ),
                 // T-5: Enter runs the top result. It does nothing until something is typed.
-                keyboardActions = KeyboardActions(onGo = { if (query.isNotBlank()) results.firstOrNull()?.let(::open) }),
+                // Rows are worked out a moment after the line changes. Enter waits for its own line's rows.
+                keyboardActions = KeyboardActions(onGo = { enteredLine = field.text.takeIf { it.isNotBlank() } }),
                 decorationBox = { field ->
                     Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {

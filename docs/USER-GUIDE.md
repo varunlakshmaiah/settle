@@ -404,7 +404,7 @@ Shown once you have hidden an app in Type. "Remove" beside one puts it back in t
 
 ### A copy of these settings
 
-**Save to a file** writes your theme, swipes, holding, short words, links, snippets and hidden apps to a file you name in Android's file chooser. Anyone who has the file can read it, so keep it somewhere private if your snippets are. **Read from a file** adds what such a file holds to what is here: the theme and switches come from the file, and nothing you have is removed. Widgets are not in the file.
+**Save to a file** writes your theme, swipes, holding, short words, links, snippets and hidden apps to a file you name in Android's file chooser. Anyone who has the file can read it, so keep it somewhere private if your snippets are. **Read from a file** adds what such a file holds to what is here: the theme and switches come from the file, and nothing you have is removed. Where both have a short word, link or snippet of one name, yours stays. Widgets are not in the file.
 
 ### Favourite people
 

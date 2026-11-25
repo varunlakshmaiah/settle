@@ -103,7 +103,7 @@ class RestFeaturesTest {
         val after = SettingsFile.read(SettingsFile.write(mine), here)!!
         assertEquals("kept", after.snippets["Mine"])
         assertEquals(setOf("x", "a/c#0"), after.hidden)
-        assertEquals("the file wins where both have one", "a/b#0", after.aliases["t"])
+        assertEquals("what is here wins where both have one", "old", after.aliases["t"])
     }
 
     @Test fun `a file that is not Settle's changes nothing`() {

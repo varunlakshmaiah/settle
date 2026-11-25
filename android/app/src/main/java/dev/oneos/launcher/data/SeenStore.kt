@@ -41,7 +41,9 @@ class PreferencesSeenStore(context: Context, scope: CoroutineScope) : SeenStore 
     }
 
     override fun markSeen(phoneKeys: Collection<String>, upTo: Long) {
-        seen.update { it + phoneKeys.associateWith { upTo } }
-        preferences.edit().apply { phoneKeys.forEach { putLong(it, upTo) } }.apply()
+        // Never earlier than it was: an older mark can arrive late (W-11).
+        seen.update { old -> old + phoneKeys.associateWith { maxOf(upTo, old[it] ?: 0) } }
+        val now = seen.value
+        preferences.edit().apply { phoneKeys.forEach { putLong(it, now.getValue(it)) } }.apply()
     }
 }

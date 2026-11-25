@@ -1,4 +1,4 @@
-# Checklist: releases 0.4.0 to 0.8.0 (2026-11-25)
+# Checklist: releases 0.4.0 to 0.8.1 (2026-11-25)
 
 Built in one unattended session at the owner's request, from an audit of 0.3.1 and then new features. Everything below was tried on the emulator `Medium_Phone_API_37.0` with made-up contacts, texts, events and a made-up chat app. **None of it has been run on a real phone.** Nothing was installed on any phone, and nothing was pushed.
 
@@ -18,16 +18,18 @@ Built in one unattended session at the owner's request, from an audit of 0.3.1 a
 | All ten themes at normal and at the largest font | Screenshots of rest, Type, a person and Waiting |
 | The shrunk release | Driven through Type, People and Waiting |
 | 18,000 random inputs | No crash in Settle |
+| The 13 findings of an independent review of 0.8.0 | Tests that failed first for six; the device-only ones tried by hand on the emulator. The wrong-person window (finding 1) was closed by construction and not seen |
 
 ## By hand, on the phone
 
 Never read real messages or contacts into a session while doing these.
 
-- [ ] Install the 0.8.0 release over 0.3.1 with `adb install -r`. Settings, favourites and widgets are still there.
+- [ ] Install the 0.8.1 release over 0.3.1 with `adb install -r`. Settings, favourites and widgets are still there.
 - [ ] The app icon shows in Settings and in the old launcher.
 - [ ] Home, the four swipes and Back, as before. The clock is full size after using Type.
 - [ ] Type quickly with the on-screen keyboard: no letter is lost.
 - [ ] `timer 45s`, `timer 1h30`, `alarm in 5 min` and `alarm 6:30 weekdays` in this phone's clock app (K-1, T-37). Note whether it opens the clock app (K-5).
+- [ ] Call one person, then open another straight away: the page shows only the second one's texts and number.
 - [ ] A real text while its conversation is open does not come back on rest (P-6).
 - [ ] A text sent with no signal says so, and what was typed is still there (P-5).
 - [ ] A declined call says "Declined call" (P-16).

@@ -1,5 +1,6 @@
 package dev.oneos.launcher.data
 
+import android.Manifest
 import dev.oneos.launcher.R
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
@@ -78,11 +79,11 @@ interface NotificationRepository {
     /** Dismisses [note], unless something newer has taken its place (W-11). */
     fun dismiss(note: Note)
 
-    /** W-12: puts it away until [until], when Android posts it again. */
-    fun snooze(key: String, until: LocalDateTime)
+    /** W-12: puts [note] away until [until], when Android posts it again. Not something newer in its place. */
+    fun snooze(note: Note, until: LocalDateTime)
 
-    /** W-14: presses the app's own button with this title. False when it has been withdrawn. */
-    fun press(key: String, button: String): Boolean
+    /** W-14: presses the app's own button with this title. False when it or [note] has gone. */
+    fun press(note: Note, button: String): Boolean
 
     /** Dismisses every notification that can be dismissed (W-4). */
     fun dismissAll()
@@ -143,12 +144,13 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                     time = sbn.postTime,
                     clearable = sbn.isClearable,
                     playing = controller(sbn.notification)?.playbackState?.state == PlaybackState.STATE_PLAYING,
-                    code = Codes.find("$title. $full"),
+                    // The newest text first: the whole of it starts with the oldest.
+                    code = Codes.find("$title. $text") ?: Codes.find("$title. $full"),
                     canReply = replyAction(sbn.notification) != null,
                     full = full.ifEmpty { text },
                     packageName = sbn.packageName,
                     buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer) emptyList()
-                    else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category),
+                    else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category, canCall(sbn.packageName)),
                     kind = when {
                         mediaSession(sbn.notification) != null -> NoteKind.Media
                         sbn.notification.category == Notification.CATEGORY_MISSED_CALL -> NoteKind.MissedCall
@@ -173,23 +175,48 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
             action to NoteButton(
                 title = action.title?.toString().orEmpty(),
                 calls = action.semanticAction == Notification.Action.SEMANTIC_ACTION_CALL,
+                harmless = action.semanticAction in harmless,
                 typed = !action.remoteInputs.isNullOrEmpty(),
             )
         }
 
-    override fun press(key: String, button: String): Boolean {
-        val notification = OneNotificationListener.active.value[key]?.notification ?: return false
+    private val harmless = setOf(
+        Notification.Action.SEMANTIC_ACTION_MARK_AS_READ, Notification.Action.SEMANTIC_ACTION_MARK_AS_UNREAD,
+        Notification.Action.SEMANTIC_ACTION_ARCHIVE, Notification.Action.SEMANTIC_ACTION_DELETE,
+        Notification.Action.SEMANTIC_ACTION_MUTE, Notification.Action.SEMANTIC_ACTION_UNMUTE,
+    )
+
+    // Whether an app could place a call from a button: it asks to make calls, to run its own, or for the
+    // microphone. One whose permissions cannot be read is taken as able to.
+    private val callers = ConcurrentHashMap<String, Boolean>()
+
+    private fun canCall(packageName: String): Boolean = callers.getOrPut(packageName) {
+        try {
+            val asked = context.packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
+            listOf(Manifest.permission.CALL_PHONE, Manifest.permission.MANAGE_OWN_CALLS, Manifest.permission.RECORD_AUDIO).any { it in asked }
+        } catch (e: PackageManager.NameNotFoundException) {
+            true
+        }
+    }
+
+    // [note] as it still is, or null once something newer has taken its place.
+    private fun current(note: Note): Notification? =
+        OneNotificationListener.active.value[note.key]?.takeIf { it.postTime == note.time }?.notification
+
+    override fun press(note: Note, button: String): Boolean {
+        val notification = current(note) ?: return false
         // Looked for again, since the app may have changed its buttons, and only among those offered.
         val found = buttons(notification)
-        if (button !in NoteActions.offered(found.map { it.second }, notification.category)) return false
+        if (button !in NoteActions.offered(found.map { it.second }, notification.category, canCall(note.packageName))) return false
         return found.first { it.second.title == button }.first.actionIntent?.let(::send) ?: false
     }
 
-    override fun snooze(key: String, until: LocalDateTime) {
+    override fun snooze(note: Note, until: LocalDateTime) {
         val listener = OneNotificationListener.connected ?: return
+        if (current(note) == null) return
         val at = until.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        OneNotificationListener.snoozedUntil.update { it + (key to at) }
-        listener.snoozeNotification(key, (at - System.currentTimeMillis()).coerceAtLeast(1_000))
+        if (runCatching { listener.snoozeNotification(note.key, (at - System.currentTimeMillis()).coerceAtLeast(1_000)) }.isFailure) return
+        OneNotificationListener.snoozedUntil.update { it + (note.key to at) }
     }
 
     override fun reply(key: String, text: String): Boolean {
@@ -236,7 +263,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     }
 
     override fun dismiss(note: Note) {
-        if (OneNotificationListener.active.value[note.key]?.postTime == note.time) OneNotificationListener.connected?.cancelNotification(note.key)
+        if (current(note) != null) OneNotificationListener.connected?.cancelNotification(note.key)
     }
 
     override fun dismissAll() {

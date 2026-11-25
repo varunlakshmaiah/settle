@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.data.Drafts
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.domain.Leaving
 import dev.oneos.launcher.domain.Undo
@@ -32,6 +33,7 @@ class WaitingViewModel(
     private val seenStore: SeenStore,
     private val torch: Torch,
     private val settings: SettingsStore,
+    val drafts: Drafts,
 ) : ViewModel() {
 
     val torchOn: StateFlow<Boolean> = torch.on
@@ -75,10 +77,10 @@ class WaitingViewModel(
     fun dismiss(note: Note) = undo.dismiss(Leaving(note.id, note.title.ifEmpty { note.app }) { notifications.dismiss(note) })
 
     /** W-12 */
-    fun snooze(note: Note, until: LocalDateTime) = notifications.snooze(note.key, until)
+    fun snooze(note: Note, until: LocalDateTime) = notifications.snooze(note, until)
 
     /** W-14 */
-    fun press(note: Note, button: String): Boolean = notifications.press(note.key, button)
+    fun press(note: Note, button: String): Boolean = notifications.press(note, button)
 
     /** Whether holding is on (W-10), and whether this app is never held (W-15). */
     fun holding(): Boolean = settings.settings.value?.hold.let { it != null && it != HoldMode.Off }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.1 (2026-11-25)
+
+From an independent review of 0.8.0. The first two were in every release before it.
+
+- For a moment after opening a person, their page could still hold the last person's texts and number, and Call and Send would have used it (rule 2).
+- Enter pressed straight after the last letter could run the row for the line before it, a call included (rule 2). It now waits for its own line.
+- A reply half-typed in Waiting was wiped when the same person texted again. It is now the same draft as in People (P-17).
+- "Copy" could offer the older of two codes in one notification (W-8).
+- A notification that was held or put off could be held again when it came back, or stay listed after it had (W-10, W-12).
+- Putting off, or pressing an app's button, could act on a newer message that nobody had seen (W-12, W-14).
+- An app's button is offered from an app that could call only when it is known to be harmless, in any language (W-14, rule 2).
+- `alarm 6:30 every day` rang once. `alarm in 24h` rang at once (T-37).
+- A late undo could mark a conversation just read as unread (W-11).
+- Reading a settings file could replace a newer snippet of the same name. What is on the phone now wins (N-8).
+- A sum built to hide its size could crash Settle (T-11).
+- Serif's tone can be locked when Serif is only the dark theme (TH-4, TH-12). Typing on rest works straight after settings (T-15).
+
 ## 0.8.0 (2026-11-25)
 
 Fixed, all seen in ten themes at the largest font:

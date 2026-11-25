@@ -64,10 +64,13 @@ class WaitingFeaturesTest {
     @Test fun `an app's buttons are offered, but never one that calls or types`() {
         fun b(title: String, calls: Boolean = false, typed: Boolean = false) = NoteButton(title, calls, typed)
         val all = listOf(b("Reply", typed = true), b("Mark as read"), b("Call back"), b("Anrufen", calls = true), b(""), b("Archive"), b("Mute"), b("More"))
-        assertEquals(listOf("Mark as read", "Archive", "Mute"), NoteActions.offered(all, "msg"))
-        assertEquals("a word that only holds the letters", listOf("Recall"), NoteActions.offered(listOf(b("Recall")), null))
-        assertEquals(emptyList<String>(), NoteActions.offered(all, "call"))
-        assertEquals(emptyList<String>(), NoteActions.offered(all, "missed_call"))
+        assertEquals(listOf("Mark as read", "Archive", "Mute"), NoteActions.offered(all, "msg", appCanCall = false))
+        assertEquals(emptyList<String>(), NoteActions.offered(listOf(b("Callback"), b("Redial")), null, appCanCall = false))
+        assertEquals(emptyList<String>(), NoteActions.offered(all, "call", appCanCall = false))
+        assertEquals(emptyList<String>(), NoteActions.offered(all, "missed_call", appCanCall = false))
+        // In any other language, an app that can call is taken at its own word and no further.
+        val german = listOf(b("Zurückrufen"), NoteButton("Als gelesen markieren", calls = false, typed = false, harmless = true), b("Archive"))
+        assertEquals(listOf("Als gelesen markieren", "Archive"), NoteActions.offered(german, null, appCanCall = true))
     }
 
     @Test fun `a notification can be put off for an hour, to the evening or to the morning`() {

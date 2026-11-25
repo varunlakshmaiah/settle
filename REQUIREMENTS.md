@@ -222,7 +222,7 @@ The launcher does not request the camera permission and contains no camera code.
 | W-11 | A dismissed notification or person can be brought back with "Undo" for six seconds, shown at the bottom of Waiting. Until then nothing is dismissed in Android. Leaving Waiting ends the wait. A newer message in the same notification is never dismissed with the old one. "Clear all" still asks once and has no undo. Added 2026-11-25. | P1 |
 | W-12 | Holding a notification that can be dismissed offers to show it again in an hour, this evening at 6 (until 5), or tomorrow at 9. Android keeps it and posts it again. Waiting lists it under "Coming back". Added 2026-11-25. | P1 |
 | W-13 | Holding a notification with more text than its row shows offers "Show all of it". Codes (W-8) are looked for in all of it. Added 2026-11-25. | P1 |
-| W-14 | Holding a notification offers up to three of its app's own buttons ("Mark as read", "Archive"). Never one that calls, and none from the phone or messages app (rule 2). Added 2026-11-25. | P1 |
+| W-14 | Holding a notification offers up to three of its app's own buttons ("Mark as read", "Archive"). Never one that calls, and none from the phone or messages app (rule 2). From an app that could place a call, only buttons known to be harmless. Added 2026-11-25. | P1 |
 | W-15 | While holding is on (W-10), holding a notification down offers "Never hold <app>". Settings lists those apps and removes them. Added 2026-11-25. | P1 |
 
 Unless holding is turned on (W-10), notifications arrive and sound as Android normally delivers them.
@@ -260,7 +260,7 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 | ID | Requirement | Priority |
 |---|---|---|
-| N-8 | Settings can be saved to a file the user names in Android's file chooser, and read back from one. Reading one back adds to what is there and removes nothing: themes and switches come from the file, and short words, links, snippets, hidden apps and apps let through are joined. Widgets, counts of opened apps and seen marks are never in the file. Added 2026-11-25. | P2 |
+| N-8 | Settings can be saved to a file the user names in Android's file chooser, and read back from one. Reading one back adds to what is there and removes nothing: themes and switches come from the file, and short words, links, snippets, hidden apps and apps let through are joined, what is here winning where both have one. Widgets, counts of opened apps and seen marks are never in the file. Added 2026-11-25. | P2 |
 
 ### 5.11 Themes
 

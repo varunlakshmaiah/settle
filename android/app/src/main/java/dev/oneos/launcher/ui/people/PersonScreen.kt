@@ -79,7 +79,9 @@ import java.util.Date
 internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: PeopleViewModel, systemApps: SystemApps) {
     val onOpenAppSettings = systemApps::openAppSettings
     val theme = OneTheme.current
-    val timeline by viewModel.timeline.collectAsStateWithLifecycle()
+    // Until this person's own are read, the view model can still hold the last person's.
+    val shown by viewModel.timeline.collectAsStateWithLifecycle()
+    val timeline = if (shown.person == person) shown.events else emptyList()
     val sendFailed by viewModel.sendFailed.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
     val sendPermission = rememberPermission(Manifest.permission.SEND_SMS, onOpenAppSettings)
@@ -91,12 +93,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
     // Calls and texts go to the number last used with this person, shown under the name, unless
     // another of their numbers is picked below (P-14).
     var picked by rememberSaveable(person) { mutableStateOf<String?>(null) }
-    val lastUsed = when (val last = timeline.lastOrNull()) {
-        is Event.Text -> last.sms.address
-        is Event.Rang -> last.call.number
-        null -> person.numbers.first()
-    }
-    val number = picked ?: lastUsed
+    val number = picked ?: People.lastUsed(person, timeline)
     // Opening someone counts as seeing what they sent, and so does being there when the next text lands.
     LaunchedEffect(person, timeline.lastOrNull()?.time) { viewModel.seen(person) }
     val others = person.numbers.filter { People.phoneKey(it) != People.phoneKey(number) }

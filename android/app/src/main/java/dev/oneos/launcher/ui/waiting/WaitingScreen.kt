@@ -1,5 +1,6 @@
 package dev.oneos.launcher.ui.waiting
 
+import dev.oneos.launcher.data.Drafts
 import androidx.compose.ui.node.Ref
 import androidx.compose.runtime.SideEffect
 import java.time.LocalDate
@@ -219,6 +220,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 SwipeRow(swipeRight = menu.actions.drawnAs(Glyph.Phone, Glyph.Message), dismiss = menu.actions.last()) {
                     PersonWaiting(
                         recent,
+                        viewModel.drafts,
                         onOpen = { onOpenPerson(recent.person) },
                         onHold = { show(menu) },
                         onCall = { number ->
@@ -279,7 +281,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                         swipeRight = menu.actions.drop(1).filter { it.first != dismissLabel }.drawnAs(Glyph.Copy),
                         dismiss = (dismissLabel to { viewModel.dismiss(note) }).takeIf { note.clearable },
                     ) {
-                        NoteRow(note, onReply, { show(fullMenu(note)) }, whole = whole == note.id) { viewModel.open(note) }
+                        NoteRow(note, viewModel.drafts, onReply, { show(fullMenu(note)) }, whole = whole == note.id) { viewModel.open(note) }
                     }
                 }
             }
@@ -297,7 +299,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 items(waitingTheirTime, key = { "held:" + it.key }) { note ->
                     val menu = noteMenu(note, false)
                     SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
-                        NoteRow(note, onReply = null, onHold = { show(HoldMenu(menu.title, menu.actions + neverHold(note))) }, quiet = true) { viewModel.open(note) }
+                        NoteRow(note, viewModel.drafts, onReply = null, onHold = { show(HoldMenu(menu.title, menu.actions + neverHold(note))) }, quiet = true) { viewModel.open(note) }
                     }
                 }
             }
@@ -314,7 +316,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
                 items(putOff, key = { "putOff:" + it.key }) { note ->
                     val menu = noteMenu(note, false)
                     SwipeRow(swipeRight = menu.actions.drop(1).drawnAs(Glyph.Copy)) {
-                        NoteRow(note, onReply = null, onHold = { show(menu) }, quiet = true) { viewModel.open(note) }
+                        NoteRow(note, viewModel.drafts, onReply = null, onHold = { show(menu) }, quiet = true) { viewModel.open(note) }
                     }
                 }
             }
@@ -345,6 +347,7 @@ fun WaitingScreen(viewModel: WaitingViewModel, systemApps: SystemApps, onOpenPer
 @Composable
 private fun PersonWaiting(
     recent: Recent,
+    drafts: Drafts,
     onOpen: () -> Unit,
     onHold: () -> Unit,
     onCall: (String) -> Unit,
@@ -377,15 +380,16 @@ private fun PersonWaiting(
                 Modifier.padding(vertical = 12.dp),
             ) { onCall(last.call.number) }
             is Event.Text -> {
-                var reply by rememberSaveable(last.sms.time) { mutableStateOf("") }
+                // P-17: the same draft as in People, so another text from them does not wipe it.
+                val reply = drafts[recent.person]
                 // Rule 2: the text is sent only from the tap on Send, a control that names the send.
                 ReplyBox(
                     reply,
-                    onValueChange = { reply = it },
+                    onValueChange = { drafts[recent.person] = it },
                     hint = stringResource(R.string.text_person, name),
                     send = stringResource(R.string.send_to_person, name),
                     modifier = Modifier.padding(top = 12.dp),
-                ) { if (onSend(last.sms.address, reply.trim())) reply = "" }
+                ) { if (onSend(last.sms.address, reply.trim())) drafts[recent.person] = "" }
             }
         }
     }
@@ -397,11 +401,11 @@ private fun PersonWaiting(
  * [quiet] draws a held notification, which has neither.
  */
 @Composable
-private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> Unit, quiet: Boolean = false, whole: Boolean = false, onClick: () -> Unit) {
+private fun NoteRow(note: Note, drafts: Drafts, onReply: ((String) -> Boolean)?, onHold: () -> Unit, quiet: Boolean = false, whole: Boolean = false, onClick: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
-    var replying by rememberSaveable(note.key) { mutableStateOf(false) }
-    var reply by rememberSaveable(note.key) { mutableStateOf("") }
+    var replying by rememberSaveable(note.key) { mutableStateOf(drafts[note.key].isNotEmpty()) }
+    val reply = drafts[note.key]
     Column(Modifier.fillMaxWidth().background(theme.colors.ground)) {
         Rule()
         Row(
@@ -439,12 +443,12 @@ private fun NoteRow(note: Note, onReply: ((String) -> Boolean)?, onHold: () -> U
             // Rule 2: the reply goes only from the tap on Send, a control that names the send and who it is to.
             ReplyBox(
                 reply,
-                onValueChange = { reply = it },
+                onValueChange = { drafts[note.key] = it },
                 hint = stringResource(R.string.reply_to, note.title),
                 send = stringResource(R.string.send_to_person, note.title),
             ) {
                 if (onReply.invoke(reply.trim())) {
-                    reply = ""
+                    drafts[note.key] = ""
                     replying = false
                 }
             }

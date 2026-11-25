@@ -13,6 +13,9 @@ object SettingsFile {
 
     private const val MARK = "settle"
 
+    // The four swipes. A hand-edited file must not give rest itself an app to open (G-9).
+    private val swipes = setOf("Type", "People", "Waiting", "Camera")
+
     fun write(settings: Settings): String {
         val p = Properties()
         p[MARK] = "1"
@@ -47,10 +50,11 @@ object SettingsFile {
             gestureHint = p.getProperty("hint")?.toBooleanStrictOrNull() ?: onto.gestureHint,
             hold = named<HoldMode>(p.getProperty("hold"), onto.hold),
             wallpaper = p.getProperty("wallpaper")?.toBooleanStrictOrNull() ?: onto.wallpaper,
-            swipeApps = onto.swipeApps + under("swipe."),
-            aliases = onto.aliases + under("alias."),
-            links = onto.links + under("link."),
-            snippets = onto.snippets + under("snippet."),
+            swipeApps = onto.swipeApps + under("swipe.").filterKeys { it in swipes },
+            // What is here wins, so reading a file never loses anything typed on this phone.
+            aliases = under("alias.") + onto.aliases,
+            links = under("link.") + onto.links,
+            snippets = under("snippet.") + onto.snippets,
             hidden = onto.hidden + under("hidden.").keys,
             letThrough = onto.letThrough + under("through.").keys,
         )

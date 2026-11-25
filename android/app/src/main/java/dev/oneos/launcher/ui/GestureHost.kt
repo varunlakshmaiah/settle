@@ -213,7 +213,7 @@ fun GestureHost(
     val scrollConnection = remember(state) { HostScrollConnection(state) }
 
     // Restarting on a new drag cancels the animation, so the screen never fights the finger.
-    LaunchedEffect(state.destination, state.dragging) {
+    LaunchedEffect(state.destination, state.dragging, state.settingsOpen) {
         if (state.dragging) return@LaunchedEffect
         state.animateToDestination()
         // T-15: keys reach rest only while something there has focus, and leaving Type clears it.

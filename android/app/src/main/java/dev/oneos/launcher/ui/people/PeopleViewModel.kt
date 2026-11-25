@@ -1,9 +1,10 @@
 package dev.oneos.launcher.ui.people
 
+import dev.oneos.launcher.domain.Timeline
+import dev.oneos.launcher.data.Drafts
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.delay
 import dev.oneos.launcher.data.ChatLink
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.oneos.launcher.data.CallLogRepository
@@ -43,6 +44,7 @@ class PeopleViewModel(
     private val callLog: CallLogRepository,
     private val sms: SmsRepository,
     private val seenStore: SeenStore,
+    private val drafts: Drafts,
     unanswered: Flow<List<Recent>>,
 ) : ViewModel() {
 
@@ -92,24 +94,17 @@ class PeopleViewModel(
         }.combine(contacts.contacts) { texts, people -> People.withPeople(people, texts) }
     }.whileShown()
 
-    // P-17: half-written texts, by person. In memory only (rule 3).
-    private val drafts = mutableStateMapOf<String, String>()
+    fun draft(person: Person): String = drafts[person]
 
-    private fun draftKey(person: Person) = People.phoneKey(person.numbers.first())
-
-    fun draft(person: Person): String = drafts[draftKey(person)].orEmpty()
-
-    fun setDraft(person: Person, text: String) {
-        if (text.isEmpty()) drafts.remove(draftKey(person)) else drafts[draftKey(person)] = text
-    }
+    fun setDraft(person: Person, text: String) { drafts[person] = text }
 
     suspend fun chats(person: Person): List<ChatLink> = person.contactId?.let { contacts.chats(it) }.orEmpty()
 
     /** Texts and calls with the open person, newest last (P-2, P-4). New ones appear as they arrive (P-6). */
-    val timeline: StateFlow<List<Event>> = view.flatMapLatest { v ->
-        if (v !is PeopleView.One) flowOf(emptyList())
-        else combine(callLog.calls, sms.thread(v.person.numbers)) { calls, texts -> People.timeline(v.person, calls, texts) }
-    }.whileShown()
+    val timeline: StateFlow<Timeline> = view.flatMapLatest { v ->
+        if (v !is PeopleView.One) flowOf(Timeline())
+        else combine(callLog.calls, sms.thread(v.person.numbers)) { calls, texts -> Timeline(v.person, People.timeline(v.person, calls, texts)) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Timeline())
 
     init {
         viewModelScope.launch { sms.sendFailures.collect { failedFor.value = it } }

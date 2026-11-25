@@ -151,7 +151,9 @@ As built in M2 (`data/PhoneData.kt`, `domain/People.kt`, `ui/people/`):
 - **A person's number:** calls and texts go to the number last used with that person, shown under their name. Choosing between numbers is P-11.
 - **Limits read:** 500 calls, 1,000 recent texts for the list, 300 texts per thread.
 - **People's own navigation** (list, one person, dial pad) is state in `PeopleViewModel`. Back returns to the list first, then to rest. Leaving People by any route returns it to the list.
-- **Drafts** (P-17) are a map in `PeopleViewModel`, so they last as long as the process and are never in saved state or on disk.
+- **A person's timeline** carries whose it is (`Timeline`), and the screen shows it only for that person. The view model can still hold the last person's for a moment.
+- **Enter in Type** runs the top row only when the rows belong to the line in the field (`TypeList.line`).
+- **Drafts** (P-17, `data/Drafts.kt`) are one map shared by People and Waiting, so they last as long as the process and are never in saved state or on disk.
 - **Message search** (P-19) is one `LIKE` query on the message store per pause in typing, with `%` and `_` escaped.
 - **Chat links** (P-20) are the rows chat apps add to a contact. `People.opensConversation` lets through only types that name a profile, contact, message or chat and never one that names a call, because opening a call row places the call at once.
 - **Repositories are created once** in `OneOsApplication` and passed to the view models.
@@ -201,7 +203,8 @@ As built in M3 (`service/OneNotificationListener.kt`, `data/NotificationReposito
 - The one flow of people waiting is built in `OneOsApplication.unanswered` and shared by `RestViewModel` and `WaitingViewModel`.
 - **Undo** (W-11, `domain/Undo.kt`): a dismissal is hidden at once and done after six seconds (longer when the phone asks for more time for accessibility), or on leaving Waiting. What is hidden and dismissed is a key *and* its time, so a newer message under the same key is never taken with the old one.
 - **Putting off** (W-12) is Android's snooze. When each comes back is kept in memory, so after a restart the time is not shown.
-- **Buttons** (W-14) are found again by title when pressed, and only among those `NoteActions.offered` lets through.
+- **Coming back:** `OneNotificationListener.away` holds every key seen held or put off until it is posted, so one that comes back is never held again, also after a restart or when several come back together.
+- **Buttons** (W-14) from an app that asks to make calls, run its own calls or use the microphone are offered only when marked harmless or known by title, since titles come in any language. They are found again by title when pressed, and only among those `NoteActions.offered` lets through.
 - A running notification with no words, as the API 37 clock app posts for a timer, shows as "In progress".
 - Sideways swipe-to-dismiss is `SwipeToDismiss` in `ui/Controls.kt`, with a TalkBack action of the same name.
 

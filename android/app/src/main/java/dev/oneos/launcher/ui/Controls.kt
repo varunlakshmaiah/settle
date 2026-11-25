@@ -445,7 +445,6 @@ fun ReplyBox(
     }
 }
 
-/** A text input in the theme's control shape, with a hint shown while it is empty. */
 /**
  * What is typed into a field that [source] also holds. The field itself says what is typed, and takes
  * from [source] only what was put there from elsewhere. Redrawing it from a collected [source] instead
@@ -461,6 +460,7 @@ fun rememberTyped(source: StateFlow<String>): MutableState<TextFieldValue> {
     return typed
 }
 
+/** A text input in the theme's control shape, with a hint shown while it is empty. */
 @Composable
 fun Field(
     value: String,

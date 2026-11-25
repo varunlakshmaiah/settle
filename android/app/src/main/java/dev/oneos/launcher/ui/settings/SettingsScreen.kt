@@ -94,7 +94,7 @@ fun SettingsScreen(
             }
 
             // TH-4: only Serif has tones.
-            if (settings.theme == ThemeName.Serif) {
+            if (settings.theme == ThemeName.Serif || settings.darkTheme == ThemeName.Serif) {
                 item { Section(R.string.settings_tone) }
                 items(ToneLock.entries) { lock ->
                     Choice(stringResource(toneLabel(lock)), chosen = settings.toneLock == lock) {

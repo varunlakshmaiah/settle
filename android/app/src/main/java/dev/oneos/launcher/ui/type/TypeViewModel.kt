@@ -100,6 +100,9 @@ sealed interface TypeResult {
     data class Shortcut(val shortcut: AppShortcut) : TypeResult
 }
 
+/** The rows for one typed [line]. Enter runs the top one only while that is still the line (rule 2). */
+data class TypeList(val line: String = "", val rows: List<TypeResult> = emptyList())
+
 /** What Type needs besides the query and the lists of apps, people and events (T-17 to T-33). */
 data class TypeExtras(
     /** How many recent calls and texts there are with each number, by [People.phoneKey] (T-20). */
@@ -333,25 +336,25 @@ class TypeViewModel(
     private var topShortcuts: Pair<App, List<AppShortcut>>? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val results: StateFlow<List<TypeResult>> = combine(
+    val results: StateFlow<TypeList> = combine(
         combine(apps.apps, usage.counts, ::Pair), contacts.contacts, calendar.upcoming, torch.on, combine(query, extras, recent, ::Triple),
     ) { (allApps, counts), people, events, torchOn, (q, extra, lines) ->
         val found = typeResults(q, allApps, counts, people, events, torchOn, extras = extra)
-        if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent) } + found else found
+        TypeList(q, if (q.isBlank()) lines.map { TypeResult.Example(it, R.string.type_recent) } + found else found)
     }
         // T-19: the shortcuts of the best-matching app go straight under it.
-        .mapLatest { list ->
+        .mapLatest { (line, list) ->
             val at = list.indexOfFirst { it is TypeResult.Installed }
-            if (query.value.isBlank()) topShortcuts = null
-            if (query.value.isBlank() || at < 0) return@mapLatest list
+            if (line.isBlank()) topShortcuts = null
+            if (line.isBlank() || at < 0) return@mapLatest TypeList(line, list)
             val app = (list[at] as TypeResult.Installed).app
             val found = topShortcuts?.takeIf { it.first == app } ?: (app to apps.shortcuts(app)).also { topShortcuts = it }
             val shortcuts = found.second.take(4).map(TypeResult::Shortcut)
-            list.take(at + 1) + shortcuts + list.drop(at + 1)
+            TypeList(line, list.take(at + 1) + shortcuts + list.drop(at + 1))
         }
         .flowOn(Dispatchers.Default)
         // Eagerly, so the list is ready before the first swipe up and stays current.
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, TypeList())
 
     suspend fun icon(app: App): ImageBitmap? = apps.icon(app)
 
