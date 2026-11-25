@@ -27,6 +27,29 @@ Looked at on the emulator in all ten themes, at normal size and at font scale 2.
 - [ ] Icons are clear at arm's length and in daylight, in the theme you use.
 - [ ] With TalkBack, a row reads the same as before: the icons are silent.
 
+## 0.10.0 (features A to C)
+
+Built in one go on 2026-11-25 at the owner's request, on the emulator only. Shown by unit tests, by the device tests (`android/device-tests.sh`), and by hand on the emulator where the table says so. Measured: reading texts takes a third of the time with a limit (22.9 to 7.6 ms over 40,000 texts, on a copy of the query on a desktop); the fonts are 1.8 MB, not 3.3, and 120 screens look the same; a startup profile of Settle's own code made no clear difference (408, 400 and 433 ms without, 382, 379 and 432 with), so it is not shipped; 0.3.1, 0.9.0 and this start alike under the same conditions.
+
+| What | How it was shown |
+|---|---|
+| Rule 2, on every screen that can call or send | Device tests, and a planted fault they caught |
+| Pause before opening, favourites, dismissed list, quiet hours, profiles, never held, slider, details, SIM choice, sharing, speech, locking, wide layouts | Device tests on made-up data |
+| Clock and date taps, pause, double tap, sharing, plain requests, Hindi, landscape | By hand on the emulator |
+| Two SIMs, and a real microphone | **Not shown.** The emulator has one SIM and no recogniser |
+
+- [ ] Quiet hours overnight: what can wait is held and arrives in the morning. A call, a message and an alarm come through.
+- [ ] A profile takes over and leaves at its hours, with Settle in front and behind.
+- [ ] Someone never held: a mail from them comes at once while holding is on.
+- [ ] **Two SIMs:** choose one for a contact. The call button names it and the call goes out on it; a text too. Take that SIM out: the call goes by Android's default and the button says so.
+- [ ] Speak "set a timer for ten minutes": the words appear and nothing runs until the row is tapped. The microphone's green dot goes when it stops.
+- [ ] Double tap turns the screen off. The banking apps you use still open.
+- [ ] Pause before opening, from Type and from a swipe.
+- [ ] Share text from a browser to Settle. It is a draft, and is not sent.
+- [ ] Turn with the phone, with a half-written text on screen: it is still there.
+- [ ] Hindi, read by someone who speaks it.
+- [ ] The brightness slider, at both ends.
+
 ## By hand, on the phone
 
 Never read real messages or contacts into a session while doing these.

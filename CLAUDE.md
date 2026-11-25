@@ -33,6 +33,8 @@ On 2026-11-15, at the owner's request, three themes (Garden, Clear, Bloom, TH-11
 
 On 2026-11-25, at the owner's request, an audit of 0.3.1 was fixed and features added, as releases 0.4.0 to 0.8.1: wrong answers and timers, lost letters, shared reading of the phone's data, shrunk releases, an app icon, T-37 to T-44, P-16 to P-20, W-11 to W-15, R-7, R-8, D-3, N-8, TH-7 and TH-12. On the emulator only. `docs/november-checklist.md` says what was shown and what is left to do by hand. They were merged into `main` on 2026-11-25. Only 0.8.1 is tagged (`v0.8.1`, on GitHub's Releases page with its APK). 0.9.0 (icons, TH-13) is on the branch `design/icons`, not merged or tagged, and is on the phone: it opened and drew without a crash, and its hand checks are open.
 
+Later on 2026-11-25 the owner asked for three lists of work in one go: features (A), quality (B) and larger changes (C). They are release 0.10.0 on the branch `features/abc`, on the emulator only: T-45 to T-49, W-7, W-16 to W-18, P-11, P-21 to P-24, R-9, R-10, N-9 to N-12. Not built, and to be asked about: Settle as the default SMS app (open decision 3), since picture messages cannot be tested on an emulator and a fault there loses them.
+
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 
 Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 and then M5 to be built regardless. Those problems are unknown and unfixed. Ask the owner what they were.
@@ -70,6 +72,7 @@ cd android && ./gradlew installDebug       # install on the connected phone
 cd android && ./gradlew test               # unit tests
 cd android && ./gradlew assembleRelease    # signed release APK, shrunk by R8, see below
 cd android && ./gradlew lintDebug          # no errors expected
+cd android && ./device-tests.sh emulator-5554   # rule 2, features and 120 stored screens; refuses a phone
 ```
 
 The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.
@@ -91,6 +94,8 @@ Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Co
 
 - One activity. Compose for all UI. State in ViewModels, exposed as flows.
 - `SystemApps` is the only code that launches another app to do a job.
+- Never run `connectedAndroidTest`: it runs on every device attached, and would replace the release on the phone. Use `device-tests.sh`.
+- Every string is in `values/` and `values-hi/`; lint fails if one is missing.
 - Text a view model also holds is drawn with `rememberTyped` (`ui/Controls.kt`), never from a collected flow: letters typed quickly are lost.
 - Repositories are the only code that touches Android data APIs. They sit behind interfaces so screens can be tested with fakes.
 - `CommandParser`, `RestCardRanker` and `Search` are pure Kotlin with unit tests.

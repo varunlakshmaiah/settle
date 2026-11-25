@@ -42,7 +42,7 @@ A launcher with no app grid, no badges and no counts, where calls, texts and not
 - Every theme supplies colours, type, shape, and a variant for three components: the resting layout, the favourites layout, and the gesture hint. A theme may change how something looks, never what a screen contains or what a gesture does.
 - All appearance comes from `OneTheme`. Screen code holds no literal colour, font, text size or corner shape. The project does not use Material theming for colours or type.
 - Text contrast of at least 4.5:1 and touch targets of at least 48 dp in every theme. A unit test enforces the contrast.
-- Not built, and not to be built without the requirements changing first: voice, an AI router, network features, chat-app integration, a built-in camera or alarm scheduler.
+- Not built, and not to be built without the requirements changing first: a model that answers requests, network features, chat-app integration, a built-in camera or alarm scheduler, the default SMS role. Requests in plain words and speech are understood on the phone.
 
 ## Brand Commitments
 
