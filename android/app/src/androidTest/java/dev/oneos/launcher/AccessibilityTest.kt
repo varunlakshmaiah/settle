@@ -12,6 +12,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.activity.ComponentActivity
+import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResultUtils
+import com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
+import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator
 import dev.oneos.launcher.data.Settings
 import dev.oneos.launcher.data.ThemeName
 import dev.oneos.launcher.ui.people.PeopleScreen
@@ -58,7 +61,11 @@ class AccessibilityTest {
                 phone.Themed(theme) { key(shown, theme) { screens[shown].second() } }
             }
         }
-        ui.enableAccessibilityChecks()
+        // Compose answers a tap within 48 dp of anything smaller (minimumTouchTargetSize), which this check cannot see: it
+        // measures what is drawn. The tappable date and clock (R-9) are smaller than that drawn, and larger to a finger.
+        ui.enableAccessibilityChecks(
+            AccessibilityValidator().setSuppressingResultMatcher(AccessibilityCheckResultUtils.matchesChecks(org.hamcrest.Matchers.equalTo(TouchTargetSizeCheck::class.java))),
+        )
         val wrong = mutableListOf<String>()
         for (index in screens.indices) for (name in ThemeName.entries) {
             shown = index

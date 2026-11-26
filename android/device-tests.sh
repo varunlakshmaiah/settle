@@ -15,9 +15,15 @@ $ADB install -r -t app/build/outputs/apk/debug/app-debug.apk >/dev/null
 $ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >/dev/null
 $ADB shell input keyevent KEYCODE_WAKEUP
 $ADB shell wm dismiss-keyguard
-# The stored screens show the slider where this puts it.
+# The stored screens show the brightness slider, which needs this, where this puts it.
+$ADB shell appops set dev.oneos.launcher WRITE_SETTINGS allow
 $ADB shell settings put system screen_brightness 10
-for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR RECORD_AUDIO; do $ADB shell pm grant dev.oneos.launcher android.permission.$p; done
+# As if the user had allowed each. Those the SMS role brings are among them: given back by TextsTest, the role would
+# otherwise take them away again, and Android stops Settle, and the tests in it, when it does.
+for p in CALL_PHONE SEND_SMS READ_CONTACTS READ_CALL_LOG READ_SMS READ_CALENDAR RECORD_AUDIO RECEIVE_SMS RECEIVE_MMS RECEIVE_WAP_PUSH READ_PHONE_STATE POST_NOTIFICATIONS; do
+  $ADB shell pm grant dev.oneos.launcher android.permission.$p
+  $ADB shell pm set-permission-flags dev.oneos.launcher android.permission.$p user-set
+done
 # The tests use made-up data. This is the launcher itself, with the phone's own. Looked at from the install on, since
 # Android opens its home app again at once, and after two crashes Settle shows its plain screen.
 $ADB shell am start -n dev.oneos.launcher/.LauncherActivity >/dev/null
