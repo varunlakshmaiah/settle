@@ -368,3 +368,11 @@ A field whose text a view model also holds is drawn with `rememberTyped` (`ui/Co
 - **Package visibility:** with the existing `<queries>` for launcher activities, the picker showed widgets from apps across the alphabet, System UI included, on the API 37 emulator on 2026-11-15. It was not compared entry by entry with `dumpsys appwidget`. If an app's widgets are missing on a phone, add a `<queries>` entry for `android.appwidget.action.APPWIDGET_UPDATE`; never `QUERY_ALL_PACKAGES`.
 - **Holding a widget** (`holdFirst` in `WidgetsScreen.kt`) watches the touch in the initial pass, before the widget's own view. A tap or a move past the touch slop is left alone; a finger still for the long-press time opens the menu, and the rest of that touch is consumed, which sends the widget a cancel.
 - Leaving Settle for a setup screen resets the gesture host to rest (L-3), so after setup the user lands on rest, not on Widgets.
+
+## Startup profile (N-1)
+
+`android/app/src/main/baseline-prof.txt` lists the Settle methods that the emulator used while opening the resting screen, Type, People, a person and Waiting with a debug build (`pm dump-profiles --dump-classes-and-methods`, lines under `dev/oneos/launcher/` only). The release build carries it, mapped through R8, so Android compiles that code ahead of the first use after an update. On the emulator the fastest cold starts went from about 1.6 s to about 1.2 s; the spread there is wide, and it has not been measured on a phone. Record it again when screens change a lot. Methods that no longer exist are ignored.
+
+## Sending a picture (P-43)
+
+People saves the chosen picture, made small enough for the operator, into the phone's store as a message on its way out, then asks `SendPicture` in the `:messages` process to send it. That process reads the message back from the store, writes the bytes Android needs (`Mms.sendRequest`) and hands them over through `PduProvider` in memory. Android's report moves it to sent or failed. Nothing but the store holds the picture (rule 3).

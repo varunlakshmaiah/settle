@@ -5,6 +5,7 @@
 On the emulator only.
 
 - As the default SMS app, a picture can be sent: "Add a picture" opens Android's photo picker, and "Send to" the person sends it with any words (P-43). The emulator has no operator, so only a real phone can show that it arrives.
+- Settle's own code is compiled ahead after an update, from a profile recorded on the emulator. Its fastest cold starts there went from about 1.6 s to 1.2 s (N-1). Not measured on a phone.
 
 ## 0.11.1 (2026-11-26)
 
