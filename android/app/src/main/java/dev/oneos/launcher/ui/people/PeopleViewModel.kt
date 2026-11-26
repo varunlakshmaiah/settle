@@ -253,6 +253,14 @@ class PeopleViewModel(
         settings.settings.value?.let { settings.set(it.copy(chatsOnRest = if (on) it.chatsOnRest + id else it.chatsOnRest - id)) }
     }
 
+    /** R-13 */
+    fun repliesLater(person: Person): Boolean = person.contactId in settings.settings.value?.replyLater.orEmpty()
+
+    fun setReplyLater(person: Person, on: Boolean) {
+        val id = person.contactId ?: return
+        settings.settings.value?.let { settings.set(it.copy(replyLater = if (on) it.replyLater + (id to System.currentTimeMillis()) else it.replyLater - id)) }
+    }
+
     suspend fun photo(person: Person) = contacts.photo(person)
 
     fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)

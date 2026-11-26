@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (branch `features/reminders`)
+
+On the emulator only.
+
+- A reminder to call or text someone takes the card: `remind me to call mum at 6` saves an event, and from two hours before it the card says "Call Mum at 6:00" with "Call Mum" (R-12).
+- "Reply later" in the hold menu of someone's newest text keeps it on the card until you text them back (R-13).
+
 ## 0.12.0 (2026-11-26)
 
 On the emulator only.

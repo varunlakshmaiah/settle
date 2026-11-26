@@ -152,6 +152,9 @@
     <string name="chats_off_rest">इनकी चैट होम स्क्रीन पर न दिखाएँ</string>
     <string name="chats_on_rest_row">%1$s की चैट होम स्क्रीन पर दिखती हैं</string>
     <string name="rest_reply">%1$s को जवाब दें</string>
+    <string name="reply_later">बाद में जवाब दें</string>
+    <string name="reply_later_off">जवाब की याद न दिलाएँ</string>
+    <string name="reply_later_done">जवाब देने तक %1$s होम स्क्रीन पर रहेंगे</string>
     <string name="rest_birthday">आज %1$s का जन्मदिन है।</string>
     <string name="rest_join">मीटिंग में जुड़ें</string>
     <string name="rest_not_this">यह नहीं</string>

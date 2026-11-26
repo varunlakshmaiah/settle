@@ -22,6 +22,7 @@ import dev.oneos.launcher.ui.people.PeopleView
 import dev.oneos.launcher.ui.rest.RestScreen
 import dev.oneos.launcher.ui.type.TypeScreen
 import dev.oneos.launcher.ui.waiting.WaitingScreen
+import dev.oneos.launcher.domain.CalendarEvent
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -139,6 +140,20 @@ class SafetyTest {
         assertTrue(phone.quiet)
         ui.onNodeWithText("Call Asha").performClick()
         assertEquals(listOf("5550100001"), phone.placed)
+    }
+
+    // R-12: a reminder to call shows "Call Cy" and calls only from that tap.
+    @Test fun aReminderToCallCallsOnlyFromItsButton() {
+        phone.unanswered.value = emptyList()
+        val start = System.currentTimeMillis() + 30 * 60_000
+        phone.events.value = listOf(CalendarEvent(9, "Call Cy", start, start + 3_600_000, allDay = false))
+        val rest = phone.rest
+        ui.setContent { phone.Themed { RestScreen(LocalDateTime.of(2026, 11, 11, 12, 0), rest, true, {}, {}, {}, {}, {}, {}) } }
+        appears("Call Cy")
+        swipeEverywhere()
+        assertTrue(phone.quiet)
+        ui.onNodeWithText("Call Cy").performClick()
+        assertEquals(listOf("5550100003"), phone.placed)
     }
 
     @Test fun enterOpensAPersonAndCopiesANumber() {

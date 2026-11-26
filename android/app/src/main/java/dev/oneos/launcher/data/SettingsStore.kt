@@ -51,6 +51,8 @@ data class Settings(
     val peopleThrough: Set<Long> = emptySet(),
     /** R-11: the ids of contacts whose chat messages may take the resting card. */
     val chatsOnRest: Set<Long> = emptySet(),
+    /** R-13: contact id to when the user chose to reply to them later. Only the id and the time. */
+    val replyLater: Map<Long, Long> = emptyMap(),
     /** P-24: contact id to the SIM for their calls and texts. */
     val simFor: Map<Long, Int> = emptyMap(),
     /** N-11: turn with the phone. */
@@ -129,6 +131,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 peopleThrough = preferences.getStringSet("peopleThrough", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
                 chatsOnRest = preferences.getStringSet("chatsOnRest", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
                 simFor = stored("sim.").mapNotNull { (id, sim) -> (id.toLongOrNull() ?: return@mapNotNull null) to (sim.toIntOrNull() ?: return@mapNotNull null) }.toMap(),
+                replyLater = stored("later.").mapNotNull { (id, at) -> (id.toLongOrNull() ?: return@mapNotNull null) to (at.toLongOrNull() ?: return@mapNotNull null) }.toMap(),
                 rotate = preferences.getBoolean("rotate", false),
                 doubleTapLock = preferences.getBoolean("doubleTapLock", false),
                 profiles = ProfileName.entries.mapNotNull { name -> Profile.decode(preferences.getString("profile." + name.name, null))?.let { name to it } }.toMap(),
@@ -153,6 +156,8 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putString("quiet", settings.quiet?.toString())
             .apply { preferences.all.keys.filter { it.startsWith("sim.") }.forEach(::remove) }
             .apply { settings.simFor.forEach { (id, sim) -> putString("sim.$id", sim.toString()) } }
+            .apply { preferences.all.keys.filter { it.startsWith("later.") }.forEach(::remove) }
+            .apply { settings.replyLater.forEach { (id, at) -> putString("later.$id", at.toString()) } }
             .putBoolean("rotate", settings.rotate)
             .putBoolean("doubleTapLock", settings.doubleTapLock)
             .putStringSet("peopleThrough", settings.peopleThrough.map(Long::toString).toSet())

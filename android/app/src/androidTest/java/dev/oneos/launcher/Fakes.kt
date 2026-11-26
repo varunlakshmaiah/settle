@@ -116,7 +116,8 @@ class Phone {
         override fun opened(appKey: String) = Unit
         override fun openedToday(appKey: String) = 0
     }
-    val calendar = object : CalendarRepository { override val upcoming = flowOf(emptyList<CalendarEvent>()) }
+    val events = MutableStateFlow(emptyList<CalendarEvent>())
+    val calendar = object : CalendarRepository { override val upcoming = events }
     val torch = object : Torch {
         override val on = MutableStateFlow(false)
         override fun set(on: Boolean) = true
@@ -147,7 +148,7 @@ class Phone {
     val drafts = Drafts()
 
     val people get() = PeopleViewModel(contacts, callLog, sms, seen, drafts, settings, unanswered)
-    val rest get() = RestViewModel(unanswered, contacts, calendar, callLog, systemApps, notifications, settings)
+    val rest get() = RestViewModel(unanswered, contacts, calendar, callLog, systemApps, notifications, settings, sms.recent)
     val waiting get() = WaitingViewModel(unanswered, notifications, callLog, sms, seen, torch, settings, drafts, apps)
     val type get() = TypeViewModel(apps, contacts, calendar, callLog, sms, torch, systemApps, usage, settings)
 

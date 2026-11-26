@@ -152,6 +152,9 @@
     <string name="chats_off_rest">Stop showing their chats on the resting screen</string>
     <string name="chats_on_rest_row">%1$s\'s chats show on the resting screen</string>
     <string name="rest_reply">Reply to %1$s</string>
+    <string name="reply_later">Reply later</string>
+    <string name="reply_later_off">Don\'t remind me to reply</string>
+    <string name="reply_later_done">%1$s stays on the resting screen until you reply</string>
     <string name="rest_birthday">Today is %1$s\'s birthday.</string>
     <string name="rest_join">Join the meeting</string>
     <string name="rest_not_this">Not this</string>

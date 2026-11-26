@@ -23,6 +23,8 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | R-4 | Gesture hint naming the four swipes, in the theme's style; can be hidden |
 | R-5 | No app icons, badges or counts |
 | R-11 | Chat messages from people you choose on the card, "Open in <app>" |
+| R-12 | A reminder to call or text someone ("remind me to call mum at 6") on the card with "Call Mum" or "Text Mum" |
+| R-13 | "Reply later" on a text keeps it on the card until you reply |
 | R-10 | Double tap to turn the screen off |
 | R-9 | Tap the clock for alarms, the date for today's events |
 | R-7 | A contact's birthday today on the card |

@@ -229,8 +229,8 @@ class FeatureTest {
             ui.waitForIdle()
             return phone.shown.last().actions
         }
-        assertEquals(listOf("Copy text", "Forward this text", "Delete this text"), held().map { it.label })
-        ui.runOnIdle { phone.shown.last().actions.last().run() }
+        assertEquals(listOf("Copy text", "Forward this text", "Delete this text", "Reply later"), held().map { it.label })
+        ui.runOnIdle { phone.shown.last().actions.first { it.label == "Delete this text" }.run() }
         assertEquals("asked again, and not done", listOf("Delete this text for good"), phone.shown.last().actions.map { it.label })
         assertTrue(phone.deleted.isEmpty())
         ui.runOnIdle { phone.shown.last().actions.single().run() }
@@ -242,7 +242,7 @@ class FeatureTest {
         openBen()
         ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
         ui.waitForIdle()
-        assertEquals(listOf("Copy text", "Forward this text"), phone.shown.last().actions.map { it.label })
+        assertEquals(listOf("Copy text", "Forward this text", "Reply later"), phone.shown.last().actions.map { it.label })
     }
 
     @Test fun aPictureMessageIsFetchedByATapAndAGroupIsNamed() {
@@ -366,6 +366,28 @@ class FeatureTest {
         assertTrue(phone.quiet)
     }
 
+    // R-13
+    @Test fun aTextCanBeKeptToReplyToLater() {
+        openBen()
+        ui.onNodeWithText("Are we still on for Friday").performTouchInput { longClick() }
+        ui.waitForIdle()
+        ui.runOnIdle { phone.shown.last().actions.first { it.label == "Reply later" }.run() }
+        assertEquals(setOf(2L), phone.settings.settings.value?.replyLater?.keys)
+        assertTrue(phone.quiet)
+    }
+
+    @Test fun aTextToReplyToLaterStaysOnTheCardUntilNotThis() {
+        phone.settings.set(Settings(replyLater = mapOf(2L to 0L)))
+        // Read, it is no longer an unread text, and still on the card.
+        phone.unanswered.value = emptyList()
+        val rest = phone.rest
+        ui.setContent { phone.Themed { RestScreen(LocalDateTime.of(2026, 11, 11, 12, 0), rest, false, {}, {}, {}, {}, {}, {}) } }
+        appears("Reply to Ben")
+        ui.onNodeWithText("Not this").performClick()
+        ui.waitUntil(5_000) { phone.settings.settings.value?.replyLater.isNullOrEmpty() }
+        assertTrue(phone.quiet)
+    }
+
     @Test fun theClockOffersWhatTheGesturesDo() {
         val rest = phone.rest
         ui.setContent { phone.Themed { RestScreen(LocalDateTime.of(2026, 11, 11, 12, 0), rest, false, {}, {}, {}, {}, {}, {}) } }
@@ -411,8 +433,8 @@ class FeatureTest {
         ui.onNodeWithText("Code 482913, https://track.example.com/a").performTouchInput { longClick() }
         ui.waitForIdle()
         val actions = phone.shown.last().actions
-        assertEquals(listOf("Copy 482913", "Open track.example.com\nhttps://track.example.com/a", "Copy text", "Forward this text"), actions.map { it.label })
-        ui.runOnIdle { actions.last().run() }
+        assertEquals(listOf("Copy 482913", "Open track.example.com\nhttps://track.example.com/a", "Copy text", "Forward this text", "Reply later"), actions.map { it.label })
+        ui.runOnIdle { actions.first { it.label == "Forward this text" }.run() }
         appears("Who is it for?")
         assertTrue(phone.quiet)
     }

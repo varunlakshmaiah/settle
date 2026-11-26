@@ -79,6 +79,10 @@ Each item has two controls:
 | Alarm | Open the alarm list | Opens your clock app's alarms |
 | Low battery | Open battery settings | Opens Android's battery page |
 
+**Reminders to call or text.** Type `remind me to call mum at 6` and save the event in your calendar app. From two hours before until the event ends, the card shows it with "Call Mum" (or "Text Mum" for `text`). Tapping "Call Mum" calls her; nothing happens without that tap. If she has more than one number, it opens her conversation so you choose. This works when the event's name starts with call, ring, phone, text, message or SMS, followed by a name only one contact has.
+
+**Reply later.** Hold someone's newest text and choose "Reply later". It stays on the card, after unread texts, with "Reply to <name>", until you send them a text, from Settle or any other app. "Not this" on that card lets it go for good, and so does "Don't remind me to reply" in the same hold menu. This works for contacts only.
+
 **Chats from people you choose.** Chat apps are left off the card, except for people you pick: hold someone in People and choose "Show their chats on the resting screen". A message from them in a chat app (not a group) then shows on the card, after texts. It is found by the name the chat app gives the sender, so that must match their name in your contacts. Settle needs notification access for this, as Waiting does. Settings lists who you chose; tap one to stop. Nothing of the message is kept.
 
 **"Not this"** hides the item and shows the next one. It does not answer anything: the item stays in Waiting, and comes back to the card if Settle restarts.

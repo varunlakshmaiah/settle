@@ -257,7 +257,12 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
                 if (older == null || !sameDay(older.time, event.time)) DayLabel(event.time)
                 when (event) {
                     // Only under the newest thing here, so one failed text cannot be sent twice.
-                    is Event.Text -> Bubble(event, showSim, viewModel, systemApps, smsApp, shortName, sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { dialable && index == 0 && !event.sms.isPictureMessage }) {
+                    is Event.Text -> Bubble(
+                        event, showSim, viewModel, systemApps, smsApp, shortName,
+                        sendAgain = stringResource(R.string.send_again_to_person, shortName).takeIf { dialable && index == 0 && !event.sms.isPictureMessage },
+                        // R-13: on the newest text, when it is theirs.
+                        later = { replyLater(context, viewModel, person, shortName) }.takeIf { index == 0 && dialable && person.contactId != null && event.sms.status == SmsStatus.Received },
+                    ) {
                         if (sendPermission.granted) viewModel.send(number, event.sms.body, sims.chosenFor(person)) else askedToSend = true
                     }
                     is Event.Rang -> CallLine(event, showSim)
@@ -361,7 +366,7 @@ internal fun BackRow(
 }
 
 @Composable
-private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewModel, systemApps: SystemApps, smsApp: Boolean, shortName: String, sendAgain: String?, onSendAgain: () -> Unit) {
+private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewModel, systemApps: SystemApps, smsApp: Boolean, shortName: String, sendAgain: String?, later: (() -> HoldAction)? = null, onSendAgain: () -> Unit) {
     val theme = OneTheme.current
     val context = LocalContext.current
     val mine = event.sms.status != SmsStatus.Received
@@ -397,7 +402,8 @@ private fun Bubble(event: Event.Text, showSim: Boolean, viewModel: PeopleViewMod
         Box(
             Modifier
                 .widthIn(max = 270.dp)
-                .holdOnly { if (actions.isNotEmpty()) show(HoldMenu(title, actions)) }
+                // Asked at the hold, so it says what is true now.
+                .holdOnly { (actions + listOfNotNull(later?.invoke())).let { if (it.isNotEmpty()) show(HoldMenu(title, it)) } }
                 .semantics(mergeDescendants = true) { customActions = actions.map { CustomAccessibilityAction(it.label) { it.run(); true } } }
                 .then(
                     if (mine) Modifier.raised(theme.shape.bubbleSent).clip(theme.shape.bubbleSent).background(theme.colors.accent)
@@ -500,3 +506,11 @@ private fun sameDay(a: Long, b: Long): Boolean {
     fun day(time: Long) = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
     return day(a) == day(b)
 }
+
+/** R-13: "Reply later" puts them on the resting card until a text to them is sent; the other undoes it. */
+private fun replyLater(context: android.content.Context, viewModel: PeopleViewModel, person: Person, shortName: String): HoldAction =
+    if (viewModel.repliesLater(person)) HoldAction(context.getString(R.string.reply_later_off), Glyph.Cross) { viewModel.setReplyLater(person, false) }
+    else HoldAction(context.getString(R.string.reply_later), Glyph.Hourglass) {
+        viewModel.setReplyLater(person, true)
+        Toast.makeText(context, context.getString(R.string.reply_later_done, shortName), Toast.LENGTH_SHORT).show()
+    }

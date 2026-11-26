@@ -20,6 +20,9 @@ import dev.oneos.launcher.domain.CalendarEvent
 import dev.oneos.launcher.domain.Recent
 import dev.oneos.launcher.domain.RestCard
 import dev.oneos.launcher.domain.RestCardRanker
+import dev.oneos.launcher.domain.Reminders
+import dev.oneos.launcher.domain.Sms
+import kotlinx.coroutines.flow.flowOf
 import dev.oneos.launcher.domain.SettingsPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -40,7 +43,8 @@ class RestViewModel(
     private val callLog: CallLogRepository,
     private val systemApps: SystemApps,
     private val notifications: NotificationRepository,
-    settings: SettingsStore,
+    private val settings: SettingsStore,
+    texts: Flow<List<Sms>> = flowOf(emptyList()),
 ) : ViewModel() {
 
     // Kept only while the launcher process lives: "Not this" hides a card, it does not answer it.
@@ -66,17 +70,31 @@ class RestViewModel(
         if (ids.isEmpty()) emptyList() else chatCards(people.filter { it.contactId in ids }, notes)
     }.distinctUntilChanged().onStart { emit(emptyList()) }
 
+    // R-13: only while anyone is marked.
+    private val replyLater = combine(contacts.contacts, settings.settings, texts) { people, stored, sms ->
+        val marked = stored?.replyLater.orEmpty()
+        if (marked.isEmpty()) emptyList() else RestCardRanker.replyLater(marked, people, sms)
+    }.distinctUntilChanged().onStart { emit(emptyList()) }
+
+    private val people = contacts.contacts.onStart { emit(emptyList()) }
+
     /** The one item for the resting card, or null for none (R-2). Runs only while rest is on screen. */
-    val card: StateFlow<RestCard?> = combine(unanswered, calendar.upcoming, minutes, notThese, combine(birthdays, chats, ::Pair)) { waiting, events, now, skip, (born, chatting) ->
+    val card: StateFlow<RestCard?> = combine(unanswered, calendar.upcoming, minutes, notThese, combine(birthdays, chats, replyLater, people, ::Quad)) { waiting, events, now, skip, (born, chatting, later, everyone) ->
         val alarm = systemApps.nextAlarm()?.takeIf { it - now in 0..ALARM_WINDOW }
         val low = systemApps.lowBattery()
         // Charged, the next low battery is a new one.
         if (low == null) notThese.update { all -> all.filterNot { it is RestCard.BatteryLow }.toSet() }
-        RestCardRanker.pick(waiting, Agenda.upNext(events, now, EVENT_WINDOW), alarm, skip, low, born, chatting)
+        // R-12: a reminder to call or text stays from its start to its end, as well as the two hours before.
+        val coming = Agenda.upNext(events, now, EVENT_WINDOW)
+        val due = events.filter { !it.allDay && it.begin <= now && now < it.end && it !in coming && Reminders.of(it.title, everyone) != null }
+        RestCardRanker.pick(waiting, due + coming, alarm, skip, low, born, chatting, everyone, later)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** R-3: show the next candidate. */
-    fun notThis(card: RestCard) = notThese.update { it + card }
+    /** R-3: show the next candidate. R-13: one the user asked for is let go of, not only hidden. */
+    fun notThis(card: RestCard) {
+        if (card is RestCard.ReplyLater) card.person.contactId?.let { id -> settings.settings.value?.let { settings.set(it.copy(replyLater = it.replyLater - id)) } }
+        notThese.update { it + card }
+    }
 
     fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)
 
@@ -109,3 +127,5 @@ class RestViewModel(
 fun chatCards(chosen: List<Person>, notes: List<Note>): List<RestCard.Chat> = notes
     .mapNotNull { note -> val from = note.chat?.trim() ?: return@mapNotNull null; chosen.firstOrNull { it.name.trim().equals(from, ignoreCase = true) }?.let { RestCard.Chat(it, note.app, note.text, note.key, note.time) } }
     .groupBy { it.person }.map { (_, theirs) -> theirs.maxBy { it.time } }
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
