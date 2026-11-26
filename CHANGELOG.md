@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased (branch `features/night`)
+## 0.11.0 (2026-11-26)
+
+The night's work and the SMS role, at the owner's request before any of it was checked by hand. On the emulator only. The SMS role stays off until it is asked for in settings.
+
+### Night of 2026-11-26
 
 From research on other launchers and an audit of this one (`docs/night-2026-11-26.md`). On the emulator only.
 
@@ -36,7 +40,7 @@ From research on other launchers and an audit of this one (`docs/night-2026-11-2
 - Twelve findings of a third review: codes in more of the ways banks write them, lengths of three parts, a group chat's reply kept while others write, and only the phone's own notices going with a person who was dismissed (T-7, W-4, W-8, W-9).
 - Eight findings of a fourth review, tried on 80 made-up bank, delivery and login texts and 117 typed lines (T-7, W-4, W-8).
 
-## Unreleased (branch `features/sms-app`)
+### Default SMS app
 
 Settle can be the phone's default SMS app (P-25 to P-31). It is not until the user asks in settings and agrees in Android's own dialog; before that Settle is not even in Android's list of SMS apps.
 
