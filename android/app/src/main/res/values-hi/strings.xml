@@ -268,7 +268,7 @@
     <string name="coin_heads">चित</string>
     <string name="coin_tails">पट</string>
     <string name="settings_texts">मैसेज</string>
-    <string name="texts_how">जब तक Settle डिफ़ॉल्ट SMS ऐप है, Google Messages की RCS चैट बंद रहती हैं, क्योंकि Android उन्हें किसी और ऐप को नहीं देता। तब Settle आपके मैसेज सेव करता और बताता है, और उन्हें मिटा सकता है। वह तस्वीर या ग्रुप मैसेज नहीं भेजता।</string>
+    <string name="texts_how">जब तक Settle डिफ़ॉल्ट SMS ऐप है, Google Messages की RCS चैट बंद रहती हैं, क्योंकि Android उन्हें किसी और ऐप को नहीं देता। तब Settle आपके मैसेज सेव करता और बताता है, और उन्हें मिटा सकता है। वह एक बार में एक तस्वीर भेजता है, ग्रुप मैसेज नहीं।</string>
     <string name="texts_make">Settle को डिफ़ॉल्ट SMS ऐप बनाएँ</string>
     <string name="texts_is">Settle डिफ़ॉल्ट SMS ऐप है। इस दौरान RCS चैट बंद रहती हैं। मैसेज फ़ोन में ही सेव रहते हैं, जहाँ बाद में चुना गया कोई भी SMS ऐप उन्हें देख सकेगा।</string>
     <string name="texts_allow_notices">मैसेज के नोटिफ़िकेशन की अनुमति दें</string>
@@ -524,4 +524,7 @@
     <string name="help_event">कैलेंडर ऐप में इवेंट जोड़ता है</string>
     <string name="help_dnd">“परेशान न करें” चालू या बंद</string>
     <string name="help_media">रोकता है; play, next, previous भी</string>
+    <string name="picture_add">तस्वीर जोड़ें</string>
+    <string name="picture_remove">तस्वीर हटाएँ</string>
+    <string name="picture_to_send">भेजने के लिए तस्वीर</string>
 </resources>

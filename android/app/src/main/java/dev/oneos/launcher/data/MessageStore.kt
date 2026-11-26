@@ -82,6 +82,73 @@ class MessageStore(private val context: Context) {
                 "${Sms.TYPE} IN (${Sms.MESSAGE_TYPE_OUTBOX}, ${Sms.MESSAGE_TYPE_QUEUED}) AND ${Sms.DATE} < ?", arrayOf((now - 10 * 60_000).toString()),
             )
         }
+        // Picture messages keep their time in seconds.
+        if (mine) quietly {
+            store.update(
+                Mms.CONTENT_URI, ContentValues().apply { put(Mms.MESSAGE_BOX, Mms.MESSAGE_BOX_FAILED) },
+                "${Mms.MESSAGE_BOX} = ${Mms.MESSAGE_BOX_OUTBOX} AND ${Mms.DATE} < ?", arrayOf(((now - 10 * 60_000) / 1000).toString()),
+            )
+        }
+    }
+
+    /**
+     * P-43: a picture message on its way out, with [words] if any. In the box for drafts until every part is there, then in
+     * the outbox. Null when the store would not take it.
+     */
+    fun sendingPicture(to: String, words: String, picture: ByteArray, subscription: Int?): Uri? {
+        val row = insert(
+            Mms.Draft.CONTENT_URI,
+            ContentValues().apply {
+                put(Mms.MESSAGE_TYPE, SEND)
+                put(Mms.CONTENT_TYPE, "application/vnd.wap.multipart.related")
+                put(Mms.MMS_VERSION, 0x12)
+                put(Mms.THREAD_ID, quietly { Telephony.Threads.getOrCreateThreadId(context, to) } ?: 0L)
+                put(Mms.DATE, System.currentTimeMillis() / 1000)
+                put(Mms.READ, 1)
+                put(Mms.SEEN, 1)
+                subscription?.let { put(Mms.SUBSCRIPTION_ID, it) }
+            },
+        ) ?: return null
+        address(row, to, TO)
+        address(row, "insert-address-token", FROM)
+        val text = words.takeIf(String::isNotBlank)
+        val smil = "<smil><head><layout><root-layout/><region id=\"Image\" top=\"0\" left=\"0\" height=\"80%\" width=\"100%\" fit=\"meet\"/>" +
+            "<region id=\"Text\" top=\"80%\" left=\"0\" height=\"20%\" width=\"100%\" fit=\"scroll\"/></layout></head><body><par dur=\"5000ms\">" +
+            "<img src=\"image.jpg\" region=\"Image\"/>" + (if (text != null) "<text src=\"text.txt\" region=\"Text\"/>" else "") + "</par></body></smil>"
+        val parts = listOfNotNull(
+            MmsPart("application/smil", Charsets.UTF_8, "smil.xml", "<smil>", "smil.xml", smil.toByteArray()),
+            MmsPart("image/jpeg", null, "image.jpg", "<image>", "image.jpg", picture),
+            text?.let { MmsPart("text/plain", Charsets.UTF_8, "text.txt", "<text>", "text.txt", it.toByteArray()) },
+        )
+        val whole = parts.withIndex().all { (n, part) -> part(row, n, part) } &&
+            again { store.update(row, ContentValues().apply { put(Mms.MESSAGE_BOX, Mms.MESSAGE_BOX_OUTBOX) }, null, null).takeIf { it > 0 } } != null
+        if (!whole) quietly { store.delete(row, null, null) }
+        return row.takeIf { whole }
+    }
+
+    /** P-43: what Android is to send for the picture message in [row], or null when it is not one on its way out. */
+    fun pdu(row: Uri): Pair<ByteArray, Int>? = quietly {
+        val id = ContentUris.parseId(row)
+        val subscription = store.query(row, arrayOf(Mms.MESSAGE_BOX, Mms.SUBSCRIPTION_ID), null, null, null)?.use { c ->
+            if (c.moveToFirst() && c.getInt(0) == Mms.MESSAGE_BOX_OUTBOX) c.getInt(1) else null
+        } ?: return@quietly null
+        val to = addresses(id).filter { it.first == TO }.map { it.second }.ifEmpty { return@quietly null }
+        val parts = store.query(Uri.parse("content://mms/$id/part"), arrayOf(Mms.Part._ID, Mms.Part.CONTENT_TYPE, Mms.Part.NAME, Mms.Part.CONTENT_ID, Mms.Part.CONTENT_LOCATION, Mms.Part.TEXT), null, null, Mms.Part.SEQ)?.use { c ->
+            val found = mutableListOf<MmsPart>()
+            while (c.moveToNext()) {
+                val type = c.getString(1).orEmpty()
+                val data: ByteArray = if (type == "text/plain" || type == "application/smil") c.getString(5).orEmpty().toByteArray()
+                else store.openInputStream(Uri.parse("content://mms/part/" + c.getLong(0)))?.use { it.readBytes() } ?: return@quietly null
+                found += MmsPart(type, Charsets.UTF_8, c.getString(2), c.getString(3), c.getString(4), data)
+            }
+            found
+        } ?: return@quietly null
+        dev.oneos.launcher.domain.Mms.sendRequest(to, parts, "T" + System.currentTimeMillis().toString(36) + id) to subscription
+    }
+
+    /** P-43: Android's report on a picture message. Only one still on its way out is changed. */
+    fun pictureSent(row: Uri, ok: Boolean) {
+        again { store.update(row, ContentValues().apply { put(Mms.MESSAGE_BOX, if (ok) Mms.MESSAGE_BOX_SENT else Mms.MESSAGE_BOX_FAILED) }, "${Mms.MESSAGE_BOX} = ${Mms.MESSAGE_BOX_OUTBOX}", null) }
     }
 
     /** P-28: whether [notice] is here already. The operator sends it again until it is told the message was fetched. */
@@ -285,6 +352,7 @@ class MessageStore(private val context: Context) {
         /** What the store calls a notice, and a message that was fetched. */
         const val NOTICE = 130
         const val MESSAGE = 132
+        const val SEND = 128
 
         const val FROM = 137
         const val TO = 151

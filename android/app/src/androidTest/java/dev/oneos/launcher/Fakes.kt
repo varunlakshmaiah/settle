@@ -87,6 +87,7 @@ class Phone {
         override suspend fun block(number: String): Boolean { blocked += number; return true }
         override fun thread(numbers: List<String>, limit: Int) = texts.map { all -> all.filter { People.phoneKey(it.address) in numbers.map(People::phoneKey) } }
         override fun send(number: String, text: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to text; return sendWorks }
+        override fun sendPicture(number: String, text: String, picture: String, sim: Sim?): Boolean { sent += (number + (sim?.let { "@" + it.subscriptionId } ?: "")) to "$text [$picture]"; return sendWorks }
     }
     val seen = object : SeenStore {
         override val seen = MutableStateFlow(emptyMap<String, Long>())

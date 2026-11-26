@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import dev.oneos.launcher.service.SmsSent
+import dev.oneos.launcher.service.SendPicture
 import dev.oneos.launcher.service.Fetch
 import dev.oneos.launcher.R
 import android.provider.ContactsContract
@@ -141,6 +142,9 @@ interface SmsRepository {
 
     /** Sends a text. Only ever called from a tap on a control that names the send (rule 2). */
     fun send(number: String, text: String, sim: Sim? = null): Boolean
+
+    /** P-43: sends [picture] (a content address) with [text], only as the default SMS app. Rule 2, as [send]. */
+    fun sendPicture(number: String, text: String, picture: String, sim: Sim? = null): Boolean
 }
 
 /**
@@ -560,6 +564,47 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
             if (!send(to, text, sim, row)) if (row != null) store.sent(row, ok = false) else sendFailures.tryEmit(People.phoneKey(number))
         }
         return true
+    }
+
+    override fun sendPicture(number: String, text: String, picture: String, sim: Sim?): Boolean {
+        if (!mine || !People.dialable(number)) return false
+        val to = PhoneNumberUtils.stripSeparators(People.dialled(number))
+        work.launch {
+            val row = smaller(Uri.parse(picture), sim)?.let { store.sendingPicture(to, text, it, sim?.subscriptionId) }
+            if (row == null) sendFailures.tryEmit(People.phoneKey(number)) else SendPicture.send(context, row)
+        }
+        return true
+    }
+
+    /** P-43: the picture as a JPEG no bigger than the operator takes, turned the way it was taken. */
+    private fun smaller(from: Uri, sim: Sim?): ByteArray? = try {
+        val manager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) context.getSystemService(SmsManager::class.java).let { if (sim == null) it else it.createForSubscriptionId(sim.subscriptionId) }
+        else @Suppress("DEPRECATION") if (sim == null) SmsManager.getDefault() else SmsManager.getSmsManagerForSubscriptionId(sim.subscriptionId)
+        // Room for the words and the rest of the message.
+        val most = (manager.carrierConfigValues?.getInt(SmsManager.MMS_CONFIG_MAX_MESSAGE_SIZE)?.takeIf { it > 0 } ?: 300_000) - 8_000
+        var side = 1_600
+        var found: ByteArray? = null
+        while (found == null && side >= 320) {
+            val bitmap = android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(context.contentResolver, from)) { decoder, info, _ ->
+                val scale = minOf(1f, side.toFloat() / maxOf(info.size.width, info.size.height))
+                decoder.setTargetSize(maxOf(1, (info.size.width * scale).toInt()), maxOf(1, (info.size.height * scale).toInt()))
+                decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+            for (quality in intArrayOf(85, 70, 55)) {
+                val out = java.io.ByteArrayOutputStream()
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, out)
+                if (out.size() <= most) { found = out.toByteArray(); break }
+            }
+            bitmap.recycle()
+            side = side * 2 / 3
+        }
+        found
+    } catch (e: IOException) {
+        null
+    } catch (e: RuntimeException) {
+        null
+    } catch (e: OutOfMemoryError) {
+        null
     }
 
     private fun send(number: String, text: String, sim: Sim?, row: Uri?): Boolean = try {

@@ -262,6 +262,11 @@ class PeopleViewModel(
         failedFor.value = if (accepted) null else People.phoneKey(number)
     }
 
+    /** P-43, as [send]. */
+    fun sendPicture(number: String, text: String, picture: String, sim: Sim? = null): Boolean = sms.sendPicture(number, text, picture, sim).also { accepted ->
+        failedFor.value = if (accepted) null else People.phoneKey(number)
+    }
+
     private fun <T> Flow<List<T>>.whileShown(): StateFlow<List<T>> =
         flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }

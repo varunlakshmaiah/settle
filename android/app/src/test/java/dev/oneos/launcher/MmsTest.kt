@@ -153,4 +153,26 @@ class MmsTest {
         assertTrue(Mms.fetched("T1").isNotEmpty())
         assertNotNull(Mms.notice(notice()))
     }
+
+    @Test fun `a picture message to send reads back whole`() {
+        val big = ByteArray(40_000) { (it % 251).toByte() }
+        val parts = listOf(
+            dev.oneos.launcher.domain.MmsPart("application/smil", Charsets.UTF_8, "smil.xml", "<smil>", "smil.xml", "<smil/>".toByteArray()),
+            dev.oneos.launcher.domain.MmsPart("text/plain", Charsets.UTF_8, "text.txt", "<text>", "text.txt", "Hello तुम".toByteArray()),
+            dev.oneos.launcher.domain.MmsPart("image/jpeg", null, "image.jpg", "<image>", "image.jpg", big),
+        )
+        val pdu = Mms.sendRequest(listOf("+15550100002", "5550100003"), parts, "T9")
+        assertEquals("a send request", 0x80, pdu[1].toInt() and 0xFF)
+        // Read as if it had arrived, by the reader written for what operators send.
+        val read = whole(Mms.message(pdu.copyOf().also { it[1] = 0x84.toByte() }))
+        assertEquals(listOf("+15550100002", "5550100003"), read.to)
+        assertEquals("application/vnd.wap.multipart.related", read.contentType)
+        assertEquals(listOf("application/smil", "text/plain", "image/jpeg"), read.parts.map { it.type })
+        assertEquals("Hello तुम", read.words)
+        assertArrayEquals(big, read.parts[2].data)
+        assertEquals(listOf("<smil>", "<text>", "<image>"), read.parts.map { it.contentId })
+        assertEquals("image.jpg", read.parts[2].location)
+    }
+
+    private fun <T> whole(value: T?): T { assertNotNull(value); return value!! }
 }

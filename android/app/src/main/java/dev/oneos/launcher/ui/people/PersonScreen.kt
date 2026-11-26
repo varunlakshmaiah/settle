@@ -1,6 +1,10 @@
 package dev.oneos.launcher.ui.people
 
 import android.telephony.SmsMessage
+import androidx.compose.foundation.layout.Spacer
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.compose.rememberLauncherForActivityResult
 import dev.oneos.launcher.domain.InText
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.ImageBitmap
@@ -284,30 +288,52 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
     }
+    // P-43: as the default SMS app, a picture can go with it. Android's own picker: Settle sees only the one chosen.
+    var picture by rememberSaveable(person) { mutableStateOf<String?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { chosen -> if (chosen != null) picture = chosen.toString() }
+    val addPicture: @Composable () -> Unit = {
+        if (smsApp && picture == null) QuietButton(stringResource(R.string.picture_add), glyph = Glyph.Image) {
+            pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
     // Rule 2: a text is sent only from this tap, on a control that names the send. It is there only
-    // once something is typed: an empty field has nothing to send.
+    // once something is typed or a picture chosen: an empty field has nothing to send.
     val send: @Composable (Modifier) -> Unit = { modifier ->
         // P-42: how many it will be charged as, when that is more than one.
         val parts = remember(reply) { if (reply.length < 60) 1 else SmsMessage.calculateLength(reply, false)[0] }
-        if (reply.isNotBlank()) Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-          if (parts > 1) Text(stringResource(R.string.text_parts, parts), style = theme.type.label, color = theme.colors.muted)
+        if (reply.isNotBlank() || picture != null) Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+          if (parts > 1 && picture == null) Text(stringResource(R.string.text_parts, parts), style = theme.type.label, color = theme.colors.muted)
           PrimaryButton(stringResource(R.string.send_to_person, shortName), glyph = Glyph.Send) {
             if (sendPermission.granted) {
-                if (viewModel.send(number, reply.trim(), sims.chosenFor(person))) viewModel.setDraft(person, "")
+                val with = picture
+                val accepted = if (with != null) viewModel.sendPicture(number, reply.trim(), with, sims.chosenFor(person)) else viewModel.send(number, reply.trim(), sims.chosenFor(person))
+                if (accepted) { viewModel.setDraft(person, ""); picture = null }
             } else {
                 askedToSend = true
             }
         }
         }
     }
+    picture?.let { chosen ->
+        Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val shown by produceState<ImageBitmap?>(null, chosen) { value = viewModel.picture(chosen) }
+            shown?.let { Image(it, stringResource(R.string.picture_to_send), Modifier.size(72.dp).clip(theme.shape.iconTile), contentScale = ContentScale.Crop) }
+            QuietButton(stringResource(R.string.picture_remove), glyph = Glyph.Cross) { picture = null }
+        }
+    }
     // A bank or a shop that sends under a name takes no answer.
     if (!dialable) Text(stringResource(R.string.no_reply_to, shortName), style = theme.type.label, color = theme.colors.muted)
     else if (short) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         field(Modifier.weight(1f))
+        addPicture()
         send(Modifier)
     } else {
         field(Modifier.fillMaxWidth())
-        send(Modifier.align(Alignment.End).padding(top = 8.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            addPicture()
+            Spacer(Modifier.weight(1f))
+            send(Modifier)
+        }
     }
 }
 

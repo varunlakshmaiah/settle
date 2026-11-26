@@ -131,6 +131,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | P-33 to P-35 | Services apart, a mark for what is new, a page for any number |
 | T-50 to T-54 | Web apps and shortcuts in Type; work apps named; battery level; Hindi names in English letters |
 | W-19 | Clear one app's notifications, or open their settings |
+| P-43 | Send a picture, as the default SMS app |
 | P-36 to P-41 | One call on the other SIM; the phone's own dialler for emergencies and codes; earlier texts; delete a conversation; block; quieter offers |
 | P-25 to P-31 | Settle as the default SMS app (off until chosen): saves and announces texts, picture messages, read state, deleting, links |
 | P-21 | Choose favourites in Settle |

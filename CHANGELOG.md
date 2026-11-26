@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+On the emulator only.
+
+- As the default SMS app, a picture can be sent: "Add a picture" opens Android's photo picker, and "Send to" the person sends it with any words (P-43). The emulator has no operator, so only a real phone can show that it arrives.
+
 ## 0.11.1 (2026-11-26)
 
 On the emulator only.

@@ -268,7 +268,7 @@
     <string name="coin_heads">Heads</string>
     <string name="coin_tails">Tails</string>
     <string name="settings_texts">Texts</string>
-    <string name="texts_how">RCS chats in Google Messages stop while Settle is the default SMS app, because Android gives them to no other app. Settle then saves and announces your texts, and can delete them. It does not send pictures or group messages.</string>
+    <string name="texts_how">RCS chats in Google Messages stop while Settle is the default SMS app, because Android gives them to no other app. Settle then saves and announces your texts, and can delete them. It sends one picture at a time, and no group messages.</string>
     <string name="texts_make">Make Settle the default SMS app</string>
     <string name="texts_is">Settle is the default SMS app. RCS chats are off while it is. Texts are kept in the phone’s own store, where any SMS app you choose later will find them.</string>
     <string name="texts_allow_notices">Allow notifications for texts</string>
@@ -524,4 +524,7 @@
     <string name="help_event">Adds an event in the calendar app</string>
     <string name="help_dnd">Switches Do not disturb</string>
     <string name="help_media">Pause, play, next, previous</string>
+    <string name="picture_add">Add a picture</string>
+    <string name="picture_remove">Remove picture</string>
+    <string name="picture_to_send">Picture to send</string>
 </resources>

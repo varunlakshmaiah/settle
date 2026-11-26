@@ -143,6 +143,10 @@
             android:exported="false"
             android:process=":messages" />
         <receiver
+            android:name=".service.SendPicture"
+            android:exported="false"
+            android:process=":messages" />
+        <receiver
             android:name=".service.MarkRead"
             android:exported="false"
             android:process=":messages" />

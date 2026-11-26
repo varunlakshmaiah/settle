@@ -50,6 +50,49 @@ object Mms {
     fun fetched(transactionId: String): ByteArray =
         byteArrayOf(0x8C.toByte(), 0x83.toByte(), 0x98.toByte()) + transactionId.toByteArray() + byteArrayOf(0, 0x8D.toByte(), 0x92.toByte(), 0x95.toByte(), 0x81.toByte())
 
+    /**
+     * P-43: a picture message for Android to send to [to] (M-Send.req). Android fills in the sender. Parts are text/plain,
+     * application/smil or an image, each with a name and a content id.
+     */
+    fun sendRequest(to: List<String>, parts: List<MmsPart>, transactionId: String): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        fun text(s: String) { out.write(s.toByteArray()); out.write(0) }
+        out.write(byteArrayOf(0x8C.toByte(), 0x80.toByte(), 0x98.toByte())); text(transactionId)
+        out.write(byteArrayOf(0x8D.toByte(), 0x92.toByte(), 0x89.toByte(), 1, 0x81.toByte())) // version 1.2, from: Android's to fill in
+        to.forEach { out.write(0x97); text(if ('@' in it) it else "$it/TYPE=PLMN") }
+        out.write(byteArrayOf(0x8A.toByte(), 0x80.toByte(), 0x86.toByte(), 0x81.toByte(), 0x90.toByte(), 0x81.toByte())) // personal, no reports
+        out.write(0x84)
+        val smil = parts.firstOrNull { it.type == "application/smil" }
+        out.write(valued(if (smil == null) byteArrayOf(0xA3.toByte()) else byteArrayOf(0xB3.toByte(), 0x89.toByte()) + terminated("application/smil") + byteArrayOf(0x8A.toByte()) + terminated(smil.contentId.orEmpty())))
+        out.write(uintvar(parts.size))
+        parts.forEach { part ->
+            val type = when (part.type) {
+                "text/plain" -> byteArrayOf(0x83.toByte(), 0x81.toByte(), 0xEA.toByte()) // in UTF-8
+                "image/jpeg" -> byteArrayOf(0x9E.toByte())
+                "image/png" -> byteArrayOf(0xA0.toByte())
+                "image/gif" -> byteArrayOf(0x9D.toByte())
+                else -> terminated(part.type)
+            } + (part.name?.let { byteArrayOf(0x85.toByte()) + terminated(it) } ?: ByteArray(0))
+            val headers = valued(type) +
+                (part.contentId?.let { byteArrayOf(0xC0.toByte()) + terminated("\"" + it) } ?: ByteArray(0)) +
+                (part.location?.let { byteArrayOf(0x8E.toByte()) + terminated(it) } ?: ByteArray(0))
+            out.write(uintvar(headers.size)); out.write(uintvar(part.data.size)); out.write(headers); out.write(part.data)
+        }
+        return out.toByteArray()
+    }
+
+    private fun terminated(s: String) = s.toByteArray() + 0
+
+    /** A value with its length before it. */
+    private fun valued(value: ByteArray) = (if (value.size < 31) byteArrayOf(value.size.toByte()) else byteArrayOf(31) + uintvar(value.size)) + value
+
+    private fun uintvar(n: Int): ByteArray {
+        var rest = n ushr 7
+        val bytes = mutableListOf((n and 0x7F).toByte())
+        while (rest > 0) { bytes.add(0, ((rest and 0x7F) or 0x80).toByte()); rest = rest ushr 7 }
+        return bytes.toByteArray()
+    }
+
     /** Whether it says it is a notice, whether or not the rest of it can be read. */
     fun isNotice(pdu: ByteArray): Boolean = pdu.size > 2 && pdu[0] == 0x8C.toByte() && pdu[1] == 0x82.toByte()
 

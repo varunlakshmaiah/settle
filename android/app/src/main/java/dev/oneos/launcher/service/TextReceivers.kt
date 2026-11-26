@@ -149,6 +149,47 @@ class Fetch : BroadcastReceiver() {
     }
 }
 
+/**
+ * P-43: sends the picture message in the store row it is given, and takes Android's report. In this process, where the bytes
+ * pass through [PduProvider] in memory. Only Settle can send to it.
+ */
+class SendPicture : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val row = intent.data ?: return
+        when (intent.action) {
+            SEND -> work {
+                val store = MessageStore(context)
+                val (pdu, subscription) = store.pdu(row) ?: return@work store.pictureSent(row, ok = false)
+                val from = PduProvider.offer(context.packageName + ".pdu", pdu)
+                try {
+                    val sent = PendingIntent.getBroadcast(
+                        context, row.lastPathSegment?.toIntOrNull() ?: 0, Intent(SENT, row, context, SendPicture::class.java),
+                        PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
+                    )
+                    val manager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        context.getSystemService(SmsManager::class.java).let { if (subscription < 0) it else it.createForSubscriptionId(subscription) }
+                    } else @Suppress("DEPRECATION") if (subscription < 0) SmsManager.getDefault() else SmsManager.getSmsManagerForSubscriptionId(subscription)
+                    manager.sendMultimediaMessage(context, from, null, null, sent)
+                } catch (e: RuntimeException) {
+                    store.pictureSent(row, ok = false)
+                }
+            }
+            SENT -> {
+                val ok = resultCode == Activity.RESULT_OK
+                work { MessageStore(context).pictureSent(row, ok) }
+            }
+        }
+    }
+
+    companion object {
+        private const val SEND = "dev.oneos.launcher.MMS_SEND"
+        private const val SENT = "dev.oneos.launcher.MMS_SENT"
+
+        /** Only ever from a tap on a control that names the send and the person (rule 2). */
+        fun send(context: Context, row: Uri) = context.sendBroadcast(Intent(SEND, row, context, SendPicture::class.java))
+    }
+}
+
 /** P-41: "Mark as read" on a notification. */
 class MarkRead : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

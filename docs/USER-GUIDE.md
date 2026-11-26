@@ -305,7 +305,7 @@ Off unless you choose it, in settings under "Texts". Read what it says first:
 
 - **RCS chats in Google Messages stop** while Settle is the default, because Android gives them to no other app. People who write to you over RCS may take a while to fall back to SMS.
 - Settle then saves and announces your texts. They are kept in the phone's own store, so any SMS app you choose later finds them.
-- Settle sends words to one person at a time. It does not send pictures or group messages.
+- Settle sends to one person at a time: words, or one picture with words. It does not send group messages.
 
 Tap "Make Settle the default SMS app" and agree in Android's dialog, which also lists the permissions that come with it. If Android says the setting is restricted, the row says what to do. "Choose another SMS app" takes it back at any time.
 
@@ -314,6 +314,7 @@ As the default SMS app:
 - **Each text is announced** with the person's name. A tap opens them. If a text could not be saved, its notification says so, has all of it and a "Copy text" button, and stays until you dismiss it.
 - **Opening someone marks their texts read**, for every app.
 - **Hold a text** and choose "Delete this text", then "Delete it for good".
+- **Send a picture**: tap "Add a picture" under the text field and choose one in Android's picker. Settle sees only that picture. It shows small with "Remove picture"; type words too if you like, then tap "Send to" and the name. Big photos are made smaller to fit what your operator takes. If it does not go, it says "Not sent".
 - **Picture messages** come by themselves. While roaming, or when one could not be fetched, tap "Get it". A message sent to a group says so, and a reply goes to its sender only. If you go back to another SMS app, it is in the conversation with its sender.
 - **"Reply with message" on an incoming call** is sent by the phone app, as before. A phone app that leaves it to Settle gets a draft: a notification says it is not sent yet, and a tap on it opens the person with the words ready.
 

@@ -86,7 +86,7 @@ class TextsTest {
     private fun clean() {
         for (number in listOf(who, other)) context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "address = ?", arrayOf(number))
         context.contentResolver.query(Telephony.Mms.CONTENT_URI, arrayOf("_id"), null, null, null)?.use { c ->
-            while (c.moveToNext()) if (store.from(c.getLong(0)) in listOf(who, other)) context.contentResolver.delete(ContentUris.withAppendedId(Telephony.Mms.CONTENT_URI, c.getLong(0)), null, null)
+            while (c.moveToNext()) if (store.addresses(c.getLong(0)).any { it.second in listOf(who, other) }) context.contentResolver.delete(ContentUris.withAppendedId(Telephony.Mms.CONTENT_URI, c.getLong(0)), null, null)
         }
     }
 
@@ -184,6 +184,55 @@ class TextsTest {
         store.sent(second, ok = false)
         store.sent(second, ok = true)
         assertEquals("one part failed", SmsStatus.Failed, thread().first { it.body == "In two parts" }.status)
+    }
+
+    // ---- P-43: pictures sent
+
+    @Test fun aPictureToSendIsKeptWholeAndReadsBack() {
+        val row = store.sendingPicture(who, "Look at this", jpeg, null)!!
+        val shown = thread().single()
+        assertEquals(SmsStatus.Sending, shown.status)
+        assertEquals("Look at this", shown.body)
+        assertEquals(1, shown.pictures.size)
+        val (pdu, _) = store.pdu(row)!!
+        val read = Mms.message(pdu.copyOf().also { it[1] = 0x84.toByte() })!!
+        assertEquals(listOf(who), read.to)
+        assertEquals("Look at this", read.words)
+        assertTrue(read.parts.single { it.type == "image/jpeg" }.data.contentEquals(jpeg))
+        store.pictureSent(row, ok = true)
+        assertEquals(SmsStatus.Sent, thread().single().status)
+        assertNull("sent once, not again", store.pdu(row))
+        store.pictureSent(row, ok = false)
+        assertEquals("a late report changes nothing", SmsStatus.Sent, thread().single().status)
+    }
+
+    @Test fun aPictureThatNeverWentIsNotSendingForEver() {
+        store.sendingPicture(who, "", jpeg, null)!!
+        store.failStale(now = System.currentTimeMillis() + 20 * 60_000)
+        assertEquals(SmsStatus.Failed, thread().single().status)
+    }
+
+    @Test fun aChosenPictureIsMadeSmallAndGoes() {
+        val big = java.io.File(context.cacheDir, "made-up.png").apply {
+            outputStream().use { out -> Bitmap.createBitmap(4000, 3000, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.rgb(200, 120, 40)) }.compress(Bitmap.CompressFormat.PNG, 100, out) }
+        }
+        try {
+            assertTrue(texts.sendPicture(who, "Big one", Uri.fromFile(big).toString()))
+            // Android tries it; the emulator has no operator to take it, so it may fail. It is never left on its way.
+            val done = eventually(30) { thread().firstOrNull { it.isPictureMessage }?.takeIf { it.status != SmsStatus.Sending } }
+            val sent = done ?: thread().single()
+            assertEquals("Big one", sent.body)
+            val id = ContentUris.parseId(Uri.parse(sent.row))
+            val size = context.contentResolver.query(Uri.parse("content://mms/$id/part"), arrayOf("_id", "ct"), null, null, null)!!.use { c ->
+                var bytes = 0
+                while (c.moveToNext()) if (c.getString(1) == "image/jpeg") bytes = context.contentResolver.openInputStream(Uri.parse("content://mms/part/" + c.getLong(0)))!!.use { it.readBytes().size }
+                bytes
+            }
+            assertTrue("$size bytes", size in 1..300_000)
+            assertNotNull("Android reported on it", done)
+        } finally {
+            big.delete()
+        }
     }
 
     @Test fun aTextToANumberWithSpacesIsInItsConversation() {
