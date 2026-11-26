@@ -366,6 +366,10 @@ class TypeViewModel(
         if (line.isNotEmpty()) recent.value = (listOf(line) + recent.value.filter { it != line }).take(5)
     }
 
+    fun forgetQuery(line: String) { recent.value = recent.value - line }
+
+    fun forgetQueries() { recent.value = emptyList() }
+
     // Ticks each time Type is arrived at, since what is hidden depends on the hour.
     private val arrivals = MutableStateFlow(0)
 

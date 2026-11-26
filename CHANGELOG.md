@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A search under "Searched before" can be removed with a hold or a swipe, or all of them cleared (T-35).
+
 ## 0.11.0 (2026-11-26)
 
 The night's work and the SMS role, at the owner's request before any of it was checked by hand. On the emulator only. The SMS role stays off until it is asked for in settings.

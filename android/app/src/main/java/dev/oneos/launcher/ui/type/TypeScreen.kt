@@ -250,6 +250,14 @@ fun TypeScreen(
                 ),
             )
         }
+        // T-35: a line searched before can be taken out, or all of them.
+        is TypeResult.Example -> if (result.about != R.string.type_recent) null else HoldMenu(
+            result.text,
+            listOf(
+                HoldAction(resources.getString(R.string.recent_remove), Glyph.Cross) { viewModel.forgetQuery(result.text) },
+                HoldAction(resources.getString(R.string.recent_clear), Glyph.Bin) { viewModel.forgetQueries() },
+            ),
+        )
         else -> null
     }
 
@@ -260,7 +268,7 @@ fun TypeScreen(
         val menu = menuFor(result)
         val actions = when (result) {
             is TypeResult.Installed -> menu?.actions.orEmpty().drop(1)
-            is TypeResult.Contact -> menu?.actions.orEmpty()
+            is TypeResult.Contact, is TypeResult.Example -> menu?.actions.orEmpty()
             else -> emptyList()
         }
         SwipeRow(swipeRight = actions.take(2), swipeLeft = actions.drop(2).take(2)) { row(menu?.let { { show(it) } }) }

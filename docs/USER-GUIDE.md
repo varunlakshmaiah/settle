@@ -150,7 +150,7 @@ Names written in Hindi are also found in English letters: `priya` finds प्�
 
 Once you have allowed contacts in People, typing a name shows matching contacts above the apps. When both match, contacts take the top half of the screen and apps the bottom half; each half scrolls on its own. Choosing one opens that person in People. When a person is the best match, "Call <name>" and "Text <name>" sit right under them; Enter still only opens the person.
 
-With nothing typed, your last five searches show first as "Searched before". Tap one to fill it in again. They are kept in memory only, so restarting the phone clears them.
+With nothing typed, your last five searches show first as "Searched before". Tap one to fill it in again. Hold or swipe one to remove it, or to clear them all. They are kept in memory only, so restarting the phone clears them.
 
 ### Commands
 

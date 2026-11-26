@@ -66,7 +66,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | T-20 | People you call and text most rank first among equal matches |
 | T-29 | Short words: make a word always open an app |
 | T-34 | A person on top gets "Call <name>" and "Text <name>" rows |
-| T-35 | Last five searches when the field is empty, kept in memory only |
+| T-35 | Last five searches when the field is empty, kept in memory only; hold or swipe to remove one or clear all |
 | T-36 | A letter strip beside the A to Z list jumps to a letter |
 | T-38 | Typed digits find the people whose number contains them |
 | T-39 | When nothing matches: search the web or the app store, by tap only |

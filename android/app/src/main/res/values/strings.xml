@@ -103,6 +103,8 @@
     <string name="dial_pad_clear">Clear the number</string>
 
     <string name="type_person_hint">Messages and calls</string>
+    <string name="recent_remove">Remove from searches</string>
+    <string name="recent_clear">Clear all searches</string>
     <string name="type_recent">Searched before</string>
 
     <string name="rest_waiting">Waiting for you</string>

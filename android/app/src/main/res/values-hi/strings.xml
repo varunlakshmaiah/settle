@@ -103,6 +103,8 @@
     <string name="dial_pad_clear">पूरा नंबर मिटाएँ</string>
 
     <string name="type_person_hint">मैसेज और कॉल</string>
+    <string name="recent_remove">खोजों से हटाएँ</string>
+    <string name="recent_clear">सारी खोजें मिटाएँ</string>
     <string name="type_recent">पहले खोजा था</string>
 
     <string name="rest_waiting">आपके इंतज़ार में</string>
