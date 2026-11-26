@@ -82,7 +82,7 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | ID | Requirement | Priority |
 |---|---|---|
 | R-1 | Shows a large clock and the date. | P0 |
-| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, low battery (R-6), next calendar event within two hours, a birthday today (R-7), next alarm within twelve hours. | P1 |
+| R-2 | Shows one card with the single most relevant item, or no card when there is nothing. Candidates in priority order: missed call, unread SMS, a chat message from someone chosen (R-11), low battery (R-6), next calendar event within two hours, a birthday today (R-7), next alarm within twelve hours. | P1 |
 | R-3 | The card has one primary action (Call back, Reply, Open) and a "Not this" control that shows the next candidate. | P1 |
 | R-4 | Shows a small gesture hint naming the four directions, in the form the active theme defines. It can be turned off in settings. | P0 |
 | R-5 | Shows no app icons, badges or counts. | P0 |
@@ -90,6 +90,7 @@ Priority: **P0** = the prototype is not usable without it, **P1** = should be in
 | R-7 | A contact with a phone number whose birthday is today is a candidate for the card. Its action opens their conversation; it sends nothing. A birthday on 29 February shows on the 28th in other years. Added 2026-11-25. | P2 |
 | R-8 | The next event's action is "Join" from fifteen minutes before it starts to ten minutes after, when its place or notes hold a link to a meeting (Meet, Zoom, Teams, Webex, Jitsi). The link opens in whatever app handles it. Otherwise the action is "Open event". Added 2026-11-25. | P1 |
 | R-9 | A tap on the clock opens the clock app's alarms, and a tap on the date lists today's events. Both are named for TalkBack. Added 2026-11-25. | P2 |
+| R-11 | A contact can be chosen, from their hold menu in People, to have their chat messages on the card. The newest message in a chat app's notification, in a chat with them alone and sent by their name as the contact has it (the notification's title where the app names no sender), is a candidate after unread texts. Its action is "Open in <app>", which opens the notification as tapping it would; it sends nothing. Needs notification access. Settings lists those chosen. Only contact ids are stored; the message is held in memory only. Added 2026-11-26 at the owner's request. | P1 |
 | R-10 | A double tap on the resting screen can turn the screen off, off by default. It needs an Android accessibility service that is set to receive nothing and read nothing, and only presses Android's lock. Settings says so, and that some banking apps object to any such service. Added 2026-11-25. | P2 |
 
 ### 5.3 Gestures

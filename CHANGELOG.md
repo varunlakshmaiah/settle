@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A chat message from someone you choose can take the resting card, after missed calls and texts. Hold them in People and choose "Show their chats on the resting screen". The card opens the chat; it sends nothing (R-11).
 - A search under "Searched before" can be removed with a hold or a swipe, or all of them cleared (T-35).
 
 ## 0.11.0 (2026-11-26)

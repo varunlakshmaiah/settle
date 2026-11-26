@@ -22,6 +22,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | R-2, R-3 | One card with the single most relevant item: missed call, unread text, low battery, event within two hours, alarm within twelve hours. One action and "Not this" |
 | R-4 | Gesture hint naming the four swipes, in the theme's style; can be hidden |
 | R-5 | No app icons, badges or counts |
+| R-11 | Chat messages from people you choose on the card, "Open in <app>" |
 | R-10 | Double tap to turn the screen off |
 | R-9 | Tap the clock for alarms, the date for today's events |
 | R-7 | A contact's birthday today on the card |

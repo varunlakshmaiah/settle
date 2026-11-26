@@ -146,6 +146,11 @@
     <string name="blocked">ब्लॉक किया गया</string>
     <string name="block_failed">Android ने ब्लॉक नहीं किया।</string>
     <string name="rest_text">%1$s: %2$s</string>
+    <string name="rest_chat">%2$s पर %1$s: %3$s</string>
+    <string name="rest_chat_headline">%1$s ने %2$s पर लिखा</string>
+    <string name="chats_on_rest">इनकी चैट होम स्क्रीन पर दिखाएँ</string>
+    <string name="chats_off_rest">इनकी चैट होम स्क्रीन पर न दिखाएँ</string>
+    <string name="chats_on_rest_row">%1$s की चैट होम स्क्रीन पर दिखती हैं</string>
     <string name="rest_reply">%1$s को जवाब दें</string>
     <string name="rest_birthday">आज %1$s का जन्मदिन है।</string>
     <string name="rest_join">मीटिंग में जुड़ें</string>

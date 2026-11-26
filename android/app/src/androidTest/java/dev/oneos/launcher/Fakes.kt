@@ -44,6 +44,9 @@ class Phone {
     var sims = Sims()
     val reopened = mutableListOf<String>()
     val opened = mutableListOf<String>()
+    val openedNotes = mutableListOf<String>()
+    /** Notifications added by a test, after [notes]. */
+    val moreNotes = MutableStateFlow(emptyList<Note>())
     val shown = mutableListOf<HoldMenu>()
 
     val asha = Person("Asha Rao", listOf("5550100001"), starred = true, contactId = 1)
@@ -122,8 +125,8 @@ class Phone {
     )
     val notifications = object : NotificationRepository {
         override val access = flowOf(true)
-        override val notes = flowOf(this@Phone.notes)
-        override fun open(key: String) = Unit
+        override val notes = moreNotes.map { this@Phone.notes + it }
+        override fun open(key: String) { openedNotes += key }
         override fun dismiss(note: Note) { dismissed.value = listOf(note) + dismissed.value }
         override fun snooze(note: Note, until: LocalDateTime) = Unit
         override fun press(note: Note, button: String): Boolean { pressed += button; return true }
@@ -142,7 +145,7 @@ class Phone {
     val drafts = Drafts()
 
     val people get() = PeopleViewModel(contacts, callLog, sms, seen, drafts, settings, unanswered)
-    val rest get() = RestViewModel(unanswered, contacts, calendar, callLog, systemApps)
+    val rest get() = RestViewModel(unanswered, contacts, calendar, callLog, systemApps, notifications, settings)
     val waiting get() = WaitingViewModel(unanswered, notifications, callLog, sms, seen, torch, settings, drafts, apps)
     val type get() = TypeViewModel(apps, contacts, calendar, callLog, sms, torch, systemApps, usage, settings)
 

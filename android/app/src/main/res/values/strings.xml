@@ -146,6 +146,11 @@
     <string name="blocked">Blocked</string>
     <string name="block_failed">Android did not block it.</string>
     <string name="rest_text">%1$s: %2$s</string>
+    <string name="rest_chat">%1$s on %2$s: %3$s</string>
+    <string name="rest_chat_headline">%1$s wrote on %2$s</string>
+    <string name="chats_on_rest">Show their chats on the resting screen</string>
+    <string name="chats_off_rest">Stop showing their chats on the resting screen</string>
+    <string name="chats_on_rest_row">%1$s\'s chats show on the resting screen</string>
     <string name="rest_reply">Reply to %1$s</string>
     <string name="rest_birthday">Today is %1$s\'s birthday.</string>
     <string name="rest_join">Join the meeting</string>

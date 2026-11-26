@@ -49,6 +49,8 @@ data class Settings(
     val quiet: Hours? = null,
     /** W-17: the ids of contacts whose notifications are never held. */
     val peopleThrough: Set<Long> = emptySet(),
+    /** R-11: the ids of contacts whose chat messages may take the resting card. */
+    val chatsOnRest: Set<Long> = emptySet(),
     /** P-24: contact id to the SIM for their calls and texts. */
     val simFor: Map<Long, Int> = emptyMap(),
     /** N-11: turn with the phone. */
@@ -125,6 +127,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
                 favourites = preferences.getString("favourites", null).orEmpty().split(',').mapNotNull(String::toLongOrNull),
                 quiet = Hours.parse(preferences.getString("quiet", null)),
                 peopleThrough = preferences.getStringSet("peopleThrough", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
+                chatsOnRest = preferences.getStringSet("chatsOnRest", null).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
                 simFor = stored("sim.").mapNotNull { (id, sim) -> (id.toLongOrNull() ?: return@mapNotNull null) to (sim.toIntOrNull() ?: return@mapNotNull null) }.toMap(),
                 rotate = preferences.getBoolean("rotate", false),
                 doubleTapLock = preferences.getBoolean("doubleTapLock", false),
@@ -153,6 +156,7 @@ class PreferencesSettingsStore(context: Context, scope: CoroutineScope) : Settin
             .putBoolean("rotate", settings.rotate)
             .putBoolean("doubleTapLock", settings.doubleTapLock)
             .putStringSet("peopleThrough", settings.peopleThrough.map(Long::toString).toSet())
+            .putStringSet("chatsOnRest", settings.chatsOnRest.map(Long::toString).toSet())
             .apply { settings.profiles.forEach { (name, profile) -> putString("profile." + name.name, profile.encode()) } }
             .putString("favourites", settings.favourites.joinToString(","))
             .apply { maps.forEach { (prefix, map) -> map(settings).forEach { (key, value) -> putString(prefix + key, value) } } }

@@ -319,6 +319,12 @@ fun SettingsScreen(
                 Entry(stringResource(R.string.hold_never_row, label), label) { onChange(settings.copy(peopleThrough = settings.peopleThrough - id)) }
             }
 
+            // R-11: people chosen from People
+            items(settings.chatsOnRest.sorted(), key = { "chats:$it" }) { id ->
+                val label = names[id] ?: stringResource(R.string.unknown_contact)
+                Entry(stringResource(R.string.chats_on_rest_row, label), label) { onChange(settings.copy(chatsOnRest = settings.chatsOnRest - id)) }
+            }
+
             // W-15: apps chosen from Waiting; here they can only be seen and removed.
             items(settings.letThrough.sorted(), key = { "through:$it" }) { name ->
                 val label = apps.firstOrNull { it.component.packageName == name }?.name ?: name

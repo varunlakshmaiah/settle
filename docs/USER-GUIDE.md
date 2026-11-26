@@ -58,10 +58,11 @@ Settle picks one thing to show, in this order:
 
 1. The newest missed call nobody has returned.
 2. The newest unread text nobody has answered.
-3. A low battery: 15 per cent or less, and not charging.
-4. The next calendar event, if it starts within two hours.
-5. A birthday today, of a contact with a phone number.
-6. The next alarm, if it rings within twelve hours.
+3. A chat message from someone you chose (see below).
+4. A low battery: 15 per cent or less, and not charging.
+5. The next calendar event, if it starts within two hours.
+6. A birthday today, of a contact with a phone number.
+7. The next alarm, if it rings within twelve hours.
 
 A person waiting on you is labelled "Waiting for you". An event or alarm is labelled "Coming up". A low battery or a birthday is labelled "Worth knowing".
 
@@ -71,11 +72,14 @@ Each item has two controls:
 |---|---|---|
 | Missed call | Call Priya | Places the call |
 | Unread text | Reply to Priya | Opens that person in People |
+| Chat message | Open in WhatsApp | Opens the chat in its app, as tapping its notification would; it sends nothing |
 | Calendar event | Open event | Opens it in your calendar app |
 | An event with a meeting link, from 15 minutes before it starts to 10 minutes after | Join the meeting | Opens the link in whatever app handles it |
 | Birthday | Text Priya | Opens that person in People; it sends nothing |
 | Alarm | Open the alarm list | Opens your clock app's alarms |
 | Low battery | Open battery settings | Opens Android's battery page |
+
+**Chats from people you choose.** Chat apps are left off the card, except for people you pick: hold someone in People and choose "Show their chats on the resting screen". A message from them in a chat app (not a group) then shows on the card, after texts. It is found by the name the chat app gives the sender, so that must match their name in your contacts. Settle needs notification access for this, as Waiting does. Settings lists who you chose; tap one to stop. Nothing of the message is kept.
 
 **"Not this"** hides the item and shows the next one. It does not answer anything: the item stays in Waiting, and comes back to the card if Settle restarts.
 

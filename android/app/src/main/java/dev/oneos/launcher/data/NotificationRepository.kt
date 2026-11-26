@@ -70,6 +70,8 @@ data class Note(
     val buttons: List<String> = emptyList(),
     /** When one the user put off comes back, in milliseconds, if that is known (W-12). */
     val comesBack: Long? = null,
+    /** R-11: who wrote, for a message in a chat with one person from an app other than the phone's own; else null. */
+    val chat: String? = null,
 ) {
     /** This notification as it is now. A newer message under the same [key] is another one. */
     val id: String get() = "$key@$time"
@@ -191,6 +193,11 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                         // Where Android itself says that a call was missed.
                         sbn.notification.category == Notification.CATEGORY_MISSED_CALL && sbn.packageName in setOf("com.android.server.telecom", "com.android.phone"),
                     who = conversation(sbn.notification),
+                    chat = title.takeIf {
+                        sbn.packageName != smsApp && sbn.packageName != context.packageName &&
+                            (sbn.notification.category == Notification.CATEGORY_MESSAGE || extras.containsKey(Notification.EXTRA_MESSAGES)) &&
+                            !extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
+                    }?.let { runCatching { sender(extras) }.getOrNull() ?: it }, // never lose the note over its sender
                     buttons = if (sbn.packageName == smsApp || sbn.packageName == dialer || sbn.packageName == context.packageName) emptyList()
                     else NoteActions.offered(buttons(sbn.notification).map { it.second }, sbn.notification.category, canCall(sbn.packageName)),
                     kind = when {
@@ -204,6 +211,13 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                 null // before Android 13 an app's own kind of extra cannot be read by another
             } }
             .sortedByDescending { it.time }
+    }
+
+    // R-11: who wrote the newest message, where the app says. A title can be "Asha (2 messages)".
+    private fun sender(extras: Bundle): String? {
+        val last = (@Suppress("DEPRECATION") extras.getParcelableArray(Notification.EXTRA_MESSAGES))?.lastOrNull() as? Bundle ?: return null
+        val person = if (Build.VERSION.SDK_INT >= 33) last.getParcelable("sender_person", android.app.Person::class.java) else @Suppress("DEPRECATION") last.getParcelable("sender_person")
+        return (person?.name ?: last.getCharSequence("sender"))?.toString()?.takeIf { it.isNotBlank() }
     }
 
     // W-13: the long form an app gives: a whole text, a list of lines, or the messages of a conversation.

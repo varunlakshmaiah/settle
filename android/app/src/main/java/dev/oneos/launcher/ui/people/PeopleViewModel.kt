@@ -245,6 +245,14 @@ class PeopleViewModel(
         settings.settings.value?.let { settings.set(it.copy(peopleThrough = if (never) it.peopleThrough + id else it.peopleThrough - id)) }
     }
 
+    /** R-11 */
+    fun chatsOnRest(person: Person): Boolean = person.contactId in settings.settings.value?.chatsOnRest.orEmpty()
+
+    fun setChatsOnRest(person: Person, on: Boolean) {
+        val id = person.contactId ?: return
+        settings.settings.value?.let { settings.set(it.copy(chatsOnRest = if (on) it.chatsOnRest + id else it.chatsOnRest - id)) }
+    }
+
     suspend fun photo(person: Person) = contacts.photo(person)
 
     fun call(number: String, sim: Sim? = null): Boolean = callLog.placeCall(number, sim)

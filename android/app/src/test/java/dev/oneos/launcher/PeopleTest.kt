@@ -108,6 +108,7 @@ class PeopleTest {
                     is RestCard.NextAlarm -> "alarm " + it.time
                     is RestCard.Birthday -> "birthday " + it.person.name
                     is RestCard.BatteryLow -> "battery " + it.percent
+                    is RestCard.Chat -> "chat " + it.person.name
                 }
             },
         )

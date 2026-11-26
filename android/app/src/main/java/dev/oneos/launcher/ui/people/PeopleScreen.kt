@@ -150,6 +150,9 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
                 viewModel.neverHeld(person) -> HoldAction(resources.getString(R.string.hold_person_again), Glyph.Hourglass) { viewModel.setNeverHeld(person, false) }
                 else -> HoldAction(resources.getString(R.string.hold_person_never), Glyph.Bell) { viewModel.setNeverHeld(person, true) }
             },
+            // R-11
+            if (viewModel.chatsOnRest(person)) HoldAction(resources.getString(R.string.chats_off_rest), Glyph.Cross) { viewModel.setChatsOnRest(person, false) }
+            else HoldAction(resources.getString(R.string.chats_on_rest), Glyph.Message) { viewModel.setChatsOnRest(person, true) },
         ),
         sims = sims,
     ).let { menu ->

@@ -1,6 +1,13 @@
 package dev.oneos.launcher
 
 import dev.oneos.launcher.domain.RestCardRanker
+import dev.oneos.launcher.data.Note
+import dev.oneos.launcher.data.NoteKind
+import dev.oneos.launcher.ui.rest.chatCards
+import dev.oneos.launcher.domain.Recent
+import dev.oneos.launcher.domain.Event
+import dev.oneos.launcher.domain.Sms
+import dev.oneos.launcher.domain.SmsStatus
 import dev.oneos.launcher.domain.RestCard
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.CalendarEvent
@@ -79,6 +86,27 @@ class RestFeaturesTest {
         val asha = Person("Asha", listOf("1"))
         val cards = RestCardRanker.candidates(emptyList(), listOf(call), 500, birthdays = listOf(asha))
         assertEquals(listOf(RestCard.NextEvent(call), RestCard.Birthday(asha), RestCard.NextAlarm(500)), cards)
+    }
+
+    // R-11
+    private val asha = Person("Asha Rao", listOf("1"), contactId = 1)
+    private fun chat(from: String, time: Long, chat: Boolean = true, key: String = "k$time") =
+        Note(key, "Madeup Chat", "$from (2 messages)", "Lunch at $time?", time, clearable = true, kind = NoteKind.Other, chat = from.takeIf { chat })
+
+    @Test fun `a chat from someone chosen is a card, newest only, and nothing else is`() {
+        val cards = chatCards(
+            listOf(asha),
+            listOf(chat("asha rao ", 5), chat("Asha Rao", 9), chat("Ben", 10), chat("Asha Rao", 11, chat = false), chat("Asha", 12)),
+        )
+        assertEquals(listOf(RestCard.Chat(asha, "Madeup Chat", "Lunch at 9?", "k9", 9)), cards)
+        assertEquals(emptyList<RestCard.Chat>(), chatCards(emptyList(), listOf(chat("Asha Rao", 9))))
+    }
+
+    @Test fun `a chat comes after missed calls and texts and before the battery`() {
+        val text = Recent(asha, Event.Text(Sms("1", 3, "hi", SmsStatus.Received, unread = true)))
+        val card = RestCard.Chat(asha, "Madeup Chat", "Lunch?", "k", 4)
+        val cards = RestCardRanker.candidates(listOf(text), emptyList(), null, lowBattery = 10, chats = listOf(card))
+        assertEquals(listOf(RestCard.UnreadText(asha, text.last.let { (it as Event.Text).sms }), card, RestCard.BatteryLow(10)), cards)
     }
 
     private val mine = Settings(

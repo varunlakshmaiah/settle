@@ -61,6 +61,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import dev.oneos.launcher.data.Settings
+import dev.oneos.launcher.data.Note
+import dev.oneos.launcher.data.NoteKind
 import dev.oneos.launcher.data.ThemeName
 import dev.oneos.launcher.domain.HoldMode
 import dev.oneos.launcher.domain.Hours
@@ -331,6 +333,24 @@ class FeatureTest {
         ui.runOnIdle { people.open(phone.ben) }
         appears("Are we still on for Friday")
         ui.onNode(hasText("Are we still on for Friday") and hasActions()).assertExists()
+    }
+
+    // R-11
+    @Test fun aChosenPersonsChatTakesTheCardAndOnlyOpens() {
+        phone.unanswered.value = emptyList()
+        phone.moreNotes.value = listOf(
+            Note("k3", "Madeup Chat", "Cy Lin", "Running late", 1_794_300_006_000L, clearable = true, kind = NoteKind.Other, canReply = true, packageName = "made.up.chat", chat = "Cy Lin"),
+        )
+        val rest = phone.rest
+        ui.setContent { phone.Themed { RestScreen(LocalDateTime.of(2026, 11, 11, 12, 0), rest, false, {}, {}, {}, {}, {}, {}) } }
+        ui.waitForIdle()
+        ui.onNodeWithText("Open in Madeup Chat").assertDoesNotExist()
+        phone.settings.set(Settings(chatsOnRest = setOf(3L)))
+        appears("Open in Madeup Chat")
+        ui.onNodeWithText("Running late", substring = true).assertExists()
+        ui.onNodeWithText("Open in Madeup Chat").performClick()
+        assertEquals(listOf("k3"), phone.openedNotes)
+        assertTrue(phone.quiet)
     }
 
     @Test fun theClockOffersWhatTheGesturesDo() {
