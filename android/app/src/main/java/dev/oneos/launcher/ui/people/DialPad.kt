@@ -80,13 +80,13 @@ internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: 
     // N-11: on a screen too short for the keys, they scroll. Otherwise they sit at the bottom, under the thumb.
     val short = maxHeight < 760.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()) {
-        Keys(viewModel, onOpenAppSettings, if (short) Modifier.height(12.dp) else Modifier.weight(1f))
+        Keys(viewModel, onOpenAppSettings, short)
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit, gap: Modifier) {
+private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit, short: Boolean) {
     val theme = OneTheme.current
     val number by viewModel.dialled.collectAsStateWithLifecycle()
     val callPermission = rememberPermission(Manifest.permission.CALL_PHONE, onOpenAppSettings)
@@ -98,7 +98,9 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
-    Spacer(gap)
+    // What comes and goes while typing is above the number, so the number, the keys and Call never move.
+    Box(if (short) Modifier.padding(top = 12.dp) else Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+    Column(if (short) Modifier else Modifier.verticalScroll(rememberScrollState())) {
     // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
     // A whole number is not a name being looked for.
     val shown = if (number.count(Char::isDigit) >= 7) matches.take(1) else matches
@@ -125,7 +127,15 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     if (People.dialable(number) && number.count(Char::isDigit) >= 7 && matches.isEmpty()) {
         TextAction(stringResource(R.string.text_or_save, number), sidePadding = 0.dp, glyph = Glyph.Message) { viewModel.openNumber(number) }
     }
+    // P-37: what only the phone's own dialler can do, or what Settle may not yet do. It places no call from here.
+    if (number.isNotEmpty() && (askedToCall && !callPermission.granted || number.any { it == '*' || it == '#' } || systemApps.emergency(number))) {
+        TextAction(stringResource(R.string.open_phone_dialler), sidePadding = 0.dp, glyph = Glyph.Keypad) {
+            if (!systemApps.openDialler(number)) Toast.makeText(context, R.string.no_phone_app, Toast.LENGTH_LONG).show()
+        }
+    }
     if (matches.isNotEmpty()) Rule()
+    }
+    }
     // The number is a real text field: it has a cursor, and a hold on it offers Android's own copy and
     // paste. The keys below type into it at the cursor. The phone's keyboard is kept away, since the
     // keys are the keyboard here.
@@ -140,7 +150,7 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
             BasicTextField(
                 value = field,
@@ -227,12 +237,6 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     if (askedToCall && !callPermission.granted) {
         PermissionNotice(R.string.reason_call, R.string.allow_call, callPermission)
     }
-    // P-37: what only the phone's own dialler can do, or what Settle may not yet do. It places no call from here.
-    if (number.isNotEmpty() && (askedToCall && !callPermission.granted || number.any { it == '*' || it == '#' } || systemApps.emergency(number))) {
-        TextAction(stringResource(R.string.open_phone_dialler), sidePadding = 0.dp, glyph = Glyph.Keypad) {
-            if (!systemApps.openDialler(number)) Toast.makeText(context, R.string.no_phone_app, Toast.LENGTH_LONG).show()
-        }
-    }
     // Rule 2: the call starts only from this tap, on a control that shows the number being called.
     PrimaryButton(
         if (number.isEmpty()) stringResource(R.string.dial_pad_call) else dev.oneos.launcher.ui.callLabel(number),
@@ -243,8 +247,10 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
         if (callPermission.granted) toldIfNot(context, viewModel.call(number)) else askedToCall = true
     }
     // P-36
-    if (sims.several && number.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) sims.forCalls?.let { usual -> sims.all.firstOrNull { it != usual } }?.let { sim ->
-        QuietButton(withSim(context, stringResource(R.string.call_person, number), sim), Modifier.fillMaxWidth().padding(top = 8.dp), glyph = Glyph.Sim) {
+    // Always there with two SIMs, so its coming does not push the keys up.
+    if (sims.several && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) sims.forCalls?.let { usual -> sims.all.firstOrNull { it != usual } }?.let { sim ->
+        val label = if (number.isEmpty()) stringResource(R.string.dial_pad_call) else stringResource(R.string.call_person, number)
+        QuietButton(withSim(context, label, sim), Modifier.fillMaxWidth().padding(top = 8.dp), glyph = Glyph.Sim, enabled = number.isNotEmpty()) {
             if (callPermission.granted) toldIfNot(context, viewModel.call(number, sim)) else askedToCall = true
         }
     }

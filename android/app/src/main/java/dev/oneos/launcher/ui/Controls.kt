@@ -484,14 +484,14 @@ fun ButtonRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 
 /** A secondary action, filled with `surface`. */
 @Composable
-fun QuietButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, onClick: () -> Unit) {
+fun QuietButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, enabled: Boolean = true, onClick: () -> Unit) {
     val theme = OneTheme.current
     ButtonFrame(
         modifier
             .themedSurface(theme.shape.control, raised = true)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         text,
-        theme.colors.ink,
+        if (enabled) theme.colors.ink else theme.colors.muted,
         glyph,
     )
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The dial pad keys and Call stay still while a number is typed: suggestions, "Text or save" and the phone's own dialler appear above the number, and the other SIM's button is always there with two SIMs (P-8, P-36).
 - A chat message from someone you choose can take the resting card, after missed calls and texts. Hold them in People and choose "Show their chats on the resting screen". The card opens the chat; it sends nothing (R-11).
 - A search under "Searched before" can be removed with a hold or a swipe, or all of them cleared (T-35).
 
