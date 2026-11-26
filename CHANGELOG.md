@@ -5,6 +5,8 @@
 On the emulator only.
 
 - As the default SMS app, a picture can be sent: "Add a picture" opens Android's photo picker, and "Send to" the person sends it with any words (P-43). The emulator has no operator, so only a real phone can show that it arrives.
+- A theme in your wallpaper's colours, "Wallpaper colours": Plain's look, light or dark as the phone is (TH-14).
+- Removing a widget from its hold menu takes a second tap, since its settings go with it (WG-3).
 - Settle's own code is compiled ahead after an update, from a profile recorded on the emulator. Its fastest cold starts there went from about 1.6 s to 1.2 s (N-1). Not measured on a phone.
 
 ## 0.11.1 (2026-11-26)

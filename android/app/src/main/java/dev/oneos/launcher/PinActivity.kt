@@ -29,6 +29,7 @@ import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.LocalOneTheme
 import dev.oneos.launcher.ui.theme.Text
+import dev.oneos.launcher.ui.theme.phoneColours
 import dev.oneos.launcher.ui.theme.themeFor
 import java.time.LocalDateTime
 
@@ -55,7 +56,7 @@ class PinActivity : ComponentActivity() {
             val stored = (application as OneOsApplication).settings.settings.collectAsStateWithLifecycle().value ?: return@setContent
             val now = LocalDateTime.now()
             val settings = stored.at(now)
-            val theme = themeFor(if (isSystemInDarkTheme()) settings.darkTheme ?: settings.theme else settings.theme, settings.toneLock, now)
+            val theme = themeFor(if (isSystemInDarkTheme()) settings.darkTheme ?: settings.theme else settings.theme, settings.toneLock, now, phoneColours())
             CompositionLocalProvider(LocalOneTheme provides theme) {
                 Column(
                     Modifier.fillMaxSize().background(theme.colors.ground).safeDrawingPadding().padding(theme.shape.screenPadding),

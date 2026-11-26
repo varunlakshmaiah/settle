@@ -424,7 +424,7 @@ Hold on the resting screen and tap "Settle settings", or type `settings`. Back o
 
 ### Theme
 
-Ten themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
+Eleven themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
 
 | Theme | Look |
 |---|---|
@@ -438,6 +438,7 @@ Ten themes. Tapping one changes the whole launcher at once and it stays chosen. 
 | Garden | Warm cream with sage green and terracotta, a soft serif and rounded cards |
 | Clear | The easiest to read. The largest text of any theme, black on warm white, with dark outlines around everything you can press. |
 | Bloom | Soft pastel tiles on blush pink, with round friendly letters |
+| Wallpaper colours | Like Plain, in colours taken from your wallpaper. It changes when the wallpaper does, and turns dark when the phone does. Needs Android 12 or later; before that it looks like Plain. |
 
 Ticket and Plain are the two to pick outdoors. Both use a white ground and larger text than the others. If small text is hard to read, pick Clear: it has the largest text and the strongest outlines.
 
@@ -487,7 +488,7 @@ A swipe can also be given **Widgets (built in)**, the widgets page described nex
 A page for widgets from your other apps, such as a clock, your calendar or what is playing, one under another. It is off until you give a swipe to it under **Swipes**.
 
 - **Add a widget** lists every widget your apps offer, under each app's name, with a picture of each. Tap one. The first time, Android asks "Create widget and allow access?"; tap **Create**. Some widgets then open their own setup screen. If you cancel either, nothing is added.
-- **Arrange them:** hold a widget, as on any home screen, for **Move up**, **Move down**, **Taller**, **Shorter** and **Remove**. A quick tap still works the widget itself. The strip with the widget's name under each one opens the same menu with a tap.
+- **Arrange them:** hold a widget, as on any home screen, for **Move up**, **Move down**, **Taller**, **Shorter** and **Remove**. Remove asks once more, since the widget's own settings go with it. A quick tap still works the widget itself. The strip with the widget's name under each one opens the same menu with a tap.
 - A widget is drawn by its own app, so it keeps that app's look in every theme. Settle draws only the card around it.
 - If you remove an app, its widget's place says "This widget's app was removed" with **Remove**.
 - Back, Home, or a swipe the other way from the edge of the screen returns to rest.

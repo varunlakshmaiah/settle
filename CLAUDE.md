@@ -11,7 +11,7 @@ Prototype 1 is native Kotlin and Jetpack Compose. There is no AI, no voice, no w
 - `REQUIREMENTS.md` is the source of truth for what to build, in what order (section 8), and the safety rules (section 6).
 - `docs/ARCHITECTURE.md` describes the modules, navigation, and how phone and SMS work without the default-app roles.
 - `docs/USER-GUIDE.md` describes every feature as built, for the person using the phone. A change in behaviour updates it in the same commit.
-- `docs/DESIGN.md` specifies the ten themes (colours, type, shape, variants) and which mockup files belong to each. `design/reference/` holds the exact mockup markup.
+- `docs/DESIGN.md` specifies the eleven themes (colours, type, shape, variants) and which mockup files belong to each. `design/reference/` holds the exact mockup markup.
 
 ## Current state
 
@@ -104,8 +104,8 @@ Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Co
 - Repositories are the only code that touches Android data APIs. They sit behind interfaces so screens can be tested with fakes.
 - `CommandParser`, `RestCardRanker` and `Search` are pure Kotlin with unit tests.
 - Coroutines for async work. No blocking calls on the main thread.
-- The launcher has ten themes (`docs/DESIGN.md`). All appearance comes from `OneTheme`. No literal colours, fonts or corner radii in screen code.
-- All ten themes exist. Never write a screen in a way that assumes one of them. A new screen must be looked at in all ten.
+- The launcher has eleven themes (`docs/DESIGN.md`). All appearance comes from `OneTheme`. No literal colours, fonts or corner radii in screen code.
+- All eleven themes exist. Never write a screen in a way that assumes one of them. A new screen must be looked at in all of them.
 - Ticket and Plain were added on 2026-11-11 with the impeccable design skill. Its working files are in `.impeccable/` (surface brief, decision sketches, review screenshots), and `PRODUCT.md` is the product record it reads.
 - A theme may change how something looks, never what a screen contains or what a gesture does.
 - User-facing text is plain, in sentence case, and names the real thing being acted on.

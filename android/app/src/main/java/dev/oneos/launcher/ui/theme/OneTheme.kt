@@ -118,8 +118,11 @@ enum class GestureHint { Line, Compass, Grid, RuledLine, Tiles, Stubs }
 
 val LocalOneTheme = staticCompositionLocalOf<OneTheme> { error("No OneTheme provided") }
 
-/** The theme for a name. Only Serif changes with the time of day, unless a tone is locked (TH-4). */
-fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime): OneTheme = when (name) {
+/**
+ * The theme for a name. Only Serif changes with the time of day, unless a tone is locked (TH-4). [phone] is the wallpaper's
+ * colours for TH-14 ([phoneColours]).
+ */
+fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime, phone: OneColors? = null): OneTheme = when (name) {
     ThemeName.Serif -> serif(
         when (toneLock) {
             ToneLock.FollowTime -> SerifTone.at(now.hour)
@@ -138,4 +141,5 @@ fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime): OneTheme 
     ThemeName.Garden -> garden
     ThemeName.Clear -> clear
     ThemeName.Bloom -> bloom
+    ThemeName.Colours -> colours(phone)
 }

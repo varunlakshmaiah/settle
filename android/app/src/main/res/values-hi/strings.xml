@@ -375,6 +375,7 @@
     <string name="theme_garden">Garden</string>
     <string name="theme_clear">Clear</string>
     <string name="theme_bloom">Bloom</string>
+    <string name="theme_colours">वॉलपेपर के रंग</string>
     <string name="settings_tone">Serif की टोन</string>
     <string name="tone_follow">दिन के समय के हिसाब से</string>
     <string name="tone_dawn">सुबह</string>
@@ -527,4 +528,5 @@
     <string name="picture_add">तस्वीर जोड़ें</string>
     <string name="picture_remove">तस्वीर हटाएँ</string>
     <string name="picture_to_send">भेजने के लिए तस्वीर</string>
+    <string name="widget_remove_sure">%1$s और उसकी सेटिंग हटाएँ</string>
 </resources>

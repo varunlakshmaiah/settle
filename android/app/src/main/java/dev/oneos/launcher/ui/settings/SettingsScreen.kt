@@ -71,6 +71,7 @@ import dev.oneos.launcher.ui.rememberPermission
 import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
+import dev.oneos.launcher.ui.theme.phoneColours
 import dev.oneos.launcher.ui.theme.themeFor
 import java.time.LocalDateTime
 
@@ -454,6 +455,7 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Garden -> R.string.theme_garden
     ThemeName.Clear -> R.string.theme_clear
     ThemeName.Bloom -> R.string.theme_bloom
+    ThemeName.Colours -> R.string.theme_colours
 }
 
 @Composable
@@ -520,7 +522,7 @@ private fun Choice(label: String, chosen: Boolean, preview: (@Composable () -> U
 /** A small swatch of a theme: its ground, its type and its accent. Decorative, the name is beside it. */
 @Composable
 private fun ThemePreview(name: ThemeName, toneLock: ToneLock, now: LocalDateTime) {
-    val preview = themeFor(name, toneLock, now)
+    val preview = themeFor(name, toneLock, now, phoneColours())
     val here = OneTheme.current
     // Grows with the font size, so the sample letters never run into the accent dot.
     Row(

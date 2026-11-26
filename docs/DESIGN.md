@@ -1,6 +1,6 @@
 # Settle: Design
 
-Settle has ten themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
+Settle has eleven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
 
 The mockups are in [`design/reference/`](../design/reference/). Those files are the source markup of design artboards. They do not run on their own, but every colour, size and spacing value in them is exact, so read them when building a screen. Translate the values into the Compose theme; do not embed the HTML.
 
@@ -13,7 +13,7 @@ A theme supplies four things:
 3. **Shape:** corner radius for controls and containers, rule thickness, whether containers are bordered, filled or bare, and how its icons are drawn (line weight, round or square ends).
 4. **Three component variants:** the resting layout, the favourites layout in People, and the gesture hint.
 
-Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to all ten themes; do not special-case one.
+Every other screen (Type, a person, Waiting, settings) is drawn from the first three alone. If a screen seems to need something a theme does not define, add a role to every theme; do not special-case one.
 
 ### Colour roles
 
@@ -298,6 +298,25 @@ Blocks made light: soft pastel slabs on blush, with round friendly letters.
 - **Sizes:** clock 112, screen title 48, person name 38, headline 30, names in lists 20, body 17, labels 14, buttons 16.
 - **Shape:** slabs radius 32, buttons fully rounded, inputs 28, bubbles 24. No lines. Screen side padding 16.
 - **Rest, favourites and gesture hint:** Blocks' slabs. The item sits on a berry `accent` slab; a missed call takes Peach and a text Butter in favourites, each with its label.
+
+### Wallpaper colours
+
+Reference: none. Added on 2026-11-26 (TH-14) for anyone who wants Settle to match the rest of the phone.
+
+Plain in every way but colour. The colours are Android's own palettes from the wallpaper (Android 12 and later), read as `android.R.color.system_*`, and change with it. Android gives each shade the same lightness whatever its hue, so the pairs below keep 4.5:1 for any wallpaper. Before Android 12 it is Plain's colours. `ui/theme/Colours.kt`.
+
+| Role | Light | Dark |
+|---|---|---|
+| `ground` | neutral1 10 | neutral1 900 |
+| `surface` | neutral2 50 | neutral1 800 |
+| `line` | neutral2 200 | neutral2 600 |
+| `ink` | neutral1 900 | neutral1 50 |
+| `muted` | neutral2 700 | neutral2 200 |
+| `accent`, `action` | accent1 600 | accent1 200 |
+| `onAccent` | accent1 0 | accent1 800 |
+| `attention` | `#B3261E` | `#F2B8B5` |
+
+It follows Android's dark theme by itself; a second theme for dark (TH-12) still wins when chosen.
 
 Slab colours carry no meaning on their own, as in Blocks. The label always says what the state is.
 

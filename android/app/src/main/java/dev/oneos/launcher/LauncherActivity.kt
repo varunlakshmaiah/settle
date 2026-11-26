@@ -51,6 +51,7 @@ import dev.oneos.launcher.ui.GestureHost
 import dev.oneos.launcher.ui.GestureHostState
 import dev.oneos.launcher.ui.currentMinute
 import dev.oneos.launcher.ui.theme.LocalOneTheme
+import dev.oneos.launcher.ui.theme.phoneColours
 import dev.oneos.launcher.ui.theme.themeFor
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.toArgb
@@ -244,7 +245,7 @@ class LauncherActivity : ComponentActivity() {
             val settings = stored.at(now)
             // TH-12: another theme while Android's dark theme is on, if one was chosen.
             val name = if (isSystemInDarkTheme()) settings.darkTheme ?: settings.theme else settings.theme
-            val current = themeFor(name, settings.toneLock, now)
+            val current = themeFor(name, settings.toneLock, now, phoneColours())
             // The same theme object until the theme or tone really changes, so nothing recomposes each minute.
             val theme = remember(current.name, current.colors) { current }
             // N-11. The manifest keeps it upright until this is asked for.

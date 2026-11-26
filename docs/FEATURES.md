@@ -170,13 +170,14 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 
 | ID | Feature |
 |---|---|
-| TH-1, TH-2 | Ten themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom; switch at once from settings |
+| TH-1, TH-2 | Eleven themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom, Wallpaper colours; switch at once from settings |
 | TH-13 | Line icons beside the words of rows, menus and buttons, drawn in each theme's own line; none on the resting screen |
 | TH-12 | A second theme while Android's dark theme is on |
 | N-10 | English and Hindi |
 | N-11 | Turns with the phone; People in two halves on a wide screen |
 | N-9 | Work and Evening profiles |
 | N-8 | Save settings to a file and read them back |
+| TH-14 | Wallpaper colours: Plain in the wallpaper's colours, light or dark |
 | TH-11 | Garden (warm), Clear (largest text, for older eyes) and Bloom (soft pastels) |
 | TH-4 | Serif changes tone with the time of day, or locks to one |
 | TH-5, TH-9 | Contrast at least 4.5:1 everywhere; pressable things look pressable |

@@ -62,6 +62,8 @@ dependencies {
     // N-12. Never `connectedAndroidTest`: it runs on every phone attached. See docs/ARCHITECTURE.md.
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    // N-5: Android's accessibility checks, in tests only.
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4-accessibility")
     // What Compose asks for is too old for API 37.
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")

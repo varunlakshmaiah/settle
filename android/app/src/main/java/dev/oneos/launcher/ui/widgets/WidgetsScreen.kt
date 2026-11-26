@@ -130,6 +130,7 @@ private fun PlacedWidgetView(
     val name = remember(widget.id) { info.loadLabel(context.packageManager) }
     val range = remember(widget.id) { widgets.resizeRange(widget.id) }
     val show = LocalHoldMenu.current
+    val sure = stringResource(R.string.widget_remove_sure, name)
     // WG-3: what a hold offers. Only the moves and sizes that would change something are listed.
     val menu = HoldMenu(
         name,
@@ -142,7 +143,8 @@ private fun PlacedWidgetView(
             HoldAction(stringResource(R.string.widget_shorter), Glyph.Shorter) {
                 onColumnChange(WidgetColumn.resize(column, widget.id, (widget.heightDp - STEP_DP).coerceAtLeast(range.first)))
             }.takeIf { widget.heightDp > range.first },
-            HoldAction(stringResource(R.string.widget_remove), Glyph.Bin, remove),
+            // Its settings go with it, so a second tap that says so.
+            HoldAction(stringResource(R.string.widget_remove), Glyph.Bin) { show(HoldMenu(name, listOf(HoldAction(sure, Glyph.Bin, remove)))) },
         ),
     )
     var widthPx by remember { mutableIntStateOf(0) }

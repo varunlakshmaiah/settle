@@ -329,7 +329,7 @@ internal fun ColumnScope.PersonScreen(person: Person, at: Long?, viewModel: Peop
         send(Modifier)
     } else {
         field(Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (smsApp || reply.isNotBlank()) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             addPicture()
             Spacer(Modifier.weight(1f))
             send(Modifier)

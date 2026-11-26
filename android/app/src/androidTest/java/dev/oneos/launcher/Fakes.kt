@@ -17,6 +17,7 @@ import dev.oneos.launcher.ui.people.PeopleViewModel
 import dev.oneos.launcher.ui.rest.RestViewModel
 import dev.oneos.launcher.ui.theme.LocalOneTheme
 import dev.oneos.launcher.ui.theme.themeFor
+import dev.oneos.launcher.ui.theme.phoneColours
 import dev.oneos.launcher.ui.type.TypeViewModel
 import dev.oneos.launcher.ui.waiting.WaitingViewModel
 import java.time.LocalDateTime
@@ -156,7 +157,7 @@ class Phone {
     @Composable
     fun Themed(theme: ThemeName = ThemeName.Serif, content: @Composable () -> Unit) {
         CompositionLocalProvider(
-            LocalOneTheme provides themeFor(theme, ToneLock.Day, LocalDateTime.of(2026, 11, 11, 12, 0)),
+            LocalOneTheme provides themeFor(theme, ToneLock.Day, LocalDateTime.of(2026, 11, 11, 12, 0), phoneColours()),
             LocalHoldMenu provides { shown += it },
             LocalSims provides sims.copy(chosen = settings.settings.collectAsState().value?.simFor.orEmpty()),
             content = content,

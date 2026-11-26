@@ -308,12 +308,12 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 | N-9 | Two profiles, Work and Evening, off by default. Each keeps a theme, a holding mode and hidden apps, and takes over between its hours, on weekdays or every day. What one holds comes no later than when it ends. Added 2026-11-25. | P2 |
 | N-10 | Settle speaks the language Android gives it: English and Hindi. The main typed commands work in Hindi too. Added 2026-11-25. | P2 |
 | N-11 | Settle can turn with the phone, off by default, and lays the resting screen out in two halves when it is wider than tall. On a wide screen People shows the list and the person side by side. Added 2026-11-25. | P2 |
-| N-12 | Tests on a device show that no swipe, hold, scroll or Enter places a call or sends a text, and compare the main screens in ten themes with stored pictures. Added 2026-11-25. | P1 |
+| N-12 | Tests on a device show that no swipe, hold, scroll or Enter places a call or sends a text, and compare the main screens in every theme with stored pictures. Added 2026-11-25. | P1 |
 | N-8 | Settings can be saved to a file the user names in Android's file chooser, and read back from one. Reading one back adds to what is there and removes nothing: themes and switches come from the file, and short words, links, snippets, hidden apps and apps let through are joined, what is here winning where both have one. Widgets, counts of opened apps and seen marks are never in the file. Added 2026-11-25. | P2 |
 
 ### 5.11 Themes
 
-Ten themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
+Eleven themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
 
 | Theme | Look |
 |---|---|
@@ -327,6 +327,7 @@ Ten themes, each a complete look. Gestures, screens, wording and behaviour are i
 | Garden | Warm cream, sage and terracotta, a soft serif and rounded cards |
 | Clear | The easiest to read: the largest type, black on warm white, one deep blue, dark outlines |
 | Bloom | Soft pastel slabs on blush with round friendly letters |
+| Wallpaper colours | Plain's type and shapes in the colours Android takes from the phone's wallpaper, light or dark as the phone is |
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -342,6 +343,7 @@ Ten themes, each a complete look. Gestures, screens, wording and behaviour are i
 | TH-7 | Typing a theme's name (`mono`, `ink`) offers "Switch to this theme" as a command. | P2 |
 | TH-13 | Rows and buttons that do something carry a line icon beside their words. The words always stay: only the swipe buttons (G-10), a cross, a back arrow and a delete key are an icon alone, and each is named for TalkBack. One set of icons, drawn in each theme's own line weight and ends, growing with the text. The resting screen has none but the arrows of its hint (R-5). In very large text a tight row keeps its words and drops its icon (N-5). Added 2026-11-25 at the owner's request. | P1 |
 | TH-12 | A second theme can be chosen for while Android's dark theme is on. Off by default. Added 2026-11-25. | P2 |
+| TH-14 | Wallpaper colours: a theme in the colours Android 12 and later take from the wallpaper, so it changes when the wallpaper does, and turns dark with the phone. Plain's type, shapes and layouts. Each colour role takes a shade whose lightness keeps TH-5's contrast for any wallpaper. Before Android 12 it is Plain. Settle never reads the wallpaper itself. Added 2026-11-26. | P2 |
 | TH-11 | Three themes for people the first seven miss, added on 2026-11-15: Garden for anyone who finds the others cold, Clear for older eyes and low vision (the largest body text and labels of any theme), and Bloom for anyone who wants something cheerful and gentle. | P1 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.
@@ -354,7 +356,7 @@ Added on 2026-11-15 at the owner's request. Off unless a swipe is given the Widg
 |---|---|---|
 | WG-1 | The Widgets screen shows the user's widgets in one column, each the full width of the screen, in the order the user chose. It scrolls when they do not fit. | P1 |
 | WG-2 | "Add a widget" opens Settle's own list of every widget installed apps offer, under each app's name, with Android's preview. Choosing one adds it, after Android's "Create widget" dialog and the widget's own setup screen if it has them. Cancelling either adds nothing and leaves no widget id behind. | P1 |
-| WG-3 | A hold anywhere on a widget, as on any home screen, or a tap or hold on the named strip under it, offers Move up, Move down, Taller, Shorter and Remove, each only when it would change something (G-8). Taller and Shorter step 40 dp within the sizes the widget allows. A quick tap or a scroll still goes to the widget. | P1 |
+| WG-3 | A hold anywhere on a widget, as on any home screen, or a tap or hold on the named strip under it, offers Move up, Move down, Taller, Shorter and Remove, each only when it would change something (G-8). Remove takes a second tap that says its settings go too (changed 2026-11-26). Taller and Shorter step 40 dp within the sizes the widget allows. A quick tap or a scroll still goes to the widget. | P1 |
 | WG-4 | With no widgets, the screen says what it is for and shows "Add a widget". | P1 |
 | WG-5 | The column and each height are remembered across restarts. A widget whose app is gone shows "This widget's app was removed" with Remove. | P1 |
 | WG-6 | Back, Home and the reverse swipe return to rest. The side gutters stay empty so the swipe can start there. | P0 |

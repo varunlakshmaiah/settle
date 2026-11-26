@@ -375,6 +375,7 @@
     <string name="theme_garden">Garden</string>
     <string name="theme_clear">Clear</string>
     <string name="theme_bloom">Bloom</string>
+    <string name="theme_colours">Wallpaper colours</string>
     <string name="settings_tone">Serif tone</string>
     <string name="tone_follow">Follow the time of day</string>
     <string name="tone_dawn">Dawn</string>
@@ -527,4 +528,5 @@
     <string name="picture_add">Add a picture</string>
     <string name="picture_remove">Remove picture</string>
     <string name="picture_to_send">Picture to send</string>
+    <string name="widget_remove_sure">Remove %1$s and its settings</string>
 </resources>

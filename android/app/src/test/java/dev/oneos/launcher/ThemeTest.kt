@@ -16,6 +16,9 @@ import dev.oneos.launcher.ui.theme.plain
 import dev.oneos.launcher.ui.theme.serif
 import dev.oneos.launcher.ui.theme.themeFor
 import dev.oneos.launcher.ui.theme.ticket
+import dev.oneos.launcher.ui.theme.Palette
+import dev.oneos.launcher.ui.theme.colours
+import dev.oneos.launcher.ui.theme.wallpaperColours
 import java.time.LocalDateTime
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -26,7 +29,19 @@ class ThemeTest {
 
     private val themes = SerifTone.entries.associate { "Serif ${it.name}" to serif(it) } +
         mapOf("Classic" to classic, "Mono" to mono, "Ink" to ink, "Blocks" to blocks, "Ticket" to ticket, "Plain" to plain,
-            "Garden" to garden, "Clear" to clear, "Bloom" to bloom)
+            "Garden" to garden, "Clear" to clear, "Bloom" to bloom) +
+        listOf(false, true).associate { dark -> "Wallpaper colours${if (dark) " dark" else ""}" to colours(wallpaperColours(::toneOf, dark)) }
+
+    /**
+     * TH-14: Android makes each shade of a wallpaper palette one lightness (L*), whatever its colour, and contrast depends
+     * on lightness alone. So a grey of that lightness stands for any wallpaper.
+     */
+    private fun toneOf(palette: Palette, shade: Int): Color {
+        val lightness = 100.0 - shade / 10.0
+        val y = if (lightness > 8) Math.pow((lightness + 16) / 116, 3.0) else lightness / 903.3
+        val srgb = if (y <= 0.0031308) 12.92 * y else 1.055 * Math.pow(y, 1 / 2.4) - 0.055
+        return Color(srgb.toFloat(), srgb.toFloat(), srgb.toFloat())
+    }
 
     private fun contrast(a: Color, b: Color): Float {
         val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()
