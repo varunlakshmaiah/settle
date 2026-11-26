@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (branch `features/reminders`)
+## 0.13.0 (2026-11-26)
 
 On the emulator only.
 
