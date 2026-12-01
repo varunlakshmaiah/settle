@@ -83,7 +83,7 @@ The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has on
 
 Release builds are signed with the key in `~/.android/settle-release.jks`, whose passwords are in `~/.android/settle-release.properties`. Neither is in the repo; without them a release build is unsigned. Every update to an installed release must be signed with this key. The phone has the release build, so `installDebug` fails there with a signature mismatch: install the release APK with `adb install -r android/app/build/outputs/apk/release/app-release.apk` instead. Bump `versionCode` and `versionName` in `android/app/build.gradle.kts` and add a `CHANGELOG.md` entry for each release.
 
-Versions: Gradle 9.9.1, Android Gradle plugin 9.5.1 with its built-in Kotlin, Compose BOM 2026.09.00, compile and target SDK 37, minimum SDK 28.
+Versions: Gradle 9.9.3, Android Gradle plugin 9.5.3 with its built-in Kotlin, Compose BOM 2026.09.00, compile and target SDK 37, minimum SDK 28.
 
 ## Rules that must not be broken
 

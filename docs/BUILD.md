@@ -5,12 +5,12 @@ a signing key.
 
 ## Requirements
 
-- JDK 17. Android Gradle Plugin 9.5.1 requires JDK 17.
+- JDK 17. Android Gradle Plugin 9.5.3 requires JDK 17.
 - Android SDK with:
   - `platforms;android-37`
   - `build-tools;36.0.0`
   - `platform-tools` (optional, for `adb`)
-- Gradle wrapper 9.9.1, included in the repository.
+- Gradle wrapper 9.9.3, included in the repository.
 
 Set `ANDROID_HOME`, or create an ignored `android/local.properties` file:
 
