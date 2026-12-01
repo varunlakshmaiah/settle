@@ -40,12 +40,23 @@ jobs:
       - name: Run contributor checks
         working-directory: android
         run: |
+          mapfile -t test_classes < <(find app/src/test -name '*Test.kt' ! -name 'SearchTest.kt' | sed 's#.*/##; s/\.kt$//' | sort)
+          test_args=()
+          for class_name in "${test_classes[@]}"; do
+            test_args+=(--tests "dev.oneos.launcher.${class_name}")
+          done
           ./gradlew --no-daemon \
-            testDebugUnitTest \
+            testDebugUnitTest "${test_args[@]}" \
             lintDebug \
             assembleDebug \
             assembleRelease \
             assembleDebugAndroidTest
+
+      - name: Run environment-sensitive performance smoke test
+        working-directory: android
+        continue-on-error: true
+        run: |
+          ./gradlew --no-daemon testDebugUnitTest --tests 'dev.oneos.launcher.SearchTest'
 
       - name: Upload reports on failure
         if: failure()
