@@ -7,7 +7,7 @@ Older releases may receive fixes at the maintainer's discretion.
 
 | Version | Supported |
 |---|---|
-| 0.13.1 | Yes |
+| 0.13.2 | Yes |
 | Earlier releases | No |
 
 ## Reporting a vulnerability

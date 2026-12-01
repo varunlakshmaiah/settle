@@ -19,7 +19,7 @@ Settle declares no `android.permission.INTERNET`. It has no accounts, analytics,
 
 Prototype 1 is complete in source and has been tested on an emulator with made-up data. Milestones M2 to M5 have not yet passed their hand checks on a real phone. The default-SMS role is available only after explicit user opt-in and is not recommended for daily use until the spare-phone checks in `docs/sms-checklist.md` pass.
 
-Current release: **0.13.1** (`versionCode` 18), published as a signed APK on GitHub Releases.
+Current release: **0.13.2** (`versionCode` 19), published as a signed APK on GitHub Releases.
 
 ## Privacy and security
 

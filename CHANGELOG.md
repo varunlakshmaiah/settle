@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.13.2 (2026-12-02)
 
-Open-source project preparation. No application behaviour changes.
+Open-source project preparation and dependency updates. No application behaviour changes.
 
 - Added the Apache License, Version 2.0, notice, and preliminary third-party notices.
 - Added contributor, security, privacy, build, and release documentation.
 - Added issue and pull-request templates and CI workflows.
 - Hardened repository ignore rules.
 - Sanitized public-facing history and documentation.
+- Updated Gradle to 9.9.3, Android Gradle Plugin to 9.5.3, and GitHub Actions to their latest reviewed versions.
+- The Compose BOM update was reviewed but not merged because it requires a newer compile SDK.
 
 ## 0.13.1 (2026-12-01)
 
