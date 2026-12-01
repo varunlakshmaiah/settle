@@ -10,7 +10,7 @@ android
 
 ## Users
 
-The owner first, as a daily launcher on their own phone (a test phone, Android 16). Other people who want a calmer phone come later, so choices should hold up beyond one person's habits.
+A daily-launcher user first, on Android 16 and later. Other people who want a calmer phone come later, so choices should hold up beyond one person's habits.
 
 The phone is used outdoors as well as indoors. Confirmed situations in bright light:
 

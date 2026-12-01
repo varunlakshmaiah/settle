@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a feature or change for Settle
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Settle has deliberately narrow scope. Please explain the problem first.
+        Large changes should be discussed before implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Related requirement ID
+      description: For example P-4, W-2, or R-12
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

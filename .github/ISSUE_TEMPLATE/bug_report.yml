@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a bug in Settle
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please do not include real contacts,
+        phone numbers, messages, notification contents, screenshots with
+        personal data, logs, or device identifiers.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use made-up data and general device descriptions.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Settle version
+      placeholder: "0.13.1"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "16"
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Serif
+        - Classic
+        - Mono
+        - Ink
+        - Blocks
+        - Ticket
+        - Plain
+        - Garden
+        - Clear
+        - Bloom
+        - Wallpaper colours
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not included real personal data, messages, logs, or device identifiers.
+          required: true

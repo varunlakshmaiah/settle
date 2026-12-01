@@ -1,46 +1,72 @@
 # Settle
 
-A calm Android launcher. The home screen shows a clock and one card. Four swipes reach everything a phone does by default:
+A calm Android launcher. The home screen shows a clock and one card. Four swipes reach the phone's core functions:
 
-| Swipe | Opens |
-|---|---|
-| Up | Type: search apps and contacts, run commands like `timer 10` |
-| Right | People: calls, SMS and contacts, together per person |
-| Left | The phone's own camera app |
-| Down | Waiting: missed calls, unread texts, notifications |
+| Swipe | Opens | Purpose |
+|---|---|---|
+| Up | Type | Search apps and contacts, run commands such as `timer 10` |
+| Right | People | Calls, SMS, and contacts, grouped per person |
+| Down | Waiting | Missed calls, unread texts, and notifications |
+| Left | Camera | Your phone's own camera app |
 
-People, Waiting and Type are built into the launcher. The camera and the clock stay with the phone's own apps.
+People, Waiting, and Type are built into the launcher. The camera and clock remain with your phone's own apps.
 
-Ten themes to choose from: Serif (the default, which shifts tone with the time of day), Classic, Mono, Ink and Blocks, Ticket and Plain for bright daylight, Garden for warmth, Clear for the largest text, and Bloom for soft pastels.
+Settle has eleven themes: Serif (the default, whose tone shifts with the time of day), Classic, Mono, Ink, Blocks, Ticket and Plain for bright daylight, Garden for warmth, Clear for the largest text, Bloom for soft pastels, and Wallpaper colours.
 
-No AI, no accounts, no internet permission. Everything stays on the phone.
+Settle declares no `android.permission.INTERNET`. It has no accounts, analytics, or app-operated server. Actions you choose, such as calls, messages, searches, shares, exports, or speech fallback, are handled by the carrier, Android service, or app you choose.
 
 ## Status
 
-Milestone M0 (project skeleton) is done. Milestone M1 (rest and type) is built and runs on a real phone: the Serif theme, the resting screen, the four swipes, and app search. Milestone M2 (people) is built and installed: calls, SMS, contacts, the dial pad, and contacts in search. Milestone M3 (waiting) is built and installed too: notifications, people waiting on an answer, and the resting card. Milestone M4 (commands, clock, calendar) is built and installed as well: typed commands such as `timer 10`, `alarm 6:30` and `today`, and the next event and alarm on the resting card. M2, M3 and M4 have been tested on an emulator with made-up data only. Milestone M5 (themes and polish) is built and installed too: the settings screen, all five themes, contact photos, media controls and crash recovery.
+Prototype 1 is complete in source and has been tested on an emulator with made-up data. Milestones M2 to M5 have not yet passed their hand checks on a real phone. The default-SMS role is available only after explicit user opt-in and is not recommended for daily use until the spare-phone checks in `docs/sms-checklist.md` pass.
 
-Every milestone of prototype 1 is now built. M2 to M5 have been tested on an emulator with made-up data only. What is left is the hand checks in the five checklists under [docs/](docs/), on the phone, and fixing what they find.
+Current release: **0.13.1** (`versionCode` 18), published as a signed APK on GitHub Releases.
+
+## Privacy and security
+
+- Settle does not declare the Internet permission.
+- Settle stores settings and metadata locally. It does not copy raw contact, call, message, or notification content into its own persistent files.
+- When Settle is the default SMS app, SMS/MMS content is written to Android's own message store.
+- Speech recognition uses your phone's on-device recogniser where available; a phone without one may open Android's own speech screen, which may use the internet.
+- Settings export writes the selected snippets, links, aliases, and preferences to a document you choose.
+- Backup and device transfer are disabled for Settle's own app data. Exported documents and other apps are governed by their own storage and backup rules.
+
+See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 ## Documents
 
 | File | What it covers |
 |---|---|
 | [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Every feature and how to use it |
-| [REQUIREMENTS.md](REQUIREMENTS.md) | What to build, priorities, safety rules, milestones, open decisions, what comes later |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | What to build, priorities, safety rules, milestones, open decisions, and later work |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, navigation, phone and SMS approach, permissions |
-| [PRODUCT.md](PRODUCT.md) | A short record of product truth, read by the design tooling |
-| [docs/DESIGN.md](docs/DESIGN.md) | The ten themes: colours, type, shape, layouts, and which mockups belong to each |
-| [design/reference/](design/reference/) | Source markup of the UI mockups |
-| [CLAUDE.md](CLAUDE.md) | Working instructions for Claude Code |
+| [PRODUCT.md](PRODUCT.md) | Product truth used by design tooling |
+| [docs/DESIGN.md](docs/DESIGN.md) | The eleven themes: colours, type, shape, layouts, and mockup ownership |
+| [design/reference/](design/reference/) | Source markup for the UI mockups |
+| [docs/BUILD.md](docs/BUILD.md) | Portable contributor build instructions |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+| [SECURITY.md](SECURITY.md) | Supported versions and private vulnerability reporting |
+| [PRIVACY.md](PRIVACY.md) | Privacy policy and local data handling |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Third-party licenses and notices |
 
-## Getting started with Claude Code
+## Building
 
-Open a terminal in this folder and start Claude Code. A good first prompt:
+See [docs/BUILD.md](docs/BUILD.md). A phone is not required for the normal contributor checks.
 
-> Read REQUIREMENTS.md and docs/ARCHITECTURE.md, check that this machine has what M0 needs, then build milestone M0.
+## Contributing
 
-## What you need on this machine
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please use made-up data in tests and reports, and never include real contacts, messages, call history, notification contents, screenshots, or device logs.
 
-- Android Studio or the Android command-line tools, with an SDK installed
-- A JDK supported by the current Android Gradle plugin
-- An Android phone with USB debugging on. Calls and SMS need a real phone, not an emulator.
+## Security
+
+Please report vulnerabilities privately using GitHub's private vulnerability reporting feature. See [SECURITY.md](SECURITY.md).
+
+## Support
+
+Support is best effort and volunteer-led. There is no guaranteed response time. Public issues are appropriate for bugs and feature discussion; vulnerabilities must be reported privately.
+
+## License
+
+Settle's own code, documentation, designs, and original artwork are licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Fonts, icons, and libraries retain their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

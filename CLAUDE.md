@@ -39,9 +39,9 @@ On the night of 2026-11-26, at the owner's request, research on other launchers 
 
 Every milestone of prototype 1 is now built, and none has passed its hand checks on the phone. The next work is those checks and fixing what they find, not new features.
 
-Open problem: on 2026-11-11, asked about the hand checks for M1 to M3, the owner answered "Found problems" but did not say what they were, and asked for M4 and then M5 to be built regardless. Those problems are unknown and unfixed. Ask the owner what they were.
+Open problem: an earlier hand-check discussion reported problems for M1 to M3 without listing them, and M4 and M5 were built afterward. Those problems remain unknown and should be confirmed with the maintainer before release.
 
-When testing People or Waiting, never read the owner's real contacts, messages or notifications into a session, and never call or text a real number. Use the emulator with made-up contacts.
+When testing People or Waiting, never read real contacts, messages or notifications into a session, and never call or text a real number. Use the emulator with made-up contacts.
 
 Before building, check the machine: Android SDK location, JDK version, and whether a phone is reachable with `adb devices`. Report what is missing instead of working around it.
 

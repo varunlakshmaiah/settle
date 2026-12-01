@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Open-source project preparation. No application behaviour changes.
+
+- Added the Apache License, Version 2.0, notice, and preliminary third-party notices.
+- Added contributor, security, privacy, build, and release documentation.
+- Added issue and pull-request templates and CI workflows.
+- Hardened repository ignore rules.
+- Sanitized public-facing history and documentation.
+
 ## 0.13.1 (2026-12-01)
 
 Repository cleanup with no change in behaviour.
