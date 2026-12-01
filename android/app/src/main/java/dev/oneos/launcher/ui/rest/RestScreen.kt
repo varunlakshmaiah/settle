@@ -18,7 +18,6 @@ import dev.oneos.launcher.ui.LocalHoldMenu
 import dev.oneos.launcher.ui.HoldMenu
 import android.Manifest
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

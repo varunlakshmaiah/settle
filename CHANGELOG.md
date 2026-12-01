@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1 (2026-12-01)
+
+Repository cleanup with no change in behaviour.
+
+- Removed 34 unused imports and the unused Help and Scan icon definitions.
+- Unit tests, Android lint and device-test compilation pass. Not installed or tried on a phone.
+
 ## 0.13.0 (2026-11-26)
 
 On the emulator only.

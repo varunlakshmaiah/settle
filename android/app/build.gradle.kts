@@ -13,8 +13,8 @@ android {
         applicationId = "dev.oneos.launcher"
         minSdk = 28
         targetSdk = 37
-        versionCode = 17
-        versionName = "0.13.0"
+        versionCode = 18
+        versionName = "0.13.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

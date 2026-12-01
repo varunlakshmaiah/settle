@@ -27,12 +27,9 @@ import dev.oneos.launcher.ui.holdable
 import dev.oneos.launcher.ui.personMenu
 import dev.oneos.launcher.ui.HoldMenu
 import dev.oneos.launcher.ui.LocalHoldMenu
-import dev.oneos.launcher.ui.ButtonRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -88,13 +85,10 @@ import dev.oneos.launcher.ui.copyText
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import dev.oneos.launcher.domain.durationText
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.SettingsPage
-import dev.oneos.launcher.ui.QuietButton
 import dev.oneos.launcher.ui.PermissionNotice
 import dev.oneos.launcher.ui.rememberPermission
 import java.util.Date
@@ -102,7 +96,6 @@ import dev.oneos.launcher.ui.Glyph
 import dev.oneos.launcher.ui.Rule
 import dev.oneos.launcher.ui.theme.ContainerStyle
 import dev.oneos.launcher.ui.theme.Emphasis
-import dev.oneos.launcher.ui.themedSurface
 import dev.oneos.launcher.ui.asHeading
 import dev.oneos.launcher.ui.theme.OneTheme
 import dev.oneos.launcher.ui.theme.Text
