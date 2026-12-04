@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0 (2026-12-04)
+
+On the emulator only.
+
+- Added the Slate (warm-stone paper) and Signal (true-black OLED amber) themes, verified for 4.5:1 text contrast and recorded in golden screenshots.
+- Optimized full-screen swipe transitions in `GestureHost` to use `graphicsLayer` instead of layout `offset`.
+- Scoped `LauncherActivity` side effects and memoized `themeFor` across minute ticks.
+- Bounded in-memory caches for app icons, shortcut icons, contact photos, contact details, and normalized search names using LRU limits.
+- Added a one-tap clear button in `Field` and People search, auto-hiding the keyboard when scrolling People or Type lists, and visual threshold feedback on `HandOff` swipes.
+- Enabled Gradle configuration cache and parallel execution for faster builds.
+
 ## 0.13.2 (2026-12-02)
 
 Open-source project preparation and dependency updates. No application behaviour changes.
