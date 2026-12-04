@@ -41,7 +41,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.luminance
 import androidx.core.view.WindowCompat
@@ -50,6 +49,8 @@ import dev.oneos.launcher.ui.Destination
 import dev.oneos.launcher.ui.GestureHost
 import dev.oneos.launcher.ui.GestureHostState
 import dev.oneos.launcher.ui.currentMinute
+import dev.oneos.launcher.data.ThemeName
+import dev.oneos.launcher.data.ToneLock
 import dev.oneos.launcher.ui.theme.LocalOneTheme
 import dev.oneos.launcher.ui.theme.phoneColours
 import dev.oneos.launcher.ui.theme.themeFor
@@ -245,15 +246,16 @@ class LauncherActivity : ComponentActivity() {
             val settings = stored.at(now)
             // TH-12: another theme while Android's dark theme is on, if one was chosen.
             val name = if (isSystemInDarkTheme()) settings.darkTheme ?: settings.theme else settings.theme
-            val current = themeFor(name, settings.toneLock, now, phoneColours())
+            val phone = phoneColours()
+            val hour = if (name == ThemeName.Serif && settings.toneLock == ToneLock.FollowTime) now.hour else 0
             // The same theme object until the theme or tone really changes, so nothing recomposes each minute.
-            val theme = remember(current.name, current.colors) { current }
+            val theme = remember(name, settings.toneLock, hour, phone) { themeFor(name, settings.toneLock, now, phone) }
             // N-11. The manifest keeps it upright until this is asked for.
-            SideEffect {
+            LaunchedEffect(stored.rotate) {
                 requestedOrientation = if (stored.rotate) ActivityInfo.SCREEN_ORIENTATION_USER else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
             // Status and navigation bar icons must stay readable on the theme's ground.
-            SideEffect {
+            LaunchedEffect(theme.colors.ground) {
                 val lightGround = theme.colors.ground.luminance() > 0.5f
                 WindowCompat.getInsetsController(window, window.decorView).run {
                     isAppearanceLightStatusBars = lightGround
@@ -262,7 +264,7 @@ class LauncherActivity : ComponentActivity() {
             }
             // The window's own background, seen behind the keyboard as it slides and under the system bars.
             // With the wallpaper on (TH-10), the window lets Android's wallpaper show through instead.
-            SideEffect {
+            LaunchedEffect(settings.wallpaper, theme.colors.ground) {
                 window.decorView.setBackgroundColor((if (settings.wallpaper) Color.Transparent else theme.colors.ground).toArgb())
             }
             val sims by app.sims.sims.collectAsStateWithLifecycle(Sims())

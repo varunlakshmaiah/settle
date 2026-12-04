@@ -143,4 +143,6 @@ fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime, phone: One
     ThemeName.Bloom -> bloom
     ThemeName.Colours -> colours(phone)
     ThemeName.Schematic -> schematic
+    ThemeName.Slate -> slate
+    ThemeName.Signal -> signal
 }

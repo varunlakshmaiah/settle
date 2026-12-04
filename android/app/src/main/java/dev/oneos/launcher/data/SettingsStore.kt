@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-enum class ThemeName { Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom, Colours, Schematic }
+enum class ThemeName { Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom, Colours, Schematic, Slate, Signal }
 
 /** Whether the Serif theme follows the time of day or stays on one tone (TH-4). */
 enum class ToneLock { FollowTime, Dawn, Day, Dusk, Night }

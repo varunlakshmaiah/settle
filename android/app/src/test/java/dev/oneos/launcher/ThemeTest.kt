@@ -15,6 +15,8 @@ import dev.oneos.launcher.ui.theme.mono
 import dev.oneos.launcher.ui.theme.plain
 import dev.oneos.launcher.ui.theme.serif
 import dev.oneos.launcher.ui.theme.schematic
+import dev.oneos.launcher.ui.theme.signal
+import dev.oneos.launcher.ui.theme.slate
 import dev.oneos.launcher.ui.theme.themeFor
 import dev.oneos.launcher.ui.theme.ticket
 import dev.oneos.launcher.ui.theme.Palette
@@ -30,7 +32,7 @@ class ThemeTest {
 
     private val themes = SerifTone.entries.associate { "Serif ${it.name}" to serif(it) } +
         mapOf("Classic" to classic, "Mono" to mono, "Ink" to ink, "Blocks" to blocks, "Ticket" to ticket, "Plain" to plain,
-            "Garden" to garden, "Clear" to clear, "Bloom" to bloom, "Schematic" to schematic) +
+            "Garden" to garden, "Clear" to clear, "Bloom" to bloom, "Schematic" to schematic, "Slate" to slate, "Signal" to signal) +
         listOf(false, true).associate { dark -> "Wallpaper colours${if (dark) " dark" else ""}" to colours(wallpaperColours(::toneOf, dark)) }
 
     /**

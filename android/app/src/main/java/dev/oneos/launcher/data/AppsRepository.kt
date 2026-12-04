@@ -15,7 +15,7 @@ import android.os.Looper
 import android.os.UserHandle
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import java.util.concurrent.ConcurrentHashMap
+import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -70,7 +70,7 @@ interface AppsRepository {
 class AndroidAppsRepository(private val context: Context, front: Front) : AppsRepository {
 
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
-    private val icons = ConcurrentHashMap<App, ImageBitmap>()
+    private val icons = LruCache<App, ImageBitmap>(MAX_ICONS)
 
     override val apps: Flow<List<App>> = front.share(callbackFlow {
         val callback = object : LauncherApps.Callback() {
@@ -96,7 +96,7 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
             context.unregisterReceiver(language)
         }
     }.conflate().map {
-        icons.clear()
+        icons.evictAll()
         launcherApps.profiles.flatMap { user ->
             // A profile that is locked or going away can refuse. The other profiles still show (N-6).
             try {
@@ -110,7 +110,7 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
         }.filter { it.component.packageName != context.packageName }
     }.flowOn(Dispatchers.IO))
 
-    override suspend fun icon(app: App): ImageBitmap? = icons[app] ?: withContext(Dispatchers.IO) {
+    override suspend fun icon(app: App): ImageBitmap? = icons.get(app) ?: withContext(Dispatchers.IO) {
         val drawable = launcherApps.getActivityList(app.component.packageName, app.user)
             .firstOrNull { it.componentName == app.component }
             ?.getBadgedIcon(0) ?: return@withContext null
@@ -118,7 +118,7 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, size, size)
         drawable.draw(Canvas(bitmap))
-        bitmap.asImageBitmap().also { icons[app] = it }
+        bitmap.asImageBitmap().also { icons.put(app, it) }
     }
 
     override fun launch(app: App) {
@@ -161,9 +161,9 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
         }
     }
 
-    private val shortcutIcons = ConcurrentHashMap<AppShortcut, ImageBitmap>()
+    private val shortcutIcons = LruCache<AppShortcut, ImageBitmap>(MAX_SHORTCUT_ICONS)
 
-    override suspend fun icon(shortcut: AppShortcut): ImageBitmap? = shortcutIcons[shortcut] ?: withContext(Dispatchers.IO) {
+    override suspend fun icon(shortcut: AppShortcut): ImageBitmap? = shortcutIcons.get(shortcut) ?: withContext(Dispatchers.IO) {
         runCatching {
             val query = LauncherApps.ShortcutQuery().setPackage(shortcut.app.component.packageName).setShortcutIds(listOf(shortcut.id))
                 .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
@@ -173,7 +173,7 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             drawable.setBounds(0, 0, size, size)
             drawable.draw(Canvas(bitmap))
-            bitmap.asImageBitmap().also { shortcutIcons[shortcut] = it }
+            bitmap.asImageBitmap().also { shortcutIcons.put(shortcut, it) }
         }.getOrNull()
     }
 
@@ -197,5 +197,7 @@ class AndroidAppsRepository(private val context: Context, front: Front) : AppsRe
 
     private companion object {
         const val ICON_DP = 48
+        const val MAX_ICONS = 200
+        const val MAX_SHORTCUT_ICONS = 100
     }
 }

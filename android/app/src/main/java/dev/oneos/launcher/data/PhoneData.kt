@@ -50,8 +50,8 @@ import dev.oneos.launcher.domain.People
 import dev.oneos.launcher.domain.Person
 import dev.oneos.launcher.domain.Sms
 import dev.oneos.launcher.domain.SmsStatus
+import android.util.LruCache
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -179,13 +179,13 @@ private fun <T> Context.observed(
 
 class AndroidContactsRepository(private val context: Context, front: Front) : ContactsRepository {
 
-    private val photos = ConcurrentHashMap<String, ImageBitmap>()
+    private val photos = LruCache<String, ImageBitmap>(200)
 
     override val contacts = front.share(context.observed(Manifest.permission.READ_CONTACTS, Phone.CONTENT_URI, front) {
         // One row per phone number. Rows for one contact are gathered into one Person.
         data class Row(val id: Long, val name: String, val number: String, val starred: Boolean, val photo: String?, val label: String)
         // A changed photo keeps its address, so the kept ones are dropped whenever contacts change.
-        photos.clear()
+        photos.evictAll()
         val rows = mutableListOf<Row>()
         context.contentResolver.query(
             Phone.CONTENT_URI,
@@ -279,10 +279,10 @@ class AndroidContactsRepository(private val context: Context, front: Front) : Co
 
     override suspend fun photo(person: Person): ImageBitmap? {
         val uri = person.photo ?: return null
-        return photos[uri] ?: withContext(Dispatchers.IO) {
+        return photos.get(uri) ?: withContext(Dispatchers.IO) {
             try {
                 context.contentResolver.openInputStream(Uri.parse(uri))?.use { BitmapFactory.decodeStream(it) }
-                    ?.asImageBitmap()?.also { photos[uri] = it }
+                    ?.asImageBitmap()?.also { photos.put(uri, it) }
             } catch (e: IOException) {
                 null
             } catch (e: SecurityException) {
@@ -402,7 +402,7 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
     private class Details(val address: String, val words: String, val pictures: List<String>, val other: Boolean, val group: Boolean)
 
     // What a picture message holds never changes once it is here. In memory only (rule 3).
-    private val details = ConcurrentHashMap<Long, Details>()
+    private val details = LruCache<Long, Details>(100)
 
     /** P-28: the newest picture messages, whoever they are with: their store cannot be asked for one person's. */
     private fun pictures(): List<Sms> = try {
@@ -429,8 +429,8 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
                 val subject = c.getString(6).orEmpty().let { String(it.toByteArray(Charsets.ISO_8859_1)) }
                 // Another SMS app can still be writing a new one, and nothing tells when it is done.
                 val fresh = System.currentTimeMillis() - c.getLong(1) * 1000 < 60_000
-                val held = details[id] ?: read(id, subject, status).let { if (fresh && it.address.isEmpty()) { Thread.sleep(700); read(id, subject, status) } else it }
-                    .also { if (!waiting && !fresh && it.address.isNotEmpty()) details[id] = it }
+                val held = details.get(id) ?: read(id, subject, status).let { if (fresh && it.address.isEmpty()) { Thread.sleep(700); read(id, subject, status) } else it }
+                    .also { if (!waiting && !fresh && it.address.isNotEmpty()) details.put(id, it) }
                 if (held.address.isEmpty()) continue
                 found += Sms(
                     held.address, c.getLong(1) * 1000,
@@ -440,7 +440,7 @@ class AndroidSmsRepository(private val context: Context, private val front: Fron
                 )
             }
         }
-        details.keys.retainAll(here)
+        for (id in details.snapshot().keys) if (id !in here) details.remove(id)
         found
     } catch (e: RuntimeException) {
         emptyList() // a phone whose picture messages cannot be read still has its texts (N-6)

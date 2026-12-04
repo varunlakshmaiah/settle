@@ -1,5 +1,8 @@
 package dev.oneos.launcher.ui.people
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import dev.oneos.launcher.ui.shortName
 import dev.oneos.launcher.ui.copyText
 import dev.oneos.launcher.ui.HoldMenu
@@ -223,10 +226,19 @@ private fun ColumnScope.PeopleList(viewModel: PeopleViewModel, systemApps: Syste
             hint = stringResource(R.string.people_search),
             modifier = Modifier.weight(1f),
             glyph = Glyph.Search.takeIf { roomy },
+            onClear = {
+                typed = TextFieldValue("")
+                viewModel.query.value = ""
+            },
         )
         QuietButton(stringResource(R.string.dial_pad), glyph = Glyph.Keypad.takeIf { roomy }) { viewModel.view.value = PeopleView.DialPad }
     }
-    LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
+    val list = rememberLazyListState()
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(list.isScrollInProgress) {
+        if (list.isScrollInProgress) keyboard?.hide()
+    }
+    LazyColumn(Modifier.weight(1f).padding(top = 8.dp), state = list) {
         if (!contacts.granted) item {
             PermissionNotice(R.string.reason_contacts, R.string.allow_contacts, contacts)
         }

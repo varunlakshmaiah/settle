@@ -375,6 +375,8 @@
     <string name="theme_blocks">Blocks</string>
     <string name="theme_ticket">Ticket</string>
     <string name="theme_plain">Plain</string>
+    <string name="theme_slate">Slate</string>
+    <string name="theme_signal">Signal</string>
     <string name="theme_garden">Garden</string>
     <string name="theme_clear">Clear</string>
     <string name="theme_bloom">Bloom</string>
