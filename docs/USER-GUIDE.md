@@ -428,7 +428,7 @@ Hold on the resting screen and tap "Settle settings", or type `settings`. Back o
 
 ### Theme
 
-Eleven themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
+Twelve themes. Tapping one changes the whole launcher at once and it stays chosen. Screens, wording and gestures are the same in all of them; only the look changes.
 
 | Theme | Look |
 |---|---|
@@ -443,6 +443,7 @@ Eleven themes. Tapping one changes the whole launcher at once and it stays chose
 | Clear | The easiest to read. The largest text of any theme, black on warm white, with dark outlines around everything you can press. |
 | Bloom | Soft pastel tiles on blush pink, with round friendly letters |
 | Wallpaper colours | Like Plain, in colours taken from your wallpaper. It changes when the wallpaper does, and turns dark when the phone does. Needs Android 12 or later; before that it looks like Plain. |
+| Schematic | A light technical drawing: coordinate rails, bracketed panels, crosshair favourite faces and compass-letter hints. |
 
 Ticket and Plain are the two to pick outdoors. Both use a white ground and larger text than the others. If small text is hard to read, pick Clear: it has the largest text and the strongest outlines.
 
@@ -527,6 +528,10 @@ Shown once you have hidden an app in Type. "Remove" beside one puts it back in t
 
 Explains how favourites are chosen and opens your contacts app, where you star them.
 
+### About
+
+Shows the installed Settle version. **Check for updates** opens Settle's GitHub Releases page in your browser. The browser checks and downloads releases; Settle does not download or install updates itself.
+
 ### Home app
 
 "Home app settings" and "System settings", the same two as in the menu a hold on the resting screen opens.
@@ -552,7 +557,7 @@ Each permission with "Allowed" or "Not allowed". Tap one that is not allowed to 
 
 Setting alarms and timers needs no question from you; Android grants it at install.
 
-Settle has no internet permission, no camera permission, no microphone permission and no storage permission.
+Settle has no internet permission, no camera permission and no storage permission. The microphone permission is used only for speech input after you tap the microphone.
 
 If you refuse one twice, Android stops showing its dialog. The "Allow" button then opens Settle's page in Android's settings, where you can still allow it.
 

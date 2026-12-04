@@ -188,6 +188,16 @@ internal fun Favourites(
             }
         }
 
+        // Four circular docking ports with crosshair registration marks.
+        FavouritesLayout.Ports -> Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            people.chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    row.forEach { person -> PortFace(person, waiting[person], photo, { onHold(person) }) { onOpen(person) } }
+                    repeat(4 - row.size) { Spacer(Modifier.width(68.dp)) }
+                }
+            }
+        }
+
         // Two columns of slabs. Someone waiting takes one of the two loud colours, with what is
         // waiting written on it. Otherwise the first two take a quiet colour. No colour means anything
         // by itself: the words say it.
@@ -241,6 +251,53 @@ private fun TileGrid(
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+    }
+}
+
+/** Schematic's favourite face: a circular docking port with a crosshair registration mark. */
+@Composable
+private fun PortFace(
+    person: Person,
+    waiting: Event?,
+    photo: suspend (Person) -> ImageBitmap?,
+    onHold: () -> Unit,
+    onClick: () -> Unit,
+) {
+    val theme = OneTheme.current
+    val picture by produceState<ImageBitmap?>(null, person) { value = photo(person) }
+    val what = waiting?.let { stringResource(waitingLabel(it)) }
+    Column(
+        Modifier.width(74.dp).holdable(onHold, onClick).semantics { if (what != null) stateDescription = what },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(74.dp), Alignment.Center) {
+            val mark = if (waiting != null) theme.colors.accent else theme.colors.line
+            Box(Modifier.fillMaxWidth().height(1.dp).background(mark))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(mark))
+            Box(
+                Modifier.size(62.dp)
+                    .clip(theme.shape.face)
+                    .then(
+                        if (waiting != null) Modifier.themedSurface(theme.shape.face, raised = true).border(2.dp, theme.colors.attention, theme.shape.face)
+                        else Modifier.themedSurface(theme.shape.face, raised = true),
+                    ),
+                Alignment.Center,
+            ) {
+                val shown = picture
+                if (shown != null) {
+                    Image(shown, contentDescription = null, Modifier.fillMaxSize().clip(theme.shape.face), contentScale = ContentScale.Crop)
+                } else {
+                    Text(
+                        person.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "#",
+                        style = theme.type.headline,
+                        color = if (waiting != null) theme.colors.accent else theme.colors.ink,
+                    )
+                }
+            }
+        }
+        Text(person.name.substringBefore(' '), maxLines = 1)
+        if (what != null) Text(what, style = theme.type.label, color = theme.colors.attention, maxLines = 1)
     }
 }
 

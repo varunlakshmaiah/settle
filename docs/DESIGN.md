@@ -1,6 +1,6 @@
 # Settle: Design
 
-Settle has eleven themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
+Settle has twelve themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
 
 The mockups are in [`design/reference/`](../design/reference/). Those files are the source markup of design artboards. They do not run on their own, but every colour, size and spacing value in them is exact, so read them when building a screen. Translate the values into the Compose theme; do not embed the HTML.
 
@@ -320,6 +320,36 @@ It follows Android's dark theme by itself; a second theme for dark (TH-12) still
 
 Slab colours carry no meaning on their own, as in Blocks. The label always says what the state is.
 
+
+### Schematic
+
+Added on 2026-12-02 (TH-15).
+
+Reference: `S1-Schematic-Rest`, `S2-Schematic-Type`, `S3-Schematic-People`, `S4-Schematic-Waiting`.
+
+A futuristic technical drawing rather than a neon interface: warm ivory ground,
+cobalt registration marks, coordinate rails, bracketed panels and indexed rows.
+It is deliberately lighter and more editorial than Settle's dark themes. Like every
+other theme, Schematic uses no gradients, blur or shadows.
+
+| Role | Value |
+|---|---|
+| `ground` | `#F4F1E9` |
+| `surface` | `#E8E4D9` |
+| `line` | `#9BA4AA` |
+| `ink`, `figure` | `#17212B` |
+| `muted` | `#556069` |
+| `accent`, `action` | `#2457FF` |
+| `onAccent` | `#FFFFFF` |
+| `attention` | `#B3321F` |
+
+- **Type:** Space Grotesk for the clock, titles and names; Inter for text; JetBrains Mono for labels, coordinates and metadata.
+- **Sizes:** clock 102, screen title 42, person name 30, headline 30, names in lists 18, body 17, labels 10 to 11.
+- **Shape:** containers are `surface` with a 1 px `line` border, radius 0. Primary buttons are solid `accent`, radius 0. Faces are circular with a crosshair registration mark. Icons use 1.8 px strokes with square ends.
+- **Rest:** a vertical coordinate rail, a split clock (`18 / 42`), then one bracketed panel with a cobalt primary action and an underlined "Not this".
+- **Favourites:** four circular "docking ports" with crosshair marks; attention uses the `attention` colour and words.
+- **Gesture hint:** four ruled cells labelled `W / CAMERA`, `N / TYPE`, `S / WAITING`, `E / PEOPLE`.
+- **Motion:** the coordinate rail settles with the same destination transition as the other themes; no extra animation is added.
 
 ## Screens not drawn for every theme
 

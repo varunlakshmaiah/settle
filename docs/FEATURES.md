@@ -172,7 +172,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 
 | ID | Feature |
 |---|---|
-| TH-1, TH-2 | Eleven themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom, Wallpaper colours; switch at once from settings |
+| TH-1, TH-2, TH-15 | Twelve themes: Serif, Classic, Mono, Ink, Blocks, Ticket, Plain, Garden, Clear, Bloom, Wallpaper colours, Schematic; switch at once from settings |
 | TH-13 | Line icons beside the words of rows, menus and buttons, drawn in each theme's own line; none on the resting screen |
 | TH-12 | A second theme while Android's dark theme is on |
 | N-10 | English and Hindi |
@@ -184,7 +184,7 @@ Status for all of them: built and tried on the emulator with made-up data. None 
 | TH-4 | Serif changes tone with the time of day, or locks to one |
 | TH-5, TH-9 | Contrast at least 4.5:1 everywhere; pressable things look pressable |
 | TH-8 | Ticket and Plain made for direct sunlight |
-| 5.10 | Settings: theme, tone, hint, swipes, wallpaper, held notifications, short words, quick links, snippets, permissions, home app |
+| 5.10, U-1 | Settings: theme, tone, hint, swipes, wallpaper, held notifications, short words, quick links, snippets, permissions, home app, About and Check for updates |
 
 ## Safety and privacy
 

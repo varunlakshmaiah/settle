@@ -110,6 +110,17 @@ internal fun GestureHintView(onGo: (Destination) -> Unit) {
             }
         }
 
+        // Four coordinate cells, W / N / S / E, with the destination names kept in words.
+        GestureHint.Coordinates -> Column(Modifier.fillMaxWidth()) {
+            Rule()
+            Row(Modifier.fillMaxWidth()) {
+                hintEntries.forEach { entry ->
+                    CoordinateHint(entry, Modifier.weight(1f), onGo)
+                }
+            }
+            Rule()
+        }
+
         // Four tiles, each a slab of the theme's palette, the last on the plain surface.
         GestureHint.Tiles -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val plain = Slab(theme.colors.surface, theme.colors.ink)
@@ -121,6 +132,33 @@ internal fun GestureHintView(onGo: (Destination) -> Unit) {
                 )
             }
         }
+    }
+}
+
+/** Schematic's compass coordinate above the destination's full name. */
+@Composable
+private fun CoordinateHint(entry: HintEntry, modifier: Modifier, onGo: (Destination) -> Unit) {
+    val theme = OneTheme.current
+    val coordinate = when (entry.destination) {
+        Destination.Camera -> R.string.schematic_west
+        Destination.Type -> R.string.schematic_north
+        Destination.Waiting -> R.string.schematic_south
+        Destination.People -> R.string.schematic_east
+        Destination.Rest -> R.string.schematic_north
+    }
+    Column(
+        modifier.clickable(role = Role.Button) { onGo(entry.destination) }.heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(stringResource(coordinate), style = theme.type.label, color = theme.colors.accent, maxLines = 1)
+        BasicText(
+            entry.name(),
+            style = theme.type.label.copy(color = theme.colors.muted),
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = theme.type.label.fontSize * 0.5f, maxFontSize = theme.type.label.fontSize),
+        )
     }
 }
 

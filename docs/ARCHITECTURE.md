@@ -38,7 +38,7 @@ LauncherActivity
 | `SmsRepository` | Reads threads, sends messages, watches the message store for new ones. Tracks "seen" locally (from M3). |
 | `NotificationRepository` | Backed by a `NotificationListenerService`. Exposes current notifications as a flow, plus dismiss and media controls. |
 | `CalendarRepository` | Upcoming events. |
-| `SystemApps` | The only place that launches other apps for a job: camera, gallery, set alarm, set timer, show alarms. Reports whether a handler exists. Also reads the next alarm time from Android. |
+| `SystemApps` | The only place that launches other apps for a job: camera, gallery, set alarm, set timer, show alarms, and the GitHub Releases page (U-1). Reports whether a handler exists. Also reads the next alarm time from Android. |
 | `Search` | Fuzzy matching over apps and contacts. |
 | `CommandParser` | Turns typed text into a command (`timer 10`, `call priya`) or nothing. Pure function, no side effects. |
 | `RestCardRanker` | Picks the one item for the resting card from the candidates in R-2. Pure function. |
@@ -78,7 +78,7 @@ As built in M1 (`ui/GestureHost.kt`):
 
 ## Theming
 
-Eleven themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M1 with Serif only; add the others in M5. Getting the structure right in M1 is what makes M5 cheap.
+Twelve themes are specified in [DESIGN.md](DESIGN.md). Build the theme system in M1 with Serif only; add the others in M5 and later. Getting the structure right in M1 is what makes later themes cheap.
 
 - `OneTheme` is an immutable data class holding:
   - `colors`: the eight roles (`ground`, `surface`, `line`, `ink`, `muted`, `accent`, `onAccent`, `attention`), plus an optional slab palette.
@@ -105,7 +105,7 @@ As built in M1:
 
 As built in M5:
 
-- Ten themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt`, `Blocks.kt`, the two daylight themes `Ticket.kt` and `Plain.kt`, `Garden.kt`, `Clear.kt` and `Bloom.kt` (TH-11), and `Colours.kt` (TH-14, Plain in the wallpaper's colours, passed in as `phoneColours()`), which reuse earlier layouts in their own colours, type and shape, each building one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
+- Twelve themes exist: `Serif.kt`, `Classic.kt`, `Mono.kt`, `Ink.kt`, `Blocks.kt`, the two daylight themes `Ticket.kt` and `Plain.kt`, `Garden.kt`, `Clear.kt` and `Bloom.kt` (TH-11), `Colours.kt` (TH-14, Plain in the wallpaper's colours, passed in as `phoneColours()`), and `Schematic.kt` (TH-15). Each builds one `OneTheme`. `themeFor(name, toneLock, now)` in `OneTheme.kt` picks one.
 - `OneTheme` gained a `name`, an optional slab palette on the colours (Blocks only), a `face` shape, and `emphasis` (large type, inverted, or accent fill), which decides how the top result in Type stands out.
 - Each variant enum has an entry per layout. Ticket has its own resting layout (`Coupon`), favourites (`Stubs`) and hint (`Stubs`). Plain has its own resting layout and favourites (`Avatars`) and shares the plain hint line with Serif. The composables are `ui/rest/RestLayouts.kt`, `ui/rest/GestureHints.kt` and `ui/people/Favourites.kt`. The words of the resting card are worked out once (`CardText` in `RestScreen.kt`) and every layout arranges the same words.
 - `Modifier.themedSurface(shape)` in `ui/Controls.kt` is the fill behind every control and container. It adds an outline in the themes whose containers are bordered (Classic, Mono, Ink). In Mono and Ink the surface is the ground, so the outline is the whole container.

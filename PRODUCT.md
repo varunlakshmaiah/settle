@@ -48,7 +48,7 @@ A launcher with no app grid, no badges and no counts, where calls, texts and not
 
 - The name is Settle.
 - Writing is plain, in sentence case, and names the real thing being acted on ("Call Priya", not "Confirm").
-- Ten themes: Serif (the default), Classic, Mono, Ink and Blocks, specified in `docs/DESIGN.md` with mockups in `design/reference/`, plus two added for bright daylight on 2026-11-11 (Ticket, Plain) and three on 2026-11-15 for people the others miss (Garden, Clear, Bloom). Ten in all.
+- Twelve themes: Serif (the default), Classic, Mono, Ink and Blocks, specified in `docs/DESIGN.md` with mockups in `design/reference/`, plus Ticket and Plain for bright daylight, Garden, Clear and Bloom, Wallpaper colours, and Schematic.
 
 ## Evidence on Hand
 

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schematic waiting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>body{margin:0}a{color:#17212B}</style>
+</helmet>
+<div style="width:412px;height:915px;box-sizing:border-box;background:#F4F1E9;color:#17212B;font-family:Inter,sans-serif;padding:54px 24px 24px 56px;position:relative">
+<div style="position:absolute;left:22px;top:54px;bottom:24px;width:1px;background:#9BA4AA"></div>
+<div style="display:flex;justify-content:space-between;align-items:end">
+<div style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:500;letter-spacing:-1px">Waiting</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#2457FF;text-decoration:underline">Clear all</div>
+</div>
+<div style="margin-top:28px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#556069">SIGNAL QUEUE</div>
+<div style="margin-top:14px;position:relative;padding-left:18px;border-left:1px solid #9BA4AA">
+<div style="position:absolute;left:-5px;top:8px;width:9px;height:9px;background:#2457FF"></div>
+<section style="border:1px solid #9BA4AA;background:#E8E4D9;padding:18px">
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#B3321F"><span>P-01 / UNANSWERED</span><span>09:58</span></div>
+<div style="margin-top:14px;font-family:'Space Grotesk',sans-serif;font-size:24px">Priya</div>
+<div style="margin-top:5px;font-size:14px;color:#556069">Are we still on for Friday?</div>
+<button style="margin-top:16px;width:100%;height:46px;border:0;background:#2457FF;color:#FFFFFF;font-family:Inter,sans-serif;font-size:15px;font-weight:600">Reply to Priya</button>
+</section>
+<div style="position:absolute;left:-5px;top:206px;width:9px;height:9px;border:1px solid #2457FF;background:#F4F1E9"></div>
+<section style="margin-top:18px;border:1px solid #9BA4AA;background:#E8E4D9;padding:18px">
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#556069"><span>M-02 / MESSAGES</span><span>2</span></div>
+<div style="margin-top:14px;font-size:15px">Bank</div>
+<div style="margin-top:5px;font-size:13px;color:#556069">Your verification code is 482913</div>
+</section>
+<div style="position:absolute;left:-5px;top:352px;width:9px;height:9px;border:1px solid #2457FF;background:#F4F1E9"></div>
+<section style="margin-top:18px;border:1px solid #9BA4AA;background:#E8E4D9;padding:18px">
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#556069"><span>C-03 / CALENDAR</span><span>15m</span></div>
+<div style="margin-top:14px;font-size:15px">Design review</div>
+<div style="margin-top:5px;font-size:13px;color:#556069">Starts in 15 minutes</div>
+</section>
+</div>
+<div style="position:absolute;left:56px;right:24px;bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<button style="height:48px;border:1px solid #9BA4AA;background:#E8E4D9;color:#17212B;font-family:Inter,sans-serif;font-size:15px">Torch</button>
+<button style="height:48px;border:1px solid #9BA4AA;background:#E8E4D9;color:#17212B;font-family:Inter,sans-serif;font-size:15px">Volume</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

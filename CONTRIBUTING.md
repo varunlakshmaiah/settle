@@ -32,7 +32,7 @@ signing key for the normal contributor checks.
   `android/app/src/main/res/values-hi/strings.xml`.
 - Appearance comes from `OneTheme`. Screen code must not contain literal colours,
   fonts, text sizes, or corner radii.
-- A new or changed screen must be reviewed in all eleven themes.
+- A new or changed screen must be reviewed in all twelve themes.
 - Repositories are the only code that touches Android data APIs. Screens use
   repository interfaces so they can be tested with fakes.
 - Text that a ViewModel also holds is drawn with `rememberTyped`, never from a
@@ -105,7 +105,7 @@ the Apache License, Version 2.0, the same license as Settle. See [LICENSE](LICEN
 ## Language and themes
 
 - Hindi strings belong in `values-hi/strings.xml`.
-- Test all user-facing changes in all eleven themes where practical.
+- Test all user-facing changes in all twelve themes where practical.
 - Plain, sentence-case user-facing text. Name the real thing being acted on.
 
 ## Maintainer-led project

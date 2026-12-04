@@ -11,7 +11,7 @@ A calm Android launcher. The home screen shows a clock and one card. Four swipes
 
 People, Waiting, and Type are built into the launcher. The camera and clock remain with your phone's own apps.
 
-Settle has eleven themes: Serif (the default, whose tone shifts with the time of day), Classic, Mono, Ink, Blocks, Ticket and Plain for bright daylight, Garden for warmth, Clear for the largest text, Bloom for soft pastels, and Wallpaper colours.
+Settle has twelve themes: Serif (the default, whose tone shifts with the time of day), Classic, Mono, Ink, Blocks, Ticket and Plain for bright daylight, Garden for warmth, Clear for the largest text, Bloom for soft pastels, Wallpaper colours, and Schematic for a light technical-drawing look.
 
 Settle declares no `android.permission.INTERNET`. It has no accounts, analytics, or app-operated server. Actions you choose, such as calls, messages, searches, shares, exports, or speech fallback, are handled by the carrier, Android service, or app you choose.
 
@@ -40,7 +40,7 @@ See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 | [REQUIREMENTS.md](REQUIREMENTS.md) | What to build, priorities, safety rules, milestones, open decisions, and later work |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, navigation, phone and SMS approach, permissions |
 | [PRODUCT.md](PRODUCT.md) | Product truth used by design tooling |
-| [docs/DESIGN.md](docs/DESIGN.md) | The eleven themes: colours, type, shape, layouts, and mockup ownership |
+| [docs/DESIGN.md](docs/DESIGN.md) | The twelve themes: colours, type, shape, layouts, and mockup ownership |
 | [design/reference/](design/reference/) | Source markup for the UI mockups |
 | [docs/BUILD.md](docs/BUILD.md) | Portable contributor build instructions |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |

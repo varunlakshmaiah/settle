@@ -346,6 +346,79 @@ internal fun PlainRest(clock: ClockText, card: CardText?, hint: @Composable () -
     }
 }
 
+/** Schematic: a coordinate rail, a split clock and one bracketed panel. */
+@Composable
+internal fun SchematicRest(clock: ClockText, card: CardText?, hint: @Composable () -> Unit) {
+    val theme = OneTheme.current
+    RestFrame(horizontal = 24, top = 40) {
+        Box(Modifier.fillMaxSize()) {
+            // Decorative coordinate rail. The clock and card carry all of the meaning.
+            Box(Modifier.fillMaxHeight().width(1.dp).background(theme.colors.line).clearAndSetSemantics {})
+            repeat(7) { index ->
+                Box(
+                    Modifier.padding(top = (index * 120).dp).width(11.dp).height(1.dp).background(theme.colors.line),
+                )
+            }
+            Column(Modifier.fillMaxSize().padding(start = 32.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(clock.date, Modifier.tapped(R.string.open_today, clock, clock.onDate), style = theme.type.label, color = theme.colors.muted)
+                    if (roomForIcons()) Text(stringResource(R.string.theme_schematic), style = theme.type.label, color = theme.colors.muted)
+                }
+                SplitClock(clock, Modifier.padding(top = 48.dp))
+                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(8.dp).height(8.dp).border(1.dp, theme.colors.accent))
+                    Text(stringResource(R.string.schematic_local_time), style = theme.type.label, color = theme.colors.muted)
+                }
+                Box(Modifier.weight(1f).padding(top = 48.dp).verticalScroll(rememberScrollState())) {
+                    card?.let { SchematicPanel(it, clock) }
+                }
+                hint()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SplitClock(clock: ClockText, modifier: Modifier = Modifier) {
+    val theme = OneTheme.current
+    Row(
+        modifier.fillMaxWidth().tapped(R.string.open_alarms, clock, clock.onClock).clearAndSetSemantics { contentDescription = clock.time },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val size = TextAutoSize.StepBased(minFontSize = theme.type.headline.fontSize, maxFontSize = theme.type.clock.fontSize)
+        BasicText(clock.hours, style = theme.type.clock.copy(color = theme.colors.figure), maxLines = 1, softWrap = false, autoSize = size)
+        BasicText(" / ", style = theme.type.clock.copy(color = theme.colors.accent), maxLines = 1, softWrap = false, autoSize = size)
+        BasicText(clock.minutes, style = theme.type.clock.copy(color = theme.colors.figure), maxLines = 1, softWrap = false, autoSize = size)
+    }
+}
+
+@Composable
+private fun SchematicPanel(card: CardText, clock: ClockText) {
+    val theme = OneTheme.current
+    Box(Modifier.fillMaxWidth().themedSurface(theme.shape.container, raised = true)) {
+        // Registration corners: a visual bracket, not another icon or status mark.
+        Box(Modifier.align(Alignment.TopStart).width(18.dp).height(3.dp).background(theme.colors.accent))
+        Box(Modifier.align(Alignment.TopStart).width(3.dp).height(18.dp).background(theme.colors.accent))
+        Box(Modifier.align(Alignment.BottomEnd).width(18.dp).height(3.dp).background(theme.colors.accent))
+        Box(Modifier.align(Alignment.BottomEnd).width(3.dp).height(18.dp).background(theme.colors.accent))
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (card.waiting) AttentionMark()
+                    Text(stringResource(R.string.schematic_incoming), style = theme.type.label, color = if (card.waiting) theme.colors.attention else theme.colors.muted)
+                }
+                Text(clock.now.format(DateTimeFormatter.ofPattern("HH:mm")), style = theme.type.label, color = theme.colors.muted)
+            }
+            Text(card.headline, style = theme.type.name, maxLines = 3)
+            card.quote?.let { Text(it, color = theme.colors.muted, maxLines = 2) }
+            ButtonRow {
+                PrimaryButton(card.primary, onClick = card.onPrimary)
+                TextAction(stringResource(R.string.rest_not_this), color = theme.colors.action, onClick = card.onNotThis)
+            }
+        }
+    }
+}
+
 /**
  * N-11: wider than tall, in any theme. The date and the clock take one half, the item and the hint the
  * other. One layout for all ten, from each theme's own colours, type, shape and hint.

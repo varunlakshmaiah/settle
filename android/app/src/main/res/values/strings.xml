@@ -379,6 +379,13 @@
     <string name="theme_clear">Clear</string>
     <string name="theme_bloom">Bloom</string>
     <string name="theme_colours">Wallpaper colours</string>
+    <string name="theme_schematic">Schematic</string>
+    <string name="schematic_local_time">Local time / synced</string>
+    <string name="schematic_incoming">Incoming</string>
+    <string name="schematic_west">W</string>
+    <string name="schematic_north">N</string>
+    <string name="schematic_south">S</string>
+    <string name="schematic_east">E</string>
     <string name="settings_tone">Serif tone</string>
     <string name="tone_follow">Follow the time of day</string>
     <string name="tone_dawn">Dawn</string>
@@ -398,6 +405,10 @@
     <string name="open_contacts">Open contacts</string>
     <string name="settings_home_app">Home app</string>
     <string name="settings_home_app_how">To stop using Settle as your home screen, choose another home app in Android\'s settings.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_how">Updates are published on GitHub. Your browser checks and downloads them; Settle does not download or install anything itself.</string>
+    <string name="settings_version">Settle %1$s (%2$d)</string>
+    <string name="check_for_updates">Check for updates</string>
     <string name="settings_permissions">Permissions</string>
     <string name="permission_contacts">Read contacts</string>
     <string name="permission_call_log">Read call history</string>

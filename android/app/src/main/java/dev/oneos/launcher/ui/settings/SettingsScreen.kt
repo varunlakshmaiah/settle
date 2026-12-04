@@ -409,6 +409,17 @@ fun SettingsScreen(
                 }
             }
 
+            // U-1: the installed version and the release page. No update is downloaded here.
+            item { Section(R.string.settings_about, Glyph.Info) }
+            item {
+                Explained(R.string.settings_about_how) {
+                    val context = LocalContext.current
+                    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                    Text(stringResource(R.string.settings_version, packageInfo.versionName.orEmpty(), packageInfo.longVersionCode))
+                    QuietButton(stringResource(R.string.check_for_updates), glyph = Glyph.Download) { systemApps.openReleases() }
+                }
+            }
+
             // L-5: the escape route again.
             item { Section(R.string.settings_home_app, Glyph.Home) }
             item {
@@ -456,6 +467,7 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Clear -> R.string.theme_clear
     ThemeName.Bloom -> R.string.theme_bloom
     ThemeName.Colours -> R.string.theme_colours
+    ThemeName.Schematic -> R.string.theme_schematic
 }
 
 @Composable

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added the Schematic theme: coordinate rails, a split clock, bracketed panels, crosshair favourite faces and compass-letter hints (TH-15).
+- Settings has an About section with the installed version and Check for updates, which opens GitHub Releases in the browser. Settle still downloads and installs nothing itself (U-1).
+
 ## 0.13.2 (2026-12-02)
 
 Open-source project preparation and dependency updates. No application behaviour changes.

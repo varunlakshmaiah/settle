@@ -132,6 +132,9 @@ class SystemApps(private val context: Context) {
     /** T-28: a quick link, opened by whatever app handles it. Usually the browser. */
     fun openLink(url: String): Boolean = start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
+    /** U-1: the browser checks and downloads releases; Settle itself still has no Internet permission. */
+    fun openReleases(): Boolean = openLink("https://github.com/varunlakshmaiah/settle/releases/latest")
+
     /** T-32: the same as pressing a media key on a headset. Whatever is playing answers it. */
     fun mediaKey(key: MediaKey) {
         val code = when (key) {

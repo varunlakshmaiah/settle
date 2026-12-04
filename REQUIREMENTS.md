@@ -315,7 +315,7 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 ### 5.11 Themes
 
-Eleven themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
+Twelve themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
 
 | Theme | Look |
 |---|---|
@@ -330,6 +330,7 @@ Eleven themes, each a complete look. Gestures, screens, wording and behaviour ar
 | Clear | The easiest to read: the largest type, black on warm white, one deep blue, dark outlines |
 | Bloom | Soft pastel slabs on blush with round friendly letters |
 | Wallpaper colours | Plain's type and shapes in the colours Android takes from the phone's wallpaper, light or dark as the phone is |
+| Schematic | A light technical drawing: coordinate rails, bracketed panels, crosshair favourite faces and indexed labels |
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -347,6 +348,7 @@ Eleven themes, each a complete look. Gestures, screens, wording and behaviour ar
 | TH-12 | A second theme can be chosen for while Android's dark theme is on. Off by default. Added 2026-11-25. | P2 |
 | TH-14 | Wallpaper colours: a theme in the colours Android 12 and later take from the wallpaper, so it changes when the wallpaper does, and turns dark with the phone. Plain's type, shapes and layouts. Each colour role takes a shade whose lightness keeps TH-5's contrast for any wallpaper. Before Android 12 it is Plain. Settle never reads the wallpaper itself. Added 2026-11-26. | P2 |
 | TH-11 | Three themes for people the first seven miss, added on 2026-11-15: Garden for anyone who finds the others cold, Clear for older eyes and low vision (the largest body text and labels of any theme), and Bloom for anyone who wants something cheerful and gentle. | P1 |
+| TH-15 | Schematic: a light technical-drawing theme with coordinate rails, a split clock, bracketed panels, crosshair favourite faces and compass-letter gesture labels. It uses the same screen contents, gestures and safety rules as the other themes, with no gradients, blur or shadows. Added 2026-12-02. | P2 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.
 
@@ -362,6 +364,12 @@ Added on 2026-11-15 at the owner's request. Off unless a swipe is given the Widg
 | WG-4 | With no widgets, the screen says what it is for and shows "Add a widget". | P1 |
 | WG-5 | The column and each height are remembered across restarts. A widget whose app is gone shows "This widget's app was removed" with Remove. | P1 |
 | WG-6 | Back, Home and the reverse swipe return to rest. The side gutters stay empty so the swipe can start there. | P0 |
+
+### 5.13 Updates
+
+| ID | Requirement | Priority |
+|---|---|---|
+| U-1 | Settings has an About section naming the installed version. "Check for updates" opens Settle's GitHub Releases page in the user's browser. Settle does not download or install updates itself and keeps no Internet permission. | P2 |
 
 ## 6. Safety and privacy rules
 

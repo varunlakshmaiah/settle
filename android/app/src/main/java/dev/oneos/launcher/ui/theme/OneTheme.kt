@@ -112,9 +112,9 @@ data class OneVariants(
     val gestureHint: GestureHint,
 )
 
-enum class RestLayout { Stacked, CentredCard, Panel, Page, Slabs, Coupon, Plain }
-enum class FavouritesLayout { StaggeredFaces, FaceGrid, NumberedList, Tiles, SlabTiles, Stubs, Avatars }
-enum class GestureHint { Line, Compass, Grid, RuledLine, Tiles, Stubs }
+enum class RestLayout { Stacked, CentredCard, Panel, Page, Slabs, Coupon, Plain, Schematic }
+enum class FavouritesLayout { StaggeredFaces, FaceGrid, NumberedList, Tiles, SlabTiles, Stubs, Avatars, Ports }
+enum class GestureHint { Line, Compass, Grid, RuledLine, Tiles, Stubs, Coordinates }
 
 val LocalOneTheme = staticCompositionLocalOf<OneTheme> { error("No OneTheme provided") }
 
@@ -142,4 +142,5 @@ fun themeFor(name: ThemeName, toneLock: ToneLock, now: LocalDateTime, phone: One
     ThemeName.Clear -> clear
     ThemeName.Bloom -> bloom
     ThemeName.Colours -> colours(phone)
+    ThemeName.Schematic -> schematic
 }
