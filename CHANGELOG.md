@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1 (2026-12-04)
+
+- Fixed the dial pad jumping up and down while typing digits: lowered the short-screen threshold in `DialPad` from `760.dp` to `540.dp` so keys stay pinned at the bottom on standard phones, and gave the matches container a fixed `112.dp` scrollable height on genuinely short screens.
+
 ## 0.14.0 (2026-12-04)
 
 On the emulator only.

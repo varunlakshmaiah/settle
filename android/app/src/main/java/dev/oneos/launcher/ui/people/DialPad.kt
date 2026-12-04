@@ -8,6 +8,7 @@ import android.os.Build
 import dev.oneos.launcher.ui.TextAction
 import dev.oneos.launcher.domain.People
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -72,8 +73,8 @@ import dev.oneos.launcher.ui.theme.Text
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 internal fun ColumnScope.DialPad(viewModel: PeopleViewModel, onOpenAppSettings: () -> Unit) = BoxWithConstraints(Modifier.weight(1f)) {
-    // N-11: on a screen too short for the keys, they scroll. Otherwise they sit at the bottom, under the thumb.
-    val short = maxHeight < 760.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    // N-11: on a screen too short for the keys themselves, the whole screen scrolls. Otherwise the keys stay pinned at the bottom.
+    val short = maxHeight < 540.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()) {
         Keys(viewModel, onOpenAppSettings, short)
     }
@@ -93,9 +94,12 @@ private fun ColumnScope.Keys(viewModel: PeopleViewModel, onOpenAppSettings: () -
     val show = LocalHoldMenu.current
     val sims = LocalSims.current
     BackRow(stringResource(R.string.dial_pad), onBack = viewModel::close)
-    // What comes and goes while typing is above the number, so the number, the keys and Call never move.
-    Box(if (short) Modifier.padding(top = 12.dp) else Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-    Column(if (short) Modifier else Modifier.verticalScroll(rememberScrollState())) {
+    // What comes and goes while typing stays inside this fixed/weighted area above the number, so the number, keys, and Call never move.
+    Box(
+        if (short) Modifier.fillMaxWidth().padding(top = 12.dp).height(112.dp) else Modifier.weight(1f).fillMaxWidth(),
+        contentAlignment = Alignment.BottomStart,
+    ) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
     // P-13: people this number might be. A tap opens them, where "Call ..." names who is being called.
     // A whole number is not a name being looked for.
     val shown = if (number.count(Char::isDigit) >= 7) matches.take(1) else matches
