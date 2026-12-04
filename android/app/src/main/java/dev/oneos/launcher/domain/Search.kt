@@ -1,7 +1,6 @@
 package dev.oneos.launcher.domain
 
 import java.text.Normalizer
-import java.util.concurrent.ConcurrentHashMap
 
 /** Local matching over names, tolerant of partial names and typos (T-3). Pure Kotlin. */
 object Search {
@@ -13,17 +12,23 @@ object Search {
     /** A name taken apart once, since every letter typed is matched against every name. */
     private class Name(val whole: String, val words: List<String>, val initials: String, val latin: Name? = null)
 
-    // In memory only. Names change rarely; the limit is there so renamed and removed ones do not pile up.
-    private val names = ConcurrentHashMap<String, Name>()
+    private const val MAX_CACHED_NAMES = 2_000
 
-    private fun prepared(text: String): Name = names[text] ?: run {
+    // In memory only. Names change rarely; bounded LRU so renamed and removed ones do not pile up.
+    private val names = object : LinkedHashMap<String, Name>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Name>?): Boolean = size > MAX_CACHED_NAMES
+    }
+
+    private fun prepared(text: String): Name {
+        synchronized(names) { names[text] }?.let { return it }
         val plain = plain(text)
         val whole = plain.lowercase()
-        if (names.size > 10_000) names.clear()
         // T-54: a name in another script is also found as it sounds in English letters.
         val sound = if (whole.all { it.code < 0x250 }) null else toLatin?.invoke(text)?.let { short(plain(it).lowercase()) }?.takeIf { s -> s.any { it in 'a'..'z' } }
         val latin = sound?.let { Name(it, it.split(wordBreak).filter { w -> w.isNotEmpty() }, "") }
-        Name(whole, whole.split(wordBreak).filter { it.isNotEmpty() }, initials(plain), latin).also { names[text] = it }
+        return Name(whole, whole.split(wordBreak).filter { it.isNotEmpty() }, initials(plain), latin).also {
+            synchronized(names) { names[text] = it }
+        }
     }
 
     /** Puts a name into English letters by its sound, where the phone can. Set once, when Settle starts. */

@@ -1,5 +1,7 @@
 package dev.oneos.launcher.ui
 
+import androidx.compose.ui.res.stringResource
+import dev.oneos.launcher.R
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.geometry.Size
@@ -551,6 +553,7 @@ fun Field(
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     glyph: Glyph? = null,
+    onClear: (() -> Unit)? = null,
 ) {
     val theme = OneTheme.current
     BasicTextField(
@@ -567,7 +570,12 @@ fun Field(
                 Modifier
                     .themedSurface(theme.shape.field)
                     .heightIn(min = 52.dp)
-                    .padding(horizontal = if (glyph == null) 22.dp else 18.dp, vertical = 12.dp),
+                    .padding(
+                        start = if (glyph == null) 22.dp else 18.dp,
+                        end = if (onClear != null && value.isNotEmpty()) 6.dp else if (glyph == null) 22.dp else 18.dp,
+                        top = 12.dp,
+                        bottom = 12.dp,
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -575,6 +583,18 @@ fun Field(
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) Text(hint, color = theme.colors.muted, maxLines = 1)
                     field()
+                }
+                if (onClear != null && value.isNotEmpty()) {
+                    val clearLabel = stringResource(R.string.type_clear)
+                    Box(
+                        Modifier
+                            .size(48.dp)
+                            .clickable(role = Role.Button, onClick = onClear)
+                            .semantics { contentDescription = clearLabel },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Glyph(Glyph.Cross, theme.colors.muted, size = iconSize(theme.type.body))
+                    }
                 }
             }
         },

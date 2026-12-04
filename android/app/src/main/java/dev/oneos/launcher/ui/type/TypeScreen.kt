@@ -293,6 +293,10 @@ fun TypeScreen(
         list.scrollToItem(0)
         appList.scrollToItem(0)
     }
+    // Hide the keyboard when the user scrolls through results so more rows are visible.
+    LaunchedEffect(list.isScrollInProgress, appList.isScrollInProgress) {
+        if (list.isScrollInProgress || appList.isScrollInProgress) keyboard?.hide()
+    }
 
     Column(
         Modifier

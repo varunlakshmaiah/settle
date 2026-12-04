@@ -456,6 +456,8 @@ internal fun themeLabel(name: ThemeName): Int = when (name) {
     ThemeName.Clear -> R.string.theme_clear
     ThemeName.Bloom -> R.string.theme_bloom
     ThemeName.Colours -> R.string.theme_colours
+    ThemeName.Slate -> R.string.theme_slate
+    ThemeName.Signal -> R.string.theme_signal
 }
 
 @Composable

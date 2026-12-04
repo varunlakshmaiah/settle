@@ -32,8 +32,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -56,7 +58,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -84,7 +85,6 @@ import dev.oneos.launcher.ui.waiting.WaitingScreen
 import dev.oneos.launcher.ui.waiting.WaitingViewModel
 import java.time.LocalDateTime
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** TH-10: true while the phone's wallpaper shows behind the resting screen. */
 val LocalWallpaper = staticCompositionLocalOf { false }
@@ -350,9 +350,10 @@ fun GestureHost(
     val showCamera by remember { derivedStateOf { state.offset.x < 0f || state.destination == Destination.Camera } }
 
     /** Places a layer where it rests relative to the resting screen, moved by the shared offset. */
-    fun Modifier.layer(home: Destination) = offset {
+    fun Modifier.layer(home: Destination) = graphicsLayer {
         val at = state.offset - state.position(home)
-        IntOffset(at.x.roundToInt(), at.y.roundToInt())
+        translationX = at.x
+        translationY = at.y
     }
 
     Box(
@@ -444,7 +445,7 @@ fun GestureHost(
                 }
             }
             if (showType) Box(Modifier.layer(Destination.Type).pane(stringResource(R.string.destination_type))) {
-                if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name) } ?: Readable { TypeScreen(
+                if (widgetsFor(Destination.Type)) Widgets() else appFor(Destination.Type)?.let { HandOff(Glyph.Up, it.name, state.crossed) } ?: Readable { TypeScreen(
                     typeViewModel,
                     active = state.destination == Destination.Type,
                     onFocus = { typeFocused = it },
@@ -460,16 +461,16 @@ fun GestureHost(
             }
             if (showPeople) Box(Modifier.layer(Destination.People).pane(stringResource(R.string.destination_people))) {
                 if (widgetsFor(Destination.People)) Widgets()
-                else appFor(Destination.People)?.let { HandOff(Glyph.Right, it.name) } ?: PeopleScreen(peopleViewModel, systemApps)
+                else appFor(Destination.People)?.let { HandOff(Glyph.Right, it.name, state.crossed) } ?: PeopleScreen(peopleViewModel, systemApps)
             }
             if (showWaiting) Box(Modifier.layer(Destination.Waiting).pane(stringResource(R.string.destination_waiting))) {
                 if (widgetsFor(Destination.Waiting)) Widgets()
-                else appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name) }
+                else appFor(Destination.Waiting)?.let { HandOff(Glyph.Down, it.name, state.crossed) }
                     ?: Readable { WaitingScreen(waitingViewModel, systemApps, onOpenPerson = openPerson) }
             }
             if (showCamera) Box(Modifier.layer(Destination.Camera)) {
                 if (widgetsFor(Destination.Camera)) Widgets()
-                else HandOff(Glyph.Camera, appFor(Destination.Camera)?.name ?: stringResource(R.string.destination_camera))
+                else HandOff(Glyph.Camera, appFor(Destination.Camera)?.name ?: stringResource(R.string.destination_camera), state.crossed)
             }
         }
         state.menu?.let { menu -> HoldMenuCard(menu) { state.menu = null } }
@@ -479,14 +480,20 @@ fun GestureHost(
 
 /** What slides in under the finger on a swipe that opens an app. The app itself replaces it. */
 @Composable
-private fun HandOff(glyph: Glyph, name: String) {
+private fun HandOff(glyph: Glyph, name: String, crossed: Boolean = false) {
     val theme = OneTheme.current
+    val alpha by animateFloatAsState(if (crossed) 1f else 0.55f, tween(140), label = "handOffAlpha")
+    val scale by animateFloatAsState(if (crossed) 1.06f else 0.94f, tween(140), label = "handOffScale")
     Column(
-        Modifier.fillMaxSize().background(theme.colors.ground),
+        Modifier.fillMaxSize().background(theme.colors.ground).graphicsLayer {
+            this.alpha = alpha
+            scaleX = scale
+            scaleY = scale
+        },
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Glyph(glyph, theme.colors.ink, size = 48.dp)
+        Glyph(glyph, if (crossed) theme.colors.accent else theme.colors.ink, size = 48.dp)
         Text(name, style = theme.type.headline)
     }
 }
