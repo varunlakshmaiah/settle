@@ -408,8 +408,10 @@
     <string name="settings_home_app">होम ऐप</string>
     <string name="settings_home_app_how">अगर Settle को होम स्क्रीन नहीं रखना है, तो Android की सेटिंग में दूसरा होम ऐप चुनें।</string>
     <string name="settings_about">जानकारी</string>
-    <string name="settings_about_how">अपडेट GitHub पर प्रकाशित होते हैं। आपका ब्राउज़र उन्हें जांचता और डाउनलोड करता है; Settle खुद कुछ डाउनलोड या इंस्टॉल नहीं करता।</string>
+    <string name="settings_about_how">अपडेट GitHub पर हैं और आपका ब्राउज़र उन्हें डाउनलोड करता है: Settle खुद कुछ डाउनलोड नहीं करता। “समस्या बताएँ” आपके ब्राउज़र में GitHub खोलता है, और पहले पिछली गड़बड़ी की एक छोटी रिपोर्ट कॉपी करता है, अगर कोई हुई हो। उसमें आपके संपर्क, संदेश या लिखा हुआ कुछ भी कभी नहीं होता।</string>
     <string name="settings_version">Settle %1$s (%2$d)</string>
+    <string name="report_problem">समस्या बताएँ</string>
+    <string name="copy_fault_report">गड़बड़ी की रिपोर्ट कॉपी करें</string>
     <string name="check_for_updates">अपडेट जांचें</string>
     <string name="settings_permissions">अनुमतियाँ</string>
     <string name="permission_contacts">कॉन्टैक्ट पढ़ना</string>

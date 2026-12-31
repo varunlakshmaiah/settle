@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0 (2026-12-31)
+
+On the emulator only. From a whole-repo audit (`docs/AUDIT-2026-12-31.md`).
+
+- Added a fault report (U-2). After a crash Settle keeps one short report: the versions of Settle and Android, the phone's model, and the kind and code location of each error. It never holds an error's message, so nothing typed or read can be in it (rule 3). "Report a problem" under About copies it and opens a new GitHub issue in the browser; the plain screen after repeated crashes offers "Copy fault report". Settle sends nothing itself and still has no Internet permission.
+- Fixed the plain screen after repeated crashes (N-6) being unreadable on a dark wallpaper: its text was drawn straight on the wallpaper. It now has Android's own light background.
+- "Try Settle again" on the plain screen clears only the crash count, so the report survives to be shared.
+- Type stays fast with large contact books. The cache of prepared names held 2,000 and was read in the same order on every letter, so with more names than that every name was taken apart and transliterated again on each letter. It now holds 20,000 (about 4 MB at most).
+- About reads the installed version once, not on every redraw.
+- Documented the Slate and Signal themes (TH-16, TH-17) in `REQUIREMENTS.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` and the user guide, and corrected "twelve themes" to fourteen.
+
 ## 0.14.1 (2026-12-04)
 
 - Fixed the dial pad jumping up and down while typing digits: lowered the short-screen threshold in `DialPad` from `760.dp` to `540.dp` so keys stay pinned at the bottom on standard phones, and gave the matches container a fixed `112.dp` scrollable height on genuinely short screens.

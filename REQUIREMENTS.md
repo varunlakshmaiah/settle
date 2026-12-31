@@ -315,7 +315,7 @@ One screen, reached by typing `settings` or from the escape route in L-5: theme,
 
 ### 5.11 Themes
 
-Twelve themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
+Fourteen themes, each a complete look. Gestures, screens, wording and behaviour are identical in all of them. Full specifications are in [docs/DESIGN.md](docs/DESIGN.md).
 
 | Theme | Look |
 |---|---|
@@ -349,6 +349,8 @@ Twelve themes, each a complete look. Gestures, screens, wording and behaviour ar
 | TH-14 | Wallpaper colours: a theme in the colours Android 12 and later take from the wallpaper, so it changes when the wallpaper does, and turns dark with the phone. Plain's type, shapes and layouts. Each colour role takes a shade whose lightness keeps TH-5's contrast for any wallpaper. Before Android 12 it is Plain. Settle never reads the wallpaper itself. Added 2026-11-26. | P2 |
 | TH-11 | Three themes for people the first seven miss, added on 2026-11-15: Garden for anyone who finds the others cold, Clear for older eyes and low vision (the largest body text and labels of any theme), and Bloom for anyone who wants something cheerful and gentle. | P1 |
 | TH-15 | Schematic: a light technical-drawing theme with coordinate rails, a split clock, bracketed panels, crosshair favourite faces and compass-letter gesture labels. It uses the same screen contents, gestures and safety rules as the other themes, with no gradients, blur or shadows. Added 2026-12-02. | P2 |
+| TH-16 | Slate: matte warm-stone paper, slate ink, 4 dp corners and bordered containers, for long reading with little glare. Added 2026-12-04, recorded here 2026-12-31. | P2 |
+| TH-17 | Signal: true black for OLED screens with warm amber text, for night and for a phone in a car mount. Added 2026-12-04, recorded here 2026-12-31. | P2 |
 
 Not themeable: gesture directions, what each screen contains, and the safety rules.
 
@@ -370,6 +372,7 @@ Added on 2026-11-15 at the owner's request. Off unless a swipe is given the Widg
 | ID | Requirement | Priority |
 |---|---|---|
 | U-1 | Settings has an About section naming the installed version. "Check for updates" opens Settle's GitHub Releases page in the user's browser. Settle does not download or install updates itself and keeps no Internet permission. | P2 |
+| U-2 | When Settle crashes it keeps one fault report: the versions of Settle and Android, the phone's model, the kind of each error and the places in Settle's code. Never an error's message, which can hold what was typed or read (rule 3). "Report a problem" in About copies the last report, if there is one, and opens a new GitHub issue in the browser. The plain screen after repeated crashes (N-6) offers "Copy fault report". Nothing is sent by Settle. | P2 |
 
 ## 6. Safety and privacy rules
 

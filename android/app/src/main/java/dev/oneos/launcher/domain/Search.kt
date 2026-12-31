@@ -12,7 +12,9 @@ object Search {
     /** A name taken apart once, since every letter typed is matched against every name. */
     private class Name(val whole: String, val words: List<String>, val initials: String, val latin: Name? = null)
 
-    private const val MAX_CACHED_NAMES = 2_000
+    // Every name is matched on every letter, always in the same order. Fewer places than names, and an LRU misses every
+    // time: each name is taken apart and transliterated again on each letter. About 200 bytes a name.
+    private const val MAX_CACHED_NAMES = 20_000
 
     // In memory only. Names change rarely; bounded LRU so renamed and removed ones do not pile up.
     private val names = object : LinkedHashMap<String, Name>(256, 0.75f, true) {

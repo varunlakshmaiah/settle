@@ -42,6 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import dev.oneos.launcher.CrashGuard
+import dev.oneos.launcher.ui.copyText
 import androidx.compose.runtime.setValue
 import dev.oneos.launcher.data.App
 import dev.oneos.launcher.ui.rest.HintEntry
@@ -414,9 +416,14 @@ fun SettingsScreen(
             item {
                 Explained(R.string.settings_about_how) {
                     val context = LocalContext.current
-                    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                    val packageInfo = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
                     Text(stringResource(R.string.settings_version, packageInfo.versionName.orEmpty(), packageInfo.longVersionCode))
                     QuietButton(stringResource(R.string.check_for_updates), glyph = Glyph.Download) { systemApps.openReleases() }
+                    // U-2: the last fault report goes to the clipboard first, for the user to paste or not.
+                    QuietButton(stringResource(R.string.report_problem), glyph = Glyph.Globe) {
+                        CrashGuard.lastReport(context)?.let { copyText(context, it) }
+                        systemApps.openProblemReport()
+                    }
                 }
             }
 

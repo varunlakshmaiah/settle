@@ -1,6 +1,6 @@
 # Settle: Design
 
-Settle has twelve themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
+Settle has fourteen themes. Each is a complete look, and the user picks one in settings. Gestures, screen contents, wording and behaviour are the same in all of them.
 
 The mockups are in [`design/reference/`](../design/reference/). Those files are the source markup of design artboards. They do not run on their own, but every colour, size and spacing value in them is exact, so read them when building a screen. Translate the values into the Compose theme; do not embed the HTML.
 
@@ -350,6 +350,47 @@ other theme, Schematic uses no gradients, blur or shadows.
 - **Favourites:** four circular "docking ports" with crosshair marks; attention uses the `attention` colour and words.
 - **Gesture hint:** four ruled cells labelled `W / CAMERA`, `N / TYPE`, `S / WAITING`, `E / PEOPLE`.
 - **Motion:** the coordinate rail settles with the same destination transition as the other themes; no extra animation is added.
+
+### Slate
+
+Added on 2026-12-04 (TH-16). No mockup: the theme file `Slate.kt` is the reference.
+
+Matte warm-stone paper with crisp rules and slate ink, for long reading with little glare.
+
+| Role | Value |
+|---|---|
+| `ground` | `#EAE7DF` |
+| `surface` | `#DCD8CE` |
+| `line` | `#B5AFA2` |
+| `ink` | `#1C1C1A` |
+| `muted` | `#4B4A45` |
+| `accent`, `action` | `#2B3A42` |
+| `onAccent` | `#FFFFFF` |
+| `attention` | `#9E2A2B` |
+
+- **Type:** Android's sans serif. Clock 108 with tabular figures, title 42, name 32, headline 26, item 20, body 17, label 14, button 16.
+- **Shape:** 4 dp corners on controls, containers, fields, tiles and faces; 6 dp on bubbles. Bordered containers, 1 dp rules, no lift. Attention is a dot; emphasis is large type.
+- **Variants:** centred card on rest, favourites as a numbered list, gesture hint as a ruled line.
+
+### Signal
+
+Added on 2026-12-04 (TH-17). No mockup: the theme file `Signal.kt` is the reference.
+
+True black for OLED screens with warm amber text, for night and for a phone in a car mount.
+
+| Role | Value |
+|---|---|
+| `ground` | `#000000` |
+| `surface` | `#12120E` |
+| `line` | `#3D3418` |
+| `ink`, `accent`, `action` | `#FFB000` |
+| `muted` | `#C48800` |
+| `onAccent` | `#000000` |
+| `attention` | `#FF6B4A` |
+
+- **Type:** Android's monospace. Clock 96 with tabular figures, title 36, name 28, headline 22, item 18, body 16, label 13, button 15.
+- **Shape:** 8 dp corners throughout, bordered containers, 1 dp rules, no lift, 2 px icon strokes. Attention is a dot; emphasis fills with the accent.
+- **Variants:** panel on rest, favourites as tiles, gesture hint as a grid.
 
 ## Screens not drawn for every theme
 

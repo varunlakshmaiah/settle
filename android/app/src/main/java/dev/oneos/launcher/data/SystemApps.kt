@@ -135,6 +135,9 @@ class SystemApps(private val context: Context) {
     /** U-1: the browser checks and downloads releases; Settle itself still has no Internet permission. */
     fun openReleases(): Boolean = openLink("https://github.com/varunlakshmaiah/settle/releases/latest")
 
+    /** U-2: a new problem report, written and sent by the user in their browser. Nothing is sent from Settle. */
+    fun openProblemReport(): Boolean = openLink("https://github.com/varunlakshmaiah/settle/issues/new")
+
     /** T-32: the same as pressing a media key on a headset. Whatever is playing answers it. */
     fun mediaKey(key: MediaKey) {
         val code = when (key) {

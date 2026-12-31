@@ -444,6 +444,8 @@ Twelve themes. Tapping one changes the whole launcher at once and it stays chose
 | Bloom | Soft pastel tiles on blush pink, with round friendly letters |
 | Wallpaper colours | Like Plain, in colours taken from your wallpaper. It changes when the wallpaper does, and turns dark when the phone does. Needs Android 12 or later; before that it looks like Plain. |
 | Schematic | A light technical drawing: coordinate rails, bracketed panels, crosshair favourite faces and compass-letter hints. |
+| Slate | Warm stone paper with dark slate ink and small square corners, easy on the eyes for long reading. |
+| Signal | Amber on true black, dim at night and in a car mount, and kind to OLED screens. |
 
 Ticket and Plain are the two to pick outdoors. Both use a white ground and larger text than the others. If small text is hard to read, pick Clear: it has the largest text and the strongest outlines.
 
@@ -530,7 +532,7 @@ Explains how favourites are chosen and opens your contacts app, where you star t
 
 ### About
 
-Shows the installed Settle version. **Check for updates** opens Settle's GitHub Releases page in your browser. The browser checks and downloads releases; Settle does not download or install updates itself.
+Shows the installed Settle version. **Check for updates** opens Settle's GitHub Releases page in your browser. The browser checks and downloads releases; Settle does not download or install updates itself. **Report a problem** copies the last fault report, if any, and opens a new GitHub issue in your browser (see section 12).
 
 ### Home app
 
@@ -569,7 +571,7 @@ If you refuse one twice, Android stops showing its dialog. The "Allow" button th
   - your settings (themes, tone, hint, swipes, holding, wallpaper on or off, short words, links, snippets, hidden apps, apps never held, and each widget's id and height)
   - how many times you have opened each app from Type, so the usual one comes first
   - for each phone number you have looked at, the time up to which you have seen their calls and texts, so they stop showing as waiting; dropped after eight days
-  - a count and a time of recent crashes
+  - a count and a time of recent crashes, and a short report on the last one: Settle's and Android's versions, the phone's model and where in Settle's code it stopped. It holds nothing you typed or read
 - **A call, a text or a reply only ever goes out from your tap** on a button that names the action and the person.
 - **`search` and `map` hand your words to your browser or maps app.** That app may send them over the internet. Settle does not.
 
@@ -587,7 +589,8 @@ Any of these opens Android's home-app page, where you choose another one:
 
 - After one crash, Android starts it again and you are on the resting screen.
 - If it crashes twice in a row, Android may take the home role away and ask you to choose a home app. Your other launcher is offered there.
-- If you open Settle again within a minute of two crashes, it shows a plain screen with three buttons: "Try Settle again", "Home app settings" and "System settings".
+- If you open Settle again within a minute of two crashes, it shows a plain screen with the buttons "Try Settle again", "Home app settings", "Copy fault report" and "System settings".
+- To tell the maker, tap **Report a problem** under About in Settle settings. It copies the report on the last crash, if there was one, and opens a new GitHub issue in your browser. Paste the report there if you want to. Settle sends nothing itself.
 
 ### If a screen says something is missing
 
