@@ -534,6 +534,17 @@ Explains how favourites are chosen and opens your contacts app, where you star t
 
 Shows the installed Settle version. **Check for updates** opens Settle's GitHub Releases page in your browser. The browser checks and downloads releases; Settle does not download or install updates itself. **Report a problem** copies the last fault report, if any, and opens a new GitHub issue in your browser (see section 12).
 
+#### Getting updates automatically
+
+Settle has no internet permission, so it cannot tell you when a new release is out. A separate, free app called Obtainium can. It watches Settle's GitHub Releases page, tells you when there is a new version, and installs it when you tap. Settle stays offline.
+
+1. Install Obtainium from its GitHub page (github.com/ImranR98/Obtainium) or from F-Droid.
+2. In Obtainium, tap **Add app** and paste `https://github.com/varunlakshmaiah/settle`.
+3. Tap **Add**. Obtainium finds the latest release and its `app-release.apk`.
+4. If Settle is already installed, Obtainium links it to the installed app. When a new release appears, it shows a notification. Tap **Update** and then tap **Install** on Android's screen.
+
+Android asks you to confirm each install the first time, and asks you to let Obtainium install apps. Every Settle release is signed with the same key, so an update keeps your settings. Obtainium is not part of Settle: it uses the internet, and its own privacy policy applies.
+
 ### Home app
 
 "Home app settings" and "System settings", the same two as in the menu a hold on the resting screen opens.
