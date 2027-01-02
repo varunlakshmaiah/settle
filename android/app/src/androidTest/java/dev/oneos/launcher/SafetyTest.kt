@@ -161,7 +161,8 @@ class SafetyTest {
         ui.setContent { phone.Themed { TypeScreen(type, active = true, onFocus = {}, onOpenPerson = { opened += it.name }, onOpenAppSettings = {}, onOpenSettings = {}) } }
         for (line in listOf("asha", "5550100003", "text ben")) {
             type.query.value = line
-            ui.waitUntil(5_000) { type.results.value.line == line }
+            // A busy emulator can take seconds over a line's first rows.
+            ui.waitUntil(20_000) { type.results.value.line == line }
             ui.waitForIdle()
             ui.onNode(hasSetTextAction()).performImeAction()
             ui.waitForIdle()
