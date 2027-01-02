@@ -51,7 +51,7 @@ android {
 
 // Nothing here may need network access at run time (REQUIREMENTS.md section 6, rule 1).
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
@@ -60,7 +60,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 
     // N-12. Never `connectedAndroidTest`: it runs on every phone attached. See docs/ARCHITECTURE.md.
-    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // N-5: Android's accessibility checks, in tests only.
     androidTestImplementation("androidx.compose.ui:ui-test-junit4-accessibility")
