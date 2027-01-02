@@ -95,7 +95,12 @@ class ScreensTest {
             for (look in 1..if (record) 1 else 12) {
                 Thread.sleep(if (record) 700 else 120L * look)
                 ui.waitForIdle()
-                fault = compare(file, ui.onRoot().captureToImage().asAndroidBitmap())
+                // PixelCopy waits only a second; on a busy emulator a capture can miss it, so try again.
+                val picture = try { ui.onRoot().captureToImage().asAndroidBitmap() } catch (e: AssertionError) {
+                    if (e.message?.contains("PixelCopy") != true) throw e
+                    fault = "$file could not be captured"; continue
+                }
+                fault = compare(file, picture)
                 if (fault == null) break
             }
             fault?.let { wrong += it }

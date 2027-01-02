@@ -50,7 +50,7 @@ Stored data includes:
 - Seen markers and timestamps
 - App usage counts
 - Widget IDs and heights
-- Crash timestamp and count, and one fault report on the last crash (versions, phone model, error kinds and code locations; never error messages, contacts, messages or typed text). It is shared only if you paste it somewhere yourself.
+- Crash timestamp and count, and one fault report on the last crash, and one on the last crash while taking in texts (versions, phone model, error kinds and code locations; never error messages, contacts, messages or typed text). It is shared only if you paste it somewhere yourself.
 - Local preferences needed for the screens you use
 
 If Settle is the default SMS app, SMS/MMS content and pictures are written to

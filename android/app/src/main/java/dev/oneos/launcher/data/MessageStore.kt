@@ -7,6 +7,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.util.LruCache
 import android.provider.Telephony
 import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
@@ -277,10 +278,10 @@ class MessageStore(private val context: Context) {
             }
         }.orEmpty()
         val pictures = quietly {
-            store.query(Mms.CONTENT_URI, arrayOf(Mms._ID, Mms.MESSAGE_BOX), "${Mms.MESSAGE_TYPE} IN (128, $NOTICE, $MESSAGE)", null, null)
-                ?.use { c -> buildList { while (c.moveToNext()) add(c.getLong(0) to c.getInt(1)) } }
-        }.orEmpty().filter { (id, box) ->
-            val all = addresses(id)
+            store.query(Mms.CONTENT_URI, arrayOf(Mms._ID, Mms.MESSAGE_BOX, Mms.DATE), "${Mms.MESSAGE_TYPE} IN (128, $NOTICE, $MESSAGE)", null, null)
+                ?.use { c -> buildList { while (c.moveToNext()) add(Triple(c.getLong(0), c.getInt(1), c.getLong(2))) } }
+        }.orEmpty().filter { (id, box, date) ->
+            val all = knownAddresses(id, date)
             when (box) {
                 Mms.MESSAGE_BOX_INBOX -> all.any { it.first == FROM && theirs(it.second) }
                 // Sent to a group, it is others' as well.
@@ -296,6 +297,20 @@ class MessageStore(private val context: Context) {
 
     /** Who a picture message is from. */
     fun from(id: Long): String = addresses(id).firstOrNull { it.first == FROM }?.second.orEmpty()
+
+    /**
+     * [addresses], remembered: they never change once a message is written, and asking again for every picture message on
+     * the phone each time a conversation opens is one query each. Keyed with the date too, since the store can give a
+     * deleted message's id to a new one. A message under a minute old may still be being written, so it is asked again.
+     */
+    private fun knownAddresses(id: Long, date: Long): List<Pair<Int, String>> {
+        known.get(id)?.let { (at, all) -> if (at == date) return all }
+        val all = addresses(id)
+        if (all.isNotEmpty() && System.currentTimeMillis() / 1000 - date > 60) known.put(id, date to all)
+        return all
+    }
+
+    private val known = LruCache<Long, Pair<Long, List<Pair<Int, String>>>>(KNOWN_ADDRESSES)
 
     /** Each address on a picture message, with what it is there as. */
     fun addresses(id: Long): List<Pair<Int, String>> = quietly {
@@ -352,6 +367,7 @@ class MessageStore(private val context: Context) {
         /** What the store calls a notice, and a message that was fetched. */
         const val NOTICE = 130
         const val MESSAGE = 132
+        private const val KNOWN_ADDRESSES = 5_000
         const val SEND = 128
 
         const val FROM = 137

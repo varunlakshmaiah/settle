@@ -372,7 +372,7 @@ Added on 2026-11-15 at the owner's request. Off unless a swipe is given the Widg
 | ID | Requirement | Priority |
 |---|---|---|
 | U-1 | Settings has an About section naming the installed version. "Check for updates" opens Settle's GitHub Releases page in the user's browser. Settle does not download or install updates itself and keeps no Internet permission. | P2 |
-| U-2 | When Settle crashes it keeps one fault report: the versions of Settle and Android, the phone's model, the kind of each error and the places in Settle's code. Never an error's message, which can hold what was typed or read (rule 3). "Report a problem" in About copies the last report, if there is one, and opens a new GitHub issue in the browser. The plain screen after repeated crashes (N-6) offers "Copy fault report". Nothing is sent by Settle. | P2 |
+| U-2 | When Settle crashes it keeps one fault report: the versions of Settle and Android, the phone's model, the kind of each error and the places in Settle's code. The process that takes in texts (P-26) keeps its own. Never an error's message, which can hold what was typed or read (rule 3). "Report a problem" in About copies the last report, if there is one, and opens a new GitHub issue in the browser. The plain screen after repeated crashes (N-6) offers "Copy fault report". Nothing is sent by Settle. | P2 |
 
 ## 6. Safety and privacy rules
 

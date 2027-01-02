@@ -28,6 +28,7 @@ import android.media.session.PlaybackState
 import android.os.Build
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
+import android.util.LruCache
 import dev.oneos.launcher.domain.Codes
 import android.provider.Settings
 import android.provider.Telephony
@@ -37,6 +38,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+
+/** More than a phone shows at once, and the few just dismissed or held. */
+private const val MOST_BUILT = 500
 
 enum class NoteKind { MissedCall, Message, Media, Other }
 
@@ -163,9 +167,25 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
     private fun Collection<StatusBarNotification>.toNotes(): List<Note> {
         val smsApp = Telephony.Sms.getDefaultSmsPackage(context)
         val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+        if (smsApp to dialer != builtFor) { built.evictAll(); builtFor = smsApp to dialer }
         // A group's summary repeats what its children already say.
         return filter { listed(it) && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
-            .mapNotNull { sbn -> try {
+            .mapNotNull { sbn ->
+                val note = built.get(sbn) ?: note(sbn, smsApp, dialer)?.also { built.put(sbn, it) }
+                // Whether it is playing changes without a new post.
+                if (note?.kind == NoteKind.Media) note.copy(playing = controller(sbn.notification)?.playbackState?.state == PlaybackState.STATE_PLAYING) else note
+            }
+            .sortedByDescending { it.time }
+    }
+
+    /**
+     * Each post is a new [StatusBarNotification], so what was built from one still holds while it is shown: a post then
+     * builds one note, not all of them again. Kept while Settle runs, like the listener's own list.
+     */
+    private val built = LruCache<StatusBarNotification, Note>(MOST_BUILT)
+    @Volatile private var builtFor: Pair<String?, String?>? = null
+
+    private fun note(sbn: StatusBarNotification, smsApp: String?, dialer: String?): Note? = try {
                 val extras = sbn.notification.extras
                 val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
                 var text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
@@ -173,7 +193,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                 if (title.isEmpty() && text.isEmpty()) {
                     // A running timer can come with numbers the clock app draws itself and no words at all (5.8).
                     val running = sbn.isOngoing && sbn.notification.contentIntent != null
-                    text = full.ifEmpty { if (running) context.getString(R.string.note_in_progress) else return@mapNotNull null }
+                    text = full.ifEmpty { if (running) context.getString(R.string.note_in_progress) else return null }
                 }
                 Note(
                     key = sbn.key,
@@ -209,9 +229,7 @@ class AndroidNotificationRepository(private val context: Context, front: Front) 
                 )
             } catch (e: RuntimeException) {
                 null // before Android 13 an app's own kind of extra cannot be read by another
-            } }
-            .sortedByDescending { it.time }
-    }
+            }
 
     // R-11: who wrote the newest message, where the app says. A title can be "Asha (2 messages)".
     private fun sender(extras: Bundle): String? {

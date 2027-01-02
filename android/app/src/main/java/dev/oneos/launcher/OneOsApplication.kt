@@ -87,7 +87,7 @@ class OneOsApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         // P-26: the process that takes in texts has none of the launcher in it.
-        if (getProcessName() != packageName) return
+        if (getProcessName() != packageName) return CrashGuard.installForTexts(this)
         CrashGuard.install(this)
         // T-54: Android's own, from Android 10. It stays on the phone.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

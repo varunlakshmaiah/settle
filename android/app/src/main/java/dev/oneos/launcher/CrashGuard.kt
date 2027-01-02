@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.io.File
 import dev.oneos.launcher.data.SystemApps
 
 /**
@@ -45,14 +46,30 @@ object CrashGuard {
         }
     }
 
+    /**
+     * The process that takes in texts (P-26) keeps its own report, and counts toward no plain screen: the launcher is not
+     * in it. A plain file, because preferences one process has read do not see what another wrote.
+     */
+    fun installForTexts(context: Context) {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { textsReport(context).writeText(FaultReport.of(error, about(context) + ", taking in texts")) }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    private fun textsReport(context: Context) = File(context.filesDir, "texts-fault.txt")
+
     /** The version of Settle and of Android, and the phone's model: nothing about the person using it. */
     private fun about(context: Context): String {
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).let { "${it.versionName} (${it.longVersionCode})" } }.getOrDefault("?")
         return "Settle $version, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}"
     }
 
-    /** U-2: the report from the last crash, or null if Settle has not crashed since it was installed. */
-    fun lastReport(context: Context): String? = preferences(context).getString(REPORT, null)
+    /** U-2: the report from the last crash, and from the last in the texts process, or null if Settle has not crashed since it was installed. */
+    fun lastReport(context: Context): String? =
+        listOfNotNull(preferences(context).getString(REPORT, null), runCatching { textsReport(context).readText() }.getOrNull())
+            .joinToString("\n\n").ifEmpty { null }
 
     /**
      * shortcut: this reads a two-value preferences file on the main thread, because the choice of

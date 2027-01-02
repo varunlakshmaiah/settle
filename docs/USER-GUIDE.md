@@ -532,7 +532,7 @@ Explains how favourites are chosen and opens your contacts app, where you star t
 
 ### About
 
-Shows the installed Settle version. **Check for updates** opens Settle's GitHub Releases page in your browser. The browser checks and downloads releases; Settle does not download or install updates itself. **Report a problem** copies the last fault report, if any, and opens a new GitHub issue in your browser (see section 12).
+Shows the installed Settle version. **Check for updates** opens Settle's GitHub Releases page in your browser. The browser checks and downloads releases; Settle does not download or install updates itself. **Report a problem** copies the last fault report, if any (and the last one from taking in texts, as the default SMS app), and opens a new GitHub issue in your browser (see section 12).
 
 #### Getting updates automatically
 
