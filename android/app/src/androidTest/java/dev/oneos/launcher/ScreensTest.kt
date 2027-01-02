@@ -92,7 +92,7 @@ class ScreensTest {
             val file = "${name.name}-${screens[index].first}${if (scale > 1f) "-large" else ""}.png"
             // What each screen reads arrives a moment after it is shown, and on a busy machine a longer one.
             var fault: String? = null
-            for (look in 1..if (record) 1 else 12) {
+            for (look in 1..12) {
                 Thread.sleep(if (record) 700 else 120L * look)
                 ui.waitForIdle()
                 // PixelCopy waits only a second; on a busy emulator a capture can miss it, so try again.

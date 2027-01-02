@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.1 (2027-01-02)
+
+On the emulator only. The three faults the audit left (`docs/AUDIT-2026-12-31.md`, items 6 to 8), and upkeep.
+
+- Counting a conversation for "Delete all" no longer asks the store for every picture message's addresses each time. They are remembered by message and date while Settle runs (P-30).
+- Waiting builds a note once for each notification posted, not every note again on each new one. Whether music is playing is still read fresh (W-1, N-4).
+- A crash while taking in texts, as the default SMS app, now leaves a fault report too. "Report a problem" copies it with the launcher's (U-2).
+- `docs/HAND-CHECKS.md`: every open check on a real phone, from all eleven checklists, in one order.
+- The stored-screens test tries a capture again when Android's PixelCopy misses its one-second wait, instead of failing on a busy emulator.
+- Gradle 9.9.4 and the Compose compiler plugin 2.5.0. The Compose BOM 2026.12.00 is left out: it needs compile SDK 37.1.
+
 ## 0.15.0 (2026-12-31)
 
 On the emulator only. From a whole-repo audit (`docs/AUDIT-2026-12-31.md`).
