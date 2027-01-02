@@ -77,7 +77,7 @@ cd android && ./gradlew lintDebug          # no errors expected
 cd android && ./device-tests.sh emulator-5554   # rule 2, features and 180 stored screens; refuses a phone
 ```
 
-The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone.
+The emulator used for testing is the AVD `Medium_Phone_API_37.0`. `docs/` has one checklist per milestone; `docs/HAND-CHECKS.md` puts every open phone check from them in one order.
 
 `TextsTest` takes the SMS role on the emulator while it runs.
 

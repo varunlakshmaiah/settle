@@ -159,6 +159,7 @@ Current release: **[v0.15.0](https://github.com/varunlakshmaiah/settle/releases/
 | File | What it covers |
 |---|---|
 | [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Every feature and how to use it |
+| [docs/HAND-CHECKS.md](docs/HAND-CHECKS.md) | Every open check on a real phone, in the order to do them |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Requirements, priorities, safety rules, milestones, open decisions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, navigation, phone/SMS architecture, permissions |
 | [PRODUCT.md](PRODUCT.md) | Product truth and constraints |
