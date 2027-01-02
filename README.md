@@ -11,7 +11,9 @@ No app grid. No notification badges. No unread counts. Zero internet permission.
 
 Settle replaces the busy Android home screen with a clock, the date, and **at most one card** showing what matters right now. Everything a phone does sits within one or two steps through four fixed swipes.
 
-> **[Download the latest signed APK (v0.14.1)](https://github.com/varunlakshmaiah/settle/releases/latest)**
+> **[Download the latest signed APK (v0.15.0)](https://github.com/varunlakshmaiah/settle/releases/latest)**
+>
+> For automatic update checks, add `https://github.com/varunlakshmaiah/settle` to [Obtainium](https://github.com/ImranR98/Obtainium) (see [Getting updates automatically](docs/USER-GUIDE.md#getting-updates-automatically)). Settle itself stays offline.
 
 ---
 
@@ -148,7 +150,7 @@ See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for full details.
 
 Prototype 1 is complete in source and verified via unit tests, Android lint, and 86 automated device/accessibility/screenshot tests on an emulator with made-up data. Milestones M2 to M5 have not yet passed all real-phone hand checks. The optional default-SMS role is off by default and not recommended for daily use until the spare-phone checks in [docs/sms-checklist.md](docs/sms-checklist.md) pass.
 
-Current release: **[v0.14.1](https://github.com/varunlakshmaiah/settle/releases/tag/v0.14.1)** (`versionCode` 21), published as a signed APK on GitHub Releases.
+Current release: **[v0.15.0](https://github.com/varunlakshmaiah/settle/releases/tag/v0.15.0)** (`versionCode` 22), published as a signed APK on GitHub Releases.
 
 ---
 
